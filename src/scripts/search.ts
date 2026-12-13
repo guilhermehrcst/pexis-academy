@@ -1,7 +1,7 @@
 // /buscar/: filters the directory already on the page (spec §6.8). Fail-open: the form starts hidden and
 // is revealed only here, so if this script never runs the reader keeps the complete directory. No fetch,
 // no storage; the query and the filters live in the URL (?q=…&caminho=…) so a search can be shared.
-// V0.4 M4: the resources also filter by five facets (src/lib/search-filter.ts): AND across facets, OR
+// V0.4 M4: the resources also filter by six facets (src/lib/search-filter.ts): AND across facets, OR
 // inside one. While a filter is set, only resources can match.
 import { filterEntries } from '../lib/search-normalize';
 import { entryMatches, FACETS, parseSelection, writeSelection, type FacetId, type Facets, type Selection } from '../lib/search-filter';

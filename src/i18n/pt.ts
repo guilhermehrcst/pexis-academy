@@ -433,7 +433,7 @@ export const pt: Dict = {
     filters: {
       title: 'Filtrar recursos',
       note: 'Os filtros valem para os recursos. Marque mais de uma opção para ampliar dentro do mesmo filtro.',
-      facets: { caminho: 'Caminho', materia: 'Matéria', instituicao: 'Instituição', idioma: 'Idioma', formato: 'Formato' },
+      facets: { caminho: 'Caminho', materia: 'Matéria', instituicao: 'Instituição', idioma: 'Idioma', formato: 'Formato', acesso: 'Acesso' },
       clear: 'Limpar filtros',
       emptyFiltered: 'Nenhum recurso atende a todos os filtros marcados.',
     },

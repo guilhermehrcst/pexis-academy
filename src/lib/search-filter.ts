@@ -1,11 +1,11 @@
-// The search filters (V0.4 M4, spec §6): five facets of a resource. Values combine with AND across facets
+// The search filters (V0.4 M4, spec §6): six facets of a resource. Values combine with AND across facets
 // and OR inside one; an empty facet does not filter. A resource without a subject has no subject value, so
 // a subject filter leaves it out and the others keep it: it is never given a false subject. Pure, with no
 // catalogue or copy imports: it runs at build time and in the /buscar/ script.
 import { normalize } from './search-normalize.ts';
 import type { PublishedLearningResource } from './learning-resources.ts';
 
-export const FACETS = ['caminho', 'materia', 'instituicao', 'idioma', 'formato'] as const;
+export const FACETS = ['caminho', 'materia', 'instituicao', 'idioma', 'formato', 'acesso'] as const;
 export type FacetId = (typeof FACETS)[number];
 export type Facets = Record<FacetId, string[]>;
 export type Selection = Partial<Record<FacetId, readonly string[]>>;
@@ -13,12 +13,14 @@ export type Selection = Partial<Record<FacetId, readonly string[]>>;
 /** A provider as a URL-safe value: "Fundação Bradesco + Microsoft" → "fundacao-bradesco-microsoft". */
 export const providerKey = (provider: string): string => normalize(provider).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-export const resourceFacets = (r: Pick<PublishedLearningResource, 'paths' | 'subject' | 'provider' | 'language' | 'format'>): Facets => ({
+export const resourceFacets = (r: Pick<PublishedLearningResource, 'paths' | 'subject' | 'provider' | 'language' | 'format' | 'accessMode'>): Facets => ({
   caminho: [...r.paths],
   materia: r.subject === null ? [] : [r.subject],
   instituicao: [providerKey(r.provider)],
   idioma: [r.language],
   formato: [r.format],
+  // Legacy records omit accessMode; certificate fees do not change learning access.
+  acesso: [r.accessMode ?? 'free'],
 });
 
 /** An entry without facets (a path, an area, a subject page) is shown only when no filter is set. */

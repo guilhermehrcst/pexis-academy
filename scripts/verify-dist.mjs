@@ -805,16 +805,17 @@ function checkProduct(path, html) {
     }
     if (!/<form\b[^>]*role="search"[^>]*\shidden[\s>=]/.test(main)) fail(path, 'the search form starts hidden (revealed by JavaScript)');
     // V0.4 M4: a resource result opens its page at the resource itself, and carries its facets; the form
-    // filters by the five facets, in this order (it stays hidden without JavaScript).
+    // filters by the six facets, in this order (it stays hidden without JavaScript).
     for (const li of main.match(/<li\b[^>]*\sdata-entry-id="recurso:[^"]+"[^>]*>[\s\S]*?<\/li>/g) ?? []) {
       const id = /data-entry-id="recurso:([^"]+)"/.exec(li)[1];
       const href = hrefsIn(li)[0] ?? '';
       if (!href.endsWith(`#recurso-${id}`)) fail(path, `result ${id} must open its page at #recurso-${id} (${href})`);
       SEARCH_RESOURCE_TARGETS.set(id, href);
       if (!/\sdata-facet-caminho="[^"]+"/.test(li) || !/\sdata-facet-formato="[^"]+"/.test(li)) fail(path, `result ${id} carries no facets`);
+      if (!/\sdata-facet-acesso="(?:free|paid|subscription|conditional)"/.test(li)) fail(path, `result ${id} has no confirmed learning access mode`);
     }
     const facets = attrs(/<form\b[\s\S]*?<\/form>/.exec(main)?.[0] ?? '', /<fieldset\b[^>]*\sdata-facet="([^"]+)"/g);
-    if (JSON.stringify(facets) !== JSON.stringify(['caminho', 'materia', 'instituicao', 'idioma', 'formato'])) fail(path, `search facets ${facets.join(',')}`);
+    if (JSON.stringify(facets) !== JSON.stringify(['caminho', 'materia', 'instituicao', 'idioma', 'formato', 'acesso'])) fail(path, `search facets ${facets.join(',')}`);
   }
   if (path === '/tecnologia/') {
     const tracks = [...html.matchAll(/<section\b[^>]*\sdata-track="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)];

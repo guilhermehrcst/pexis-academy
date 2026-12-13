@@ -1,8 +1,10 @@
 # Paulex Edu
 
-A free, Portuguese-first place to study with direction: ENEM, UERJ, Ensino Médio, vestibulares and technology. Paulex Edu (formerly Pexis Academy; the repository and its public path keep the former name for now) does not produce lessons; it organises free resources from universities, public institutions and educational platforms by objective, area and subject, and says where to start.
+A Portuguese-first educational discovery and curation platform, free to browse, for Ensino Fundamental, Ensino Médio, vestibulares (including ENEM and UERJ), Pré-Militar, Ensino Superior and technology. Paulex Edu (formerly Pexis Academy; the repository and its public path keep the former name for now) does not produce lessons, enrol students or sell courses. It organises third-party courses, tracks, materials and exams. Learning at the provider may be free, paid, subscription-based or conditional; access terms must be verified and shown. An optional paid certificate does not make otherwise free study a paid course.
 
-Static output, built with [Astro](https://astro.build), TypeScript and hand-written CSS. No backend, no accounts, no analytics, no cookies, no third-party requests at runtime (fonts are self-hosted). The only JavaScript runs on `/buscar/`, and the page is complete without it.
+**Release status (reviewed 2026-12-13):** 44 resources in the production manifest, L001 and L002 applied, Ensino Fundamental in preparation. The nine L003 recommendations remain outside production pending human approval and release authorization.
+
+Static output, built with [Astro](https://astro.build), TypeScript and hand-written CSS. No backend, no accounts, no analytics, no cookies, no third-party requests at runtime (fonts are self-hosted). Search and navigation use progressive enhancement; the search directory remains complete without JavaScript.
 
 Design and plan: `docs/superpowers/specs/2026-10-11-pexis-academy-v01-design.md`, `docs/superpowers/plans/2026-10-11-pexis-academy-v01.md`.
 
@@ -11,11 +13,14 @@ Design and plan: `docs/superpowers/specs/2026-10-11-pexis-academy-v01-design.md`
 | Route | Page |
 | --- | --- |
 | `/` | Home: choose an objective, or explore by area |
-| `/enem/`, `/uerj/`, `/ensino-medio/`, `/vestibulares/` | Objectives |
+| `/enem/`, `/uerj/`, `/ensino-medio/`, `/vestibulares/`, `/pre-militar/`, `/ensino-superior/` | Active objectives |
+| `/ensino-fundamental/` | In preparation (noindex) |
+| `/cursos/`, `/materiais/` | Course and study-material libraries |
+| `/cursos/{id}/` | Course pages with editorial presentations |
 | `/tecnologia/` | Technology: objective, area and its tracks |
 | `/materias/` | All areas and subjects ("Explorar") |
 | `/materias/{matematica,portugues,redacao,fisica,quimica,biologia,historia,geografia,filosofia,sociologia,ingles,espanhol}/` | Subjects |
-| `/buscar/` | Search: a full directory, filtered in the browser by text and by five facets (path, subject, institution, language, format); a resource result opens its page at the resource (`#recurso-<id>`) |
+| `/buscar/` | Search: a full directory, filtered in the browser by text and by six facets (path, subject, institution, language, format, learning access); a resource result opens its page at the resource (`#recurso-<id>`) |
 | `/sobre/` | Curation rules, verification, independence |
 
 `/pt/` and the former `/courses/*`, `/pt/cursos/*` routes redirect (a page that refreshes to its destination, `noindex`: GitHub Pages cannot send HTTP redirects). `/resume/` and `/pt/curriculo/` are gone and answer with the 404.
@@ -47,7 +52,7 @@ Do not remove either verifier, add a second Pages base prefix or rename the repo
 All content is typed TypeScript, validated at build time.
 
 - `src/lib/taxonomy.ts`: objectives, areas, subjects and their topics. A subject belongs to exactly one area; the area is never stored anywhere else.
-- `src/lib/learning-resources.ts`: the catalogue, the single definition of every resource.
+- `src/lib/learning-resources.ts`: typed resource model, candidate pool and published projection; `src/lib/catalogue-records.ts` holds legacy records.
 - `src/lib/exam-guides.ts`: the ENEM and UERJ guides. Resource sections are derived from the catalogue by goal and format; editorial sections cite official sources.
 - `src/lib/official-sources.ts`: official INEP and UERJ pages, with their verification.
 - `src/lib/tech-tracks.ts`: the technology tracks, as ordered lists of catalogue ids.
@@ -58,13 +63,15 @@ All content is typed TypeScript, validated at build time.
 
 ### Add a resource
 
-1. Open the resource on the provider's own page and confirm that the learning content is entirely free (no trial, no paywall, no teaser, no affiliate link; a free account is fine; a paid optional certificate is fine when the lessons are free).
-2. Add it to `catalogue` in `src/lib/learning-resources.ts` with its official title (never translated), provider, subject (`null` for a multidisciplinary resource such as a complete past exam, never a false subject), its real format (a past exam, a lesson or an atlas is not a course), the `paths` it serves, the `exams` it prepares for (only with evidence), language, level and `url`, and `verified: { on, by, freeAccess: true, evidence }`: the real date it was opened and individual evidence from its own official host (`url`, what was `checked`: free, scope, language, format, path, and registration, certificate and grade when stated; a `note`). Registration and certificate are always stated; when the source does not say, use `'unconfirmed'`, which is never shown. School years (`schoolYears`, 1–9) only on Ensino Fundamental and only when the source states them. Duration only when the provider's page states it. Only the 37 resources of the 2026-10-11 baseline (`LEGACY_VERIFIED`, by id, URL and date) keep the collective verification; nothing stamps a date on a new resource. Technology resources declare `tecnologia`, never Ensino Médio.
-3. A resource that cannot be confirmed stays with `url: null` and a `review` note: it is not shown.
-4. A new provider host must also be added to `COURSE_HOSTS` in `scripts/verify-dist.mjs` (a test keeps that list equal to the catalogue).
-5. Record the evidence in `docs/superpowers/research/2026-10-11-learning-library-sources.md`.
+Follow the [incremental publication procedure](docs/academy/operacao-publicacao-incremental.md) and [catalogue access policy](docs/academy/2026-10-24-catalogo-cursos-gratuitos-pagos.md). Never edit the frozen legacy baseline or bypass release authorization.
 
-Subject pages, objective pages, the search index and the footer's verification date update from the data.
+1. Open the official provider page and verify title, scope, format, language, learning access, registration and certificate conditions. Do not invent price, billing period, duration, grade or access claims. Unknown details remain unconfirmed; unconfirmed learning access cannot be published.
+2. Add the typed candidate to the staging pool with the original title, provider, subject (or `null` for multidisciplinary material), actual format, supported paths and exams, URL and individual dated evidence. Paid, subscription and conditional records require clear access terms and pricing/access evidence. Only the 37 legacy records retain their historical collective verification.
+3. Confirm a real page and anchor and track when appropriate. Record the evidence; staging and simulation are not approval.
+4. Obtain human decisions on each exact ID, URL, evidence and digest and separate authorization of the exact lot. Apply the lot via the release engine; never silently alter an approved record.
+5. Keep independent distribution checks and host allowlists synchronized, and run unit tests, type checks, full build and browser QA before authorized merge/deploy.
+
+Search and public pages derive from the released projection, not staging. The access filter offers only modes represented in published resources. Prices, certificates and availability may change.
 
 ### Add a technology track
 
@@ -78,12 +85,12 @@ Each topic needs a source (`TopicSourceId`), and is published only after it was 
 
 `scripts/verify-dist.mjs` checks `dist/` after every build and fails the deploy on any violation, among them:
 
-- exactly the 21 canonical pages, the 7 redirects and the 404, nothing else;
+- the independently checked canonical pages, preparing paths, legacy redirects and the 404, with no unintended routes;
 - per page: `lang="pt-BR"`, title and description patterns, canonical, Open Graph, one `h1`, unique ids, landmarks, the header navigation;
 - every internal link resolves; every external link is HTTPS, to an allowed host, in a new tab with `rel="noopener noreferrer"`;
 - every resource is an item of a resource list, with one outbound link that says it opens in a new tab;
 - page-specific structure (the Home's sections, the ENEM and UERJ sections, subject pages, technology tracks, the search directory);
-- JavaScript only on `/buscar/`, no third-party requests, no secrets, and no trace of the former personal site.
+- no third-party requests at runtime, no secrets, and no trace of the former personal site.
 
 Its lists (routes, redirects, hosts) are written by hand on purpose: they are an independent barrier against a mistake in `src/lib/routes.ts`, and tests keep the copies equal where they mirror data.
 

@@ -1,7 +1,7 @@
 // The options of each search filter (V0.4 M4), built at build time from the published resources: only
 // values some resource has, in the taxonomy's order, each with its label. A facet never offers an option
 // that would always come back empty.
-import { LEARNING_FORMATS, type PublishedLearningResource } from './learning-resources.ts';
+import { LEARNING_ACCESS_MODES, LEARNING_FORMATS, type PublishedLearningResource } from './learning-resources.ts';
 import { FACETS, providerKey, resourceFacets, type FacetId } from './search-filter.ts';
 import { OBJECTIVES, PATH_ORDER, SUBJECT_ORDER, SUBJECTS } from './taxonomy.ts';
 import { pt as t } from '../i18n/pt.ts';
@@ -19,6 +19,7 @@ export const facetOptions = (resources: readonly PublishedLearningResource[]): R
     instituicao: providers.map((provider) => ({ value: providerKey(provider), label: provider })),
     idioma: (['pt', 'en', 'es'] as const).filter((id) => has('idioma', id)).map((id) => ({ value: id, label: t.search.languages[id] })),
     formato: LEARNING_FORMATS.filter((id) => has('formato', id)).map((id) => ({ value: id, label: t.resource.formats[id] })),
+    acesso: LEARNING_ACCESS_MODES.filter((id) => id !== 'unconfirmed' && has('acesso', id)).map((id) => ({ value: id, label: t.resource.accessModes[id] })),
   };
   for (const facet of FACETS) if (!options[facet].length) throw new Error(`search-facets: ${facet} offers nothing`);
   return options;

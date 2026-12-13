@@ -1,7 +1,7 @@
 ---
 // /buscar/ (spec §6.8): the whole index as a directory, grouped by kind. Without JavaScript this is the
 // complete page. src/scripts/search.ts reveals the form and filters these same entries in place.
-// V0.4 M4: the form also filters the resources by five facets (AND across facets, OR inside one). Each
+// V0.4 M4: the form also filters the resources by six facets (AND across facets, OR inside one). Each
 // resource entry carries its facet values; each option exists because some resource has it.
 import { buildSearchIndex, type SearchKind } from '../lib/search-index';
 import { facetOptions } from '../lib/search-facets';
@@ -62,6 +62,7 @@ const groups = kinds.map((kind) => ({ kind, label: t.search.groups[kind], entrie
             data-facet-instituicao={e.facets?.instituicao.join(' ')}
             data-facet-idioma={e.facets?.idioma.join(' ')}
             data-facet-formato={e.facets?.formato.join(' ')}
+            data-facet-acesso={e.facets?.acesso.join(' ')}
           >
             <a href={e.url}><span class="title">{e.title}</span> <span class="context">{e.context}</span></a>
           </li>
@@ -100,7 +101,7 @@ const groups = kinds.map((kind) => ({ kind, label: t.search.groups[kind], entrie
   /* Native, keyboard-accessible disclosures keep long filter groups compact on a phone. */
   .facets { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2) var(--space-5); padding-bottom: var(--space-5); }
   @media (min-width: 640px) { .facets { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 1024px) { .facets { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .facets { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .facet { min-width: 0; border-bottom: 1px solid var(--rule); }
   .facet-summary {
     display: flex;

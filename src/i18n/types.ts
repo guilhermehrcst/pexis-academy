@@ -188,7 +188,7 @@ export interface Dict {
   search: {
     label: string; placeholder: string; groups: Record<'biblioteca' | 'objetivo' | 'area' | 'materia' | 'trilha' | 'recurso', string>; results: (n: number) => string; empty: string;
     /** V0.4 M4: the filters of the resources. */
-    filters: { title: string; note: string; facets: Record<'caminho' | 'materia' | 'instituicao' | 'idioma' | 'formato', string>; clear: string; emptyFiltered: string };
+    filters: { title: string; note: string; facets: Record<'caminho' | 'materia' | 'instituicao' | 'idioma' | 'formato' | 'acesso', string>; clear: string; emptyFiltered: string };
     languages: Record<'pt' | 'en' | 'es', string>;
   };
   vestibulares: {

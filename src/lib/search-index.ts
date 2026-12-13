@@ -9,6 +9,7 @@ import { normalize } from './search-normalize.ts';
 import { publishedTracks, publishedTracksFor } from './tech-tracks.ts';
 import { AREA_ORDER, AREAS, EXAM_ORDER, EXAM_PARENT, OBJECTIVES, PATH_ORDER, PATH_STATUS, PREPARING_PATHS, SUBJECT_ORDER, SUBJECTS, subjectsOf } from './taxonomy.ts';
 import { resourceFacets, type Facets } from './search-filter.ts';
+import { pt as t } from '../i18n/pt.ts';
 import { placementOf, type Placeable, type PlacementContextResource } from './placement.ts';
 
 export type SearchKind = 'biblioteca' | 'objetivo' | 'area' | 'materia' | 'trilha' | 'recurso';
@@ -82,7 +83,7 @@ export const buildSearchIndex = (): SearchEntry[] => [
   ...publishedResources.map((r) => {
     const area = areaOf(r);
     const url = `${resourceHome(r).split('#')[0]}#${resourceAnchor(r.id)}`;
-    const context = [r.provider, r.subject === null ? null : SUBJECTS[r.subject].label].filter(Boolean).join(' · ');
+    const context = [r.provider, r.subject === null ? null : SUBJECTS[r.subject].label, t.resource.accessModes[r.accessMode ?? 'free']].filter(Boolean).join(' · ');
     return { ...entry('recurso', r.id, r.title, url, context, area === null ? [] : [AREAS[area].label]), facets: resourceFacets(r) };
   }),
 ];

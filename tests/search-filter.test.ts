@@ -4,7 +4,7 @@ import { buildSearchIndex } from '../src/lib/search-index.ts';
 import { publishedResources } from '../src/lib/learning-resources.ts';
 
 // V0.4 M4 (spec §5.4, §6): a resource result opens the page that shows it, at the resource itself; filters
-// by path, subject, institution, language and format combine with AND across facets and OR inside one.
+// by path, subject, institution, language, format and access combine with AND across facets and OR inside one.
 // A resource without a subject is never given one: a subject filter leaves it out, the others keep it.
 const si = await import('../src/lib/search-index.ts') as Record<string, any>;
 const sf = await import('../src/lib/search-filter.ts').catch(() => ({})) as Record<string, any>;
@@ -49,6 +49,7 @@ test('resource entries carry their facets; other entries carry none', () => {
       instituicao: [sf.providerKey?.(r.provider)],
       idioma: [r.language],
       formato: [r.format],
+      acesso: [r.accessMode ?? 'free'],
     }, r.id);
   }
   for (const e of index.filter((x) => x.kind !== 'recurso')) assert.equal((e as { facets?: unknown }).facets, undefined, e.id);
@@ -56,7 +57,7 @@ test('resource entries carry their facets; other entries carry none', () => {
 
 test('facet options: only values some resource has, in the taxonomy order, each with its label', () => {
   const options = facetOptions(publishedResources);
-  assert.deepEqual(Object.keys(options), ['caminho', 'materia', 'instituicao', 'idioma', 'formato']);
+  assert.deepEqual(Object.keys(options), ['caminho', 'materia', 'instituicao', 'idioma', 'formato', 'acesso']);
   assert.deepEqual(options.caminho.map((o: { value: string }) => o.value), ['ensino-medio', 'vestibulares', 'pre-militar', 'ensino-superior', 'tecnologia']);
   assert.deepEqual(options.caminho.map((o: { label: string }) => o.label), ['Ensino Médio', 'Vestibular', 'Pré-Militar', 'Ensino Superior', 'Tecnologia']);
   assert.deepEqual(options.idioma.map((o: { value: string }) => o.value), ['pt', 'en']);
@@ -68,7 +69,7 @@ test('facet options: only values some resource has, in the taxonomy order, each 
   }
 });
 
-const facets = (over: Partial<Record<string, string[]>> = {}) => ({ caminho: ['vestibulares'], materia: ['matematica'], instituicao: ['kultivi'], idioma: ['pt'], formato: ['course'], ...over });
+const facets = (over: Partial<Record<string, string[]>> = {}) => ({ caminho: ['vestibulares'], materia: ['matematica'], instituicao: ['kultivi'], idioma: ['pt'], formato: ['course'], acesso: ['free'], ...over });
 
 test('entryMatches: AND across facets, OR inside one; no selection matches everything', () => {
   const m = sf.entryMatches;
@@ -106,4 +107,43 @@ test('filtering the real index: Tecnologia in Portuguese is exactly the Portugue
   const expected = publishedResources.filter((r) => r.paths.includes('tecnologia') && r.language === 'pt').map((r) => r.id).sort();
   assert.deepEqual(visible, expected);
   assert.ok(expected.length > 0);
+});
+
+test('learning access modes are distinct and shareable in the URL', () => {
+  const resource = publishedResources.find((r) => r.subject !== null)!;
+  const modes = ['free', 'paid', 'subscription', 'conditional'] as const;
+  const legacy = { paths: resource.paths, subject: resource.subject, provider: resource.provider, language: resource.language, format: resource.format };
+  assert.deepEqual(sf.resourceFacets(legacy).acesso, ['free']);
+  // Synthetic facet fixtures only, not editorial evidence or released records.
+  const examples = modes.map((accessMode) => ({ ...resource, accessMode }));
+  const offered = facetOptions(examples);
+  assert.deepEqual(offered.acesso.map((o: { value: string }) => o.value), [...modes]);
+  for (const item of examples) {
+    const itemFacets = sf.resourceFacets(item);
+    assert.equal(sf.entryMatches(itemFacets, { acesso: [item.accessMode], idioma: [item.language] }), true);
+    assert.equal(sf.entryMatches(itemFacets, { acesso: modes.filter((mode) => mode !== item.accessMode) }), false);
+  }
+  assert.deepEqual(sf.parseSelection(new URLSearchParams('acesso=free,paid,unconfirmed,unknown,free'), offered), { acesso: ['free', 'paid'] });
+  const url = new URLSearchParams('q=python');
+  sf.writeSelection(url, { acesso: ['subscription', 'conditional'] });
+  assert.deepEqual(sf.parseSelection(url, offered), { acesso: ['subscription', 'conditional'] });
+  sf.writeSelection(url, {});
+  assert.equal(url.toString(), 'q=python');
+});
+
+test('learning access options and search results derive from published resources only', async () => {
+  const { pt } = await import('../src/i18n/pt.ts');
+  const offered = facetOptions(publishedResources);
+  const modes = ['free', 'paid', 'subscription', 'conditional'];
+  assert.deepEqual(offered.acesso.map((o: { value: string }) => o.value),
+    modes.filter((mode) => publishedResources.some((r) => (r.accessMode ?? 'free') === mode)));
+  for (const mode of modes) {
+    const visible = resources.filter((e) => sf.entryMatches(e.facets, { acesso: [mode] })).map((e) => e.id.slice(8)).sort();
+    const expected = publishedResources.filter((r) => (r.accessMode ?? 'free') === mode).map((r) => r.id).sort();
+    assert.deepEqual(visible, expected);
+  }
+  for (const r of publishedResources) {
+    const result = resources.find((e) => e.id === `recurso:${r.id}`)!;
+    assert.ok(result.context.endsWith(pt.resource.accessModes[r.accessMode ?? 'free']), r.id);
+  }
 });
