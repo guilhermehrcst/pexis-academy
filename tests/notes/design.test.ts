@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { contrast } from '../../src/lib/contrast.ts';
 import { advance, linearEasing, settleTime, settled, SPRINGS } from '../../src/lib/notes/spring.ts';
 import { ground, pathOf, traco, TRACO_IDS } from '../../src/lib/notes/traco.ts';
-import { ICONS } from '../../src/lib/notes/icons.ts';
+import { ICONS, pen } from '../../src/lib/notes/icons.ts';
 
 const css = readFileSync(new URL('../../src/styles/notes.css', import.meta.url), 'utf8');
 const block = (selector: string): string => { const at = css.indexOf(`${selector} {`); assert.ok(at >= 0, selector); return css.slice(at, css.indexOf('\n}', at)); };
@@ -69,4 +69,9 @@ test('every line has the same number of points, inside its frame, so any one can
   assert.equal(new Set(TRACO_IDS.map((id) => pathOf(traco(id)))).size, TRACO_IDS.length);
 });
 
+test('both icon grids are drawn with the same weight', () => {
+  assert.equal(pen('plus')['stroke-width'], undefined);
+  assert.equal((Number(pen('home')['stroke-width']) * 0.375).toFixed(4), '1.6500');
+  assert.match(css, /\.ico \{[^}]*stroke-width: 1\.65;/);
+});
 test('the icons are paths and nothing else', () => { for (const [id, d] of Object.entries(ICONS)) assert.match(d, /^M[-\d.\sa-zA-Z,]+$/, id); });

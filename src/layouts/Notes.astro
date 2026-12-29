@@ -66,7 +66,7 @@ const mark = (href: string) => ({ 'aria-current': href === path ? ('page' as con
     <div class="nt-side" id="lateral" role="region" aria-label="Barra lateral" data-sidebar>
       <div class="nt-side-top">
         <a class="nt-mark" href={routes.notes} aria-label="Notes+">Notes<b>+</b></a>
-        <button class="nt-btn nt-quiet nt-square" type="button" data-side-toggle aria-controls="lateral" aria-expanded="true" aria-label="Recolher barra lateral" hidden><Icon name="side" /></button>
+        <button class="nt-btn nt-quiet nt-square" type="button" data-side-toggle aria-controls="lateral" aria-expanded="true" aria-label="Recolher barra lateral" hidden><Icon name="side" /><Icon name="sideOpen" /></button>
       </div>
       <button class="nt-item" type="button" data-find-open title="Buscar no Notes+" hidden><Icon name="search" /><span>Buscar</span><kbd>Ctrl K</kbd></button>
       <nav aria-label="Notes+">

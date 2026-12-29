@@ -10,6 +10,8 @@ A free personal workspace for learning, inside Paulex Edu: read, move, solve, wr
 
 **Type has a job.** Young Serif names, Newsreader is read, Google Sans Flex operates, STIX Two Math (a 17 KB subset) draws radicals and brackets: many phones have no font with a MATH table and the radical disappears.
 
+**Icons.** The sidebar's fourteen are the owner's set (delivered 2026-12-29), path data untouched, on a 64 grid; the same place has the same icon in the phone tabs and buttons. The folded sidebar uses that drawing with its arrow turned. The small signs of the editor stay on the 24 grid, with the same line weight.
+
 Catalogue pages keep the institutional identity. The brand icon is still to be defined; until then the name is set in type.
 
 ## Motion

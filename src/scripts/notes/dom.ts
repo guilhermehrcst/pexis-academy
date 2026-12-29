@@ -1,5 +1,5 @@
 // SVG, icons and mathematics as nodes. Text goes in as text; nothing here parses markup.
-import { ICONS, type IconId } from '../../lib/notes/icons.ts';
+import { pen, type IconId } from '../../lib/notes/icons.ts';
 import type { MathNode } from '../../lib/notes/math.ts';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -12,7 +12,7 @@ export function s<K extends keyof SVGElementTagNameMap>(tag: K, props: Record<st
   for (const c of children) if (c !== null && c !== false) el.append(typeof c === 'number' ? String(c) : c);
   return el;
 }
-export const icon = (name: IconId): SVGSVGElement => s('svg', { class: 'ico', viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }, s('path', { d: ICONS[name] }));
+export const icon = (name: IconId): SVGSVGElement => s('svg', { class: 'ico', viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }, s('path', pen(name)));
 
 export function mathElement(node: MathNode): Element {
   const el = document.createElementNS(MATHML, node.tag);
