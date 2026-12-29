@@ -30,8 +30,11 @@ export class Hand {
     if (!always) document.addEventListener('pointerdown', this.outside, true);
   }
   private readonly outside = (e: Event) => { if (this.view && !(e.target as Element).closest?.('.ink, .ink-dock, .ed-pop, .nb-tools, .ed-inkgrip, .nt-toast')) this.wake(null); };
-  add(view: InkView, look: (from: HTMLElement) => void): void { this.views.add(view); this.looks.set(view, look); this.el.hidden = false; if (this.always && !this.view) this.wake(view); }
-  drop(view: InkView): void { this.views.delete(view); this.el.hidden = !this.views.size; if (this.view === view) this.wake(this.always ? [...this.views][0] ?? null : null); view.destroy(); }
+  private needs = 0;
+  /** Something on the page is for writing on, or no longer is. */
+  need(by: 1 | -1): void { this.needs += by; if (!this.always) this.el.hidden = this.needs <= 0; }
+  add(view: InkView, look: (from: HTMLElement) => void): void { this.views.add(view); this.looks.set(view, look); if (this.always && !this.view) this.wake(view); }
+  drop(view: InkView): void { this.views.delete(view); if (this.view === view) this.wake(this.always ? [...this.views][0] ?? null : null); view.destroy(); }
   wake(view: InkView | null): void {
     const was = this.view;
     this.view = view;
@@ -71,11 +74,12 @@ export const inkBlock = (store: InkStore, hand: Hand): MakeBlock => (first, view
   grip.addEventListener('keydown', (e) => { const by = { ArrowDown: 32, ArrowUp: -32 }[e.key]; if (by) { e.preventDefault(); resize(node.attrs['height'] + by); } });
   show();
   hand.add(ink, (from) => askLook(from, look, setLook));
+  hand.need(1);
   return {
     dom,
     update(next) { if (next.type !== node.type || next.attrs['surface'] !== node.attrs['surface'] || next.attrs['use'] !== node.attrs['use']) return false; node = next; show(); ink.setLook(look()); return true; },
     stopEvent: () => true, ignoreMutation: () => true,
-    destroy: () => hand.drop(ink),
+    destroy: () => { hand.need(-1); hand.drop(ink); },
   };
 };
 

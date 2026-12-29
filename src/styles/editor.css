@@ -291,6 +291,51 @@ span[data-mark='blue'] { background: var(--mark-blue); } span[data-mark='purple'
 .ed-ink { position: relative; margin-block: var(--space-2) 26px; }
 .ed-ink .ink { box-shadow: 0 0 0 1px var(--border); transition: box-shadow var(--motion-fast) var(--ease-standard); }
 .ed-ink .ink[data-awake] { box-shadow: 0 0 0 2px var(--interactive-border); }
+.ed-graph { margin-block: var(--space-3); padding: var(--space-3); display: grid; gap: var(--space-2); border: 1px solid var(--border); border-radius: 10px; }
+.ed-plane { overflow: hidden; border-radius: 6px; cursor: grab; touch-action: pan-y; }
+.ed-plane:active { cursor: grabbing; }
+.ed-plane svg { display: block; width: 100%; height: auto; }
+.ed-exprs { display: grid; gap: var(--space-1, 4px); }
+.ed-expr { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: var(--space-2); }
+.ed-expr label { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-code); font-size: 0.9375rem; white-space: nowrap; }
+.ed-expr input { flex: 1; min-width: 0; min-height: 44px; font: inherit; font-size: 1rem; }
+.ed-expr .ed-wrong { grid-column: 1 / -1; font-size: 0.8125rem; }
+.ed-graph .nt-btn { border-color: transparent; }
+.ed-read { margin-left: auto; font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--text-muted); }
+
+.ed-pdf { margin-block: var(--space-3); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.pdf-name { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-2) var(--space-3); font-size: 0.875rem; overflow-wrap: anywhere; }
+.pdf-state { margin: 0; padding: var(--space-3); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); color: var(--text-secondary); }
+.pdf-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 2px var(--space-2); border-block: 1px solid var(--border); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.pdf-bar .nt-btn { border-color: transparent; }
+.pdf-bar [aria-pressed='true'] { color: var(--primary-foreground); background: var(--primary); }
+.pdf-bar > .nt-row { margin-left: auto; flex-wrap: nowrap; gap: 0; }
+.pdf-at { display: flex; align-items: center; gap: 6px; margin-left: var(--space-2); }
+.pdf-at input { width: 3.25rem; min-height: 40px; padding: 0 6px; text-align: center; font: inherit; font-size: 1rem; }
+.pdf-scroll { height: min(78dvh, 60rem); overflow: auto; overscroll-behavior: contain; background: var(--surface); }
+.pdf-pages { width: calc(100% * var(--zoom, 1)); }
+.pdf-page { position: relative; margin: var(--space-2) auto; width: calc(100% - 16px); background: var(--background); box-shadow: 0 0 0 1px var(--border); --scale-round-x: 1px; --scale-round-y: 1px; }
+.pdf-page > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pdf-page > .ink { position: absolute; inset: 0; background: none; border-radius: 0; pointer-events: none; }
+.ed-pdf[data-mode='ink'] .pdf-page > .ink { pointer-events: auto; }
+.ed-pdf[data-mode='comment'] .pdf-text { cursor: crosshair; }
+.pdf-marks { position: absolute; inset: 0; mix-blend-mode: multiply; pointer-events: none; }
+.pdf-light { position: absolute; background: var(--c); border-radius: 2px; }
+.pdf-marks button { position: absolute; z-index: 2; display: grid; place-items: center; width: 28px !important; height: 28px !important; padding: 0; color: var(--text-secondary); background: none; border: 0; cursor: pointer; pointer-events: auto; }
+/* The finger gets more than what is seen. */
+.pdf-marks button::after { content: ''; position: absolute; inset: -8px; }
+.pdf-pin { margin: -14px 0 0 -14px; color: var(--c) !important; }
+.pdf-grab { margin-top: -6px; }
+.pdf-marks .ico { width: 18px; height: 18px; }
+/* The letters of the page, laid over its picture so that they can be selected and read aloud (after PDF.js, Apache-2.0). */
+.pdf-text { position: absolute; inset: 0; overflow: clip; line-height: 1; text-align: initial; transform-origin: 0 0; -webkit-text-size-adjust: none; text-size-adjust: none; pointer-events: none; --min-font-size: 1; --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size)); --min-font-size-inv: calc(1 / var(--min-font-size)); }
+.pdf-text :is(span, br) { position: absolute; white-space: pre; color: transparent; cursor: text; transform-origin: 0 0; pointer-events: auto; -webkit-user-select: text; user-select: text; }
+.pdf-text > :not(.markedContent), .pdf-text .markedContent span:not(.markedContent) { --font-height: 0; --scale-x: 1; --rotate: 0deg; font-size: calc(var(--text-scale-factor) * var(--font-height)); transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv)); }
+.pdf-text .markedContent { display: contents; }
+.pdf-text ::selection { color: transparent; background: color-mix(in srgb, var(--focus-ring) 35%, transparent); }
+.pdf-edit { width: 18rem; padding: var(--space-3); display: grid; gap: var(--space-2); }
+.pdf-edit textarea { width: 100%; font: inherit; font-size: 1rem; }
+
 .ed-inkgrip { position: absolute; left: 50%; bottom: -24px; width: 88px; height: 24px; margin-left: -44px; background: none; border: 0; cursor: ns-resize; touch-action: none; }
 .ed-inkgrip::after { content: ''; position: absolute; left: 26px; right: 26px; top: 9px; height: 4px; border-radius: 2px; background: var(--border); }
 .ed-inkgrip:is(:hover, :focus-visible)::after { background: var(--interactive-border); }

@@ -37,7 +37,7 @@ const problems = [];
 const watch = (context) => context.on('page', (page) => {
   page.on('pageerror', (e) => problems.push(`${page.url()}: ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') problems.push(`${page.url()}: ${m.text()}`); });
-  page.on('request', (r) => { if (!r.url().startsWith(origin) && !r.url().startsWith('data:')) problems.push(`external request: ${r.url()}`); });
+  page.on('request', (r) => { if (!r.url().replace(/^blob:/, '').startsWith(origin) && !r.url().startsWith('data:')) problems.push(`external request: ${r.url()}`); });
   page.on('response', (r) => { if (r.status() >= 400) problems.push(`${r.status()} ${r.url()}`); });
 });
 const fresh = async (options = {}) => {

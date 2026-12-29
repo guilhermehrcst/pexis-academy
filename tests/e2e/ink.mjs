@@ -19,6 +19,13 @@ const span = (s) => { const x = s.points.filter((_, i) => i % 6 === 0); const y 
 const inked = (page, at = 0) => page.evaluate((at) => { const c = document.querySelectorAll('.ink')[at].querySelector('canvas'); const o = new OffscreenCanvas(c.width, c.height).getContext('2d', { willReadFrequently: true }); o.drawImage(c, 0, 0); const d = o.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 40) n++; return n; }, at);
 const near = (a, b, by, what) => assert.ok(Math.abs(a - b) <= by, `${what}: ${a} is not ${b}`);
 const hold = (page, name) => page.getByRole('toolbar', { name: 'Escrita à mão' }).getByRole('button', { name, exact: true }).click();
+/** Enter opens the choice of a file. The listener has to be in the browser before the key is. */
+async function choose(page, file) {
+  const chosen = new Promise((done) => page.on('filechooser', (c) => done(c.setFiles(file))));
+  await page.evaluate(() => 0);
+  await page.keyboard.press('Enter');
+  await chosen;
+}
 async function withInk(page, at) {
   await newPage(page, at, 'Tinta');
   await page.keyboard.type('/escrita');
@@ -299,6 +306,125 @@ export const groups = ({ scenario, fresh, at }) => ({
     await page.waitForFunction(() => document.querySelector('.ink canvas')?.width > 0);
     await page.waitForTimeout(300);
     assert.ok(await inked(page) > 200, 'opens where the drawing is');
+    await context.close();
+  });
+  },
+
+  async models() {
+  await scenario('graph: typed as a student writes, wrong ones say why, dragged, kept; a model of the laboratory comes to the notebook', async () => {
+    const context = await fresh();
+    const page = await context.newPage();
+    await newPage(page, at, 'Funções');
+    await page.keyboard.type('/graf');
+    await page.getByRole('option').first().waitFor();
+    await page.keyboard.press('Enter');
+    const first = page.getByRole('textbox', { name: 'Função 1' });
+    await first.fill('sen(x) +');
+    await page.getByText('A função está incompleta.').waitFor();
+    await first.fill('sen(x) + 0,5x');
+    await page.getByRole('button', { name: 'Outra função' }).click();
+    await page.getByRole('textbox', { name: 'Função 2' }).fill('1/x');
+    const curves = () => page.locator('.ed-plane path[fill="none"][stroke-width="2.5"]').count();
+    assert.equal(await curves(), 2);
+    const plane = await page.locator('.ed-plane').boundingBox();
+    await page.mouse.move(plane.x + 200, plane.y + 100);
+    await page.mouse.down();
+    await page.mouse.move(plane.x + 200 + plane.width / 12, plane.y + 100, { steps: 4 });
+    await page.mouse.up();
+    await page.waitForTimeout(700);
+    await saved(page);
+    const graph = (await pagesOf(page))[0].content.doc.content.find((n) => n.type === 'graph').attrs.graph;
+    assert.deepEqual(graph.exprs, ['sen(x) + 0,5x', '1/x']);
+    near(graph.x[0], -7, 0.02, 'moved one unit');
+    await page.reload();
+    await page.locator('.ed-plane svg').waitFor();
+    assert.equal(await curves(), 2);
+
+    await page.goto(at('/notes/laboratorio/#funcoes'));
+    await page.getByRole('button', { name: 'Levar ao caderno' }).click();
+    await page.getByRole('button', { name: 'Abrir', exact: true }).waitFor();
+    await page.goto(at('/notes/laboratorio/#geometria'));
+    await page.reload();
+    await page.getByRole('button', { name: 'Levar ao caderno' }).click();
+    await page.getByRole('button', { name: 'Abrir', exact: true }).click();
+    await page.waitForFunction(() => document.querySelector('.ed-image img')?.naturalWidth > 0);
+    const lessons = (await pagesOf(page)).filter((p) => p.link?.kind === 'lesson').map((p) => [p.link.id, p.content.doc.content.map((n) => n.type).slice(0, 3)]);
+    assert.deepEqual(lessons.sort(), [['funcoes', ['heading', 'graph', 'paragraph']], ['geometria', ['heading', 'image', 'paragraph']]]);
+    await context.close();
+  });
+  },
+
+  async pdf() {
+  await scenario('pdf: read, highlighted, commented and written on; the marks keep their place at any size; the file is untouched', async () => {
+    const context = await fresh();
+    const maker = await context.newPage();
+    await maker.setContent(`<style>p{font:20px Arial}section{break-after:page}</style>${[1, 2, 3, 4, 5, 6].map((n) => `<section><h1>Capítulo ${n}</h1><p>A soma dos ângulos internos de um triângulo.</p></section>`).join('')}`);
+    const file = await maker.pdf({ format: 'A4' });
+    await maker.close();
+    const page = await context.newPage();
+    await newPage(page, at, 'Apostila');
+    await page.keyboard.type('/pdf');
+    await page.getByRole('option').first().waitFor();
+    await choose(page, { name: 'apostila.pdf', mimeType: 'application/pdf', buffer: file });
+    await page.locator('.pdf-page[data-drawn]').first().waitFor();
+    await page.getByText('de 6', { exact: true }).waitFor();
+    const drawn = () => page.evaluate(() => { const c = document.querySelector('.pdf-page canvas'); const o = new OffscreenCanvas(c.width, c.height).getContext('2d', { willReadFrequently: true }); o.drawImage(c, 0, 0); const d = o.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 100 && d[i + 3] > 200) n++; return n; });
+    assert.ok(await drawn() > 100, 'the letters are drawn');
+    // Only what is near is in memory.
+    assert.ok(await page.evaluate(() => [...document.querySelectorAll('.pdf-page canvas')].filter((c) => !c.closest('.ink')).length) < 6);
+    const words = page.locator('.pdf-text span', { hasText: 'A soma dos' }).first();
+    await words.waitFor();
+    const word = await words.boundingBox();
+    await page.mouse.move(word.x + 2, word.y + word.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(word.x + word.width - 2, word.y + word.height / 2, { steps: 6 });
+    await page.mouse.up();
+    await page.getByRole('button', { name: 'Destacar em amarelo' }).click();
+    const light = page.locator('.pdf-light').first();
+    await light.waitFor();
+    const over = (a, b, what) => { near(a.x, b.x, 8, `${what} x`); near(a.y + a.height / 2, b.y + b.height / 2, 5, `${what} y`); near(a.width, b.width, 14, `${what} width`); };
+    over(await light.boundingBox(), word, 'highlight');
+    await page.getByRole('button', { name: 'Comentar', exact: true }).click();
+    const first = await page.locator('.pdf-page').first().boundingBox();
+    await page.mouse.click(first.x + first.width / 2, first.y + first.height / 2);
+    await page.getByRole('textbox', { name: 'Comentário' }).fill('Rever para a prova');
+    await page.getByRole('button', { name: 'Pronto' }).click();
+    await page.getByRole('button', { name: 'Comentário: Rever para a prova' }).waitFor();
+    await page.getByRole('button', { name: 'Escrever', exact: true }).click();
+    await hand(page, line(0.2, 0.4, 0.6, 0.4));
+    await saved(page);
+    await page.waitForTimeout(100);
+    const [stroke] = await storeOf(page, 'strokes');
+    near(span(stroke)[0], 0.2 * 595, 2, 'in the measures of the page');
+    // Larger: everything grows together.
+    await page.locator('.pdf-bar').getByRole('button', { name: 'Ampliar' }).click();
+    await page.waitForTimeout(500);
+    over(await light.boundingBox(), await words.boundingBox(), 'highlight, larger');
+    assert.equal((await storeOf(page, 'marks')).length, 2);
+    await page.reload();
+    await page.locator('.pdf-page[data-drawn]').first().waitFor();
+    await light.waitFor();
+    over(await light.boundingBox(), await words.boundingBox(), 'highlight, opened again');
+    await page.getByRole('button', { name: 'Comentário: Rever para a prova' }).waitFor();
+    assert.ok(await inked(page) > 50);
+    await page.getByRole('textbox', { name: 'Página', exact: true }).fill('5');
+    await page.keyboard.press('Enter');
+    await page.locator('.pdf-text span', { hasText: 'Capítulo 5' }).waitFor();
+    const down = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Baixar o original' }).click();
+    const chunks = []; for await (const c of await (await down).createReadStream()) chunks.push(c);
+    assert.ok(Buffer.concat(chunks).equals(file), 'the original, byte by byte');
+    await context.close();
+  });
+  await scenario('pdf: one that cannot be read says so and stays stored', async () => {
+    const context = await fresh();
+    const page = await context.newPage();
+    await newPage(page, at, 'Quebrado');
+    await page.keyboard.type('/pdf');
+    await page.getByRole('option').first().waitFor();
+    await choose(page, { name: 'ruim.pdf', mimeType: 'application/pdf', buffer: Buffer.from('not a pdf') });
+    await page.getByText('Este PDF não pôde ser lido').waitFor();
+    assert.equal((await storeOf(page, 'files')).length, 1);
     await context.close();
   });
   },

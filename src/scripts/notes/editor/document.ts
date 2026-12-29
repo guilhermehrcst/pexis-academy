@@ -46,6 +46,8 @@ export interface DocumentEditor {
   blank(): boolean;
   insert(nodes: PMNode[]): void;
   append(kind: 'h2' | 'paragraph', text: string): void;
+  /** Finished blocks, at the end of the page. */
+  add(nodes: DocNode[]): void;
   replace(doc: DocNode): void;
   rename(surfaces: Map<string, string>): void;
   openInsert(from: HTMLElement): void;
@@ -524,6 +526,14 @@ export function createDocument(root: HTMLElement, first: DocNode, host: Document
     json: () => view.state.doc.toJSON() as DocNode,
     blank() { let some = false; view.state.doc.descendants((n) => { if (n.isText || (n.isAtom && n.type.name !== 'hard_break')) some = true; return !some; }); return !some; },
     insert(nodes) { view.dispatch(closeHistory(cmd.insert(view.state, nodes))); view.focus(); },
+    add(nodes) {
+      const { doc } = view.state;
+      const last = doc.lastChild!;
+      const end = doc.content.size;
+      const made = Fragment.fromArray(nodes.map((n) => schema.nodeFromJSON(n)));
+      view.dispatch(closeHistory(last.type.name === 'paragraph' && !last.content.size ? view.state.tr.replaceWith(end - last.nodeSize, end, made) : view.state.tr.insert(end, made)));
+      (view.dom.lastElementChild as HTMLElement | null)?.scrollIntoView({ block: 'nearest' });
+    },
     append(kind, text) {
       const { doc } = view.state;
       const last = doc.lastChild!;

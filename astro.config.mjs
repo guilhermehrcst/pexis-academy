@@ -17,6 +17,7 @@ export default defineConfig({
   redirects: { ...LEGACY_REDIRECTS },
   vite: {
     plugins: [quiet()],
+    worker: { format: 'es', plugins: () => [quiet()] },
     // What a script loads later is found from the script itself, so it is right under any base path.
     experimental: { renderBuiltUrl: (_file, { hostType }) => (hostType === 'js' ? { relative: true } : undefined) },
   },

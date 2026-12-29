@@ -7,10 +7,13 @@ import { icon } from '../dom.ts';
 import { library, onChange, toast } from '../store.ts';
 import type { MakeBlock } from './blocks.ts';
 import { createDocument, type DocumentEditor } from './document.ts';
+import { graphBlock } from './graph.ts';
 import type { Choice } from './insert.ts';
 import { ink as inkNode } from './commands.ts';
 import { board, Hand, inkBlock, notebook, type Surfaces } from '../ink/pages.ts';
-import { InkStore } from '../ink/store.ts';
+import { Layer, type InkStore } from '../ink/store.ts';
+import type { Mark, Stroke } from '../../../lib/notes/ink/types.ts';
+import { pdfBlock } from './pdf.ts';
 import { pop } from './pop.ts';
 import { session, type Session, type Status } from './session.ts';
 import { Timeline } from './timeline.ts';
@@ -102,7 +105,8 @@ export function openEditor(root: HTMLElement, first: { page: Page; content: Cont
   const fit = () => { if (!CSS.supports('field-sizing', 'content')) { title.style.height = 'auto'; title.style.height = `${title.scrollHeight}px`; } };
   const body = h('div', { class: 'ed-body' });
   title.value = first.page.title;
-  const store = new InkStore(timeline, () => keep.touch());
+  const store: InkStore = new Layer<Stroke>(timeline, () => keep.touch(), 'strokes');
+  const marks = new Layer<Mark>(timeline, () => keep.touch(), 'marks');
   const hand = new Hand(first.content.kind !== 'document');
   root.replaceChildren(hand.el, h('div', { class: 'ed', 'data-kind': first.content.kind }, title, body));
   fit();
@@ -114,14 +118,16 @@ export function openEditor(root: HTMLElement, first: { page: Page; content: Cont
   if (first.content.kind === 'document') {
     doc = createDocument(body, first.content.doc, {
       timeline, changed: shared.changed,
-      copySurface: (from, to) => void store.copy(from, to).catch(() => toast('A cópia da escrita à mão não pôde ser guardada.')),
+      copySurface: (from, to) => void store.copy(from, to).then(() => marks.reload()).catch(() => toast('A cópia da escrita à mão não pôde ser guardada.')),
       files: (files) => void addFiles(doc!, () => keep.page.id, files),
       openLink: (href) => { if (href.startsWith('#')) options.navigate(href.slice(1)); else window.open(href, '_blank', 'noopener,noreferrer'); },
-      blocks: { page: pageBlock(options.navigate), ink: inkBlock(store, hand) },
+      blocks: { page: pageBlock(options.navigate), ink: inkBlock(store, hand), graph: graphBlock, pdf: pdfBlock(store, marks, hand) },
       choices: (e): Choice[] => [
         { id: 'caneta', label: 'Escrita à mão', about: 'Uma área pautada que cresce', words: 'caneta escrever manuscrito mao lapis tinta', icon: 'pen', run: () => e.insert([inkNode('write')]) },
         { id: 'desenho', label: 'Desenho', about: 'Uma área para esboços e formas', words: 'desenho rabisco esboco formas diagrama', icon: 'shapes', run: () => e.insert([inkNode('draw')]) },
+        { id: 'grafico', label: 'Gráfico', about: 'De uma ou mais funções de x', words: 'grafico funcao plano cartesiano eixos parabola curva', icon: 'graph', run: () => e.insert([schema.nodes['graph']!.create()]) },
         { id: 'imagem', label: 'Imagem', about: 'Do aparelho ou da câmera', words: 'imagem foto figura camera', icon: 'image', run: () => void pick(IMAGES.join()).then((f) => addFiles(e, () => keep.page.id, f)) },
+        { id: 'pdf', label: 'PDF', about: 'Para ler, destacar e escrever por cima', words: 'pdf livro apostila lista documento', icon: 'file', run: () => void pick('application/pdf,.pdf').then((f) => addFiles(e, () => keep.page.id, f)) },
         { id: 'arquivo', label: 'Arquivo', about: 'Guardado com a página', words: 'arquivo anexo documento', icon: 'file', run: () => void pick('').then((f) => addFiles(e, () => keep.page.id, f)) },
         { id: 'pagina', label: 'Página', about: 'Ligar a outra ou criar subpágina', words: 'pagina link subpagina ligar', icon: 'notes', run: () => void askPage(e, () => keep.page) },
       ],
@@ -134,8 +140,8 @@ export function openEditor(root: HTMLElement, first: { page: Page; content: Cont
   keep = session(first.page, {
     content,
     blank: () => (doc ?? sheets!).blank(),
-    ink: store,
-    replace: (page, next) => { title.value = page.title; fit(); if (next.kind === 'document') doc?.replace(next.doc); else { sheets?.replace(next); timeline.clear(); } void store.reload(); },
+    ink: { flush: async () => { await store.flush(); await marks.flush(); }, pending: () => store.pending() },
+    replace: (page, next) => { title.value = page.title; fit(); if (next.kind === 'document') doc?.replace(next.doc); else { sheets?.replace(next); timeline.clear(); } void store.reload(); void marks.reload(); },
     rename: (surfaces) => { title.value = keep.page.title; doc?.rename(surfaces); sheets?.replace(renamed(content(), (s) => surfaces.get(s) ?? s)); timeline.clear(); },
   }, options.status);
   title.addEventListener('input', () => { title.value = title.value.replace(/\n/g, ' '); fit(); keep.setTitle(title.value); });

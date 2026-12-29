@@ -2,6 +2,8 @@
 // drawn, held and moved. Every handle works by touch, mouse, pen and arrow keys, snaps to values that can be
 // read aloud, and reaches them on a spring, so what is on screen is never far from what is said.
 import { SPRINGS } from '../../lib/notes/spring.ts';
+import type { Graph } from '../../lib/notes/schema.ts';
+import type { Taken } from './take.ts';
 import { addFractions, die, lcm, mean, median, parabola, TWO_DICE } from '../../lib/notes/sim.ts';
 import type { TopicId } from '../../lib/study/types.ts';
 import { h } from '../study/app.ts';
@@ -75,6 +77,13 @@ class Stage {
     input.addEventListener('input', () => { show(); change(input.valueAsNumber); });
     this.tools.append(h('label', { class: 'lab-range' }, h('span', {}, label, output), input));
     return { set: (v) => { input.value = String(v); show(); } };
+  }
+
+  /** The function on the table, when the model is of one. */
+  graph: (() => Graph) | null = null;
+  /** As it is at this moment, with what it says. */
+  offer(name: string, take: (taken: Taken) => void): void {
+    this.button('Levar ao caderno', () => take({ title: name, text: this.out.textContent ?? '', svg: this.svg, graph: this.graph?.() ?? null }));
   }
 
   button(label: string, run: () => void): HTMLButtonElement {
@@ -319,6 +328,7 @@ const funcoes: Build = (stage) => {
   };
   const set = (x: number, y: number) => { hx = clamp(Math.round(x * 2) / 2, -6, 6); k = clamp(Math.round(y * 2) / 2, -4.5, 4.5); go(); };
   stage.range('Abertura (a)', -2, 2, 0.5, a, n, (v) => { a = v; go(); });
+  stage.graph = () => { const { b, c } = parabola(a, hx, k); return { exprs: [`${a}x^2 + ${b}x + ${c}`.replace(/\+ -/g, '- ').replace(/\./g, ',')], x: [-7, 7], y: [-4.5, 4.5] }; };
   view.set([a, hx, k]);
   go();
 };
@@ -421,6 +431,8 @@ export const LABS: Readonly<Record<TopicId, { title: string; about: string; buil
   estatistica: { title: 'Média e mediana', about: 'Arraste os valores. Uma medida sente todos eles; a outra olha só para o meio.', build: estatistica },
 };
 
-export function lab(root: HTMLElement, id: TopicId): void {
-  LABS[id].build(new Stage(root, LABS[id].title));
+export function lab(root: HTMLElement, id: TopicId, take: (taken: Taken) => void): void {
+  const stage = new Stage(root, LABS[id].title);
+  LABS[id].build(stage);
+  stage.offer(LABS[id].title, take);
 }

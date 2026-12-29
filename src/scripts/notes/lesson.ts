@@ -9,6 +9,7 @@ import { load, openEditor, type Editor } from './editor/open.ts';
 import { STATUS_TEXT } from './editor/session.ts';
 import { lessonPageId } from '../../lib/notes/model.ts';
 import { lab } from './labs.ts';
+import { takeToNotes } from './take.ts';
 import { appear, reduced, say, slide, springs } from './motion.ts';
 import { changed, library } from './store.ts';
 import { run } from './player.ts';
@@ -201,6 +202,7 @@ for (const example of root.querySelectorAll<HTMLElement>('[data-example]')) {
   example.append(more);
 }
 
-lab($('[data-lab]'), topic);
+// Beside an open page, the model goes into it; otherwise to the stored one.
+lab($('[data-lab]'), topic, (taken) => { void (isOpen() && page ? page : Promise.resolve(null)).then((p) => takeToNotes(topic, taken, p?.document ?? null)); });
 run($('[data-challenges]'), questionsOf(topic), { source: 'practice', label: () => TOPIC_LABEL[topic] });
 try { if (sessionStorage.getItem('paulex.notes.panel') && !narrow.matches) openNotes(); } catch { /* starts closed */ }
