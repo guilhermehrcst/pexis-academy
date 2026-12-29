@@ -1,0 +1,19 @@
+---
+// Meu aprendizado. The indicators are drawn by script from this browser's records; none is in the page.
+import Base from '../../layouts/Base.astro';
+import StudyPage from '../../components/StudyPage.astro';
+import { publishedResources } from '../../lib/learning-resources';
+import { LESSONS } from '../../content/study/index';
+
+const ids = new Set(LESSONS.flatMap((l) => l.materials));
+const materials = publishedResources.filter((r) => ids.has(r.id));
+---
+<Base title="Meu aprendizado | Paulex Edu" description="Seu espaço de estudo na Paulex Edu: continue de onde parou, veja o plano da semana, as revisões e o seu progresso em Matemática.">
+  <StudyPage heading="Meu aprendizado" lead="Continue de onde parou e veja o que pede atenção.">
+    <div class="st" style="padding:0" data-dashboard></div>
+    {materials.map((r) => <template data-material={r.id} data-title={r.title} data-href={r.url} />)}
+  </StudyPage>
+</Base>
+<script>
+  import '../../scripts/study/dashboard';
+</script>

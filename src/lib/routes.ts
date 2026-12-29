@@ -1,6 +1,7 @@
 // Every internal URL, derived from the taxonomy (spec §6.2). Pages never write an internal path by
 // hand: they ask here. URLs stay short and human; the technical grouping stays in the code.
 import { COURSE_PRESENTATIONS } from './course-presentations.ts';
+import { TOPIC_IDS, type TopicId } from './study/types.ts';
 import { ACADEMIC_SUBJECTS, EXAM_ORDER, PATH_ORDER, PREPARING_PATHS, SUBJECTS, type ObjectiveId, type SubjectId } from './taxonomy.ts';
 
 const objective = (id: ObjectiveId): string => `/${id}/`;
@@ -26,6 +27,18 @@ export const routes = {
   /** The two libraries (header V0.5): every published resource, by what it is. */
   courses: '/cursos/',
   materials: '/materiais/',
+  /** Paulex Edu Study: the student's own space, and the questions. */
+  study: '/study/',
+  studyStart: '/study/comecar/',
+  lessons: '/study/aulas/',
+  lesson: (id: TopicId): string => `/study/aulas/${id}/`,
+  plan: '/study/plano/',
+  review: '/study/revisao/',
+  focus: '/study/foco/',
+  data: '/study/dados/',
+  exams: '/provas/',
+  exercises: '/provas/exercicios/',
+  mockExam: '/provas/simulado/',
   /** A course's own page: only for a course with a presentation (src/lib/course-presentations.ts). */
   course: (id: string): string => {
     if (!COURSE_PRESENTATIONS.some((p) => p.id === id)) throw new Error(`routes: course ${id} has no page`);
@@ -43,6 +56,17 @@ export const canonicalPaths = (): string[] => [
   routes.courses,
   ...COURSE_PRESENTATIONS.map((p) => `/cursos/${p.id}/`),
   routes.materials,
+  routes.study,
+  routes.studyStart,
+  routes.lessons,
+  ...TOPIC_IDS.map(routes.lesson),
+  routes.plan,
+  routes.review,
+  routes.focus,
+  routes.data,
+  routes.exams,
+  routes.exercises,
+  routes.mockExam,
   routes.search,
   routes.about,
 ];

@@ -39,7 +39,10 @@ test('one entry per library, objective, area, subject, published track and publi
   assert.equal(count('materia'), 13);
   assert.equal(count('trilha'), 8);
   assert.equal(count('recurso'), publishedResources.length);
-  assert.equal(index.length, 2 + 8 + 6 + 13 + 8 + publishedResources.length);
+  // Study and Provas: every one of their pages, once.
+  const studyPages = canonicalPaths().filter((p) => p.startsWith('/study/') || p.startsWith('/provas/'));
+  assert.deepEqual(index.filter((e) => e.kind === 'study').map((e) => e.url).sort(), [...studyPages].sort());
+  assert.equal(index.length, 2 + 8 + 6 + 13 + 8 + studyPages.length + publishedResources.length);
 });
 
 test('every entry leads to a page of the site, never outside', () => {

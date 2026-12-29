@@ -1,0 +1,86 @@
+---
+// A lesson. All of the theory is in the page and reads without script; the script adds progress, favourites
+// and the exercises. The complementary materials are the catalogue's own records, never new links.
+import Base from '../../../layouts/Base.astro';
+import StudyPage from '../../../components/StudyPage.astro';
+import LessonFigure from '../../../components/LessonFigure.astro';
+import ResourceList from '../../../components/ResourceList.astro';
+import { LESSONS, lessonOf } from '../../../content/study/index';
+import { publishedResources } from '../../../lib/learning-resources';
+import { routes } from '../../../lib/routes';
+import type { TopicId } from '../../../lib/study/types';
+
+export const getStaticPaths = () => LESSONS.map((l) => ({ params: { id: l.id } }));
+
+const id = Astro.params.id as TopicId;
+const lesson = lessonOf(id);
+const at = LESSONS.findIndex((l) => l.id === id);
+const previous = LESSONS[at - 1];
+const next = LESSONS[at + 1];
+const materials = publishedResources.filter((r) => lesson.materials.includes(r.id));
+const description = `${lesson.summary} Aula com exemplos resolvidos e exercícios comentados.`;
+---
+<Base title={`${lesson.title} | Paulex Edu`} description={description}>
+  <StudyPage heading={lesson.title} lead={lesson.summary}>
+    <div class="st" style="padding:0" data-lesson={id}>
+      <div class="st-row" data-lesson-actions></div>
+      <div class="st-grid">
+        <section class="st-panel">
+          <h2>Objetivos</h2>
+          <ul class="st-prose">{lesson.objectives.map((o) => <li>{o}</li>)}</ul>
+        </section>
+        <section class="st-panel">
+          <h2>Antes desta aula</h2>
+          {lesson.prerequisites.length
+            ? <ul class="st-prose">{lesson.prerequisites.map((p) => <li><a href={routes.lesson(p)}>{lessonOf(p).title}</a></li>)}</ul>
+            : <p>Nenhum pré-requisito.</p>}
+        </section>
+      </div>
+      {lesson.sections.map((section) => (
+        <section class="st-section">
+          <h2>{section.title}</h2>
+          <div class="st-prose">
+            {section.blocks.map((block) =>
+              'p' in block ? <p>{block.p}</p>
+              : 'formula' in block ? <p class="st-formula">{block.formula}</p>
+              : <ul>{block.list.map((item) => <li>{item}</li>)}</ul>)}
+          </div>
+        </section>
+      ))}
+      <LessonFigure topic={id} />
+      <section class="st-section">
+        <h2>Exemplos resolvidos</h2>
+        {lesson.examples.map((example) => (
+          <div class="st-panel">
+            <h3>{example.statement}</h3>
+            <ol class="st-prose">{example.steps.map((step) => <li>{step}</li>)}</ol>
+            <p><strong>Resposta: {example.result}</strong></p>
+          </div>
+        ))}
+      </section>
+      <section class="st-section">
+        <h2>Resumo</h2>
+        <ul class="st-prose">{lesson.recap.map((r) => <li>{r}</li>)}</ul>
+      </section>
+      <section class="st-section">
+        <h2>Exercícios</h2>
+        <div data-quiz></div>
+      </section>
+      <section class="st-section">
+        <h2>Materiais complementares</h2>
+        <p class="st-muted">De terceiros. O que você fizer lá não entra no seu progresso aqui.</p>
+        <ResourceList resources={materials} />
+        <div class="st-row">
+          {materials.map((r) => <button type="button" class="st-btn" data-favorite={r.id} hidden>☆ Favoritar material</button>)}
+        </div>
+      </section>
+      <nav class="st-row st-between st-section" aria-label="Outras aulas">
+        {previous ? <a class="st-btn" href={routes.lesson(previous.id)}>← {previous.title}</a> : <span />}
+        {next ? <a class="st-btn" href={routes.lesson(next.id)}>{next.title} →</a> : <span />}
+      </nav>
+    </div>
+  </StudyPage>
+</Base>
+<script>
+  import '../../../scripts/study/lesson';
+</script>

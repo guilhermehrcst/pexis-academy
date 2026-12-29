@@ -6,7 +6,10 @@ import { contrast } from '../src/lib/contrast.ts';
 // Contrast is measured, not estimated (spec §6.7, R8). WCAG 2.x: 4.5:1 for text, 7:1 for body ink.
 const root = new URL('../', import.meta.url);
 const css = readFileSync(new URL('src/styles/global.css', root), 'utf8');
-const rootBlock = /:root\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
+const rootBlock = /:root,\s*\.light-island\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
+const darkBlock = /:root\[data-theme='dark'\]\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
+/** A token of the dark theme; one it does not redefine keeps its light value. */
+const dark = (name: string): string => new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, 'i').exec(darkBlock)?.[1] ?? token(name);
 const token = (name: string): string => {
   const value = new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, 'i').exec(rootBlock)?.[1];
   assert.ok(value, `--${name} is a hex token`);
@@ -32,6 +35,9 @@ const pairs: [string, string, number][] = [
   ['ink', 'tint-neutral', 7], ['muted', 'tint-neutral', 4.5], ['brand', 'raised', 7],
   // The Home's path cards: the name, its line and its state on each ground (navy, never the blue: the blue
   // falls under 4.5:1 on these tones); ink on the deep tones.
+  // The Study's states, on their washes and on the page.
+  ...(['good', 'bad', 'warn'] as const).flatMap((c): [string, string, number][] => [[c, `${c}-wash`, 4.5], [c, 'paper', 4.5], ['ink', `${c}-wash`, 7]]),
+  ['on-photo', 'photo-ground', 7],
   ...(['sage', 'peach', 'sky', 'cream', 'blush', 'sand'] as const).flatMap((bg): [string, string, number][] => [['ink', bg, 7], ['muted', bg, 4.5], ['brand', bg, 7], ['ink', `${bg}-deep`, 7]]),
 ];
 for (const [fg, bg, min] of pairs) {
@@ -40,6 +46,22 @@ for (const [fg, bg, min] of pairs) {
     assert.ok(ratio >= min, `${ratio.toFixed(2)}:1`);
   });
 }
+
+// The dark theme redefines the grounds and inks; the path tones stay light, inside a .light-island.
+const onLightGroundsOnly = /^(sage|peach|sky|cream|blush|sand)/;
+for (const [fg, bg, min] of pairs.filter(([, bg]) => !onLightGroundsOnly.test(bg))) {
+  test(`dark: --${fg} on --${bg} is at least ${min}:1`, () => {
+    const ratio = contrast(dark(fg), dark(bg));
+    assert.ok(ratio >= min, `${ratio.toFixed(2)}:1`);
+  });
+}
+
+test('dark: every surface and ink of the light theme is redefined', () => {
+  for (const name of ['paper', 'surface', 'ink', 'ink-soft', 'muted', 'rule', 'rule-strong', 'brand', 'action', 'action-hover', 'on-action', 'on-brand',
+    'raised', 'tint-brand', 'tint-neutral', 'good', 'good-wash', 'bad', 'bad-wash', 'warn', 'warn-wash', 'panel-glass']) {
+    assert.match(darkBlock, new RegExp(`--${name}:`), name);
+  }
+});
 
 // The header is frosted glass: --paper at the share set in SiteHeader.astro over whatever scrolls beneath.
 // The worst backdrop is pure black (the blur only mixes what is there), so the floor is that share of white.
@@ -53,6 +75,12 @@ test('the glass header keeps its text legible over any backdrop', () => {
     const ratio = contrast(token(fg), floor);
     assert.ok(ratio >= min, `--${fg} on ${floor}: ${ratio.toFixed(2)}:1`);
   }
+  // In the dark theme the worst backdrop is pure white.
+  const night = `#${[1, 3, 5].map((i) => Math.ceil(Number.parseInt(dark('paper').slice(i, i + 2), 16) * share / 100 + 255 * (100 - share) / 100).toString(16).padStart(2, '0')).join('')}`;
+  for (const [fg, min] of [['ink', 7], ['ink-soft', 7], ['brand', 7], ['action', 4.5], ['muted', 4.5]] as const) {
+    const ratio = contrast(dark(fg), night);
+    assert.ok(ratio >= min, `dark --${fg} on ${night}: ${ratio.toFixed(2)}:1`);
+  }
 });
 
 test('no hex colour outside :root, but the theme-color meta, which equals --paper', () => {
@@ -62,7 +90,7 @@ test('no hex colour outside :root, but the theme-color meta, which equals --pape
   });
   for (const path of walk('src').filter((p) => /\.(astro|css)$/.test(p))) {
     let text = readFileSync(new URL(path, root), 'utf8');
-    if (path.endsWith('global.css')) text = text.replace(rootBlock, '');
+    if (path.endsWith('global.css')) text = text.replace(rootBlock, '').replace(darkBlock, '');
     const theme = /<meta name="theme-color" content="(#[0-9a-f]{6})">/i.exec(text);
     if (theme) {
       assert.equal(theme[1]!.toLowerCase(), token('paper'), 'theme-color equals --paper');

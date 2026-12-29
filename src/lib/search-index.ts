@@ -5,13 +5,15 @@
 // and loaded on demand.
 import { areaOf, publishedResources } from './learning-resources.ts';
 import { routes } from './routes.ts';
+import { TOPIC_IDS } from './study/types.ts';
+import { TOPIC_LABEL } from '../content/study/index.ts';
 import { normalize } from './search-normalize.ts';
 import { publishedTracks, publishedTracksFor } from './tech-tracks.ts';
 import { AREA_ORDER, AREAS, EXAM_ORDER, EXAM_PARENT, OBJECTIVES, PATH_ORDER, PATH_STATUS, PREPARING_PATHS, SUBJECT_ORDER, SUBJECTS, subjectsOf } from './taxonomy.ts';
 import { resourceFacets, type Facets } from './search-filter.ts';
 import { placementOf, type Placeable, type PlacementContextResource } from './placement.ts';
 
-export type SearchKind = 'biblioteca' | 'objetivo' | 'area' | 'materia' | 'trilha' | 'recurso';
+export type SearchKind = 'biblioteca' | 'objetivo' | 'area' | 'materia' | 'trilha' | 'recurso' | 'study';
 
 export interface SearchEntry {
   id: string;
@@ -66,7 +68,27 @@ export const anchorPlan = (
   });
 };
 
+/** Every Study and Provas page, so the directory reaches the whole site. */
+const studyEntries = (): SearchEntry[] => {
+  const page = (key: string, title: string, url: string, context: string, extra: readonly string[] = []) =>
+    entry('study', key, title, url, context, ['estudar', 'matematica', ...extra]);
+  return [
+    page('inicio', 'Meu aprendizado', routes.study, 'Study'),
+    page('comecar', 'Criar meu plano', routes.studyStart, 'Study', ['objetivo']),
+    page('aulas', 'Aulas de Matemática', routes.lessons, 'Study'),
+    ...TOPIC_IDS.map((id) => page(`aula-${id}`, TOPIC_LABEL[id], routes.lesson(id), 'Aula do Study', ['aula', 'exercicios'])),
+    page('plano', 'Plano da semana', routes.plan, 'Study', ['planejador']),
+    page('revisao', 'Revisão', routes.review, 'Study', ['erros']),
+    page('foco', 'Sessão de foco', routes.focus, 'Study', ['cronometro']),
+    page('dados', 'Seus dados', routes.data, 'Study', ['apagar historico']),
+    page('provas', 'Provas e exercícios', routes.exams, 'Provas'),
+    page('exercicios', 'Banco de exercícios', routes.exercises, 'Provas', ['questoes']),
+    page('simulado', 'Simulado de Matemática', routes.mockExam, 'Provas', ['prova']),
+  ];
+};
+
 export const buildSearchIndex = (): SearchEntry[] => [
+  ...studyEntries(),
   entry('biblioteca', 'cursos', 'Cursos', routes.courses, 'Biblioteca', ['cursos gratuitos', 'cursos pagos', 'assinatura', 'trilhas', 'playlists', 'videoaulas', 'aulas']),
   entry('biblioteca', 'materiais', 'Materiais', routes.materials, 'Biblioteca', ['exercicios', 'simulados', 'provas anteriores', 'referencia']),
   ...PATH_ORDER.map((id) => entry('objetivo', id, OBJECTIVES[id].label, routes.objective(id), PREPARING_PATHS.includes(id) ? 'Caminho em preparação' : 'Caminho')),

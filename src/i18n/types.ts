@@ -43,7 +43,7 @@ export interface Dict {
     count: (n: number) => string;
     explore: (name: string) => string;
     of: (name: string) => string;
-    libraries: string; allCourses: string; allMaterials: string;
+   
   };
   breadcrumb: { label: string; home: string };
   footer: {
@@ -60,6 +60,7 @@ export interface Dict {
     copyright: string;
     /** One short line: free resources by third parties, independent curation, names and marks are their owners'. */
     statement: string;
+    theme: { label: string; auto: string; light: string; dark: string };
     licenses: string;
   };
   pages: Record<Exclude<PageKey, GatedPageKey>, PageCopy> & Record<GatedPageKey, Omit<PageCopy, 'description' | 'lead'>>;
@@ -96,7 +97,7 @@ export interface Dict {
   };
   explore: { paths: string; areas: string };
   /** The video library's bottom navigation (V0.7). */
-  bottomNav: { label: string; home: string; courses: string; materials: string; explore: string; search: string };
+  areas: { label: string; home: string; study: string; courses: string; library: string; exams: string };
   /** /cursos/ (V0.6): the course grid and a course's own page. */
   courseLibrary: {
     catalogue: string;
@@ -186,7 +187,7 @@ export interface Dict {
   /** V0.4 Gate B: the general section of a path page (resources no subject, exam or field page shows). */
   pathResources: { other: { title: string; why: string }; general: { title: string; why: string }; complementary: { title: string; why: string }; stages: Record<'anos-iniciais' | 'anos-finais' | 'none', string> };
   search: {
-    label: string; placeholder: string; groups: Record<'biblioteca' | 'objetivo' | 'area' | 'materia' | 'trilha' | 'recurso', string>; results: (n: number) => string; empty: string;
+    label: string; placeholder: string; groups: Record<'biblioteca' | 'objetivo' | 'area' | 'materia' | 'trilha' | 'recurso' | 'study', string>; results: (n: number) => string; empty: string;
     /** V0.4 M4: the filters of the resources. */
     filters: { title: string; note: string; facets: Record<'caminho' | 'materia' | 'instituicao' | 'idioma' | 'formato', string>; clear: string; emptyFiltered: string };
     languages: Record<'pt' | 'en' | 'es', string>;

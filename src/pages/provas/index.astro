@@ -1,0 +1,32 @@
+---
+// Provas e exercícios: the Academy's own questions, and the official past exams of the catalogue, told apart.
+import Base from '../../layouts/Base.astro';
+import StudyPage from '../../components/StudyPage.astro';
+import ResourceList from '../../components/ResourceList.astro';
+import { QUESTIONS } from '../../content/study/index';
+import { publishedResources } from '../../lib/learning-resources';
+import { routes } from '../../lib/routes';
+
+const official = publishedResources.filter((r) => r.format === 'past-exam');
+---
+<Base title="Provas e exercícios | Paulex Edu" description="Banco de exercícios comentados e simulados de Matemática da Paulex Edu, e as provas anteriores publicadas pelas próprias instituições.">
+  <StudyPage heading="Provas e exercícios" lead="Treine aqui ou abra as provas anteriores no site de quem as aplicou." section="exams">
+    <div class="st-grid">
+      <div class="st-panel">
+        <h2>Banco de exercícios</h2>
+        <p>{QUESTIONS.length} questões de Matemática com resolução comentada, filtradas por assunto e dificuldade.</p>
+        <div class="st-row"><a class="st-btn st-primary" href={routes.exercises}>Resolver exercícios</a></div>
+      </div>
+      <div class="st-panel">
+        <h2>Simulado</h2>
+        <p>Escolha assuntos e tamanho, com ou sem cronômetro. Questões próprias: não é prova oficial.</p>
+        <div class="st-row"><a class="st-btn st-primary" href={routes.mockExam}>Montar simulado</a></div>
+      </div>
+    </div>
+    <section class="st-section">
+      <h2>Provas anteriores oficiais</h2>
+      <p class="st-muted">Publicadas pelas instituições, fora da Paulex Edu.</p>
+      <ResourceList resources={official} />
+    </section>
+  </StudyPage>
+</Base>

@@ -1,0 +1,55 @@
+---
+// The first choices. Every option is in the page; what has no content yet says so.
+import Base from '../../layouts/Base.astro';
+import StudyPage from '../../components/StudyPage.astro';
+import { LESSONS } from '../../content/study/index';
+import { DAY_NAMES } from '../../lib/study/calendar';
+import { OBJECTIVES } from '../../lib/taxonomy';
+import { OBJECTIVE_IDS } from '../../lib/study/types';
+
+/** Objectives the Matemática pilot was written for. The others can be chosen, and are told what exists. */
+const PILOT = new Set(['enem', 'uerj', 'ensino-medio']);
+const others = ['Português', 'Redação', 'Física', 'Química', 'Biologia', 'História', 'Geografia', 'Inglês'];
+---
+<Base title="Personalizar estudos | Paulex Edu" description="Escolha seu objetivo, os assuntos de Matemática, o seu nível e o tempo disponível na semana para montar um plano de estudos.">
+  <StudyPage heading="Personalizar meus estudos" lead="Quatro escolhas. Você pode mudar quando quiser.">
+    <form class="st" style="padding:0" data-onboarding novalidate hidden>
+      <fieldset>
+        <legend>1. Qual é o seu objetivo?</legend>
+        <div class="st-options">
+          {OBJECTIVE_IDS.map((id) => (
+            <label class="st-check"><input type="radio" name="objective" value={id} />
+              <span>{OBJECTIVES[id].label}<br /><span class="st-muted st-small">{PILOT.has(id) ? 'Piloto de Matemática' : 'Sem trilha própria ainda: só a base de Matemática'}</span></span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>2. O que estudar em Matemática?</legend>
+        <div class="st-options">
+          {LESSONS.map((l) => <label class="st-check"><input type="checkbox" name="topic" value={l.id} checked /><span>{l.title}</span></label>)}
+        </div>
+        <p class="st-muted st-small">Em preparação, ainda sem aulas na Paulex Edu: {others.join(', ')}.</p>
+      </fieldset>
+      <fieldset>
+        <legend>3. Como você avalia o seu nível?</legend>
+        <div class="st-options">
+          <label class="st-check"><input type="radio" name="level" value="iniciante" /><span>Iniciante<br /><span class="st-muted st-small">Blocos de 25 min</span></span></label>
+          <label class="st-check"><input type="radio" name="level" value="intermediario" checked /><span>Intermediário<br /><span class="st-muted st-small">Blocos de 30 min</span></span></label>
+          <label class="st-check"><input type="radio" name="level" value="avancado" /><span>Avançado<br /><span class="st-muted st-small">Blocos de 40 min</span></span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>4. Quantos minutos você tem em cada dia?</legend>
+        <div class="st-row">
+          {DAY_NAMES.map((day, i) => <label class="st-field"><span>{day}</span><input type="number" name="minutes" min="0" max="600" step="5" inputmode="numeric" value={i < 5 ? 30 : 0} /></label>)}
+        </div>
+      </fieldset>
+      <p class="st-notice" role="alert" data-error hidden></p>
+      <div class="st-row"><button class="st-btn st-primary" type="submit">Salvar e montar o plano</button></div>
+    </form>
+  </StudyPage>
+</Base>
+<script>
+  import '../../scripts/study/onboarding';
+</script>

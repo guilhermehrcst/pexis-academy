@@ -95,13 +95,17 @@ test('nothing in the card touches the colour of the pictures: no filter, blend, 
   assert.match(style, /\.area \{[^}]*background: var\(--ground\);/);
 });
 
-test('the panel stays legible over any picture, down to pure black', () => {
-  const alpha = Number(/background: rgb\(255 253 249 \/ ([\d.]+)\);/.exec(component)?.[1]);
-  assert.ok(alpha >= 0.94 && alpha <= 1, `the panel is near-white and almost opaque (${alpha})`);
-  const hex = (n: number[]) => `#${n.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
-  // The darkest a backdrop can be is black (the blackboard, the atom's night, the code's screen): the panel over it.
-  const worst = hex([255, 253, 249].map((v) => alpha * v));
-  assert.ok(contrast(token('ink'), worst) >= 7, `--ink on the panel over black (${contrast(token('ink'), worst).toFixed(1)}:1)`);
-  assert.ok(contrast(token('action'), worst) >= 4.5, '--action (a link in hover) on the panel over black');
-  assert.ok(contrast(token('muted'), worst) >= 4.5, '--muted on the panel over black');
+test('the panel stays legible over any picture, down to pure black, and in the dark theme up to pure white', () => {
+  const share = Number(/background: color-mix\(in srgb, var\(--panel-glass\) (\d+)%, transparent\);/.exec(component)?.[1]);
+  assert.ok(share >= 94 && share <= 100, `the panel is almost opaque (${share})`);
+  const darkBlock = /:root\[data-theme='dark'\]\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
+  const dark = (name: string): string => new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, 'i').exec(darkBlock)?.[1] ?? token(name);
+  for (const [theme, value, backdrop] of [['light', token, 0], ['dark', dark, 255]] as const) {
+    const glass = value('panel-glass');
+    const worst = `#${[1, 3, 5].map((i) => Math.round(Number.parseInt(glass.slice(i, i + 2), 16) * share / 100 + backdrop * (100 - share) / 100).toString(16).padStart(2, '0')).join('')}`;
+    for (const [fg, min] of [['ink', 7], ['action', 4.5], ['muted', 4.5]] as const) {
+      const ratio = contrast(value(fg), worst);
+      assert.ok(ratio >= min, `${theme}: --${fg} on the panel (${ratio.toFixed(1)}:1)`);
+    }
+  }
 });

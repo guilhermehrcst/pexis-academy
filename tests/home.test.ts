@@ -30,7 +30,7 @@ test('the featured cards cover only with a photograph and invent no metric; ever
   const feature = read('src/components/HomeCourseFeature.astro');
   assert.match(feature, /r\.curated\?\.image\?\.kind === 'photo'/, 'a graphic with its own lettering is never covered');
   assert.match(feature, /target="_blank" rel="noopener noreferrer"/);
-  assert.match(feature, /\.has-photo \{ background: var\(--ink\);/, 'white type keeps a dark ground if the photo fails');
+  assert.match(feature, /\.has-photo \{ background: var\(--photo-ground\);/, 'white type keeps a dark ground if the photo fails');
   assert.doesNotMatch(feature.replace(/^\/\/.*$/gm, ''), /listeners|ouvintes|progress|rating/i, 'no metric outside the comments');
   const { AREA_SIGNS } = await import('../src/lib/area-signs.ts');
   const { AREA_ORDER } = await import('../src/lib/taxonomy.ts');
@@ -128,6 +128,6 @@ test('the long learning demo is gone; the sections keep their order (V2 restores
   for (const file of ['HeroDemo', 'LearningPath', 'ProductWindow']) assert.ok(!existsSync(new URL(`../src/components/${file}.astro`, import.meta.url)), file);
   const page = read('src/pages/index.astro');
   const order = [...page.matchAll(/<section class="[^"]*\bblock\b[^"]*" id="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(order, ['objetivo', 'cursos', 'trilhas', 'areas', 'fontes', 'curadoria', 'perguntas']);
+  assert.deepEqual(order, ['study', 'objetivo', 'cursos', 'trilhas', 'areas', 'fontes', 'curadoria', 'perguntas']);
   assert.match(page, /featuredCourses\(\)/);
 });

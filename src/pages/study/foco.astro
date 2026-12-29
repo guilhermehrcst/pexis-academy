@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import StudyPage from '../../components/StudyPage.astro';
+---
+<Base title="Sessão de foco | Paulex Edu" description="Cronômetro de estudo sem distrações, com pausa, retomada e registro do tempo realmente estudado, guardado só no seu navegador.">
+  <StudyPage heading="Sessão de foco" lead="Escolha a duração e estude. Só o tempo com o cronômetro ativo é registrado.">
+    <div class="st" style="padding:0" data-focus></div>
+  </StudyPage>
+</Base>
+<script>
+  import '../../scripts/study/focus';
+</script>

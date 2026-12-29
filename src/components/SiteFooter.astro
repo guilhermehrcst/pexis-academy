@@ -57,6 +57,14 @@ const groups = [
       {f.licenses}:{' '}<a href="/licenses/GoogleSansFlex-OFL.txt">Google Sans Flex (OFL)</a>,{' '}<a href="/licenses/Newsreader-OFL.txt">Newsreader (OFL)</a>,{' '}<a href="/licenses/RadixIcons-MIT.txt">Radix Icons (MIT)</a>.
     </p>
     <p class="statement">{f.statement}</p>
+    <p class="theme" data-theme-control hidden>
+      <label for="theme-choice">{f.theme.label}</label>
+      <select id="theme-choice" data-theme-select>
+        <option value="auto">{f.theme.auto}</option>
+        <option value="light">{f.theme.light}</option>
+        <option value="dark">{f.theme.dark}</option>
+      </select>
+    </p>
   </div></div>
 </footer>
 
@@ -102,6 +110,8 @@ const groups = [
   .legal { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-5); padding-block: var(--space-4) var(--space-5); border-top: 1px solid var(--rule); font-size: 0.8125rem; line-height: 1.5; color: var(--muted); }
   .line { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); color: var(--ink-soft); }
   .statement { flex-basis: 100%; max-width: 92ch; }
+  .theme { display: flex; align-items: center; gap: var(--space-2); }
+  .theme select { min-height: 40px; padding-inline: var(--space-2); font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule-strong); border-radius: var(--radius); }
   .legal a { display: inline-block; padding-block: 2px; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-color: var(--rule-strong); }
   .legal a:hover { color: var(--action); text-decoration-color: currentColor; }
 </style>

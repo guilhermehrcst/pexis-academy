@@ -27,6 +27,16 @@ const CANONICAL = [
   '/buscar/', '/sobre/',
 ];
 
+/** Paulex Edu Study and Provas, written out by hand: the lessons are the nine topics of the pilot. */
+const LESSON_PAGES = ['aritmetica', 'fracoes', 'razao-proporcao', 'porcentagem', 'equacoes', 'funcoes', 'geometria', 'probabilidade', 'estatistica']
+  .map((id) => `/study/aulas/${id}/`);
+const STUDY_PAGES = ['/study/', '/study/comecar/', '/study/aulas/', ...LESSON_PAGES, '/study/plano/', '/study/revisao/', '/study/foco/', '/study/dados/',
+  '/provas/', '/provas/exercicios/', '/provas/simulado/'];
+CANONICAL.push(...STUDY_PAGES);
+
+/** The five areas of the product, on every page, in order. */
+const AREA_LINKS = ['/', '/study/', '/cursos/', '/materiais/', '/provas/'];
+
 /** The six paths, in the approved order (V0.3), and the paths still in preparation: built and linked, but
  *  noindex, out of the sitemap, and listing no resource. */
 const PATHS = ['/ensino-fundamental/', '/ensino-medio/', '/vestibulares/', '/pre-militar/', '/ensino-superior/', '/tecnologia/'];
@@ -106,7 +116,13 @@ const EXTERNAL_HOSTS = new Set([...COURSE_HOSTS, ...OFFICIAL_HOSTS]);
 
 /** Pages that may run JavaScript of their own, beside the header's menu-placement script (which every page
  *  carries). Every other page is complete, static HTML (spec §7). */
-const SCRIPT_PAGES = new Set(['/buscar/']);
+const SCRIPT_PAGES = new Set(['/buscar/', ...STUDY_PAGES.filter((p) => p !== '/study/aulas/' && p !== '/provas/')]);
+
+/** The one classic script, in the head of every page: the theme choice, applied before the first paint. */
+const THEME_TAG = '<script src="/theme.js"></script>';
+const CSP = `<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">`;
+/** Nothing the site ships may open a connection, set a cookie or load further code from elsewhere. */
+const NETWORK = /\bfetch\s*\(|\b(XMLHttpRequest|sendBeacon|WebSocket|EventSource|RTCPeerConnection|importScripts)\b|document\.cookie/;
 
 /** The former personal site must leave no trace (spec §3, §9.2). The site's own origin is allowed only
  *  inside canonical and og:url, which are stripped before this check runs. */
@@ -195,7 +211,11 @@ function checkLinks(path, html) {
   }
 }
 
-function checkScripts(path, html) {
+function checkScripts(path, document) {
+  const head = document.slice(0, document.indexOf('</head>'));
+  if (head.split(THEME_TAG).length !== 2 || document.split(THEME_TAG).length !== 2) fail(path, 'the theme script is in the head, once');
+  if (!head.includes(CSP)) fail(path, 'the page forbids connections (Content-Security-Policy)');
+  const html = document.replace(THEME_TAG, '');
   // Every script is a first-party module (inlined or from /_astro/). A page may run the header's placement
   // script (Global Navigation hotfix) on every page, and the search page its own: nothing else.
   const tags = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
@@ -294,7 +314,16 @@ function checkShell(path, html) {
   // One identity, the institutional one (V0.7): no page declares a theme of its own. The bottom navigation
   // belongs to /cursos/ alone.
   if (/<html\b[^>]*\sdata-theme=/.test(html)) fail(path, 'the Academy has one theme: no data-theme');
-  if (/\sdata-bottom-nav[\s>=]/.test(html) !== (path === '/cursos/')) fail(path, 'the bottom navigation belongs to /cursos/ alone');
+  if (/<html\b[^>]*\sdata-wide[\s>=]/.test(html) !== (path === '/cursos/')) fail(path, 'the full-width layout belongs to /cursos/ alone');
+  // The five areas: one navigation, before the header, each a real page, the current one marked.
+  const areas = /<nav\b[^>]*\sdata-areas[^>]*>[\s\S]*?<\/nav>/.exec(html)?.[0] ?? '';
+  if (!/aria-label="Áreas da Paulex Edu"/.test(areas) || html.indexOf(areas) > html.indexOf('<header class="site-header"')) fail(path, 'the areas navigation comes before the header');
+  if (JSON.stringify(hrefsIn(areas)) !== JSON.stringify(AREA_LINKS)) fail(path, `areas ${hrefsIn(areas).join(',')}`);
+  for (const m of areas.matchAll(/<a\b([^>]*)>/g)) {
+    const href = /href="([^"]+)"/.exec(m[1])?.[1] ?? '';
+    if (/aria-current="page"/.test(m[1]) !== (href === path)) fail(path, `areas: aria-current on ${href}`);
+  }
+  if (!/<select\b[^>]*\sdata-theme-select/.test(html)) fail(path, 'the theme can be chosen');
   if (!/<header\b/.test(html) || !/<footer\b/.test(html)) fail(path, 'header or footer landmark missing');
   // An id names one element: a second one makes anchors and aria references ambiguous.
   const ids = attrs(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ''), /<[a-z][^>]*\sid="([^"]+)"/g);
@@ -389,8 +418,8 @@ function checkShell(path, html) {
     if (!/^\s*<summary\b/.test(body)) fail(path, `the compact menu's ${id} opens by a <summary>`);
     if (JSON.stringify(readMenu('compact menu', id, name, body)) !== JSON.stringify(offers[id])) fail(path, `the compact menu offers ${id} differently`);
   }
-  const libraries = /<div class="sheet-libraries"[\s\S]*?<\/div>/.exec(mobile)?.[0] ?? '';
-  if (JSON.stringify(hrefsIn(libraries)) !== JSON.stringify(['/cursos/', '/materiais/'])) fail(path, `the compact menu's libraries ${hrefsIn(libraries).join(',')}`);
+  // Cursos and Materiais are areas of the product: the header never offers the same place a second time.
+  for (const href of hrefsIn(header)) if (href === '/cursos/' || href === '/materiais/') fail(path, `the header repeats the area ${href}`);
   NAV_OFFERS.set(path, offers);
   for (const m of header.matchAll(/<a\b([^>]*)>/g)) {
     const href = /href="([^"]+)"/.exec(m[1])?.[1] ?? '';
@@ -462,11 +491,6 @@ function checkCourseLibrary(path, html, resources) {
     if (shown === 0 && !hasEmpty) fail(path, `filter ${value} has no course and no empty state`);
     if (shown > 0 && hasEmpty) fail(path, `filter ${value} has courses and an empty state`);
   }
-  // The bottom navigation: five real places, in order, the current one marked.
-  const bottom = /<nav\b[^>]*\sdata-bottom-nav[\s\S]*?<\/nav>/.exec(html)?.[0] ?? '';
-  if (JSON.stringify(hrefsIn(bottom)) !== JSON.stringify(['/', '/cursos/', '/materiais/', '/materias/', '/buscar/'])) fail(path, `bottom navigation ${hrefsIn(bottom).join(',')}`);
-  const current = [...bottom.matchAll(/<a\b([^>]*)>/g)].filter((m) => /aria-current="page"/.test(m[1])).map((m) => /href="([^"]+)"/.exec(m[1])?.[1]);
-  if (JSON.stringify(current) !== JSON.stringify(['/cursos/'])) fail(path, `bottom navigation marks ${current.join(',')}`);
 }
 
 /** The hrefs of the links inside the first element matching `open`, up to its closing `tag`. */
@@ -596,7 +620,7 @@ function checkHome(path, html, resources) {
 
   // The order is fixed and closed: no section joins without a written reason (Home V1; V2 restores #fontes).
   const sections = attrs(main, /<section\b[^>]*\sid="([^"]+)"/g);
-  if (JSON.stringify(sections) !== JSON.stringify(['objetivo', 'cursos', 'trilhas', 'areas', 'fontes', 'curadoria', 'perguntas'])) fail(path, `Home sections ${sections.join(',')}`);
+  if (JSON.stringify(sections) !== JSON.stringify(['study', 'objetivo', 'cursos', 'trilhas', 'areas', 'fontes', 'curadoria', 'perguntas'])) fail(path, `Home sections ${sections.join(',')}`);
   if (main.search(/<h1[\s>]/) > main.search(/<section\b/)) fail(path, 'the hero (with the h1) comes first');
   if ((main.match(/<section\b/g) ?? []).length !== sections.length) fail(path, 'every Home section has an id');
   // Questions as native disclosure (no JavaScript): each a <details> with its <summary>.
@@ -1171,6 +1195,14 @@ for (const f of files.filter((f) => /\.(html|css|js)$/.test(f))) {
       if (re.test(text) || re.test(name)) fail('/' + name, `the suspended resource ${id} is still in dist`);
     }
   }
+}
+
+/* Privacy, over every script shipped (the pages' inline ones included). */
+for (const f of files.filter((f) => /\.(js|html)$/.test(f))) {
+  const name = '/' + relative(DIST, f).split(sep).join('/');
+  const text = readFileSync(f, 'utf8');
+  const code = f.endsWith('.js') ? [text] : [...text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  for (const source of code) if (NETWORK.test(source)) fail(name, `a script reaches for the network or a cookie: ${NETWORK.exec(source)[0]}`);
 }
 
 if (errors.length) {

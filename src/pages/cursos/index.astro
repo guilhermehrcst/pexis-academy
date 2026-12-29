@@ -10,7 +10,7 @@ import { pt as t } from '../../i18n/pt';
 
 const c = t.pages.cursos;
 ---
-<Base title={c.title} description={c.description} bottomNav>
+<Base title={c.title} description={c.description} wide>
   <div class="sr-only">
     <nav aria-label={t.breadcrumb.label} data-breadcrumb>
       <ol role="list"><li><a href={routes.home}>{t.breadcrumb.home}</a></li><li aria-current="page">{c.heading}</li></ol>
@@ -23,6 +23,6 @@ const c = t.pages.cursos;
 
 <style>
   /* One side margin for the header bar, the chips and the grid: they align on the same edge. */
-  :global(html[data-bottom-nav]) { --library-side: 12px; }
-  @media (min-width: 1280px) { :global(html[data-bottom-nav]) { --library-side: 24px; } }
+  :global(html[data-wide]) { --library-side: 12px; }
+  @media (min-width: 1280px) { :global(html[data-wide]) { --library-side: 24px; } }
 </style>

@@ -69,18 +69,26 @@ test('an avatar shows the official mark only when square, else the initials', ()
   assert.match(read('src/components/CourseAvatar.astro'), /r > 0\.8 && r < 1\.25/);
 });
 
-test('one institutional theme: no dark mode, the bottom navigation on /cursos/ alone', () => {
-  assert.match(read('src/pages/cursos/index.astro'), /<Base title=\{c\.title\} description=\{c\.description\} bottomNav>/);
+test('one palette in two themes by tokens alone; the full-width layout on /cursos/ alone', () => {
+  assert.match(read('src/pages/cursos/index.astro'), /<Base title=\{c\.title\} description=\{c\.description\} wide>/);
   for (const file of ['src/components/LibraryPage.astro', 'src/pages/index.astro', 'src/pages/materias/index.astro', 'src/pages/cursos/[id].astro']) {
-    assert.doesNotMatch(read(file), /bottomNav/, file);
+    assert.doesNotMatch(read(file), /<Base [^>]*\swide\b/, file);
   }
-  for (const file of ['src/layouts/Base.astro', 'src/styles/global.css', 'src/components/SiteHeader.astro', 'src/components/SiteFooter.astro', 'src/components/BottomNav.astro', 'src/components/CourseLibrary.astro', 'src/components/CourseCard.astro', 'src/components/CourseThumb.astro', 'src/components/CourseAvatar.astro', 'src/pages/cursos/index.astro']) {
-    assert.doesNotMatch(read(file), /data-theme|--video-|prefers-color-scheme:\s*dark|color-scheme:\s*dark/, file);
+  // The theme is chosen in one place (public/theme.js) and painted in one place (the tokens of global.css):
+  // no component knows which theme is on, and none follows the system on its own.
+  for (const file of ['src/layouts/Base.astro', 'src/components/SiteHeader.astro', 'src/components/SiteFooter.astro', 'src/components/AreaNav.astro', 'src/components/CourseLibrary.astro', 'src/components/CourseCard.astro', 'src/components/CourseThumb.astro', 'src/components/CourseAvatar.astro', 'src/pages/cursos/index.astro', 'src/styles/study.css']) {
+    assert.doesNotMatch(read(file), /data-theme=|\[data-theme[=\]]|--video-|prefers-color-scheme|color-scheme:/, file);
   }
+  assert.doesNotMatch(read('src/styles/global.css'), /prefers-color-scheme/, 'the system preference is read by the script');
   assert.match(read('src/layouts/Base.astro'), /<meta name="theme-color" content="#ffffff">/);
-  // The chosen chip is the navy with white text; the bottom navigation marks its page in the navy.
+  assert.match(read('src/layouts/Base.astro'), /<script is:inline src="\/theme\.js"><\/script>/);
+  // The theme script keeps only the choice itself, and opens no connection.
+  const theme = read('public/theme.js');
+  assert.doesNotMatch(theme, /fetch|XMLHttpRequest|sendBeacon|WebSocket|cookie|sessionStorage|indexedDB/);
+  assert.deepEqual([...theme.matchAll(/localStorage\.\w+\((\w+)/g)].map((m) => m[1]), ['KEY', 'KEY', 'KEY']);
+  // The chosen chip is the navy with white text; the areas navigation marks its section in the navy.
   assert.match(read('src/components/CourseLibrary.astro'), /\.chip\[data-filter='pre-militar'\] span \{ background: var\(--brand\); color: var\(--on-brand\); \}/);
-  assert.match(read('src/components/BottomNav.astro'), /a\[aria-current='page'\] \{ color: var\(--brand\);/);
+  assert.match(read('src/components/AreaNav.astro'), /a\[data-current\] \{ color: var\(--brand\);/);
 });
 
 test('a duration appears on the thumbnail only when the record states it', () => {

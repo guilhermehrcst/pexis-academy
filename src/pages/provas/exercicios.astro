@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import StudyPage from '../../components/StudyPage.astro';
+import { LESSONS } from '../../content/study/index';
+---
+<Base title="Banco de exercícios | Paulex Edu" description="Exercícios de Matemática com correção imediata e resolução comentada, por assunto, dificuldade e questões que você errou.">
+  <StudyPage heading="Banco de exercícios" lead="Responda, confira e entenda o caminho." section="exams">
+    <form class="st-row" data-practice hidden>
+      <label class="st-field"><span>Assunto</span>
+        <select name="topic"><option value="">Todos</option>{LESSONS.map((l) => <option value={l.id}>{l.title}</option>)}</select>
+      </label>
+      <label class="st-field"><span>Dificuldade</span>
+        <select name="difficulty"><option value="0">Todas</option><option value="1">Fácil</option><option value="2">Média</option><option value="3">Difícil</option></select>
+      </label>
+      <label class="st-check"><input type="checkbox" name="missed" /><span>Só as que errei por último</span></label>
+    </form>
+    <div data-quiz></div>
+  </StudyPage>
+</Base>
+<script>
+  import '../../scripts/study/practice';
+</script>

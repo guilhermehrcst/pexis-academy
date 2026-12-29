@@ -1,0 +1,18 @@
+---
+import Base from '../../../layouts/Base.astro';
+import StudyPage from '../../../components/StudyPage.astro';
+import { LESSONS, questionsOf } from '../../../content/study/index';
+import { routes } from '../../../lib/routes';
+---
+<Base title="Aulas de Matemática | Paulex Edu" description="Nove aulas autorais de Matemática, de aritmética a estatística, com explicação, exemplos resolvidos e exercícios comentados.">
+  <StudyPage heading="Aulas de Matemática" lead="Em ordem de estudo: cada uma diz o que é preciso saber antes. Conteúdo piloto da Paulex Edu.">
+    <ol class="st-list">
+      {LESSONS.map((l, i) => (
+        <li>
+          <span class="st-grow"><h2><a href={routes.lesson(l.id)}>{i + 1}. {l.title}</a></h2><span class="st-muted">{l.summary}</span></span>
+          <span class="st-tag">{questionsOf(l.id).length} exercícios</span>
+        </li>
+      ))}
+    </ol>
+  </StudyPage>
+</Base>
