@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { newPage, old, pagesOf, saved, groups as notebook } from './editor.mjs';
+import { groups as handwriting } from './ink.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const DIST = fileURLToPath(new URL('../../dist/', import.meta.url));
@@ -769,7 +770,7 @@ async function sizes() {
 
 // Each group has its own browser contexts, so they do not see each other.
 // `npm run e2e -- home faults` runs only those; with no name, all.
-const groups = { journey, ...notebook({ scenario, fresh, at, problems }), shell, faults, home, sizes };
+const groups = { journey, ...notebook({ scenario, fresh, at, problems }), ...handwriting({ scenario, fresh, at }), shell, faults, home, sizes };
 const chosen = process.argv.slice(2);
 for (const name of chosen) assert.ok(name in groups, `no group ${name}: ${Object.keys(groups).join(', ')}`);
 const runs = (name) => !chosen.length || chosen.includes(name);

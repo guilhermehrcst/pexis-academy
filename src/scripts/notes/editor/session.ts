@@ -1,5 +1,6 @@
 // Keeping a page: when it is written, when it says so, and what happens when it cannot be.
 import { LIMITS, pageTitle, type Content, type Page } from '../../../lib/notes/model.ts';
+import type { Stroke } from '../../../lib/notes/ink/types.ts';
 import { changed, journal, keepStored, library, onChange, toast } from '../store.ts';
 
 export type Status = 'new' | 'saving' | 'saved' | 'failed' | 'temporary';
@@ -14,6 +15,8 @@ export interface Writer {
   blank(): boolean;
   /** Another tab changed the page while nothing was being written here. */
   replace(page: Page, content: Content): void;
+  /** The handwriting, which is stored stroke by stroke and before the page that shows it. */
+  ink: { flush(): Promise<void>; pending(): { put: Stroke[]; gone: string[] } };
   /** The page became a copy, with handwriting of its own. */
   rename(surfaces: Map<string, string>): void;
 }
@@ -45,6 +48,7 @@ export function session(initial: Page, writer: Writer, status: (s: Status) => vo
     while (dirty()) {
       if (page.rev === 0 && !page.title.trim() && writer.blank()) return true;
       const at = version;
+      await writer.ink.flush();
       const content = writer.content();
       const sent = page;
       let done = await lib.save(sent, content);
@@ -78,13 +82,16 @@ export function session(initial: Page, writer: Writer, status: (s: Status) => vo
   function flush(): Promise<boolean> {
     clearTimeout(timer);
     first = 0;
-    running ??= write().catch(() => { status('failed'); return false; }).finally(() => { running = null; });
+    running ??= write().catch(() => { status('failed'); clearTimeout(timer); timer = window.setTimeout(() => void flush(), RETRY); return false; }).finally(() => { running = null; });
     return running;
   }
   const leaving = () => {
     if (document.visibilityState !== 'hidden' && !closing || !dirty()) return;
     // The database answers after the page may be gone; this storage answers now.
-    if (page.rev > 0 || page.title.trim() || !writer.blank()) journal.write({ page, content: writer.content(), at: Date.now() });
+    if (page.rev > 0 || page.title.trim() || !writer.blank()) {
+      const { put, gone } = writer.ink.pending();
+      journal.write({ page, content: writer.content(), at: Date.now(), ...(put.length || gone.length ? { ink: { put: put.map((s) => ({ ...s, points: Array.from(s.points, (n) => Math.round(n * 100) / 100) })), gone } } : {}) });
+    }
     void flush();
   };
   let closing = false;

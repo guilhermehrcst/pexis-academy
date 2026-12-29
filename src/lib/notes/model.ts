@@ -5,6 +5,9 @@ export const KINDS = ['document', 'notebook', 'board'] as const;
 export type PageKind = (typeof KINDS)[number];
 export const PAPERS = ['plain', 'ruled', 'grid', 'dots'] as const;
 export type Paper = (typeof PAPERS)[number];
+/** A sheet follows the theme, or stays light or dark whatever the theme is. */
+export const PAPER_TONES = ['auto', 'light', 'dark'] as const;
+export type PaperTone = (typeof PAPER_TONES)[number];
 /** The colours of text and ink. Names, so each theme draws them its own way. */
 export const COLORS = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'grey'] as const;
 
@@ -33,11 +36,11 @@ export interface Page {
 }
 
 export interface DocNode { type: string; attrs?: Record<string, unknown>; content?: DocNode[]; marks?: { type: string; attrs?: Record<string, unknown> }[]; text?: string }
-export interface Sheet { surface: string; paper: Paper; spacing: number; width: number; height: number }
+export interface Sheet { surface: string; paper: Paper; spacing: number; tone: PaperTone; width: number; height: number }
 export type Content =
   | { kind: 'document'; doc: DocNode }
   | { kind: 'notebook'; sheets: Sheet[] }
-  | { kind: 'board'; surface: string; paper: Paper; spacing: number };
+  | { kind: 'board'; surface: string; paper: Paper; spacing: number; tone: PaperTone };
 /** version is the shape of the content: a newer one is never opened, nor overwritten, by this code. */
 export interface Body { id: string; version: 1; content: Content }
 
@@ -55,10 +58,10 @@ export const newId = (now = Date.now(), chance = Math.random()): string => `${no
 export const isId = (v: unknown): v is string => typeof v === 'string' && /^[a-z0-9-]{1,64}$/.test(v);
 export const lessonPageId = (topic: string): string => `aula-${topic}`;
 
-export const newSheet = (over: Partial<Sheet> = {}): Sheet => ({ surface: newId(), paper: 'ruled', spacing: SPACING.normal, width: A4.width, height: A4.height, ...over });
+export const newSheet = (over: Partial<Sheet> = {}): Sheet => ({ surface: newId(), paper: 'ruled', spacing: SPACING.normal, tone: 'auto', width: A4.width, height: A4.height, ...over });
 export function emptyContent(kind: PageKind): Content {
   if (kind === 'notebook') return { kind, sheets: [newSheet()] };
-  if (kind === 'board') return { kind, surface: newId(), paper: 'dots', spacing: SPACING.normal };
+  if (kind === 'board') return { kind, surface: newId(), paper: 'dots', spacing: SPACING.normal, tone: 'auto' };
   return { kind: 'document', doc: { type: 'doc', content: [{ type: 'paragraph', attrs: { id: newId() } }] } };
 }
 export function newPage(over: Partial<Page> = {}, now = Date.now()): Page {
@@ -86,7 +89,7 @@ export function isPage(v: unknown): v is Page {
     && isText(v['excerpt'], 1000) && typeof v['rev'] === 'number' && Number.isSafeInteger(v['rev']) && v['rev'] >= 0;
 }
 export const isFolder = (v: unknown): v is Folder => isRec(v) && isId(v['id']) && isText(v['name'], LIMITS.folder) && (v['parent'] === null || isId(v['parent'])) && isTime(v['createdAt']);
-const isPaper = (v: Rec): boolean => one(PAPERS, v['paper']) && near(v['spacing'], SPACING.min, SPACING.max);
+const isPaper = (v: Rec): boolean => one(PAPERS, v['paper']) && near(v['spacing'], SPACING.min, SPACING.max) && one(PAPER_TONES, v['tone']);
 /** The document is only checked for its outer shape here: the editor's schema reads the rest (schema.ts). */
 export function isBody(v: unknown): v is Body {
   if (!isRec(v) || !isId(v['id']) || v['version'] !== 1 || !isRec(v['content'])) return false;

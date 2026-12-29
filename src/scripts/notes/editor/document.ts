@@ -14,7 +14,7 @@ import { Decoration, DecorationSet, EditorView } from 'prosemirror-view';
 import { highlight } from '../../../lib/notes/code.ts';
 import { fromMarkdown, looksMarked } from '../../../lib/notes/convert.ts';
 import { identities } from '../../../lib/notes/ids.ts';
-import type { DocNode } from '../../../lib/notes/model.ts';
+import { newId, type DocNode } from '../../../lib/notes/model.ts';
 import { COLORS, COLOR_NAMES, readDoc, safeHref, schema, syntaxOf } from '../../../lib/notes/schema.ts';
 import { h } from '../../study/app.ts';
 import { icon } from '../dom.ts';
@@ -475,6 +475,21 @@ export function createDocument(root: HTMLElement, first: DocNode, host: Document
       if (at) view.dispatch(view.state.tr.setSelection(TextSelection.near(view.state.doc.resolve(at.pos))));
       host.files(files);
       return true;
+    },
+    // Handwriting that comes by the clipboard, from this page or from another, is a copy: never the same ink twice.
+    transformPasted(slice) {
+      const own = (f: Fragment): Fragment => {
+        const out: PMNode[] = [];
+        f.forEach((n) => {
+          const from = n.attrs['surface'] as string | undefined;
+          if (!from) { out.push(n.isText || !n.childCount ? n : n.copy(own(n.content))); return; }
+          const to = newId();
+          host.copySurface(from, to);
+          out.push(n.type.create({ ...n.attrs, surface: to }, n.content, n.marks));
+        });
+        return Fragment.fromArray(out);
+      };
+      return new Slice(own(slice.content), slice.openStart, slice.openEnd);
     },
     clipboardTextParser(text, $context, plain) {
       if (plain || $context.parent.type.spec.code || !looksMarked(text)) return new Slice(Fragment.fromArray(text.split(/\n+/).map((l) => cmd.para(l ? schema.text(l) : undefined))), 1, 1);

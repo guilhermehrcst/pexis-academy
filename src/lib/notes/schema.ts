@@ -2,7 +2,7 @@
 // this schema: what is not here does not exist, so markup, scripts and outside addresses have no way in.
 import { Schema, type Attrs, type DOMOutputSpec, type MarkSpec, type Node as PMNode, type NodeSpec } from 'prosemirror-model';
 import { tableNodes } from 'prosemirror-tables';
-import { COLORS, isId, PAPERS, SPACING } from './model.ts';
+import { COLORS, isId, PAPER_TONES, PAPERS, SPACING } from './model.ts';
 
 /** Colours by name: each theme gives them its own legible value (notes.css). */
 export { COLORS };
@@ -66,8 +66,8 @@ const nodes: Record<string, NodeSpec> = {
   image: thing('imagem', { file: ref, alt: text(500), width: number(10, 100, 100) }, (el) => (idOf(el, 'file') ? { file: idOf(el, 'file'), alt: (data(el, 'alt') ?? '').slice(0, 500), width: num(el, 'width', 10, 100, 100) } : false), (n) => n.attrs['alt']),
   attachment: thing('arquivo', { file: ref, name: text(200) }, (el) => (idOf(el, 'file') ? { file: idOf(el, 'file'), name: (data(el, 'name') ?? '').slice(0, 200) } : false), (n) => n.attrs['name']),
   pdf: thing('pdf', { file: ref, name: text(200), surface: ref }, (el) => (idOf(el, 'file') && idOf(el, 'surface') ? { file: idOf(el, 'file'), name: (data(el, 'name') ?? '').slice(0, 200), surface: idOf(el, 'surface') } : false), (n) => n.attrs['name']),
-  ink: thing('tinta', { surface: ref, use: among(['write', 'draw'], 'write'), height: number(80, 6000, 320), paper: among(PAPERS, 'ruled'), spacing: number(SPACING.min, SPACING.max, SPACING.normal) },
-    (el) => (idOf(el, 'surface') ? { surface: idOf(el, 'surface'), use: data(el, 'use') === 'draw' ? 'draw' : 'write', height: num(el, 'height', 80, 6000, 320), paper: (PAPERS as readonly unknown[]).includes(data(el, 'paper')) ? data(el, 'paper') : 'ruled', spacing: num(el, 'spacing', SPACING.min, SPACING.max, SPACING.normal) } : false), (n) => (n.attrs['use'] === 'draw' ? '[desenho]' : '[escrita à mão]')),
+  ink: thing('tinta', { surface: ref, use: among(['write', 'draw'], 'write'), height: number(80, 6000, 320), paper: among(PAPERS, 'ruled'), spacing: number(SPACING.min, SPACING.max, SPACING.normal), tone: among(PAPER_TONES, 'auto') },
+    (el) => (idOf(el, 'surface') ? { surface: idOf(el, 'surface'), use: data(el, 'use') === 'draw' ? 'draw' : 'write', height: num(el, 'height', 80, 6000, 320), paper: (PAPERS as readonly unknown[]).includes(data(el, 'paper')) ? data(el, 'paper') : 'ruled', spacing: num(el, 'spacing', SPACING.min, SPACING.max, SPACING.normal), tone: (PAPER_TONES as readonly unknown[]).includes(data(el, 'tone')) ? data(el, 'tone') : 'auto' } : false), (n) => (n.attrs['use'] === 'draw' ? '[desenho]' : '[escrita à mão]')),
   graph: thing('grafico', { graph: { default: FIRST_GRAPH, validate: (v: unknown) => { if (!isGraph(v)) throw new RangeError('graph'); } } }, (el) => { try { const g: unknown = JSON.parse(data(el, 'graph') ?? ''); return isGraph(g) ? { graph: g } : false; } catch { return false; } }, (n) => (n.attrs['graph'] as Graph).exprs.map((e) => `y = ${e}`).join('; ')),
   // Cells hold paragraphs: a table inside a table, or handwriting inside a cell, is not worth its confusion.
   ...tableNodes({ tableGroup: 'block', cellContent: 'paragraph+', cellAttributes: {} }),

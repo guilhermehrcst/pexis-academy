@@ -1,6 +1,6 @@
 // A page of the notebook, open: its title, its content, and the keeping of both.
 import { schema } from '../../../lib/notes/schema.ts';
-import { emptyContent, isId, LIMITS, newId, newPage, pageTitle, type Content, type Page, type PageKind, type PageLink } from '../../../lib/notes/model.ts';
+import { emptyContent, isId, LIMITS, newId, newPage, pageTitle, renamed, type Content, type Page, type PageKind, type PageLink } from '../../../lib/notes/model.ts';
 import { fold } from '../../../lib/notes/find.ts';
 import { h, url } from '../../study/app.ts';
 import { icon } from '../dom.ts';
@@ -8,6 +8,9 @@ import { library, onChange, toast } from '../store.ts';
 import type { MakeBlock } from './blocks.ts';
 import { createDocument, type DocumentEditor } from './document.ts';
 import type { Choice } from './insert.ts';
+import { ink as inkNode } from './commands.ts';
+import { board, Hand, inkBlock, notebook, type Surfaces } from '../ink/pages.ts';
+import { InkStore } from '../ink/store.ts';
 import { pop } from './pop.ts';
 import { session, type Session, type Status } from './session.ts';
 import { Timeline } from './timeline.ts';
@@ -25,6 +28,7 @@ export interface Editor {
   readonly kind: PageKind;
   readonly timeline: Timeline;
   readonly document: DocumentEditor | null;
+  readonly ink: InkStore;
   content(): Content;
   flush(): Promise<boolean>;
   close(): Promise<void>;
@@ -98,38 +102,48 @@ export function openEditor(root: HTMLElement, first: { page: Page; content: Cont
   const fit = () => { if (!CSS.supports('field-sizing', 'content')) { title.style.height = 'auto'; title.style.height = `${title.scrollHeight}px`; } };
   const body = h('div', { class: 'ed-body' });
   title.value = first.page.title;
-  root.replaceChildren(h('div', { class: 'ed', 'data-kind': first.content.kind }, title, body));
+  const store = new InkStore(timeline, () => keep.touch());
+  const hand = new Hand(first.content.kind !== 'document');
+  root.replaceChildren(hand.el, h('div', { class: 'ed', 'data-kind': first.content.kind }, title, body));
   fit();
   const shared = { timeline, page: () => keep.page, changed: () => keep.touch() };
   let doc: DocumentEditor | null = null;
+  let sheets: Surfaces | null = null;
   // Set below, before anything can call them.
   let keep!: Session;
   if (first.content.kind === 'document') {
     doc = createDocument(body, first.content.doc, {
       timeline, changed: shared.changed,
-      copySurface: (from, to) => void library.then((lib) => lib.copySurface(from, to)).catch(() => toast('A cópia da escrita à mão não pôde ser guardada.')),
+      copySurface: (from, to) => void store.copy(from, to).catch(() => toast('A cópia da escrita à mão não pôde ser guardada.')),
       files: (files) => void addFiles(doc!, () => keep.page.id, files),
       openLink: (href) => { if (href.startsWith('#')) options.navigate(href.slice(1)); else window.open(href, '_blank', 'noopener,noreferrer'); },
-      blocks: { page: pageBlock(options.navigate) },
+      blocks: { page: pageBlock(options.navigate), ink: inkBlock(store, hand) },
       choices: (e): Choice[] => [
+        { id: 'caneta', label: 'Escrita à mão', about: 'Uma área pautada que cresce', words: 'caneta escrever manuscrito mao lapis tinta', icon: 'pen', run: () => e.insert([inkNode('write')]) },
+        { id: 'desenho', label: 'Desenho', about: 'Uma área para esboços e formas', words: 'desenho rabisco esboco formas diagrama', icon: 'shapes', run: () => e.insert([inkNode('draw')]) },
         { id: 'imagem', label: 'Imagem', about: 'Do aparelho ou da câmera', words: 'imagem foto figura camera', icon: 'image', run: () => void pick(IMAGES.join()).then((f) => addFiles(e, () => keep.page.id, f)) },
         { id: 'arquivo', label: 'Arquivo', about: 'Guardado com a página', words: 'arquivo anexo documento', icon: 'file', run: () => void pick('').then((f) => addFiles(e, () => keep.page.id, f)) },
         { id: 'pagina', label: 'Página', about: 'Ligar a outra ou criar subpágina', words: 'pagina link subpagina ligar', icon: 'notes', run: () => void askPage(e, () => keep.page) },
       ],
     });
   }
-  const content = (): Content => ({ kind: 'document', doc: doc!.json() });
+  else if (first.content.kind === 'notebook') sheets = notebook(first.content.sheets, store, hand, timeline, shared.changed);
+  else sheets = board(first.content, store, hand, timeline, shared.changed);
+  if (sheets) body.append(sheets.el);
+  const content = (): Content => (doc ? { kind: 'document', doc: doc.json() } : sheets!.content());
   keep = session(first.page, {
     content,
-    blank: () => doc!.blank(),
-    replace: (page, next) => { title.value = page.title; fit(); if (next.kind === 'document') doc?.replace(next.doc); },
-    rename: (surfaces) => { title.value = keep.page.title; doc?.rename(surfaces); },
+    blank: () => (doc ?? sheets!).blank(),
+    ink: store,
+    replace: (page, next) => { title.value = page.title; fit(); if (next.kind === 'document') doc?.replace(next.doc); else { sheets?.replace(next); timeline.clear(); } void store.reload(); },
+    rename: (surfaces) => { title.value = keep.page.title; doc?.rename(surfaces); sheets?.replace(renamed(content(), (s) => surfaces.get(s) ?? s)); timeline.clear(); },
   }, options.status);
   title.addEventListener('input', () => { title.value = title.value.replace(/\n/g, ' '); fit(); keep.setTitle(title.value); });
-  title.addEventListener('keydown', (e) => { if ((e.key === 'Enter' && !e.isComposing) || (e.key === 'ArrowDown' && title.selectionStart === title.value.length)) { e.preventDefault(); doc?.view.focus(); } });
+  title.addEventListener('keydown', (e) => { if ((e.key === 'Enter' && !e.isComposing) || (e.key === 'ArrowDown' && title.selectionStart === title.value.length)) { e.preventDefault(); if (doc) doc.view.focus(); else sheets!.focus(); } });
   // Undo reaches the page from anywhere in it but a field, which has its own.
   const keys = (e: KeyboardEvent) => {
-    if (!(e.metaKey || e.ctrlKey) || e.altKey || (e.target as Element).closest('input, textarea, .ProseMirror')) return;
+    const from = e.target as Element;
+    if (!(e.metaKey || e.ctrlKey) || e.altKey || from.closest('input, textarea') || (from.closest('.ProseMirror') && !from.closest('.ed-ink'))) return;
     const k = e.key.toLowerCase();
     if (k === 'z' || k === 'y') { e.preventDefault(); if (k === 'y' || e.shiftKey) timeline.redo(); else timeline.undo(); }
   };
@@ -142,10 +156,11 @@ export function openEditor(root: HTMLElement, first: { page: Page; content: Cont
     kind: first.content.kind,
     timeline,
     document: doc,
+    ink: store,
     content,
     flush: () => keep.flush(),
-    async close() { document.removeEventListener('keydown', keys); removeEventListener('resize', fit); await keep.close(); doc?.destroy(); },
-    focus() { if (keep.page.rev === 0 && !keep.page.title) title.focus(); else doc?.view.focus(); },
+    async close() { document.removeEventListener('keydown', keys); removeEventListener('resize', fit); await keep.close(); doc?.destroy(); sheets?.destroy(); hand.destroy(); },
+    focus() { if (keep.page.rev === 0 && !keep.page.title) title.focus(); else if (doc) doc.view.focus(); else sheets!.focus(); },
   };
 }
 

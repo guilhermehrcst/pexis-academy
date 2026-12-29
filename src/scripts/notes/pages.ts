@@ -91,7 +91,7 @@ function drawList(): void {
   const name = view.kind === 'folder' ? folders.find((f) => f.id === (view as { id: string }).id)?.name ?? '' : view.kind === 'tag' ? view.id : VIEWS[view.kind][0];
   shelf.replaceChildren(icon(view.kind === 'folder' ? 'folder' : view.kind === 'tag' ? 'tag' : VIEWS[view.kind][1]), h('span', {}, words.length ? 'Resultados' : name), icon('down'));
   shelf.disabled = words.length > 0;
-  shelf.hidden = sorter.hidden = folderButton.hidden = searching.hidden = false;
+  shelf.hidden = sorter.hidden = folderButton.hidden = kindsButton.hidden = searching.hidden = false;
   const lost = migration.unreadable + migration.failed;
   warning.hidden = !lost;
   warning.textContent = `${lost === 1 ? '1 página antiga não pôde ser lida e foi mantida' : `${lost} páginas antigas não puderam ser lidas e foram mantidas`} como está.`;

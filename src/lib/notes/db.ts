@@ -1,7 +1,7 @@
 // The student's notebook on disk. One IndexedDB database; every save is one transaction, so a page is stored
 // whole or not at all, and the version another tab wrote is seen in the same breath as it would be replaced.
 import { fold } from './find.ts';
-import { isFolder, isPage, LIMITS, newId, newPage, pageTitle, references, renamed, type Body, type Content, type FileRecord, type Folder, type Page } from './model.ts';
+import { isFolder, isId, isPage, LIMITS, newId, newPage, pageTitle, references, renamed, type Body, type Content, type FileRecord, type Folder, type Page } from './model.ts';
 import { NOTE_PREFIX, readNote, type NoteStorage } from './notes.ts';
 import { isStroke, type Mark, type Stroke } from './ink/types.ts';
 
@@ -62,7 +62,7 @@ export function memoryBacking(fail: { next: boolean } = { next: false }): Backin
 export interface Migration { imported: number; unreadable: number; failed: number }
 export type Saved = { result: 'saved'; page: Page } | { result: 'conflict'; page: Page; body: Body } | { result: 'failed'; reason: string };
 /** What a tab was writing when it closed: kept apart, in the storage that can be written while leaving. */
-export interface Journal { page: Page; content: Content; at: number }
+export interface Journal { page: Page; content: Content; at: number; ink?: { put: (Omit<Stroke, 'points'> & { points: number[] })[]; gone: string[] } }
 export const JOURNAL_PREFIX = 'paulex.journal.';
 
 /** The words of a page for its list and for the search. null when its document cannot be read. */
@@ -254,6 +254,9 @@ export function createLibrary(backing: Backing, now: () => number = Date.now) {
 
     /** Finishes what a tab was writing when it was closed. */
     async recover(journal: Journal): Promise<'saved' | 'copied' | 'nothing' | 'failed'> {
+      const strokes = (journal.ink?.put ?? []).map((s) => ({ ...s, points: new Float32Array(s.points) })).filter(isStroke);
+      const gone = (journal.ink?.gone ?? []).filter(isId);
+      try { if (strokes.length || gone.length) await this.change('strokes', strokes, gone); } catch { return 'failed'; }
       const saved = await this.save(journal.page, journal.content);
       if (saved.result === 'saved') return saved.page.rev === journal.page.rev + 1 ? 'saved' : 'nothing';
       if (saved.result === 'failed') return 'failed';
