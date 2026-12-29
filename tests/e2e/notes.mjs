@@ -711,9 +711,12 @@ async function faults() {
     assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'), '#212121');
     // The page itself, not only the sidebar: the catalogue's dark blue must not show through.
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(33, 33, 33)');
-    await page.goto(at('/'));
-    assert.equal(await theme(), 'dark');
-    assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'), '#0f1420');
+    // The Home wears the product's palette; the catalogue keeps its own. The choice is one for all three.
+    for (const [path, ground] of [['/', '#212121'], ['/cursos/', '#0f1420']]) {
+      await page.goto(at(path));
+      assert.equal(await theme(), 'dark');
+      assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'), ground, path);
+    }
     await context.close();
   });
 
@@ -778,6 +781,84 @@ async function faults() {
   });
 }
 
+// ---- The Home: it presents the product and leads to it, and keeps nothing.
+async function home() {
+  await scenario('Home: the demonstration plays only in sight, pauses, opens a scene, and keeps nothing', async () => {
+    const context = await fresh({ viewport: { width: 1280, height: 800 } });
+    const page = await context.newPage();
+    await page.goto(at('/'));
+    const at0 = () => page.evaluate(() => Math.max(0, ...document.getAnimations().filter((a) => a.effect.getComputedTiming().duration === 30000).map((a) => Number(a.currentTime))));
+    await page.locator('[data-demo]').scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector('[data-demo]').hasAttribute('data-playing'));
+    const first = await at0();
+    await page.waitForFunction((t) => document.getAnimations().some((a) => a.effect.getComputedTiming().duration === 30000 && Number(a.currentTime) > t + 200), first);
+    await page.locator('#perguntas').scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => !document.querySelector('[data-demo]').hasAttribute('data-playing'));
+    const stopped = await at0();
+    await page.waitForTimeout(250);
+    assert.equal(await at0(), stopped, 'out of sight, nothing runs');
+    await page.locator('[data-demo-scene]').nth(6).click();
+    assert.match(await page.locator('[data-demo-says]').innerText(), /desafio|questão|resposta/i);
+    await page.locator('[data-demo-play]').click();
+    assert.equal(await page.locator('[data-demo-play]').getAttribute('aria-label'), 'Reproduzir a demonstração');
+    assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie]), [0, 0, '']);
+    await context.close();
+  });
+
+  await scenario('Home: reduced motion plays nothing by itself and still tells every scene', async () => {
+    const context = await fresh({ viewport: { width: 820, height: 1180 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    await page.goto(at('/'));
+    await page.locator('[data-demo-play]').waitFor();
+    await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length), 0);
+    const seen = new Set();
+    for (let i = 0; i < 8; i++) {
+      await page.locator('[data-demo-scene]').nth(i).click();
+      seen.add(await page.evaluate(() => [...document.querySelectorAll('.demo-view')].filter((v) => getComputedStyle(v).opacity === '1').length > 0 && document.querySelector('[data-demo-says]').textContent));
+    }
+    assert.equal(seen.size, 8);
+    assert.ok(!seen.has(false));
+    await context.close();
+  });
+
+  await scenario('Home: the ring follows who points, the row scrolls by its buttons, the menu closes by Escape', async () => {
+    const context = await fresh({ viewport: { width: 1024, height: 768 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    await page.goto(at('/'));
+    await page.locator('[data-eco-tool] a').nth(5).focus();
+    assert.equal(await page.evaluate(() => [...document.querySelectorAll('[data-eco-tool]')].findIndex((t) => t.hasAttribute('data-now'))), 5);
+    const [back, next] = [page.locator('[data-row-to="-1"]'), page.locator('[data-row-to="1"]')];
+    assert.equal(await back.getAttribute('aria-disabled'), 'true');
+    await next.click();
+    await page.waitForFunction(() => document.querySelector('[data-row]').scrollLeft > 50);
+    await page.waitForFunction(() => document.querySelector('[data-row-to="-1"]').getAttribute('aria-disabled') === 'false');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator('[data-home-menu] summary').click();
+    await page.locator('[data-home-menu] a').first().waitFor();
+    await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(() => document.querySelector('[data-home-menu]').open), false);
+    assert.ok(await page.evaluate(() => document.activeElement.matches('[data-home-menu] summary')));
+    await context.close();
+  });
+
+  await scenario('Home: without JavaScript everything is there, still, and the search and the menu work', async () => {
+    const context = await fresh({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    await page.goto(at('/'));
+    assert.ok(!(await page.locator('[data-demo-controls]').isVisible()));
+    assert.ok(await page.locator('.demo-view[data-view=inicio] .demo-h1').isVisible());
+    assert.equal(await page.locator('#notes [data-eco-tool] p').count(), 9);
+    await page.locator('[data-home-menu] summary').click();
+    assert.ok(await page.locator('[data-home-menu] a[href$="/materias/"]').isVisible());
+    await page.locator('[data-home-menu] summary').click();
+    await page.locator('#home-q').fill('python');
+    await page.keyboard.press('Enter');
+    await page.waitForURL('**/buscar/?q=python');
+    await context.close();
+  });
+}
+
 // ---- Every page, on phones, an iPad both ways, split view and desktop, in both themes.
 const sitemap = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
 const paths = [...sitemap.matchAll(/<loc>[^<]*?\/pexis-academy(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
@@ -793,7 +874,7 @@ async function sizes() {
         await page.goto(at(path));
         const over = await page.evaluate(() => {
           // Notes+ scrolls inside its frame, which hides what is too wide: it is measured there.
-          const frame = document.querySelector('.nt-main');
+          const frame = document.querySelector('[data-notes] .nt-main');
           return Math.max(document.documentElement.scrollWidth - window.innerWidth, frame ? frame.scrollWidth - frame.clientWidth : 0);
         });
         if (over > 0) wide.push(`${width} ${path} +${over}px`);
@@ -810,8 +891,13 @@ async function sizes() {
 }
 
 // Each group has its own browser contexts, so they do not see each other.
-await Promise.all([journey(), writing(), shell(), faults()]);
-await sizes();
+// `npm run e2e -- home faults` runs only those; with no name, all.
+const groups = { journey, writing, shell, faults, home, sizes };
+const chosen = process.argv.slice(2);
+for (const name of chosen) assert.ok(name in groups, `no group ${name}: ${Object.keys(groups).join(', ')}`);
+const runs = (name) => !chosen.length || chosen.includes(name);
+await Promise.all(Object.keys(groups).filter((name) => name !== 'sizes' && runs(name)).map((name) => groups[name]()));
+if (runs('sizes')) await sizes();
 
 await browser.close();
 server.close();

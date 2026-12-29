@@ -1,0 +1,32 @@
+---
+// The Home's shell. It wears the design system of Notes+ (src/styles/notes.css, scoped to data-home and data-notes) because the
+// product is what it presents; the catalogue's pages keep Base.astro. Geist and Source Serif 4 are OFL and self-hosted.
+import '@fontsource-variable/geist/wght.css';
+import '@fontsource-variable/source-serif-4/wght.css';
+import '../styles/global.css';
+import '../styles/notes.css';
+import '../styles/home.css';
+import sansLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import Head from '../components/Head.astro';
+import Header from '../components/home/Header.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { pt as t } from '../i18n/pt';
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+---
+<!doctype html>
+<html lang={t.htmlLang} data-home>
+<head>
+  <Head {title} {description} />
+  <link rel="preload" href={sansLatin} as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+  <a class="skip" href="#main">{t.skip}</a>
+  <Header />
+  <main id="main">
+    <slot />
+  </main>
+  <SiteFooter fonts="notes" />
+</body>
+</html>

@@ -1,8 +1,10 @@
-/* Notes+: the design system. Loaded only by the Notes+ shell (src/layouts/Notes.astro).
+/* Notes+: the design system. Loaded by the Notes+ shell (src/layouts/Notes.astro) and by the
+   Home (src/layouts/Home.astro), which shows the product with its own classes and shares its colours and type.
    White and graphite are the interface; greys are its surfaces; terracotta belongs to the laboratory's models and
    to the + of the name, never to a control. Geist operates, Source Serif 4 teaches, JetBrains Mono is code.
    Contrast is measured (tests/notes/design.test.ts). Hex codes live only in the two blocks below. */
 
+:root[data-home],
 :root[data-notes] {
   --background: #ffffff;
   --surface: #f7f7f7;
@@ -47,6 +49,7 @@
 
 /* What the shared base (global.css) and the lesson figures call the same things. Named with the theme too, or the
    catalogue's dark colours, equally specific, would win by order. */
+:root[data-home], :root[data-home][data-theme],
 :root[data-notes], :root[data-notes][data-theme] {
   --paper: var(--background);
   --raised: var(--surface-elevated);
@@ -65,6 +68,7 @@
   --serif: var(--font-editorial);
 }
 
+:root[data-home][data-theme='dark'],
 :root[data-notes][data-theme='dark'] {
   --background: #212121;
   --surface: #2a2a2a;

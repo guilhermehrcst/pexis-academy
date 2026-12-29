@@ -1,12 +1,8 @@
 ---
-// "Comece por um caminho pronto." (Home V2; V2.1: the objective first, in a tinted head, then the first real
-// steps with the first one marked, then the way in, aligned across the three): at most three ready paths, each real and complete. The ENEM and UERJ
-// guides, with their own sections as steps (resolveGuide, the same data as their pages), and the first
-// technology track, with its courses in order (resourcesByIds fails the build on an unknown id).
-// Nothing is filled in for the design: a step is a section or a course that exists today.
-// V2.6: each card has its own tone (head, line icon, first disc and way in, all from the --accent / --wash pair below),
-// a line icon in a small square, and a line under every step: for a guide, what its section holds (home.tracks.hints);
-// for a course, what the catalogue states of it (provider, length, language). Nothing is counted or promised beyond that.
+// "Comece por um caminho pronto." on the Home: at most three ready paths, each real and complete. The ENEM and UERJ guides, with
+// their own sections as steps (resolveGuide, the same data as their pages), and the first technology track, with its courses
+// in order (resourcesByIds fails the build on an unknown id). A step is a section or a course that exists today; the line under
+// it says what the section holds (home.tracks.hints) or what the catalogue states of the course. Nothing else is promised.
 import { resolveGuide } from '../lib/exam-guides';
 import { resourcesByIds } from '../lib/learning-library';
 import { publishedResources } from '../lib/learning-resources';
@@ -25,160 +21,77 @@ const paths = [
     kind: f.kinds.guide,
     title: f.titles.enem,
     why: f.why.enem,
-    icon: 'book',
     steps: resolveGuide('enem').map((section) => ({
       title: g.enem[section.id as keyof typeof g.enem].title,
       note: f.hints.enem[section.id as keyof typeof f.hints.enem],
     })),
     href: routes.objective('enem'),
     link: f.links.enem,
-    tone: 'rose',
   },
   {
     id: 'uerj',
     kind: f.kinds.guide,
     title: f.titles.uerj,
     why: f.why.uerj,
-    icon: 'cap',
     steps: resolveGuide('uerj').map((section) => ({
       title: g.uerj[section.id as keyof typeof g.uerj].title,
       note: f.hints.uerj[section.id as keyof typeof f.hints.uerj],
     })),
     href: routes.objective('uerj'),
     link: f.links.uerj,
-    tone: 'sand',
   },
   {
     id: track.id,
     kind: f.kinds.track,
     title: track.label,
     why: track.why,
-    icon: 'laptop',
     steps: resourcesByIds(publishedResources, track.resourceIds).map((r) => ({
       title: r.title,
       by: r.provider,
-      note: [r.duration && `${r.duration.value} ${t.resource.units[r.duration.unit]}`, t.resource.languages[r.language]].filter(Boolean).join(' · '),
+      note: [r.duration && `${r.duration.value} ${t.resource.units[r.duration.unit]}`, t.resource.languages[r.language]].filter(Boolean).join(', '),
     })),
     href: `${routes.objective('tecnologia')}#${track.id}`,
     link: f.links.track,
-    tone: 'mint',
   },
 ];
 const SHOWN = 3;
-// Line icons, 24x24, drawn with a 1.6 stroke in currentColor: an open book, a mortarboard and a laptop.
-const ICONS: Record<string, string[]> = {
-  book: ['M12 6.6C10.4 5.3 8.3 4.7 4.6 4.7v12.6c3.7 0 5.8.6 7.4 1.9 1.6-1.3 3.7-1.9 7.4-1.9V4.7c-3.7 0-5.8.6-7.4 1.9Z', 'M12 6.6v12.6'],
-  cap: ['M2.8 9.6 12 5l9.2 4.6-9.2 4.6-9.2-4.6Z', 'M6.6 11.9v4c0 1.3 2.4 2.6 5.4 2.6s5.4-1.3 5.4-2.6v-4', 'M21.2 9.6v5'],
-  laptop: ['M5.4 5.2h13.2c.6 0 1 .4 1 1v8.6H4.4V6.2c0-.6.4-1 1-1Z', 'M2.6 18.6h18.8'],
-};
 ---
-<div class="paths">
+<div class="ready">
   {paths.map((path) => (
-    <article class:list={['path', 'light-island', `tone-${path.tone}`]} data-featured={path.id} aria-labelledby={`trilha-${path.id}`}>
-      <div class="top">
-        <span class="icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">
-            {ICONS[path.icon]!.map((d) => <path d={d} />)}
-          </svg>
-        </span>
-        <p class="kind">{path.kind} · {f.steps(path.steps.length)}</p>
-        <h3 id={`trilha-${path.id}`}>{path.title}</h3>
-        <p class="why">{path.why}</p>
-      </div>
-      <div class="body">
-        <p class="first">{f.first}</p>
-        <ol class="steps" role="list">
-          {path.steps.slice(0, SHOWN).map((step, i) => (
-            <li>
-              <span class="n" aria-hidden="true">{i + 1}</span>
-              <span class="text">
-                <span class="name" translate={path.id === track.id ? 'no' : undefined}>{step.title}</span>
-                <span class="note">{'by' in step && <><span translate="no">{step.by}</span>{' · '}</>}{step.note}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
-        {path.steps.length > SHOWN && <p class="more">{f.more(path.steps.length - SHOWN)}</p>}
-        <div class="way"><a class="cta" href={path.href}><span>{path.link}</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a></div>
-      </div>
+    <article data-featured={path.id} aria-labelledby={`trilha-${path.id}`}>
+      <h3 id={`trilha-${path.id}`}>{path.title}</h3>
+      <p class="why">{path.why}</p>
+      <ol role="list">
+        {path.steps.slice(0, SHOWN).map((step, i) => (
+          <li>
+            <span class="n" aria-hidden="true">{i + 1}</span>
+            <span class="name" translate={path.id === track.id ? 'no' : undefined}>{step.title}</span>
+            <span class="note">{'by' in step && <><span translate="no">{step.by}</span>{', '}</>}{step.note}</span>
+          </li>
+        ))}
+      </ol>
+      {path.steps.length > SHOWN && <p class="more">{f.more(path.steps.length - SHOWN)}</p>}
+      <a class="nt-btn" href={path.href}>{path.link}</a>
     </article>
   ))}
 </div>
 
 <style>
-  .paths { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-  /* Three columns share two rows (subgrid): every head ends, and every list starts, on one line. */
+  .ready { display: grid; gap: var(--space-7); }
+  /* Three columns share their rows (subgrid): every list starts, and every way in sits, on one line. */
   @media (min-width: 900px) {
-    .paths { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto 1fr; gap: 0 var(--space-5); }
-    .paths > .path { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+    .ready { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(2rem, 4vw, 4rem); }
+    article { grid-row: span 5; grid-template-rows: subgrid; }
   }
-
-  /* A ready path: a paper card with a hairline and a very soft shadow; its head on the path's wash holds the objective,
-     its body the first steps. Each tone is four values: the head's wash and its deeper wave, the accent (icon, first
-     disc), the ink of the way in, and the wash behind it. */
-  .path {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    background: var(--raised);
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-lg);
-    box-shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 8px 24px -18px rgb(16 24 40 / 0.18);
-    transition: border-color var(--t-ui), box-shadow var(--t-ui);
-  }
-  .path:hover { border-color: var(--rule-strong); box-shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 16px 32px -22px rgb(24 34 48 / 0.38); }
-  .tone-rose { --wash: var(--path-rose-wash); --wave: var(--path-rose-wave); --accent: var(--path-rose-accent); --cta-ink: var(--path-rose-ink); }
-  .tone-sand { --wash: var(--path-sand-wash); --wave: var(--path-sand-wave); --accent: var(--path-sand-accent); --cta-ink: var(--path-sand-ink); }
-  .tone-mint { --wash: var(--path-mint-wash); --wave: var(--path-mint-wave); --accent: var(--path-mint-accent); --cta-ink: var(--path-mint-ink); }
-
-  /* The head: a wash with two faint, abstract waves behind the text (never over it: the text sits above them). */
-  .top {
-    position: relative;
-    isolation: isolate;
-    display: grid;
-    align-content: start;
-    gap: var(--space-2);
-    padding: var(--space-5) var(--space-5) var(--space-5);
-    background: linear-gradient(135deg, var(--wash), color-mix(in srgb, var(--wash) 70%, var(--raised)));
-    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-  }
-  .top::before, .top::after { content: ''; position: absolute; z-index: -1; aspect-ratio: 1; border-radius: 50%; pointer-events: none; }
-  .top::before { top: -46%; right: -16%; width: 64%; background: radial-gradient(circle, var(--wave) 55%, transparent 72%); opacity: 0.7; }
-  .top::after { top: 10%; right: -38%; width: 60%; background: radial-gradient(circle, var(--wave) 50%, transparent 70%); opacity: 0.4; }
-  .icon { display: inline-grid; place-items: center; justify-self: start; width: 3.25rem; height: 3.25rem; margin-bottom: var(--space-2); background: var(--raised); border: 1px solid color-mix(in srgb, var(--accent) 16%, var(--raised)); border-radius: 0.75rem; box-shadow: 0 1px 2px rgb(16 24 40 / 0.06), 0 6px 14px -8px rgb(16 24 40 / 0.2); color: var(--accent); }
-  .kind { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); }
-  h3 { font-family: var(--serif); font-size: clamp(1.5rem, 1.3rem + 0.6vw, 1.75rem); font-weight: 440; line-height: 1.08; letter-spacing: -0.02em; }
-  .why { font-size: var(--fs-small); line-height: 1.5; color: var(--muted); }
-  .body { display: flex; flex: 1; flex-direction: column; padding: var(--space-5) var(--space-5) var(--space-5); }
-  .first { margin-bottom: var(--space-4); font-size: 0.8125rem; font-weight: 650; color: var(--muted); }
-  /* The steps: numbered discs joined by a short line between them, never past the last. The first takes the card's accent. */
-  .steps { display: grid; gap: var(--space-4); }
-  .steps li { position: relative; display: flex; align-items: flex-start; gap: var(--space-3); }
-  .steps li:not(:last-child)::before { content: ''; position: absolute; left: 1rem; top: 2.25rem; bottom: calc(-1 * var(--space-4) + 0.25rem); width: 1px; background: var(--rule-strong); }
-  .n { flex: none; display: inline-grid; place-items: center; width: 2rem; height: 2rem; border: 1px solid var(--rule-strong); border-radius: 50%; background: var(--raised); font-size: 0.8125rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
-  .steps li:first-child .n { border-color: var(--accent); background: var(--accent); color: var(--raised); }
-  .text { display: grid; gap: 0.15rem; min-width: 0; }
-  .name { font-family: var(--serif); font-size: 1.0625rem; font-weight: 480; line-height: 1.25; color: var(--ink); overflow-wrap: anywhere; }
-  .note { font-size: 0.8125rem; line-height: 1.4; color: var(--muted); }
-  .more { margin-top: var(--space-3); padding-left: calc(2rem + var(--space-3)); font-size: 0.8125rem; color: var(--muted); }
-  /* The way in, at the foot of every card, so the three line up: the card's width, label left, arrow right. */
-  .cta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    min-height: 3rem;
-    padding: 0 var(--space-4);
-    background: var(--wash);
-    border-radius: 0.75rem;
-    font-weight: 650;
-    color: var(--cta-ink);
-    text-decoration: none;
-    transition: background-color var(--t-ui), box-shadow var(--t-ui);
-  }
-  .way { margin-top: auto; padding-top: var(--space-5); }
-  .cta svg { flex: none; transition: transform var(--t-ui) var(--ease); }
-  .cta:hover { color: var(--cta-ink); background: color-mix(in srgb, var(--wash) 82%, var(--wave)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent); }
-  .cta:hover svg { transform: translateX(3px); }
-  .cta:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 0.75rem; }
+  article { display: grid; align-content: start; justify-items: start; row-gap: var(--space-3); padding-top: var(--space-5); border-top: 1px solid var(--ink); }
+  h3 { font-size: clamp(1.5rem, 1.3rem + 0.6vw, 1.75rem); font-weight: 600; letter-spacing: -0.025em; line-height: 1.15; }
+  .why { color: var(--ink-soft); line-height: 1.5; }
+  ol { width: 100%; align-content: start; display: grid; margin-top: var(--space-3); }
+  li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); padding-block: var(--space-3); border-top: 1px solid var(--rule); }
+  .n { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .name { font-weight: 500; line-height: 1.45; }
+  .note { grid-column: 2; color: var(--muted); font-size: 0.9375rem; line-height: 1.5; }
+  .more { color: var(--muted); font-size: 0.9375rem; }
+  article > a { margin-top: var(--space-2); grid-row: 5; }
+  @media (max-width: 899px) { article > a { grid-row: auto; } }
 </style>

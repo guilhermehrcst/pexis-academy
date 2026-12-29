@@ -1,17 +1,19 @@
 ---
-// The Home (V2) answers three questions fast: what can I learn here (the search and the six paths), where is
-// the content (a sample of the course library, the areas), how do I start (ready paths); then who publishes
-// it and what the Paulex Edu promises. Order: hero, paths, featured courses, ready paths, areas, institutions,
-// commitments, questions. The Home lists courses only in #cursos, a small editorial sample from the published
-// library (src/lib/home-featured.ts), never a copy. Each section opens with a serif title and supporting text.
-import Base from '../layouts/Base.astro';
-import HomeHero from '../components/HomeHero.astro';
+// The Home presents Paulex Edu as a place to learn, with Notes+ at its centre. In order: the promise and the product at work;
+// how its nine tools connect; the six paths; courses, with the search; ready paths; areas; the companies being checked; what
+// Paulex Edu promises; questions; the way in. Courses are listed only in #cursos, a small editorial sample of the published
+// library (src/lib/home-featured.ts), never a copy. Everything is readable without script.
+import Home from '../layouts/Home.astro';
+import Demo from '../components/home/Demo.astro';
+import Ecosystem from '../components/home/Ecosystem.astro';
+import Icon from '../components/notes/Icon.astro';
 import HomePaths from '../components/HomePaths.astro';
 import HomeAreas from '../components/HomeAreas.astro';
 import HomeCourseFeature from '../components/HomeCourseFeature.astro';
 import OfficialSources from '../components/OfficialSources.astro';
 import FeaturedPaths from '../components/FeaturedPaths.astro';
 import { courseCards } from '../lib/course-library';
+import { COMMITMENT_DRAWINGS, type CommitmentId } from '../lib/home/drawings';
 import { featuredCourses } from '../lib/home-featured';
 import { routes } from '../lib/routes';
 import { VERIFIED_ON, publishedResources } from '../lib/learning-resources';
@@ -21,6 +23,7 @@ import { formatDate } from '../lib/dates';
 import { pt as t } from '../i18n/pt';
 
 const c = t.pages.home;
+const h = t.home.hero;
 const cur = t.home.curation;
 const cards = courseCards();
 const featured = featuredCourses().map((r) => cards.find((card) => card.resource.id === r.id)!);
@@ -29,44 +32,62 @@ const featured = featuredCourses().map((r) => cards.find((card) => card.resource
 // because "the sources of our courses" would name companies none of whose courses is published.
 const brands = homeBrands(HOME_BRANDS, publishedResources, publishedTracks());
 const sourcesCopy = brands.some((brand) => brand.source) ? t.home.sources : t.home.sources.pending;
+const drawings: CommitmentId[] = ['acesso', 'fonte', 'independencia'];
 ---
-<Base title={c.title} description={c.description}>
-  <HomeHero />
+<Home title={c.title} description={c.description}>
+  <div class="hero">
+    <h1><span>{h.headingLead}</span>{' '}<span>{h.headingStrong}</span></h1>
+    <p class="hero-lead">{h.lead}</p>
+    <div class="hero-ways">
+      <a class="nt-btn nt-solid big-btn" href={routes.notes}>{h.primary}</a>
+      <a class="nt-btn big-btn" href={routes.courses}>{h.secondary}</a>
+    </div>
+    <Demo />
+  </div>
 
   <section class="wrap block" id="notes" aria-labelledby="notes-title">
-    <div class="notes">
-      <div>
-        <h2 id="notes-title">Notes+</h2>
-        <p>Seu espaço de estudo: aulas para manipular, desafios com dicas, anotações e a semana planejada. De graça e sem conta. Começa por Matemática.</p>
-      </div>
-      <p class="notes-go"><a class="all" href={routes.notes}>Abrir o Notes+{' '}<span aria-hidden="true">→</span></a></p>
+    <div class="head head-center">
+      <h2 id="notes-title">{t.home.ecosystem.heading}</h2>
+      <p class="lead">{t.home.ecosystem.lead}</p>
     </div>
+    <Ecosystem />
+    <p class="center"><a class="nt-btn big-btn" href={routes.notes}>{t.home.ecosystem.open}</a></p>
   </section>
 
   <section class="wrap block" id="objetivo" aria-labelledby="objetivo-title">
-    <div class="head head-stack">
-      <div><h2 id="objetivo-title">{t.home.objectives.heading}</h2></div>
+    <div class="head">
+      <h2 id="objetivo-title">{t.home.objectives.heading}</h2>
       <p class="lead">{t.home.objectives.lead}</p>
     </div>
     <HomePaths />
   </section>
 
-  <section class="block band" id="cursos" aria-labelledby="cursos-title">
-    <div class="wrap">
-      <div class="head head-art">
-        <div><h2 id="cursos-title">{t.home.courses.heading}</h2><p class="lead">{t.home.courses.lead}</p></div>
-        <a class="all" href={routes.courses}>{t.home.courses.all}{' '}<span aria-hidden="true">→</span></a>
-      </div>
-      <ul class="courses" role="list" data-resource-list>
-        {featured.map((card) => <HomeCourseFeature card={card} />)}
-      </ul>
-      <p class="swipe swipe-courses" aria-hidden="true">{t.home.courses.swipe} <span>→</span></p>
+  <section class="wrap block" id="cursos" aria-labelledby="cursos-title">
+    <div class="head">
+      <h2 id="cursos-title">{t.home.courses.heading}</h2>
+      <p class="lead">{t.home.courses.lead}</p>
     </div>
+    <div class="find">
+      <form class="search" action={routes.search} method="get" role="search" data-home-search>
+        <label class="sr-only" for="home-q">{h.searchLabel}</label>
+        <Icon name="search" />
+        <input id="home-q" name="q" type="search" placeholder={h.searchPlaceholder} autocomplete="off" enterkeyhint="search">
+        <button class="nt-btn nt-solid" type="submit">{h.searchSubmit}</button>
+      </form>
+      <div class="arrows" data-row-arrows hidden>
+        <button class="nt-btn nt-square" type="button" data-row-to="-1" aria-label={t.home.courses.previous}><Icon name="back" /></button>
+        <button class="nt-btn nt-square" type="button" data-row-to="1" aria-label={t.home.courses.next}><Icon name="next" /></button>
+      </div>
+    </div>
+    <ul class="courses" role="list" data-resource-list data-row>
+      {featured.map((card) => <HomeCourseFeature card={card} />)}
+    </ul>
+    <p class="after"><a class="nt-btn big-btn" href={routes.courses}>{t.home.courses.all}</a></p>
   </section>
 
   <section class="wrap block" id="trilhas" aria-labelledby="trilhas-title">
     <div class="head">
-      <div><h2 id="trilhas-title">{t.home.tracks.heading}</h2></div>
+      <h2 id="trilhas-title">{t.home.tracks.heading}</h2>
       <p class="lead">{t.home.tracks.lead}</p>
     </div>
     <FeaturedPaths />
@@ -74,15 +95,15 @@ const sourcesCopy = brands.some((brand) => brand.source) ? t.home.sources : t.ho
 
   <section class="wrap block" id="areas" aria-labelledby="areas-title">
     <div class="head">
-      <div><h2 id="areas-title">{t.home.areas.heading}</h2></div>
+      <h2 id="areas-title">{t.home.areas.heading}</h2>
       <p class="lead">{t.home.areas.lead}</p>
     </div>
     <HomeAreas />
   </section>
 
   <section class="wrap block" id="fontes" aria-labelledby="fontes-title">
-    <div class="head head-center">
-      <div><h2 id="fontes-title">{sourcesCopy.heading}</h2></div>
+    <div class="head head-center head-small">
+      <h2 id="fontes-title">{sourcesCopy.heading}</h2>
       <p class="lead">{sourcesCopy.lead}</p>
     </div>
     <OfficialSources brands={brands} />
@@ -90,21 +111,21 @@ const sourcesCopy = brands.some((brand) => brand.source) ? t.home.sources : t.ho
 
   <section class="wrap block" id="curadoria" aria-labelledby="curadoria-title">
     <div class="head">
-      <div><h2 id="curadoria-title">{cur.heading}</h2></div>
+      <h2 id="curadoria-title">{cur.heading}</h2>
       <p class="lead">{cur.lead}</p>
     </div>
     <ul class="commitments" role="list">
-      {cur.commitments.map((item) => (
+      {cur.commitments.map((item, i) => (
         <li>
-          <span class="check" aria-hidden="true"></span>
+          <svg class="drawing" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><path d={COMMITMENT_DRAWINGS[drawings[i]!]} data-ink /></svg>
           <h3>{item.title}</h3>
           <p>{item.body}</p>
         </li>
       ))}
     </ul>
     <div class="proof">
-      <p class="stamp"><span class="dot" aria-hidden="true"></span><time datetime={VERIFIED_ON}>{cur.verified(formatDate(VERIFIED_ON))}</time></p>
-      <p class="more"><a href={routes.about}>{cur.more}{' '}<span aria-hidden="true">→</span></a></p>
+      <p><time datetime={VERIFIED_ON}>{cur.verified(formatDate(VERIFIED_ON))}</time></p>
+      <p><a href={routes.about}>{cur.more}</a></p>
     </div>
   </section>
 
@@ -114,122 +135,20 @@ const sourcesCopy = brands.some((brand) => brand.source) ? t.home.sources : t.ho
       <div class="questions">
         {t.home.faq.items.map((item) => (
           <details>
-            <summary>{item.q}</summary>
+            <summary>{item.q}<Icon name="plus" /></summary>
             <p>{item.a}</p>
           </details>
         ))}
       </div>
     </div>
   </section>
-</Base>
 
-<style>
-  /* V2.1 rhythm: about 96px between chapters on a wide screen, 72px on a tablet, 56px on a phone (two paddings
-     meet), 32px from a head to its content, smaller steps inside the cards. The sections are told apart by
-     their heads and grounds; a hairline marks only the quieter run at the end (sources, commitments, questions),
-     inside the gutters: never a border on .wrap, whose padding is the gutter. */
-  .block { position: relative; padding-block: clamp(1.75rem, 1.2rem + 2.2vw, 3rem); }
-  #curadoria::before, #perguntas::before { content: ''; position: absolute; top: 0; left: var(--gutter); right: var(--gutter); height: 1px; background: var(--rule); }
-  /* The featured courses sit on a quiet band across the page: the library, opened. */
-  .band { background: var(--tint-neutral); padding-block: clamp(2.25rem, 1.5rem + 2.8vw, 3.75rem); }
-  /* A section's head: the title and supporting text, side by side on wide screens. */
-  .head { display: grid; gap: var(--space-3) var(--space-7); margin-bottom: var(--space-6); }
-  .head h2 { font-size: clamp(2rem, 1.5rem + 1.8vw, 3rem); font-weight: 420; line-height: 1.02; letter-spacing: -0.03em; max-width: 18ch; }
-  .head .lead { max-width: 44ch; color: var(--muted); }
-  .side { display: grid; gap: var(--space-3); justify-items: start; }
-  @media (min-width: 1024px) { .head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; } }
-
-  .notes { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-5); background: var(--tint-brand); border-radius: var(--radius-lg); }
-  .notes h2 { font-size: var(--fs-h2); }
-  .notes p { max-width: 52ch; }
-
-  /* Featured courses (after ART Course): the title at the left, the way to all at the right; the cards in one
-     aligned row on a wide screen (Paulex Edu: one top line, one bottom line), sideways on a phone and a tablet. */
-  /* The paths' head (V2.2): the title with its line right under it, on one reading width, at every width. */
-  .head.head-stack { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin-bottom: var(--space-5); }
-  .head-stack .lead { max-width: 46ch; font-size: var(--fs-lead); line-height: 1.45; }
-  /* The institutions' head (V2.4): the title and its line centred over the row of cards, at every width. */
-  .head.head-center { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--space-3); margin-bottom: var(--space-6); text-align: center; }
-  .head.head-center h2 { max-width: none; text-wrap: balance; }
-  .head.head-center .lead { max-width: 56ch; text-wrap: balance; }
-  .head-art { grid-template-columns: minmax(0, 1fr); align-items: end; }
-  .head-art .lead { margin-top: var(--space-3); }
-  .head-art .all { justify-self: start; }
-  @media (min-width: 900px) { .head-art { grid-template-columns: minmax(0, 1fr) auto; } .head-art .all { justify-self: end; } }
-  .courses { display: grid; grid-auto-flow: column; grid-auto-columns: 76%; gap: var(--space-4); margin-inline: calc(-1 * var(--gutter)); padding: var(--space-2) var(--gutter) var(--space-4); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
-  .courses::-webkit-scrollbar { display: none; }
-  .courses > :global(li) { scroll-snap-align: start; }
-  @media (min-width: 600px) { .courses { grid-auto-columns: 42%; gap: var(--space-5); } }
-  @media (min-width: 1100px) {
-    .courses { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-inline: 0; padding: 0; overflow: visible; }
-  }
-  /* The cue under a sideways row: a phone and a tablet only (the row is whole on a wide screen). */
-  .swipe { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); font-size: 0.8125rem; font-weight: 560; color: var(--muted); }
-  @media (min-width: 1100px) { .swipe-courses { display: none; } }
-  .all {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35em;
-    min-height: 44px;
-    padding-inline: var(--space-5);
-    border-radius: 999px;
-    background: var(--action);
-    color: var(--on-action);
-    font-weight: 600;
-    text-decoration: none;
-    transition: background var(--t-ui);
-  }
-  .all:hover { background: var(--action-hover); color: var(--on-action); }
-  .more a { display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px; font-weight: 560; }
-
-  /* Commitments (V2.4): three short promises, open on the page: no box and no line, a check in the tint of the menus'
-     icons (drawn in CSS, as the header's marks are), the title in the serif, the line under it. Then the date of the
-     last verification and the rules. */
-  .commitments { display: grid; gap: var(--space-6); }
-  @media (min-width: 900px) { .commitments { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-7); } }
-  .commitments li { display: grid; justify-items: start; align-content: start; gap: var(--space-3); }
-  .check { position: relative; width: 32px; height: 32px; border-radius: 50%; background: var(--tint-brand); }
-  .check::after { content: ''; position: absolute; left: 12px; top: 8px; width: 6px; height: 12px; border: solid var(--action); border-width: 0 2px 2px 0; rotate: 45deg; }
-  .commitments h3 { font-family: var(--serif); font-size: clamp(1.5rem, 1.3rem + 0.5vw, 1.75rem); font-weight: 440; line-height: 1.1; letter-spacing: -0.02em; }
-  .commitments p { max-width: 38ch; font-size: 0.9375rem; line-height: 1.6; color: var(--muted); }
-  .proof { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); margin-top: var(--space-6); }
-  .stamp { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 0.8125rem; color: var(--muted); }
-  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--action); }
-
-  /* Questions: a narrow column of native disclosures; the marker is drawn, the state is the browser's. */
-  .faq { display: grid; gap: var(--space-4); }
-  @media (min-width: 1024px) { .faq { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-7); } }
-  .faq h2 { font-size: clamp(2rem, 1.5rem + 1.8vw, 3rem); font-weight: 420; line-height: 1.02; letter-spacing: -0.03em; }
-  .questions { border-top: 1px solid var(--rule-strong); }
-  details { border-bottom: 1px solid var(--rule); }
-  summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
-    min-height: 56px;
-    padding-block: var(--space-3);
-    font-size: 1.0625rem;
-    font-weight: 560;
-    line-height: 1.35;
-    cursor: pointer;
-    list-style: none;
-  }
-  summary::-webkit-details-marker { display: none; }
-  summary::after {
-    content: '';
-    flex: none;
-    width: 0.6rem;
-    height: 0.6rem;
-    margin-right: 0.3rem;
-    border-right: 1.5px solid var(--muted);
-    border-bottom: 1.5px solid var(--muted);
-    transform: translateY(-25%) rotate(45deg);
-    transition: transform var(--t-ui) var(--ease);
-  }
-  details[open] summary::after { transform: translateY(25%) rotate(-135deg); border-color: var(--action); }
-  details[open] summary { color: var(--action); }
-  summary:hover { color: var(--action); }
-  summary:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; border-radius: 4px; }
-  details p { max-width: 60ch; padding: 0 var(--space-6) var(--space-5) 0; line-height: 1.65; color: var(--muted); }
-</style>
+  <section class="wrap closing" id="comecar" aria-labelledby="comecar-title">
+    <h2 id="comecar-title">{t.home.closing.heading}</h2>
+    <a class="nt-btn nt-solid big-btn" href={routes.notes}>{t.home.closing.action}</a>
+  </section>
+</Home>
+<script>
+  import '../scripts/home/demo';
+  import '../scripts/home/page';
+</script>

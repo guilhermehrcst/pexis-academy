@@ -1,34 +1,18 @@
 ---
-// "Qual é o seu objetivo?" on the Home (V2.2, after LabAcademy's cards and Prolingo's warmth): the six paths as
-// one system of cards, in the order of the header's line (HOME_PATH_ORDER). Every card reads the same way, top
-// to bottom: its art (PathArt: an original editorial composition) in a rounded panel of the path's deep tone,
-// the path's name in the serif, one line of what it holds, and, last and quietest, what it really holds today
-// (counted from the published catalogue at build time, objectiveFacts, never typed; "Em preparação" for a path
-// in preparation). The way in is a discreet disc at the card's lower right, the same place in all six. The whole card
-// is the one link; the art and the disc are decorative. No card turns over: the order of reading never changes.
-// The rows are a subgrid, so the names, the descriptions and the labels of the cards of one row line up even when
-// a name or a line wraps. On a phone a card is a row: the art on the left, the text beside it.
-// /materias/ keeps its editorial index (ObjectiveList.astro).
-import PathArt from './PathArt.astro';
-import ArrowTopRightIcon from './icons/radix/ArrowTopRightIcon.astro';
+// "Aprenda do seu jeito." on the Home: the six paths in the order of HOME_PATH_ORDER, on one neutral surface. Every card
+// reads the same way: a drawing in one line (src/lib/home/drawings.ts), the path's name, what it holds, and what is published
+// today, counted from the catalogue (objectiveFacts), never typed; "Em preparação" for a path in preparation. The whole card
+// is one link and the drawing is decorative. The rows are shared, so names and lines align across a row.
 import { HOME_PATH_ORDER } from '../lib/home-featured';
+import { PATH_DRAWINGS } from '../lib/home/drawings';
 import { objectiveFacts } from '../lib/learning-library';
 import { routes } from '../lib/routes';
 import { superiorCopyFor } from '../lib/superior-copy';
-import { OBJECTIVES, PREPARING_PATHS, type PathId } from '../lib/taxonomy';
+import { OBJECTIVES, PREPARING_PATHS } from '../lib/taxonomy';
 import { pt as t } from '../i18n/pt';
 
 const o = t.home.objectives;
 const superior = superiorCopyFor();
-/** The ground of each path: a colour, never a meaning. */
-const TONE: Record<PathId, string> = {
-  'ensino-fundamental': 'peach',
-  'ensino-medio': 'sky',
-  vestibulares: 'blush',
-  'ensino-superior': 'cream',
-  tecnologia: 'sage',
-  'pre-militar': 'sand',
-};
 ---
 <ul class="paths" role="list">
   {HOME_PATH_ORDER.map((id) => {
@@ -36,12 +20,11 @@ const TONE: Record<PathId, string> = {
     const preparing = PREPARING_PATHS.includes(id);
     return (
       <li>
-        <a href={routes.objective(id)} data-path-count={preparing ? undefined : facts.resources} class:list={['card', 'light-island', `tone-${TONE[id]}`, preparing && 'preparing']}>
-          <span class="art"><PathArt path={id} /></span>
-          <span class="go" aria-hidden="true"><ArrowTopRightIcon width={18} height={18} /></span>
+        <a href={routes.objective(id)} data-path-count={preparing ? undefined : facts.resources} class="card">
+          <svg class="drawing" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><path d={PATH_DRAWINGS[id]} data-ink /></svg>
           <span class="name">{OBJECTIVES[id].label}</span>
           <span class="what">{id === 'ensino-superior' ? superior.objective : o.items[id]}</span>
-          <span class="pill">{preparing ? t.preparing.label : o.facts(facts.resources, facts.tracks)}</span>
+          <span class="fact">{preparing ? t.preparing.label : o.facts(facts.resources, facts.tracks)}</span>
         </a>
       </li>
     );
@@ -49,124 +32,23 @@ const TONE: Record<PathId, string> = {
 </ul>
 
 <style>
-  .paths { --gap: clamp(14px, 1.7vw, 24px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  /* Two columns where a card keeps a comfortable measure (an iPad held upright), three where three fit without
-     shrinking the type (an iPad held sideways and a laptop). */
-  @media (min-width: 640px) { .paths { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); } }
-  @media (min-width: 1080px) { .paths { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-
-  .tone-peach { --ground: var(--peach); --deep: var(--peach-deep); }
-  .tone-sky { --ground: var(--sky); --deep: var(--sky-deep); }
-  .tone-blush { --ground: var(--blush); --deep: var(--blush-deep); }
-  .tone-cream { --ground: var(--cream); --deep: var(--cream-deep); }
-  .tone-sage { --ground: var(--sage); --deep: var(--sage-deep); }
-  .tone-sand { --ground: var(--sand); --deep: var(--sand-deep); }
-
-  /* Without subgrid: a column of the same four parts, the label pushed to the foot. */
+  .paths { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  @media (min-width: 600px) { .paths { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
+  @media (min-width: 1024px) { .paths { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .paths > li { display: grid; }
-  .card {
-    --art-h: 150px;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    border-radius: 28px;
-    background: var(--ground);
-    color: var(--ink);
-    text-decoration: none;
-  }
-  .pill { margin-top: auto; }
-  /* With subgrid: the four rows are the grid's, so a row of cards shares one height for its art, its names,
-     its lines and its labels. The gutters between cards stay the grid's; inside a card there are none. */
-  @supports (grid-template-rows: subgrid) {
-    .paths > li { grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; }
-    .card { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); row-gap: 0; }
-    .pill { margin-top: 0; }
-  }
-
-  /* The art: a rounded panel of the path's deep tone, inset in the card. */
-  .art { display: block; height: var(--art-h); margin: 10px 10px 0; border-radius: 20px; background: var(--deep); overflow: hidden; }
-  .art :global(.path-art) { display: block; width: 100%; height: 100%; }
-
-  /* The way in: a small paper disc at the card's lower right corner, level with the label, the same in all six
-     (on a phone, at the top right of the words). The art stays clear of it. */
-  .go {
-    position: absolute;
-    right: 18px;
-    bottom: 16px;
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: var(--raised);
-    color: var(--ink);
-    box-shadow: 0 6px 16px -8px rgb(24 34 48 / 0.45);
-  }
-
-  /* The words: the name leads, in the serif, large; the line under it, quiet; the label last. */
-  .name {
-    display: block;
-    margin: 20px 22px 0;
-    font-family: var(--serif);
-    font-size: clamp(1.75rem, 1.35rem + 0.95vw, 2.125rem);
-    font-weight: 440;
-    line-height: 1.05;
-    letter-spacing: -0.022em;
-    text-wrap: balance;
-  }
-  .what { display: block; margin: 8px 22px 0; max-width: 40ch; font-size: 0.9375rem; line-height: 1.48; color: var(--muted); text-wrap: pretty; }
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    justify-self: start;
-    margin-inline: 22px;
-    margin-block-end: 22px;
-    padding: 2px 11px;
-    border: 1px solid var(--ink);
-    border-radius: 999px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    line-height: 1.5;
-  }
-  @supports (grid-template-rows: subgrid) { .pill { margin-block-start: 16px; align-self: start; } }
-  @supports not (grid-template-rows: subgrid) { .pill { margin-block-start: 16px; } }
-  .preparing .pill { border-color: var(--brand); color: var(--brand); }
-
-  .card:focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }
-
-  /* A row of cards (a phone): the art on the left for the full height of the card, the words beside it. */
-  @media (max-width: 639px) {
-    .card { --art-h: auto; grid-template-columns: clamp(108px, 34vw, 142px) minmax(0, 1fr); border-radius: 24px; }
-    .art { grid-column: 1; grid-row: 1 / -1; height: auto; min-height: 172px; margin: 10px 0 10px 10px; border-radius: 18px; }
-    .go { top: 14px; right: 14px; bottom: auto; width: 36px; height: 36px; }
-    .name, .what, .pill { grid-column: 2; margin-inline: 16px 14px; }
-    .name { margin-top: 18px; margin-right: 56px; font-size: 1.5rem; }
-    .what { font-size: 0.875rem; }
-    .pill { margin-block-end: 18px; }
-  }
-
-  /* The narrowest phones (320px, the reflow width): a row would leave the words a sliver, so the card is a
-     column again, the art on top, shorter, and the way in back at the lower right. */
-  @media (max-width: 359px) {
-    .card { grid-template-columns: minmax(0, 1fr); }
-    .art { grid-column: 1; grid-row: auto; height: 128px; min-height: 0; margin: 10px 10px 0; border-radius: 18px; }
-    .name, .what, .pill { grid-column: 1; margin-inline: 20px; }
-    .name { margin-top: 18px; margin-right: 20px; }
-    .pill { margin-block-end: 20px; }
-    .go { top: auto; bottom: 16px; right: 18px; width: 40px; height: 40px; }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .card { transition: transform var(--t-ui) var(--ease), box-shadow var(--t-ui) var(--ease); }
-    .go { transition: background var(--t-ui), color var(--t-ui), transform var(--t-ui) var(--ease); }
-    .art :global(.path-art) { transition: transform 500ms var(--ease); }
-  }
-  /* Hover (and focus) is discreet: the card lifts a little, the disc takes the wine, the art leans in. */
-  .card:hover { box-shadow: 0 22px 40px -30px rgb(24 34 48 / 0.5); }
-  .card:hover .go, .card:focus-visible .go { background: var(--action); color: var(--on-action); }
-  @media (prefers-reduced-motion: no-preference) {
-    .card:hover { transform: translateY(-2px); }
-    .card:hover .go { transform: translate(2px, -2px); }
-    .card:hover .art :global(.path-art) { transform: scale(1.025); }
+  @supports (grid-template-rows: subgrid) { .paths > li, .card { grid-row: span 4; grid-template-rows: subgrid; } }
+  .card { display: grid; align-content: start; row-gap: var(--space-2); padding: clamp(20px, 2.2vw, 32px); border-radius: 20px; background: var(--surface); color: var(--ink); text-decoration: none; transition: background-color var(--motion-normal) var(--ease-standard); }
+  .drawing { width: clamp(6.5rem, 11vw, 9rem); margin-bottom: var(--space-5); overflow: visible; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .name { font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem); font-weight: 600; letter-spacing: -0.025em; line-height: 1.15; }
+  .what { max-width: 34ch; color: var(--ink-soft); font-size: 1rem; line-height: 1.5; }
+  .fact { padding-top: var(--space-2); color: var(--muted); font-size: 0.875rem; }
+  .card:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; border-radius: 20px; }
+  @media (hover: hover) { .card:hover { background: var(--active); color: var(--ink); } }
+  /* A phone reads the drawing and the words side by side. */
+  @media (max-width: 599px) {
+    .paths > li { display: block; }
+    .card { grid-template-columns: 4.5rem minmax(0, 1fr); grid-template-rows: auto; column-gap: var(--space-5); }
+    .card > span { grid-column: 2; }
+    .drawing { grid-column: 1; grid-row: 1 / span 3; width: 100%; margin: 0; }
   }
 </style>

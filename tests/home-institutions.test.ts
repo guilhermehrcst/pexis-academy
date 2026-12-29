@@ -49,14 +49,15 @@ test('the section is its heading, its line and the row of marks: no text under t
 test('the three commitments, with the verification date and the rules kept', () => {
   assert.deepEqual(c.commitments, [
     { title: 'Acesso transparente', body: 'Indicamos se o curso é gratuito, pago, por assinatura ou tem condições. A Paulex Edu não cobra pelo acesso ao catálogo.' },
-    { title: 'Conferido na fonte', body: 'Os materiais passam por verificação na página original do responsável pela publicação.' },
-    { title: 'Independente', body: 'A curadoria não depende de parcerias comerciais ou de links de afiliados.' },
+    { title: 'Conteúdo conferido na fonte', body: 'Os materiais passam por verificação na página original do responsável pela publicação.' },
+    { title: 'Independência', body: 'A curadoria não depende de parcerias comerciais ou de links de afiliados.' },
   ]);
   assert.match(c.verified('11 de outubro de 2026'), /^Catálogo verificado em /);
   assert.equal(c.more, 'Ler as regras completas');
-  assert.match(page, /<ul class="commitments" role="list">\s*\{cur\.commitments\.map\(\(item\) => \(\s*<li>\s*<span class="check" aria-hidden="true"><\/span>\s*<h3>\{item\.title\}<\/h3>\s*<p>\{item\.body\}<\/p>/);
+  assert.match(page, /<ul class="commitments" role="list">\s*\{cur\.commitments\.map\(\(item, i\) => \(\s*<li>\s*<svg class="drawing" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><path d=\{COMMITMENT_DRAWINGS\[drawings\[i\]!\]\} data-ink \/><\/svg>\s*<h3>\{item\.title\}<\/h3>\s*<p>\{item\.body\}<\/p>/);
   assert.doesNotMatch(page, /class="n"/);
-  const rules = page.match(/\.commitments[^{]*\{[^}]*\}/g)?.join('\n') ?? '';
+  const rules = read('src/styles/home.css').match(/\.commitments[^{]*\{[^}]*\}/g)?.join('\n') ?? '';
+  assert.ok(rules.length > 0);
   assert.doesNotMatch(rules, /border|box-shadow|::before/, 'the promises are not boxed or ruled');
   assert.match(page, /<time datetime=\{VERIFIED_ON\}>\{cur\.verified\(formatDate\(VERIFIED_ON\)\)\}<\/time>/);
   assert.match(page, /href=\{routes\.about\}/);

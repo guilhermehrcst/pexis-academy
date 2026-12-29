@@ -15,6 +15,11 @@ import { VERIFIED_ON } from '../lib/learning-resources';
 import { formatDate } from '../lib/dates';
 import { pt as t } from '../i18n/pt';
 
+/** The typefaces the page around it is set in, each with its licence: the catalogue's, or Notes+'s on the Home. */
+interface Props { fonts?: 'catalogue' | 'notes' }
+const licences: [string, string][] = Astro.props.fonts === 'notes'
+  ? [['Geist (OFL)', 'Geist-OFL'], ['Source Serif 4 (OFL)', 'SourceSerif4-OFL'], ['Young Serif (OFL)', 'YoungSerif-OFL'], ['STIX Two Math (OFL)', 'STIXTwoMath-OFL']]
+  : [['Google Sans Flex (OFL)', 'GoogleSansFlex-OFL'], ['Newsreader (OFL)', 'Newsreader-OFL'], ['Radix Icons (MIT)', 'RadixIcons-MIT']];
 const f = t.footer;
 const n = f.nav;
 const date = formatDate(VERIFIED_ON);
@@ -54,7 +59,7 @@ const groups = [
   <div class="wrap"><div class="legal">
     <p class="line"><span>{f.copyright}</span><time datetime={VERIFIED_ON} data-verified-on>{f.verified(date)}</time></p>
     <p class="licenses">
-      {f.licenses}:{' '}<a href="/licenses/GoogleSansFlex-OFL.txt">Google Sans Flex (OFL)</a>,{' '}<a href="/licenses/Newsreader-OFL.txt">Newsreader (OFL)</a>,{' '}<a href="/licenses/RadixIcons-MIT.txt">Radix Icons (MIT)</a>.
+{f.licenses}:{' '}{licences.map(([name, file], i) => <>{i > 0 && ', '}<a href={`/licenses/${file}.txt`}>{name}</a></>)}.
     </p>
     <p class="statement">{f.statement}</p>
     <p class="theme" data-theme-control hidden>

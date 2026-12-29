@@ -42,8 +42,8 @@ export const pt: Dict = {
   pages: {
     home: {
       title: 'Paulex Edu: aprenda com direção',
-      description: 'Descubra cursos e materiais para estudar com direção. Compare as opções e suas condições de acesso na Paulex Edu.',
-      heading: 'Aprenda com direção.',
+      description: 'Estude, pratique e organize seu aprendizado em um só lugar: o Notes+, com aulas, desafios e anotações, e cursos conferidos na fonte.',
+      heading: 'Aprenda com direção. Conhecimento sem limites.',
       lead: 'Escolha um objetivo e encontre cursos e materiais com origem e condições de acesso conferidas.',
     },
     enem: {
@@ -277,24 +277,26 @@ export const pt: Dict = {
   home: {
     hero: {
       eyebrow: 'Curadoria editorial · Conferido na fonte',
-      headingLead: 'Aprenda',
-      headingStrong: 'com direção.',
-      lead: 'Encontre cursos e materiais para aprender no seu ritmo. Confira as condições de acesso de cada indicação.',
+      headingLead: 'Aprenda com direção.',
+      headingStrong: 'Conhecimento sem limites.',
+      lead: 'Estude, pratique e organize seu aprendizado em um só lugar.',
       searchLabel: 'Buscar na Paulex Edu',
       searchPlaceholder: 'O que você quer aprender?',
       searchSubmit: 'Buscar',
-      primary: 'Explorar cursos',
-      secondary: 'Escolher meu caminho',
-      facts: ['Acesso explicado em cada curso', 'Sem cadastro na Paulex Edu', 'Seis caminhos organizados'],
-      compositionCaption: 'Foto do curso',
-      compositionLink: 'Ver todos os cursos',
+      primary: 'Começar a estudar',
+      secondary: 'Explorar cursos',
     },
+    ecosystem: {
+      heading: 'Todo o seu aprendizado, em um só lugar.',
+      lead: 'O que você planeja vira aula, a aula vira anotação e o que você errou volta para revisar. O Notes+ é gratuito e não pede conta.',
+      open: 'Abrir o Notes+',
+    },
+    closing: { heading: 'O conhecimento transforma.', action: 'Começar a aprender' },
     areas: {
       eyebrow: 'Explore por área e matéria',
       heading: 'O que você quer estudar?',
       lead: 'As matérias como na escola. Cada uma reúne o que estudar e onde praticar.',
       subjects: (n) => (n === 1 ? '1 matéria' : `${n} matérias`),
-      swipe: 'Deslize para ver as seis áreas',
     },
     tracks: {
       eyebrow: 'Trilhas de aprendizagem',
@@ -332,8 +334,8 @@ export const pt: Dict = {
       verified: (date) => `Catálogo verificado em ${date}`,
       commitments: [
         { title: 'Acesso transparente', body: 'Indicamos se o curso é gratuito, pago, por assinatura ou tem condições. A Paulex Edu não cobra pelo acesso ao catálogo.' },
-        { title: 'Conferido na fonte', body: 'Os materiais passam por verificação na página original do responsável pela publicação.' },
-        { title: 'Independente', body: 'A curadoria não depende de parcerias comerciais ou de links de afiliados.' },
+        { title: 'Conteúdo conferido na fonte', body: 'Os materiais passam por verificação na página original do responsável pela publicação.' },
+        { title: 'Independência', body: 'A curadoria não depende de parcerias comerciais ou de links de afiliados.' },
       ],
       more: 'Ler as regras completas',
     },
@@ -350,7 +352,7 @@ export const pt: Dict = {
     },
     objectives: {
       eyebrow: 'Escolha seu caminho',
-      heading: 'Qual é o seu objetivo?',
+      heading: 'Aprenda do seu jeito.',
       lead: 'Seis caminhos, da escola à universidade e à tecnologia.',
       items: {
         'ensino-fundamental': 'Do 1º ao 9º ano, por etapa e por disciplina.',
@@ -379,7 +381,8 @@ export const pt: Dict = {
       heading: 'Explore novas possibilidades.',
       lead: 'Cursos selecionados na fonte, com informações claras sobre as condições de acesso.',
       all: 'Explorar todos os cursos',
-      swipe: 'Deslize para ver os quatro cursos',
+      previous: 'Cursos anteriores',
+      next: 'Próximos cursos',
     },
   },
   about: {

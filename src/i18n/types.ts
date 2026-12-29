@@ -126,7 +126,7 @@ export interface Dict {
   home: {
     hero: {
       eyebrow: string;
-      /** The lema split for the hero's type (serif, then sans bold); together they are pages.home.heading. */
+      /** The two lines of the title; together they are pages.home.heading. */
       headingLead: string;
       headingStrong: string;
       lead: string;
@@ -135,12 +135,10 @@ export interface Dict {
       searchSubmit: string;
       primary: string;
       secondary: string;
-      /** Three short facts true of the product as built: transparent access, no account on Paulex Edu (a provider may
-       *  ask for one, and the resource says so), six paths. */
-      facts: readonly [string, string, string];
-      compositionCaption: string;
-      compositionLink: string;
     };
+    /** The parts of Notes+ as one place, in the order the line visits them. */
+    ecosystem: { heading: string; lead: string; open: string };
+    closing: { heading: string; action: string };
     objectives: { eyebrow: string; heading: string; lead: string; items: Record<PathId, string>; facts: (resources: number, tracks?: number) => string };
     sources: {
       eyebrow: string;
@@ -152,9 +150,8 @@ export interface Dict {
       /** What the heading and the line say while none of the companies in the row has a published course. */
       pending: { heading: string; lead: string };
     };
-    /** swipe: the visible cue under a sideways row (phone, tablet), so the row never depends on a hidden gesture. */
-    courses: { eyebrow: string; heading: string; lead: string; all: string; swipe: string };
-    areas: { eyebrow: string; heading: string; lead: string; subjects: (n: number) => string; swipe: string };
+    courses: { eyebrow: string; heading: string; lead: string; all: string; previous: string; next: string };
+    areas: { eyebrow: string; heading: string; lead: string; subjects: (n: number) => string };
     tracks: {
       eyebrow: string;
       heading: string;

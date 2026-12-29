@@ -33,12 +33,9 @@ const pairs: [string, string, number][] = [
   ['brand', 'paper', 7], ['on-brand', 'brand', 7],
   // Menus and the course library: panels, chips and avatars on the neutral grounds; the chosen chip on the navy.
   ['ink', 'tint-neutral', 7], ['muted', 'tint-neutral', 4.5], ['brand', 'raised', 7],
-  // The Home's path cards: the name, its line and its state on each ground (navy, never the blue: the blue
-  // falls under 4.5:1 on these tones); ink on the deep tones.
   // Right, wrong and warning, on their washes and on the page.
   ...(['good', 'bad', 'warn'] as const).flatMap((c): [string, string, number][] => [[c, `${c}-wash`, 4.5], [c, 'paper', 4.5], ['ink', `${c}-wash`, 7]]),
   ['on-photo', 'photo-ground', 7],
-  ...(['sage', 'peach', 'sky', 'cream', 'blush', 'sand'] as const).flatMap((bg): [string, string, number][] => [['ink', bg, 7], ['muted', bg, 4.5], ['brand', bg, 7], ['ink', `${bg}-deep`, 7]]),
 ];
 for (const [fg, bg, min] of pairs) {
   test(`--${fg} on --${bg} is at least ${min}:1`, () => {
@@ -47,9 +44,7 @@ for (const [fg, bg, min] of pairs) {
   });
 }
 
-// The dark theme redefines the grounds and inks; the path tones stay light, inside a .light-island.
-const onLightGroundsOnly = /^(sage|peach|sky|cream|blush|sand)/;
-for (const [fg, bg, min] of pairs.filter(([, bg]) => !onLightGroundsOnly.test(bg))) {
+for (const [fg, bg, min] of pairs) {
   test(`dark: --${fg} on --${bg} is at least ${min}:1`, () => {
     const ratio = contrast(dark(fg), dark(bg));
     assert.ok(ratio >= min, `${ratio.toFixed(2)}:1`);
@@ -58,7 +53,7 @@ for (const [fg, bg, min] of pairs.filter(([, bg]) => !onLightGroundsOnly.test(bg
 
 test('dark: every surface and ink of the light theme is redefined', () => {
   for (const name of ['paper', 'surface', 'ink', 'ink-soft', 'muted', 'rule', 'rule-strong', 'brand', 'action', 'action-hover', 'on-action', 'on-brand',
-    'raised', 'tint-brand', 'tint-neutral', 'good', 'good-wash', 'bad', 'bad-wash', 'warn', 'warn-wash', 'panel-glass']) {
+    'raised', 'tint-brand', 'tint-neutral', 'good', 'good-wash', 'bad', 'bad-wash', 'warn', 'warn-wash']) {
     assert.match(darkBlock, new RegExp(`--${name}:`), name);
   }
 });
