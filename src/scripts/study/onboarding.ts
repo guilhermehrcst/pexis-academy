@@ -42,6 +42,6 @@ form.addEventListener('submit', (event) => {
     data.profile = profile;
     data.plan = generatePlan(data, QUESTIONS, now);
   });
-  if (stored) location.assign(url('/study/plano/'));
+  if (stored) location.assign(url('/notes/planejamento/'));
   else banner();
 });

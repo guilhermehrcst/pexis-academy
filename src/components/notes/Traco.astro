@@ -1,0 +1,11 @@
+---
+// The Traço (src/lib/notes/traco.ts), drawn at build time. `live` lets a script turn it into another shape;
+// `shared` marks the page's main one, which travels to the next page's.
+import { ground, pathOf, traco, type TracoId } from '../../lib/notes/traco';
+interface Props { id: TracoId; tone?: 'clay' | 'olive' | 'sand'; live?: boolean; shared?: boolean }
+const { id, tone = 'clay', live = false, shared = false } = Astro.props;
+---
+<svg class="traco" viewBox="0 0 200 200" data-tone={tone} data-traco={live ? id : undefined} data-shared={shared ? '' : undefined} aria-hidden="true" focusable="false">
+  <path class="traco-ground" d={pathOf(ground(id), true)} />
+  <path class="traco-line" d={pathOf(traco(id))} />
+</svg>

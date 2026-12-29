@@ -14,10 +14,10 @@ const path = Astro.url.pathname;
 const a = t.areas;
 const items = [
   { href: routes.home, label: a.home, Icon: HomeIcon },
-  { href: routes.study, label: a.study, Icon: DashboardIcon },
+  { href: routes.notes, label: a.notes, Icon: DashboardIcon },
   { href: routes.courses, label: a.courses, Icon: VideoIcon },
   { href: routes.materials, label: a.library, Icon: ReaderIcon },
-  { href: routes.exams, label: a.exams, Icon: ClipboardIcon },
+  { href: routes.challenges, label: a.challenges, Icon: ClipboardIcon },
 ];
 const inside = (href: string) => (href === routes.home ? path === href : path.startsWith(href));
 ---

@@ -1,0 +1,8 @@
+---
+// A line of written mathematics as MathML. The one line of the lessons that is a rule in words, not an
+// expression, stays as text (tests/notes/math.test.ts names it).
+import { mathMarkup, parseMath, statements } from '../../lib/notes/math';
+interface Props { source: string; prose?: boolean }
+const { source, prose = source.startsWith('parênteses') } = Astro.props;
+---
+<div class="ls-formula">{prose ? <p>{source}</p> : statements(source).map((s) => <Fragment set:html={mathMarkup(parseMath(s))} />)}</div>

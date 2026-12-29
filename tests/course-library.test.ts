@@ -80,8 +80,8 @@ test('one palette in two themes by tokens alone; the full-width layout on /curso
     assert.doesNotMatch(read(file), /data-theme=|\[data-theme[=\]]|--video-|prefers-color-scheme|color-scheme:/, file);
   }
   assert.doesNotMatch(read('src/styles/global.css'), /prefers-color-scheme/, 'the system preference is read by the script');
-  assert.match(read('src/layouts/Base.astro'), /<meta name="theme-color" content="#ffffff">/);
-  assert.match(read('src/layouts/Base.astro'), /<script is:inline src="\/theme\.js"><\/script>/);
+  assert.match(read('src/components/Head.astro'), /<meta name="theme-color" content="#ffffff">/);
+  assert.match(read('src/components/Head.astro'), /<script is:inline src="\/theme\.js"><\/script>/);
   // The theme script keeps only the choice itself, and opens no connection.
   const theme = read('public/theme.js');
   assert.doesNotMatch(theme, /fetch|XMLHttpRequest|sendBeacon|WebSocket|cookie|sessionStorage|indexedDB/);

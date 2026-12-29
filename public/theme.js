@@ -1,5 +1,5 @@
 // Theme: light, dark or automatic. Runs before the first paint so the page never flashes, and keeps only the
-// choice itself, in this browser. No network, no other storage.
+// choice itself (and the Notes+ sidebar's), in this browser. No network, no other storage.
 (function () {
   var KEY = 'paulex.theme';
   var root = document.documentElement;
@@ -11,9 +11,15 @@
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', getComputedStyle(root).getPropertyValue('--paper').trim() || meta.getAttribute('content'));
   }
+  // Notes+ keeps its sidebar as the student left it; without this the page would jump after loading.
+  try { var side = localStorage.getItem('paulex.side'); if (side === 'rail' || side === 'open') root.setAttribute('data-side', side); } catch (e) {}
+  // Pages of Notes+ made of this browser's own records are shown once they are drawn, not before and again after.
+  // DOMContentLoaded comes after every module script, also after one that failed.
+  root.setAttribute('data-drawing', '');
   apply();
   dark.addEventListener('change', apply);
   document.addEventListener('DOMContentLoaded', function () {
+    root.removeAttribute('data-drawing');
     apply();
     var controls = document.querySelectorAll('[data-theme-select]');
     for (var i = 0; i < controls.length; i++) {

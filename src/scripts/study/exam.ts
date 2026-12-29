@@ -56,7 +56,7 @@ function showSetup(): void {
       h('p', { class: 'st-muted st-small' }, 'Questões próprias da Paulex Edu. Não é uma prova oficial e não gera nota TRI: o resultado é o número de acertos.'),
       h('div', { class: 'st-row' }, h('button', { class: 'st-btn st-primary', type: 'submit' }, 'Começar'))),
     past.length ? h('section', { class: 'st-section' }, h('h2', {}, 'Simulados anteriores'), h('ul', { class: 'st-list' }, past.slice(0, 10).map((r) => h('li', {},
-      h('a', { href: `${url('/provas/simulado/')}?r=${r.id}` }, `Simulado de ${dateTime(r.finishedAt)}`),
+      h('a', { href: `${url('/notes/simulado/')}?r=${r.id}` }, `Simulado de ${dateTime(r.finishedAt)}`),
       h('span', {}, `${r.items.filter((i) => i.correct).length} de ${r.items.length} certas`))))) : h('span'),
   );
 }
@@ -116,7 +116,7 @@ function showResult(result: ExamResult): void {
     h('div', { class: 'st-panel' },
       h('h2', { tabindex: '-1' }, `Resultado: ${correct} de ${result.items.length} certas`),
       h('p', { class: 'st-muted' }, `Entregue em ${dateTime(result.finishedAt)}${result.timedOut ? ', ao fim do tempo' : ''}.`),
-      h('div', { class: 'st-row' }, h('a', { class: 'st-btn st-primary', href: url('/provas/simulado/') }, 'Novo simulado'), h('a', { class: 'st-btn', href: url('/study/revisao/') }, 'Revisar erradas'))),
+      h('div', { class: 'st-row' }, h('a', { class: 'st-btn st-primary', href: url('/notes/simulado/') }, 'Novo simulado'), h('a', { class: 'st-btn', href: url('/notes/revisao/') }, 'Revisar erradas'))),
     h('section', { class: 'st-section' }, h('h2', {}, 'Desempenho por assunto'),
       h('ul', { class: 'st-list' }, scoreByTopic(result, QUESTIONS).map((t) => h('li', {}, h('span', { class: 'st-grow' }, TOPIC_LABEL[t.topic], meter(`Acertos em ${TOPIC_LABEL[t.topic]}`, t.correct, t.total)), h('span', {}, `${t.correct} de ${t.total}`))))),
     h('section', { class: 'st-section' }, h('h2', {}, 'Correção comentada'),

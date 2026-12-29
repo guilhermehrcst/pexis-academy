@@ -1,4 +1,4 @@
-// The content of Paulex Edu Study, assembled and checked. Mathematics is the only discipline written so far.
+// The content of Notes+, assembled and checked. Mathematics is the only discipline written so far.
 // Adding a question is adding a line to its topic file: nothing else changes. The checks run when this module
 // loads, so a broken record fails the build instead of reaching a student.
 import type { Lesson, Question, TopicId } from '../../lib/study/types.ts';

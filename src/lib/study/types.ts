@@ -1,4 +1,4 @@
-// The closed vocabulary of Paulex Edu Study: what content looks like and what a browser may hold.
+// The closed vocabulary of studying in Notes+: what content looks like and what a browser may hold.
 // Pure types and constants; no DOM, no storage, no content.
 
 export const TOPIC_IDS = [

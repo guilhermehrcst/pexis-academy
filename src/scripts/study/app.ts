@@ -1,4 +1,4 @@
-// What every Study script shares: the store, internal links that survive the GitHub Pages base path, a tiny
+// What every Notes+ script shares: the store, internal links that survive the GitHub Pages base path, a tiny
 // DOM builder (text is always text, never HTML) and the storage warnings.
 import { BACKUP_KEY, createStore, DATA_KEY, type StorageLike } from '../../lib/study/store.ts';
 

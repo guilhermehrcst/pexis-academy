@@ -1,12 +1,12 @@
 # Paulex Edu
 
-A Portuguese-first place to study with direction. Paulex Edu (formerly Pexis Academy; the repository and its public path keep the former name for now) has five areas: Início, **Study**, Cursos, Biblioteca and Provas e exercícios. The catalogue organises courses and materials from universities, public institutions and educational platforms; Study adds a pilot of the Academy's own Mathematics (9 lessons, 72 questions), a weekly plan, review, mock exams and a focus timer.
+A Portuguese-first place to study with direction. Paulex Edu (formerly Pexis Academy; the repository and its public path keep the former name for now) has two parts. The catalogue organises courses and materials from universities, public institutions and educational platforms. **Notes+** (`/notes/`) is the personal workspace: a pilot of our own Mathematics (9 lessons with models to move, 72 challenges with hints), a page editor, a weekly plan, review, mock exams and a focus timer.
 
-Static output, built with [Astro](https://astro.build), TypeScript and hand-written CSS. No backend, no accounts, no analytics, no cookies, no third-party requests at runtime (fonts are self-hosted), and every page forbids connections by Content-Security-Policy. JavaScript runs on `/buscar/`, on the Study and Provas pages, and in one small theme script (`public/theme.js`); lessons and the catalogue read without it.
+Static output, built with [Astro](https://astro.build), TypeScript and hand-written CSS. No backend, no accounts, no analytics, no cookies, no third-party requests at runtime (fonts are self-hosted), and every page forbids connections by Content-Security-Policy. JavaScript runs on `/buscar/`, on the Notes+ pages, and in one small theme script (`public/theme.js`); lessons and the catalogue read without it.
 
-**Study data** stays in the student's browser (`localStorage`, key `paulex.study.v1`, versioned and validated on read). No sync; clearing site data erases it. Architecture: `docs/superpowers/specs/2026-12-29-paulex-edu-study-design.md`.
+**What a student writes and answers** stays in their browser (`localStorage`: `paulex.study.v1` for the study record, `paulex.notes.v1.<id>` for each page of notes; versioned and validated on read). No sync; clearing site data erases it. Design system, motion and architecture: `docs/superpowers/specs/2026-12-29-notes-plus-design.md`; the study rules underneath: `docs/superpowers/specs/2026-12-29-paulex-edu-study-design.md`.
 
-**The pilot content was written and checked by AI** (an independent blind solve of every question, `tests/study/answer-key.json`). No teacher has reviewed it yet.
+**The pilot content, its hints included, was written and checked by AI** (an independent blind solve of every question, `tests/study/answer-key.json`). No teacher has reviewed it yet.
 
 Design and plan: `docs/superpowers/specs/2026-10-11-pexis-academy-v01-design.md`, `docs/superpowers/plans/2026-10-11-pexis-academy-v01.md`.
 
@@ -21,9 +21,13 @@ Design and plan: `docs/superpowers/specs/2026-10-11-pexis-academy-v01-design.md`
 | `/materias/{matematica,portugues,redacao,fisica,quimica,biologia,historia,geografia,filosofia,sociologia,ingles,espanhol}/` | Subjects |
 | `/buscar/` | Search: a full directory, filtered in the browser by text and by five facets (path, subject, institution, language, format); a resource result opens its page at the resource (`#recurso-<id>`) |
 | `/sobre/` | Curation rules, verification, independence |
-| `/study/`, `/study/comecar/`, `/study/plano/`, `/study/revisao/`, `/study/foco/`, `/study/dados/` | Study: dashboard, onboarding, planner, review, focus session, stored data |
-| `/study/aulas/` and `/study/aulas/<assunto>/` | The nine Mathematics lessons with exercises |
-| `/provas/`, `/provas/exercicios/`, `/provas/simulado/` | Question bank and mock exam (not official, no TRI score) |
+| `/notes/` | Notes+: the workspace |
+| `/notes/cursos/`, `/notes/cursos/matematica/`, `/notes/aulas/<assunto>/` | Courses, the Mathematics path and its nine lessons |
+| `/notes/desafios/`, `/notes/simulado/`, `/notes/revisao/`, `/notes/foco/` | Challenges, mock exam (not official, no TRI score), review, focus session |
+| `/notes/anotacoes/` | Pages of notes (`#<id>` is the open one) |
+| `/notes/planejamento/`, `/notes/comecar/` | The week; objective and hours |
+| `/notes/laboratorio/`, `/notes/biblioteca/` | Nine models to move; formula sheets and external reading |
+| `/notes/dados/`, `/notes/sistema/` | Stored data; the design system, live |
 
 `/pt/` and the former `/courses/*`, `/pt/cursos/*` routes redirect (a page that refreshes to its destination, `noindex`: GitHub Pages cannot send HTTP redirects). `/resume/` and `/pt/curriculo/` are gone and answer with the 404.
 
@@ -64,7 +68,8 @@ All content is typed TypeScript, validated at build time.
 - `src/lib/search-filter.ts` and `src/lib/search-facets.ts`: the search facets (pure, shared with the browser) and their options (build time).
 - `src/content/study/`: the lessons and questions, one file per topic, data only; ids are stored in students' history, so append and never reorder. A new question also needs its entry in `tests/study/answer-key.json`.
 - `src/lib/study/`: grading, review, planner, exam, timer, statistics, validation and storage. Pure, tested in `tests/study/`.
-- `src/scripts/study/`: the pages' behaviour; it renders text as text, never as HTML.
+- `src/lib/notes/`: the pure half of Notes+: springs, the Traço, formulas, page model and storage, simulations, search. Tested in `tests/notes/`.
+- `src/scripts/notes/`, `src/scripts/study/`: the pages' behaviour; it renders text as text, never as HTML.
 - `src/i18n/pt.ts`: interface copy (V0.1 is Portuguese only; the typed shape is kept for a future `/en/`).
 
 ### Add a resource

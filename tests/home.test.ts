@@ -128,6 +128,6 @@ test('the long learning demo is gone; the sections keep their order (V2 restores
   for (const file of ['HeroDemo', 'LearningPath', 'ProductWindow']) assert.ok(!existsSync(new URL(`../src/components/${file}.astro`, import.meta.url)), file);
   const page = read('src/pages/index.astro');
   const order = [...page.matchAll(/<section class="[^"]*\bblock\b[^"]*" id="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(order, ['study', 'objetivo', 'cursos', 'trilhas', 'areas', 'fontes', 'curadoria', 'perguntas']);
+  assert.deepEqual(order, ['notes', 'objetivo', 'cursos', 'trilhas', 'areas', 'fontes', 'curadoria', 'perguntas']);
   assert.match(page, /featuredCourses\(\)/);
 });

@@ -97,7 +97,7 @@ export interface Dict {
   };
   explore: { paths: string; areas: string };
   /** The video library's bottom navigation (V0.7). */
-  areas: { label: string; home: string; study: string; courses: string; library: string; exams: string };
+  areas: { label: string; home: string; notes: string; courses: string; library: string; challenges: string };
   /** /cursos/ (V0.6): the course grid and a course's own page. */
   courseLibrary: {
     catalogue: string;
@@ -187,7 +187,7 @@ export interface Dict {
   /** V0.4 Gate B: the general section of a path page (resources no subject, exam or field page shows). */
   pathResources: { other: { title: string; why: string }; general: { title: string; why: string }; complementary: { title: string; why: string }; stages: Record<'anos-iniciais' | 'anos-finais' | 'none', string> };
   search: {
-    label: string; placeholder: string; groups: Record<'biblioteca' | 'objetivo' | 'area' | 'materia' | 'trilha' | 'recurso' | 'study', string>; results: (n: number) => string; empty: string;
+    label: string; placeholder: string; groups: Record<'biblioteca' | 'objetivo' | 'area' | 'materia' | 'trilha' | 'recurso' | 'notes', string>; results: (n: number) => string; empty: string;
     /** V0.4 M4: the filters of the resources. */
     filters: { title: string; note: string; facets: Record<'caminho' | 'materia' | 'instituicao' | 'idioma' | 'formato', string>; clear: string; emptyFiltered: string };
     languages: Record<'pt' | 'en' | 'es', string>;

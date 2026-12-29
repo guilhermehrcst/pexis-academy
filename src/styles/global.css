@@ -84,7 +84,7 @@
   --on-photo: #ffffff;
   --photo-ground: #182230;
 
-  /* The Study's own states. */
+  /* States of answers and records; Notes+ gives them its own colours. */
   --good: #067647; --good-wash: #ecfdf3;
   --bad: #b42318; --bad-wash: #fef3f2;
   --warn: #93370d; --warn-wash: #fffaeb;

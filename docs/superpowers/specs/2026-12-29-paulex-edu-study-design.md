@@ -1,5 +1,7 @@
 # Paulex Edu Study: design (V2.0 pilot)
 
+> Never published. Its pages were replaced by Notes+ (`2026-12-29-notes-plus-design.md`); the rules, data and invariants below are still the ones in use.
+
 ## Intent
 Add a place to study inside Paulex Edu: plan, learn, practise, be examined and review, with no account, server or paid service. The audience may include minors, so nothing leaves the device.
 

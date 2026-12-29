@@ -1,0 +1,39 @@
+---
+// The workspace. What is on it is drawn by script from this browser's records; the page itself holds only
+// the invitation a new student sees, which also is what a browser without script shows.
+import Notes from '../../layouts/Notes.astro';
+import Traco from '../../components/notes/Traco.astro';
+import { LESSONS } from '../../content/study/index';
+import { publishedResources } from '../../lib/learning-resources';
+import { routes } from '../../lib/routes';
+
+const ids = new Set(LESSONS.flatMap((l) => l.materials));
+const materials = publishedResources.filter((r) => ids.has(r.id));
+---
+<Notes draws title="Notes+ | Paulex Edu" description="Seu espaço de estudo gratuito: aulas interativas, desafios, anotações, planejamento da semana e biblioteca, sem conta e sem anúncio.">
+  <div class="ws-open">
+    <div class="ws-say" data-say>
+      <h1>Um lugar para estudar, anotar e testar ideias</h1>
+      <p class="nt-lead" data-say-text>Comece por Matemática: aulas que você manipula, desafios com dicas e páginas de anotação ao lado do texto. Gratuito e sem conta.</p>
+      <div class="nt-row" data-say-actions>
+        <a class="nt-btn nt-solid" href={routes.lesson('aritmetica')}>Abrir a primeira aula</a>
+        <a class="nt-btn" href={routes.notesStart}>Montar minha semana</a>
+      </div>
+    </div>
+    <Traco id="aritmetica" live shared />
+  </div>
+  <div class="nt-page" style="padding:0" data-workspace></div>
+  <section class="ws-part">
+    <h2>Para explorar</h2>
+    <ul class="ws-topics" role="list">
+      <li><a href={routes.lab}>Mexer no laboratório</a></li>
+      <li><a href={routes.notesLibrary}>Consultar as fichas da biblioteca</a></li>
+      <li><a href={routes.mockExam}>Fazer um simulado</a></li>
+      <li><a href={routes.focus}>Começar uma sessão de foco</a></li>
+    </ul>
+  </section>
+  {materials.map((r) => <template data-material={r.id} data-title={r.title} data-href={r.url} />)}
+</Notes>
+<script>
+  import '../../scripts/notes/workspace';
+</script>

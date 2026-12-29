@@ -7,7 +7,7 @@ import { TOPIC_IDS, type Plan, type PlanTask, type TaskKind } from '../../lib/st
 import { h, meter, mount, saveWarning, store, url } from './app.ts';
 
 const root = document.querySelector<HTMLElement>('[data-plan]')!;
-const KIND: Record<TaskKind, string> = { lesson: 'Aula', practice: 'Exercícios', review: 'Revisão' };
+const KIND: Record<TaskKind, string> = { lesson: 'Aula', practice: 'Desafios', review: 'Revisão' };
 
 /** Changes the current week's plan and redraws, keeping the keyboard where it was. */
 function change(edit: (plan: Plan) => Plan, focusKey?: string): void {
@@ -30,7 +30,7 @@ function taskRow(task: PlanTask, first: boolean, last: boolean): HTMLElement {
       } }),
       h('span', {}, h('strong', {}, name), h('br'), h('span', { class: 'st-muted st-small' }, `${task.minutes} min. ${REASON_TEXT[task.reason]}`))),
     h('div', { class: 'st-row' },
-      h('a', { class: 'st-btn', href: url(task.kind === 'review' ? '/study/revisao/' : `/study/aulas/${task.topic}/`), 'aria-label': `Abrir ${name}` }, 'Abrir'),
+      h('a', { class: 'st-btn', href: task.kind === 'practice' ? `${url('/notes/desafios/')}?assunto=${task.topic}` : url(task.kind === 'review' ? '/notes/revisao/' : `/notes/aulas/${task.topic}/`), 'aria-label': `Abrir ${name}` }, 'Abrir'),
       h('select', { 'aria-label': `Dia de ${name}`, 'data-key': `day-${task.id}`, onchange: (e: Event) => change((p) => moveTask(p, task.id, { day: Number((e.target as HTMLSelectElement).value) }), `day-${task.id}`) },
         DAY_NAMES.map((d, i) => h('option', { value: String(i), selected: i === task.day }, d))),
       move(-1), move(1),
@@ -61,7 +61,7 @@ function render(): void {
   const data = store.read();
   const now = Date.now();
   if (!data.profile) {
-    root.replaceChildren(h('div', { class: 'st-panel' }, h('p', {}, 'Para montar o plano, diga primeiro seu objetivo e o tempo disponível.'), h('div', { class: 'st-row' }, h('a', { class: 'st-btn st-primary', href: url('/study/comecar/') }, 'Personalizar meus estudos'))));
+    root.replaceChildren(h('div', { class: 'st-panel' }, h('p', {}, 'Para montar o plano, diga primeiro seu objetivo e o tempo disponível.'), h('div', { class: 'st-row' }, h('a', { class: 'st-btn st-primary', href: url('/notes/comecar/') }, 'Personalizar meus estudos'))));
     return;
   }
   const current = data.plan?.weekStart === weekStart(now) ? data.plan : null;
@@ -73,8 +73,8 @@ function render(): void {
       meter('Tempo estudado em relação à meta semanal', week.studied, week.goal),
       h('div', { class: 'st-row' },
         h('button', { class: 'st-btn st-primary', type: 'button', 'data-key': 'generate', onclick: () => change(() => generatePlan(store.read(), QUESTIONS, Date.now()), 'generate') }, current?.tasks.length ? 'Refazer o que falta' : 'Gerar plano da semana'),
-        h('a', { class: 'st-btn', href: url('/study/comecar/') }, 'Mudar objetivo ou horários'),
-        h('a', { class: 'st-btn', href: url('/study/foco/') }, 'Registrar tempo de estudo'))),
+        h('a', { class: 'st-btn', href: url('/notes/comecar/') }, 'Mudar objetivo ou horários'),
+        h('a', { class: 'st-btn', href: url('/notes/foco/') }, 'Registrar tempo de estudo'))),
     ...DAY_NAMES.flatMap((dayName, day) => {
       const tasks = current?.tasks.filter((t) => t.day === day) ?? [];
       if (!tasks.length) return [];

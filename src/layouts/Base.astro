@@ -11,6 +11,7 @@ import serifLatin from '@fontsource-variable/newsreader/files/newsreader-latin-o
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import AreaNav from '../components/AreaNav.astro';
+import Head from '../components/Head.astro';
 import { pt as t } from '../i18n/pt';
 
 interface Props {
@@ -23,34 +24,13 @@ interface Props {
 }
 
 const { title, description, noindex = false, wide = false } = Astro.props;
-const site = Astro.site ?? new URL('https://guilhermehrcst.github.io');
-const canonical = new URL(Astro.url.pathname, site).href;
 ---
 <!doctype html>
 <html lang={t.htmlLang} data-wide={wide || undefined}>
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>{title}</title>
-  <meta name="description" content={description}>
-  {noindex ? <meta name="robots" content="noindex"> : <link rel="canonical" href={canonical}>}
-  <meta name="theme-color" content="#ffffff">
-  <!-- Nothing is sent anywhere: the built site may not open a connection (dev needs one for reloading). -->
-  {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">}
-  <script is:inline src="/theme.js"></script>
-  <meta property="og:type" content="website">
-  <meta property="og:title" content={title}>
-  <meta property="og:description" content={description}>
-  {!noindex && <meta property="og:url" content={canonical}>}
-  <meta property="og:locale" content={t.ogLocale}>
-  <meta property="og:site_name" content={t.siteName}>
-  <meta name="twitter:card" content="summary">
+  <Head {title} {description} {noindex} />
   <link rel="preload" href={sansLatin} as="font" type="font/woff2" crossorigin>
   <link rel="preload" href={serifLatin} as="font" type="font/woff2" crossorigin>
-  <!-- Icons derived from the official mascot (src/assets/brand/manifest.json). -->
-  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
-  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body>
   <a class="skip" href="#main">{t.skip}</a>

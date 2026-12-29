@@ -35,7 +35,7 @@ const pairs: [string, string, number][] = [
   ['ink', 'tint-neutral', 7], ['muted', 'tint-neutral', 4.5], ['brand', 'raised', 7],
   // The Home's path cards: the name, its line and its state on each ground (navy, never the blue: the blue
   // falls under 4.5:1 on these tones); ink on the deep tones.
-  // The Study's states, on their washes and on the page.
+  // Right, wrong and warning, on their washes and on the page.
   ...(['good', 'bad', 'warn'] as const).flatMap((c): [string, string, number][] => [[c, `${c}-wash`, 4.5], [c, 'paper', 4.5], ['ink', `${c}-wash`, 7]]),
   ['on-photo', 'photo-ground', 7],
   ...(['sage', 'peach', 'sky', 'cream', 'blush', 'sand'] as const).flatMap((bg): [string, string, number][] => [['ink', bg, 7], ['muted', bg, 4.5], ['brand', bg, 7], ['ink', `${bg}-deep`, 7]]),
@@ -91,6 +91,8 @@ test('no hex colour outside :root, but the theme-color meta, which equals --pape
   for (const path of walk('src').filter((p) => /\.(astro|css)$/.test(p))) {
     let text = readFileSync(new URL(path, root), 'utf8');
     if (path.endsWith('global.css')) text = text.replace(rootBlock, '').replace(darkBlock, '');
+    // Notes+ has a palette of its own, declared in its token blocks and measured in tests/notes/design.test.ts.
+    if (path.endsWith('notes.css')) text = text.replace(/:root(?:\[data-notes\]|\[data-theme='dark'\]\[data-notes\]|\[data-notes\]\[data-theme='dark'\])\s*\{[\s\S]*?\n\}/g, '');
     const theme = /<meta name="theme-color" content="(#[0-9a-f]{6})">/i.exec(text);
     if (theme) {
       assert.equal(theme[1]!.toLowerCase(), token('paper'), 'theme-color equals --paper');

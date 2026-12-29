@@ -77,7 +77,7 @@ test('the areas navigation and the header never offer the same place twice', () 
   // The libraries are areas of the product (AreaNav.astro), on every page at every width.
   assert.doesNotMatch(header, /href=\{routes\.(courses|materials)\}/);
   const areas = readFileSync(new URL('../src/components/AreaNav.astro', import.meta.url), 'utf8');
-  for (const route of ['home', 'study', 'courses', 'materials', 'exams']) assert.match(areas, new RegExp(`href: routes\\.${route},`), route);
+  for (const route of ['home', 'notes', 'courses', 'materials', 'challenges']) assert.match(areas, new RegExp(`href: routes\\.${route},`), route);
   // On a phone it is a tab bar at the bottom, and the page and the menu sheet keep clear of it.
   assert.match(areas, /@media \(max-width: 767px\) \{\s*\.areas \{ position: fixed; inset: auto 0 0 0;/);
   assert.match(areas, /:global\(body\) \{ padding-bottom: calc\(58px \+ env\(safe-area-inset-bottom\)\); \}/);

@@ -13,7 +13,7 @@ import { AREA_ORDER, AREAS, EXAM_ORDER, EXAM_PARENT, OBJECTIVES, PATH_ORDER, PAT
 import { resourceFacets, type Facets } from './search-filter.ts';
 import { placementOf, type Placeable, type PlacementContextResource } from './placement.ts';
 
-export type SearchKind = 'biblioteca' | 'objetivo' | 'area' | 'materia' | 'trilha' | 'recurso' | 'study';
+export type SearchKind = 'biblioteca' | 'objetivo' | 'area' | 'materia' | 'trilha' | 'recurso' | 'notes';
 
 export interface SearchEntry {
   id: string;
@@ -68,27 +68,31 @@ export const anchorPlan = (
   });
 };
 
-/** Every Study and Provas page, so the directory reaches the whole site. */
-const studyEntries = (): SearchEntry[] => {
-  const page = (key: string, title: string, url: string, context: string, extra: readonly string[] = []) =>
-    entry('study', key, title, url, context, ['estudar', 'matematica', ...extra]);
+/** Every Notes+ page, so the directory reaches the whole site. */
+const notesEntries = (): SearchEntry[] => {
+  const page = (key: string, title: string, url: string, extra: readonly string[] = [], context = 'Notes+') =>
+    entry('notes', key, title, url, context, ['estudar', ...extra]);
   return [
-    page('inicio', 'Meu aprendizado', routes.study, 'Study'),
-    page('comecar', 'Criar meu plano', routes.studyStart, 'Study', ['objetivo']),
-    page('aulas', 'Aulas de Matemática', routes.lessons, 'Study'),
-    ...TOPIC_IDS.map((id) => page(`aula-${id}`, TOPIC_LABEL[id], routes.lesson(id), 'Aula do Study', ['aula', 'exercicios'])),
-    page('plano', 'Plano da semana', routes.plan, 'Study', ['planejador']),
-    page('revisao', 'Revisão', routes.review, 'Study', ['erros']),
-    page('foco', 'Sessão de foco', routes.focus, 'Study', ['cronometro']),
-    page('dados', 'Seus dados', routes.data, 'Study', ['apagar historico']),
-    page('provas', 'Provas e exercícios', routes.exams, 'Provas'),
-    page('exercicios', 'Banco de exercícios', routes.exercises, 'Provas', ['questoes']),
-    page('simulado', 'Simulado de Matemática', routes.mockExam, 'Provas', ['prova']),
+    page('inicio', 'Notes+', routes.notes, ['caderno', 'workspace', 'meu aprendizado']),
+    page('comecar', 'Personalizar estudos', routes.notesStart, ['objetivo', 'plano']),
+    page('cursos', 'Cursos do Notes+', routes.notesCourses, ['aulas']),
+    page('matematica', 'Curso de Matemática', routes.notesMath, ['aulas']),
+    ...TOPIC_IDS.map((id) => page(`aula-${id}`, TOPIC_LABEL[id], routes.lesson(id), ['matematica', 'aula', 'exercicios'], 'Aula do Notes+')),
+    page('desafios', 'Desafios', routes.challenges, ['matematica', 'exercicios', 'questoes', 'provas']),
+    page('anotacoes', 'Anotações', routes.pages, ['notas', 'caderno']),
+    page('plano', 'Planejamento', routes.plan, ['planejador', 'plano de estudos', 'semana']),
+    page('biblioteca', 'Biblioteca do Notes+', routes.notesLibrary, ['fichas', 'resumo', 'matematica']),
+    page('laboratorio', 'Laboratório', routes.lab, ['matematica', 'graficos', 'simulacoes']),
+    page('revisao', 'Revisão', routes.review, ['erros']),
+    page('foco', 'Sessão de foco', routes.focus, ['cronometro']),
+    page('simulado', 'Simulado de Matemática', routes.mockExam, ['prova']),
+    page('dados', 'Seus dados', routes.data, ['apagar historico', 'privacidade']),
+    page('sistema', 'Sistema de design do Notes+', routes.system, ['cores', 'tipografia']),
   ];
 };
 
 export const buildSearchIndex = (): SearchEntry[] => [
-  ...studyEntries(),
+  ...notesEntries(),
   entry('biblioteca', 'cursos', 'Cursos', routes.courses, 'Biblioteca', ['cursos gratuitos', 'cursos pagos', 'assinatura', 'trilhas', 'playlists', 'videoaulas', 'aulas']),
   entry('biblioteca', 'materiais', 'Materiais', routes.materials, 'Biblioteca', ['exercicios', 'simulados', 'provas anteriores', 'referencia']),
   ...PATH_ORDER.map((id) => entry('objetivo', id, OBJECTIVES[id].label, routes.objective(id), PREPARING_PATHS.includes(id) ? 'Caminho em preparação' : 'Caminho')),
