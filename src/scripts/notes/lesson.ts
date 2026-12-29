@@ -44,14 +44,15 @@ mount(draw);
 /* ---- Where the reader is. */
 const chapters = [...root.querySelectorAll<HTMLAnchorElement>('.ls-chapters a')];
 const parts = chapters.map((a) => document.getElementById(a.hash.slice(1))!);
+const frame = $('.nt-main');
 const mark = () => {
   // The last part whose top has passed the upper third; at the end of the page, the last one.
-  const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+  const end = frame.scrollTop + frame.clientHeight >= frame.scrollHeight - 4;
   const i = end ? parts.length - 1 : Math.max(0, parts.findLastIndex((p) => p.getBoundingClientRect().top < innerHeight / 3));
   chapters.forEach((a, n) => { if (n === i) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
 };
 let marking = 0;
-addEventListener('scroll', () => { if (!marking) marking = requestAnimationFrame(() => { marking = 0; mark(); }); }, { passive: true });
+frame.addEventListener('scroll', () => { if (!marking) marking = requestAnimationFrame(() => { marking = 0; mark(); }); }, { passive: true });
 mark();
 
 /* ---- Notes beside the lesson. */

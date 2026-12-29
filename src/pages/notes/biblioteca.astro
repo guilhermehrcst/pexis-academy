@@ -16,7 +16,7 @@ const of = (...formats: string[]) => publishedResources.filter((r) => formats.in
     <h2 id="fichas" style="padding-bottom:var(--space-4)">Fichas de resumo</h2>
     {LESSONS.map((l) => (
       <details class="lb-sheet">
-        <summary><Traco id={l.id} tone="olive" /><h3>{l.title}</h3><Icon name="plus" /></summary>
+        <summary><Traco id={l.id} /><h3>{l.title}</h3><Icon name="plus" /></summary>
         <div class="lb-sheet-body"><div class="ls-read"><ul>{l.recap.map((r) => <li>{r}</li>)}</ul></div><a href={routes.lesson(l.id)}>Abrir a aula de {l.title}</a></div>
       </details>
     ))}

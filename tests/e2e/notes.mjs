@@ -465,6 +465,104 @@ async function shell() {
     await context.close();
   });
 
+  await scenario('only the page scrolls: the sidebar, its name and its themes stay, on desktop, iPad and phone', async () => {
+    for (const [width, height, side] of [[1440, 900, 'open'], [1280, 560, 'open'], [1280, 560, 'rail'], [1180, 820, 'open'], [1024, 768, 'rail'], [820, 1180, 'rail'], [390, 844, 'none']]) {
+      const context = await fresh({ viewport: { width, height }, hasTouch: width < 1200 });
+      const page = await context.newPage();
+      const name = `${width}x${height} ${side}`;
+      await page.addInitScript((s) => localStorage.setItem('paulex.side', s), side);
+      await page.goto(at('/notes/aulas/funcoes/'));
+      const parts = () => page.evaluate(() => ['[data-sidebar]', '.nt-mark', '.nt-side-top [data-side-toggle]', '.nt-side [data-find-open]', '.nt-themes', '.nt-tabs'].map((s) => { const b = document.querySelector(s).getBoundingClientRect(); return [s, b.left, b.top, b.right, b.bottom].join(' '); }));
+      const before = await parts();
+      await page.mouse.move(width / 2, height / 2);
+      await page.mouse.wheel(0, 900);
+      await page.waitForFunction(() => document.querySelector('.nt-main').scrollTop > 500);
+      assert.deepEqual(await parts(), before, name);
+      const seen = await page.evaluate(() => {
+        const inside = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return b.width > 20 && b.top >= 0 && b.left >= 0 && b.bottom <= innerHeight + 1; };
+        const list = document.querySelector('.nt-side-scroll');
+        const root = document.scrollingElement;
+        window.scrollTo(0, 500);
+        return { still: scrollY === 0 && root.scrollHeight <= innerHeight && document.body.scrollTop === 0, mark: inside('.nt-mark'), themes: inside('.nt-themes'), tabs: inside('.nt-tabs'), overflows: list.scrollHeight > list.clientHeight + 1 };
+      });
+      assert.equal(seen.still, true, `${name}: the window scrolls`);
+      if (side === 'none') assert.equal(seen.tabs, true, name);
+      else assert.deepEqual([seen.mark, seen.themes], [true, true], name);
+      if (height === 560) {
+        assert.equal(seen.overflows, true, name);
+        const at = await page.evaluate(() => document.querySelector('.nt-main').scrollTop);
+        await page.locator('.nt-side-scroll').hover();
+        await page.mouse.wheel(0, 2000);
+        await page.waitForFunction(() => { const l = document.querySelector('.nt-side-scroll'); return l.scrollTop + l.clientHeight >= l.scrollHeight - 2; });
+        assert.equal(await page.evaluate(() => document.querySelector('.nt-main').scrollTop), at, name);
+        assert.deepEqual(await parts(), before, name);
+      }
+      if (width === 820) {
+        // The menu opens over the page, which stays where it was, as wide as it was.
+        const box = () => page.evaluate(() => { const b = document.querySelector('.nt-main').getBoundingClientRect(); return [b.right, b.top, b.bottom, document.querySelector('.nt-main').clientWidth > 700].join(' '); });
+        const page0 = await box();
+        await page.getByRole('button', { name: 'Abrir barra lateral' }).click();
+        await page.waitForTimeout(500);
+        assert.equal(await box(), page0, 'the page behind the menu');
+        assert.ok(await page.evaluate(() => document.querySelector('.nt-main').scrollTop) > 500);
+      }
+      await context.close();
+    }
+  });
+
+  await scenario('back, forward and reload return to the same place; keys scroll without a click; paper gets the whole lesson', async () => {
+    const context = await fresh({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    const top = () => page.evaluate(() => Math.round(document.querySelector('.nt-main').scrollTop));
+    const near = (y) => page.waitForFunction((v) => Math.abs(document.querySelector('.nt-main').scrollTop - v) < 3, y);
+    await page.goto(at('/notes/aulas/funcoes/'));
+    await page.keyboard.press('PageDown');
+    await page.waitForFunction(() => document.querySelector('.nt-main').scrollTop > 400);
+    await page.keyboard.press('Home');
+    await near(0);
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowDown');
+    const y = await top();
+    assert.ok(y > 400);
+    await page.waitForTimeout(300);
+    await page.reload();
+    await near(y);
+    await page.locator('.nt-side a[title="Cursos"]').click();
+    await page.waitForURL('**/notes/cursos/');
+    assert.equal(await top(), 0);
+    await page.goBack();
+    await page.waitForURL('**/funcoes/');
+    await near(y);
+    // Inside the page: a chapter, then back.
+    await page.locator('.ls-chapters a').last().click();
+    await page.waitForFunction((v) => document.querySelector('.nt-main').scrollTop > v + 200, y);
+    assert.equal(await page.locator('.ls-chapters a').last().getAttribute('aria-current'), 'location');
+    await page.goBack();
+    await near(y);
+    const pages = (await page.pdf({ format: 'A4' })).toString('latin1').match(/\/Type\s*\/Page\b/g).length;
+    assert.ok(pages >= 3, `${pages} printed`);
+    await page.goto(at('/notes/aulas/geometria/#experimente'));
+    await page.waitForFunction(() => Math.abs(document.getElementById('experimente').getBoundingClientRect().top) < 60);
+    await context.close();
+  });
+
+  await scenario('the drawings are lines alone, in the colour of the text, in both themes', async () => {
+    for (const colorScheme of ['light', 'dark']) {
+      const context = await fresh({ colorScheme });
+      const page = await context.newPage();
+      for (const path of ['/notes/', '/notes/cursos/', '/notes/aulas/funcoes/', '/notes/biblioteca/', '/notes/anotacoes/', '/notes/laboratorio/', '/notes/sistema/']) {
+        await page.goto(at(path));
+        const odd = await page.evaluate(() => [...document.querySelectorAll('.traco')].filter((svg) => {
+          const line = getComputedStyle(svg.firstElementChild);
+          return svg.children.length !== 1 || line.fill !== 'none' || line.stroke !== getComputedStyle(document.body).color || getComputedStyle(svg).backgroundColor !== 'rgba(0, 0, 0, 0)';
+        }).length);
+        assert.equal(odd, 0, `${path} ${colorScheme}`);
+        assert.ok(await page.locator('.traco').count() > 0, path);
+      }
+      await context.close();
+    }
+  });
+
   await scenario('search by keyboard finds a lesson without accents, a page of mine, and leads to the catalogue', async () => {
     const context = await fresh();
     const page = await context.newPage();
@@ -693,7 +791,11 @@ async function sizes() {
       const page = await context.newPage();
       for (const path of paths) {
         await page.goto(at(path));
-        const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        const over = await page.evaluate(() => {
+          // Notes+ scrolls inside its frame, which hides what is too wide: it is measured there.
+          const frame = document.querySelector('.nt-main');
+          return Math.max(document.documentElement.scrollWidth - window.innerWidth, frame ? frame.scrollWidth - frame.clientWidth : 0);
+        });
         if (over > 0) wide.push(`${width} ${path} +${over}px`);
         // A title wider than its column would run under the drawing beside it without widening the page.
         const spill = await page.evaluate(() => [...document.querySelectorAll('[data-notes] h1')].filter((h) => h.scrollWidth > h.clientWidth + 1).length);

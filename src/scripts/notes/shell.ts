@@ -13,6 +13,32 @@ const main = document.querySelector<HTMLElement>('.nt-main')!;
 const toggles = [...document.querySelectorAll<HTMLButtonElement>('[data-side-toggle]')];
 const wide = window.matchMedia('(min-width: 1100px)');
 
+/* ---- The page scrolls inside its frame, so what the browser does only for a whole window is done here. */
+// The place in the page belongs to its entry in the history: back, forward and reload return to it.
+const place = (): number | undefined => (history.state as { y?: number } | null)?.y;
+const back = () => { const y = place(); if (y !== undefined) main.scrollTo({ top: y, behavior: 'instant' }); };
+const keep = () => { if (place() !== main.scrollTop) history.replaceState({ ...(history.state as object | null), y: main.scrollTop }, ''); };
+history.scrollRestoration = 'manual';
+document.addEventListener('DOMContentLoaded', back);
+// Safari brings a page back from memory with its frame at the top, and says so with a scroll: this comes first.
+addEventListener('pageshow', () => { back(); keep(); });
+let idle = 0;
+main.addEventListener('scroll', () => { clearTimeout(idle); if (document.readyState === 'complete') idle = window.setTimeout(keep, 150); }, { passive: true });
+addEventListener('popstate', back);
+addEventListener('pagehide', keep);
+// With nothing focused, the keys that scroll a window scroll the page.
+document.addEventListener('keydown', (e) => {
+  if (e.defaultPrevented || e.target !== document.body || e.ctrlKey || e.metaKey || e.altKey || main.inert) return;
+  const screen = main.clientHeight * 0.875;
+  const by = { ArrowDown: 40, ArrowUp: -40, PageDown: screen, PageUp: -screen, ' ': e.shiftKey ? -screen : screen, Home: -main.scrollHeight, End: main.scrollHeight }[e.key];
+  if (by === undefined) return;
+  e.preventDefault();
+  main.scrollBy({ top: by, behavior: Math.abs(by) === 40 ? 'instant' : 'auto' });
+});
+/** In a short window the places scroll too: the one the reader is in is shown. */
+const here = () => side.querySelector('.nt-side-scroll [data-inside]')?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+here();
+
 /* ---- Sidebar. Wide: it folds and the page moves over, laid out once. Narrow: a drawer held by a spring. */
 const isOver = () => side.hasAttribute('data-over');
 const isOpen = () => (wide.matches ? root.dataset['side'] !== 'rail' : isOver());
@@ -52,6 +78,7 @@ function openDrawer(from: HTMLElement): void {
   inert(true);
   drawer.to([1]);
   label();
+  here();
   side.querySelector<HTMLElement>('[data-side-toggle]')!.focus({ preventScroll: true });
 }
 function closeDrawer(velocity?: number): void {
