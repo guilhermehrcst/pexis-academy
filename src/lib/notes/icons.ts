@@ -16,8 +16,6 @@ const SET = {
   data: 'M10 16C10 6 53 6 54 16C55 25 10 26 10 16ZM10 17L10 46Q11 56 32 56Q54 55 54 46L54 16M10 31Q31 46 54 31',
   side: 'M9 11Q31 9 51 11Q55 12 55 17L55 48Q55 53 50 53L13 54Q8 54 8 48L8 17Q8 12 9 11ZM23 11L23 53M42 23L33 32L42 41',
   back: 'M54 32Q37 29 9 32M25 16Q16 24 9 32Q16 40 25 48',
-  /** The same drawing with its arrow turned, for the sidebar that is already folded. */
-  sideOpen: 'M9 11Q31 9 51 11Q55 12 55 17L55 48Q55 53 50 53L13 54Q8 54 8 48L8 17Q8 12 9 11ZM23 11L23 53M34 23L43 32L34 41',
 } as const;
 
 /** The small signs of the editor and the controls, on a 24 grid. */

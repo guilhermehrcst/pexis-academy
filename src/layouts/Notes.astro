@@ -2,15 +2,15 @@
 // The Notes+ shell: a sidebar that folds, a thin bar with the way back, the page, and the search. On a
 // tablet the sidebar is a rail; on a phone, five tabs and a drawer. Complete without JavaScript: every link
 // is a link. The catalogue keeps its own shell (Base.astro).
-import '@fontsource-variable/google-sans-flex/opsz.css';
-import '@fontsource-variable/newsreader/opsz.css';
-import '@fontsource-variable/newsreader/wght-italic.css';
-import '@fontsource/young-serif/latin-400.css';
+import '@fontsource-variable/geist/wght.css';
+import '@fontsource-variable/source-serif-4/wght.css';
+import '@fontsource-variable/source-serif-4/wght-italic.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
 import '../styles/global.css';
 import '../styles/notes.css';
 import '../styles/study.css';
-import sansLatin from '@fontsource-variable/google-sans-flex/files/google-sans-flex-latin-opsz-normal.woff2?url';
-import displayLatin from '@fontsource/young-serif/files/young-serif-latin-400-normal.woff2?url';
+import sansLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import serifLatin from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url';
 import Head from '../components/Head.astro';
 import Icon from '../components/notes/Icon.astro';
 import { routes } from '../lib/routes';
@@ -31,8 +31,10 @@ interface Props {
   draws?: boolean;
   /** 'page' is the padded column; 'bleed' hands the whole width to the page. */
   fit?: 'page' | 'bleed';
+  /** The page opens with something to be read (a lesson, a challenge): its serif is asked for at once. */
+  editorial?: boolean;
 }
-const { title, description, here = title.split(' | ')[0], trail = [], heading, lead, draws = false, fit = 'page' } = Astro.props;
+const { title, description, here = title.split(' | ')[0], trail = [], heading, lead, draws = false, fit = 'page', editorial = false } = Astro.props;
 const path = Astro.url.pathname;
 const nav: [string, string, IconId][] = [
   [routes.notes, 'Início', 'home'],
@@ -58,7 +60,7 @@ const mark = (href: string) => ({ 'aria-current': href === path ? ('page' as con
   <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
   <Head {title} {description} />
   <link rel="preload" href={sansLatin} as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href={displayLatin} as="font" type="font/woff2" crossorigin>
+  {editorial && <link rel="preload" href={serifLatin} as="font" type="font/woff2" crossorigin>}
 </head>
 <body class="nt">
   <a class="skip" href="#main">{t.skip}</a>
@@ -66,9 +68,10 @@ const mark = (href: string) => ({ 'aria-current': href === path ? ('page' as con
     <div class="nt-side" id="lateral" role="region" aria-label="Barra lateral" data-sidebar>
       <div class="nt-side-top">
         <a class="nt-mark" href={routes.notes} aria-label="Notes+">Notes<b>+</b></a>
-        <button class="nt-btn nt-quiet nt-square" type="button" data-side-toggle aria-controls="lateral" aria-expanded="true" aria-label="Recolher barra lateral" hidden><Icon name="side" /><Icon name="sideOpen" /></button>
+        <button class="nt-btn nt-quiet nt-square" type="button" data-side-toggle aria-controls="lateral" aria-expanded="true" aria-label="Recolher barra lateral" hidden><Icon name="side" /></button>
       </div>
       <button class="nt-item" type="button" data-find-open title="Buscar no Notes+" hidden><Icon name="search" /><span>Buscar</span><kbd>Ctrl K</kbd></button>
+      <div class="nt-side-scroll">
       <nav aria-label="Notes+">
         <ul role="list">{nav.map(([href, label, icon]) => <li><a class="nt-item" href={href} title={label} {...mark(href)}><Icon name={icon} /><span>{label}</span></a></li>)}</ul>
       </nav>
@@ -76,6 +79,7 @@ const mark = (href: string) => ({ 'aria-current': href === path ? ('page' as con
         <ul role="list">{practice.map(([href, label, icon]) => <li><a class="nt-item" href={href} title={label} {...mark(href)}><Icon name={icon} /><span>{label}</span></a></li>)}</ul>
       </nav>
       <nav aria-label="Anotações recentes" data-recent hidden><p class="nt-side-label">Páginas recentes</p><ul role="list"></ul></nav>
+      </div>
       <div class="nt-side-foot">
         <a class="nt-item" href={routes.data} title="Seus dados" {...mark(routes.data)}><Icon name="data" /><span>Seus dados</span></a>
         <a class="nt-item" href={routes.home} title="Paulex Edu" data-brand aria-label="Paulex Edu, página inicial"><Icon name="back" /><span>Paulex Edu</span></a>

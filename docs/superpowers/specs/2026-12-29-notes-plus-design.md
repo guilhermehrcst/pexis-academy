@@ -6,16 +6,16 @@ A free personal workspace for learning, inside Paulex Edu: read, move, solve, wr
 ## Identity
 **The Traço.** Every subject is one continuous line, computed (`src/lib/notes/traco.ts`), with the same number of points. So any drawing can become any other, also halfway through. It is the only illustration device, and it is the transition between course and lesson.
 
-**Colour has a job.** Graphite is the interface; terracotta is what the student moves or did; olive is reference. The brief's five colours are the base. Terracotta as text (`--clay-ink`) is darker than #C87960, which does not reach 4.5:1 on paper. Every pair is measured in `tests/notes/design.test.ts`.
+**Colour.** White and graphite are the interface, greys its surfaces. Terracotta (`--brand-accent`) belongs to the drawings, the laboratory included, and to the + of the name; a test keeps it out of everything else. The tokens at the top of `src/styles/notes.css` are the only place a colour is written; what the shared base calls `--paper` or `--ink` is an alias of them. Two values differ from the owner's palette because it also asks for WCAG 2.2 AA: `--text-muted` is #666666 in the light theme (#737373 is 4.43:1 on the sidebar) and `--interactive-border` #7A7A7A in the dark one (#787878 is 2.99:1 on the elevated surface).
 
-**Type has a job.** Young Serif names, Newsreader is read, Google Sans Flex operates, STIX Two Math (a 17 KB subset) draws radicals and brackets: many phones have no font with a MATH table and the radical disappears.
+**Type.** Geist operates: navigation, controls, page titles and the student's own pages. Source Serif 4 teaches: lesson titles, text, statements and formulas. JetBrains Mono is code, and is only downloaded by a page that shows some. STIX Two Math (a 17 KB subset) draws radicals and brackets: many phones have no font with a MATH table and the radical disappears. The name Notes+ keeps its drawing, Young Serif cut to six characters. OpenAI Sans, the owner's reference, is not used: permission to use it in an independent product could not be confirmed, and the brief names Geist for that case.
 
-**Icons.** The sidebar's fourteen are the owner's set (delivered 2026-12-29), path data untouched, on a 64 grid; the same place has the same icon in the phone tabs and buttons. The folded sidebar uses that drawing with its arrow turned. The small signs of the editor stay on the 24 grid, with the same line weight.
+**Icons.** The sidebar's fourteen are the owner's set, path data untouched (a test holds their digest), on a 64 grid; the same function has the same icon in the phone tabs and buttons. Each use draws its own path from one table (`src/lib/notes/icons.ts`), so no sprite is in the page. The folded sidebar mirrors its icon with CSS. The small signs of the editor stay on a 24 grid, with the same line weight.
 
 Catalogue pages keep the institutional identity. The brand icon is still to be defined; until then the name is set in type.
 
 ## Motion
-Three springs, one per role (`src/lib/notes/spring.ts`): stroke, panel, handle. CSS uses the same physics as `linear()` easings generated from them; a test compares both.
+Three durations and two curves, as CSS tokens: a control answers in 150 ms, content arrives in 220, a panel in 280. What a finger can hold (drawer, sheet, laboratory handles) and the Traço move with springs instead (`src/lib/notes/spring.ts`); a drawer let go takes as long as any other panel, and a test compares both.
 
 - A spring starts from the current position and speed, so every movement can be interrupted, reversed or thrown.
 - Only transform, opacity and SVG path data are animated. A panel's layout changes once and the page slides from where it was.

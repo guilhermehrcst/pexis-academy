@@ -112,7 +112,7 @@ Light, dark or automatic (the system's), chosen in the footer; hairlines and spa
 
 **Tokens.** Tokens live once, in `src/styles/global.css` (the light set and the dark override); no hex code appears elsewhere. `.light-island` keeps a light ground inside the dark theme.
 
-**Fonts.** Two typefaces are self-hosted, both under the SIL OFL 1.1: Newsreader (`@fontsource-variable/newsreader`) for headings and Google Sans Flex (`@fontsource-variable/google-sans-flex`) for text. Their licences are published at `/licenses/`.
+**Fonts.** All typefaces are self-hosted under the SIL OFL 1.1. The catalogue has two: Newsreader (`@fontsource-variable/newsreader`) for headings and Google Sans Flex (`@fontsource-variable/google-sans-flex`) for text. Notes+ has its own: Geist for the interface, Source Serif 4 for lessons, JetBrains Mono for code, and small subsets of STIX Two Math (formulas) and Young Serif (its name). Their licences are published at `/licenses/`.
 
 **Identity.** The brand is the Paulex Edu wordmark, set in Google Sans Flex (`src/components/BrandMark.astro`). The official Paulex mascot is the owner's file as supplied (`src/assets/brand/paulex-mascot.png`); it is never redrawn, only scaled. The header shows the mascot alone, as a link named "Paulex Edu, página inicial"; the footer shows it beside the wordmark. The icons are derived from it; every brand file is recorded with its hash in `src/assets/brand/manifest.json` and checked by `tests/brand.test.ts`. The former Pexis Academy artwork and its rules (`docs/superpowers/brand/2026-10-11-pexis-academy-identity.md`) are history.
 

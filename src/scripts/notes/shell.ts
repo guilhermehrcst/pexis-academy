@@ -3,7 +3,7 @@ import { noteTitle } from '../../lib/notes/notes.ts';
 import { SPRINGS } from '../../lib/notes/spring.ts';
 import { h, url } from '../study/app.ts';
 import { notes } from './store.ts';
-import { reduced, slide, springs } from './motion.ts';
+import { reduced, slide, springs, unfold } from './motion.ts';
 import { openFinder } from './finder.ts';
 
 const root = document.documentElement;
@@ -64,10 +64,12 @@ function closeDrawer(velocity?: number): void {
 }
 function fold(): void {
   const before = main.getBoundingClientRect().left;
+  const width = side.offsetWidth;
   const next = isOpen() ? 'rail' : 'open';
   root.dataset['side'] = next;
   try { localStorage.setItem('paulex.side', next); } catch { /* the choice lasts for this page */ }
   slide(main, before - main.getBoundingClientRect().left);
+  unfold(side, width);
   label();
 }
 for (const b of toggles) b.addEventListener('click', () => { if (wide.matches) fold(); else if (isOver() && !closing) closeDrawer(); else openDrawer(b); });
@@ -132,7 +134,7 @@ for (const b of buttons) b.addEventListener('click', () => {
   const t = document.startViewTransition(change);
   t.ready.then(() => {
     const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] }, { duration: 420, easing: 'cubic-bezier(0.6, 0, 0.2, 1)', pseudoElement: '::view-transition-new(root)' });
+    root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] }, { duration: 280, easing: 'cubic-bezier(0.2, 0, 0, 1)', pseudoElement: '::view-transition-new(root)' });
   }).catch(() => {});
   t.finished.catch(() => {}).then(() => { delete root.dataset['theming']; });
 });

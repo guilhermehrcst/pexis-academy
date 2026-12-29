@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { contrast } from '../../src/lib/contrast.ts';
-import { advance, linearEasing, settleTime, settled, SPRINGS } from '../../src/lib/notes/spring.ts';
+import { createHash } from 'node:crypto';
+import { advance, settleTime, settled, SPRINGS } from '../../src/lib/notes/spring.ts';
 import { ground, pathOf, traco, TRACO_IDS } from '../../src/lib/notes/traco.ts';
 import { ICONS, pen } from '../../src/lib/notes/icons.ts';
 
@@ -12,34 +13,49 @@ const light = block(':root[data-notes]');
 const night = block(":root[data-notes][data-theme='dark']");
 const token = (theme: string, name: string): string => { const v = new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`).exec(theme)?.[1]; assert.ok(v, `--${name}`); return v ?? ""; };
 
+// Two values are not the brief's, because it also asks for WCAG 2.2 AA: its #737373 is 4.43:1 on the sidebar, and
+// its #787878 2.99:1 on the dark elevated surface.
 test('the palette is the one of the brief', () => {
-  assert.deepEqual(['paper', 'sand', 'clay', 'olive', 'ink'].map((n) => token(light, n)), ['#f5f2eb', '#e8e3da', '#c87960', '#858477', '#262521']);
+  const values = (theme: string, names: string) => names.split(' ').map((n) => token(theme, n)).join(' ');
+  const names = 'background surface surface-elevated text-primary text-secondary text-muted border interactive-border hover active primary primary-foreground focus-ring link success warning danger sidebar';
+  assert.equal(values(light, names), '#ffffff #f7f7f7 #ffffff #0d0d0d #555555 #666666 #e5e5e5 #949494 #eeeeee #e8e8e8 #0d0d0d #ffffff #2563eb #1d4ed8 #16794a #935500 #b42318 #f7f7f7');
+  assert.equal(values(night, names), '#212121 #2a2a2a #303030 #f5f5f5 #d1d1d1 #a3a3a3 #383838 #7a7a7a #303030 #383838 #f5f5f5 #171717 #93c5fd #93c5fd #6dd6a0 #f0c674 #fca5a5 #171717');
+  assert.equal(token(light, 'brand-accent'), '#cc785c');
+  assert.doesNotMatch(night, /--brand-accent/, 'the accent is the same in both themes');
 });
 
-// Text 4.5:1 (body ink 7:1); what is drawn to be told apart, not read, 3:1. Terracotta and olive as given do not
-// reach 4.5:1 on paper, so text uses their -ink versions and this file keeps the raw ones out of text.
+// Text 4.5:1 (body text 7:1); what is drawn to be told apart, not read, 3:1.
+const GROUNDS = ['background', 'sidebar', 'surface', 'surface-elevated', 'hover', 'active'];
 const PAIRS: [string, string, number][] = [
-  ...['paper', 'surface', 'raised', 'sand'].flatMap((bg): [string, string, number][] => [['ink', bg, 7], ['muted', bg, 4.5], ['clay-ink', bg, 4.5], ['action', bg, 4.5], ['olive-ink', bg, 4.5]]),
-  ['ink-soft', 'paper', 7], ['ink', 'clay-wash', 7], ['clay-ink', 'clay-wash', 4.5], ['ink', 'olive-wash', 7], ['olive-ink', 'olive-wash', 4.5],
-  ['on-solid', 'solid', 7], ['on-action', 'action', 4.5], ['action-hover', 'paper', 4.5],
-  ...['good', 'bad', 'warn'].flatMap((c): [string, string, number][] => [[c, `${c}-wash`, 4.5], [c, 'paper', 4.5], [c, 'raised', 4.5], ['ink', `${c}-wash`, 7]]),
-  ['clay', 'raised', 3], ['olive', 'raised', 3],
+  ...GROUNDS.flatMap((bg): [string, string, number][] => [['text-primary', bg, 7], ['text-secondary', bg, 4.5], ['text-muted', bg, 4.5], ['link', bg, 4.5], ['focus-ring', bg, 3]]),
+  ['primary-foreground', 'primary', 7],
+  ...['success', 'warning', 'danger'].flatMap((c): [string, string, number][] => [[c, `${c}-wash`, 4.5], [c, 'background', 4.5], [c, 'surface-elevated', 4.5], ['text-primary', `${c}-wash`, 7]]),
+  ['text-primary', 'accent-wash', 7], ['text-secondary', 'accent-wash', 4.5],
+  // A field is filled with one of these, so its edge is told from its inside.
+  ['interactive-border', 'background', 3], ['interactive-border', 'surface-elevated', 3],
 ];
-for (const [name, theme] of [['light', light], ['dark', night]] as const) test(`${name}: every pair of ink and ground is legible`, () => {
-  const low = PAIRS.map(([fg, bg, min]) => ({ pair: `--${fg} on --${bg}`, ratio: contrast(token(theme, fg), token(theme, bg)), min })).filter((p) => p.ratio < p.min);
-  assert.deepEqual(low.map((p) => `${p.pair} ${p.ratio.toFixed(2)} < ${p.min}`), []);
+for (const [name, theme] of [['light', light], ['dark', night]] as const) test(`${name}: every pair of text and ground is legible`, () => {
+  const pairs: [string, string, number][] = PAIRS.map(([fg, bg, min]) => [token(theme, fg), token(theme, bg), min]);
+  for (const bg of ['background', 'sidebar', 'surface-elevated']) pairs.push([token(light, 'brand-accent'), token(theme, bg), 3]);
+  const low = pairs.filter(([fg, bg, min]) => contrast(fg, bg) < min);
+  assert.deepEqual(low.map(([fg, bg, min]) => `${fg} on ${bg}: ${contrast(fg, bg).toFixed(2)} < ${min}`), []);
 });
 
-test('raw terracotta and olive are never the colour of text', () => {
-  const uses = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, , body]) => /(?<![-\w])color:\s*var\(--(clay|olive)\)/.test(body!)).map(([, s]) => s!.trim());
-  assert.deepEqual(uses, []);
+test('terracotta stays in the drawings and in the + of the name', () => {
+  const uses = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, , body]) => /var\(--(brand-accent|accent-wash)\)/.test(body!)).map(([, s]) => s!.trim());
+  assert.ok(uses.length > 0);
+  assert.deepEqual(uses.filter((s) => !/^(\.nt-mark b|\.traco|\.lab-stage |\.lab-handle )/.test(s)), []);
 });
 
-test('the springs in the stylesheet are the ones the scripts use', () => {
-  for (const [name, config] of Object.entries(SPRINGS)) {
-    assert.ok(css.includes(`--e-${name}: ${linearEasing(config)};`), `--e-${name}`);
-    assert.ok(css.includes(`--t-${name}: ${settleTime(config)}ms;`), `--t-${name}`);
-  }
+test('colours are written only in the two theme blocks', () => {
+  const rest = css.replace(light, '').replace(night, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.doesNotMatch(rest, /#[0-9a-f]{3,8}\b/i);
+});
+
+test('the motion tokens are the ones of the brief', () => {
+  for (const line of ['--motion-fast: 150ms;', '--motion-normal: 220ms;', '--motion-panel: 280ms;', '--ease-standard: cubic-bezier(0.2, 0, 0, 1);', '--ease-enter: cubic-bezier(0.16, 1, 0.3, 1);']) assert.ok(light.includes(line), line);
+  // What a finger can hold is moved by a spring instead; let go, it takes as long as any other panel.
+  assert.ok(Math.abs(settleTime(SPRINGS.panel) - 280) <= 20, `${settleTime(SPRINGS.panel)}`);
 });
 
 test('a spring arrives, can be taken over, and survives a tab that slept', () => {
@@ -73,5 +89,10 @@ test('both icon grids are drawn with the same weight', () => {
   assert.equal(pen('plus')['stroke-width'], undefined);
   assert.equal((Number(pen('home')['stroke-width']) * 0.375).toFixed(4), '1.6500');
   assert.match(css, /\.ico \{[^}]*stroke-width: 1\.65;/);
+});
+// The fourteen drawings are the owner's: a change in any point of them is a change of brand, not of code.
+test('the fourteen icons are the ones delivered', () => {
+  const ids = ['search', 'home', 'courses', 'challenge', 'notes', 'plan', 'library', 'lab', 'review', 'focus', 'exam', 'data', 'side', 'back'] as const;
+  assert.equal(createHash('sha256').update(ids.map((id) => ICONS[id]).join('\n')).digest('hex'), '0c0a043b03fe1118ad61d6f58816abb1f8908d2967708849aa56a396df46bf1e');
 });
 test('the icons are paths and nothing else', () => { for (const [id, d] of Object.entries(ICONS)) assert.match(d, /^M[-\d.\sa-zA-Z,]+$/, id); });

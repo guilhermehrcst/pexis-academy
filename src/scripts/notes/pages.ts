@@ -4,6 +4,7 @@ import { emptyNote, noteTitle } from '../../lib/notes/notes.ts';
 import { dateTime, h, url } from '../study/app.ts';
 import { download, editor, type Editor } from './editor.ts';
 import { icon } from './dom.ts';
+import { say } from './motion.ts';
 import { notes, toast } from './store.ts';
 
 const root = document.querySelector<HTMLElement>('[data-pages]')!;
@@ -43,7 +44,7 @@ function show(): void {
       note.lesson ? h('a', { class: 'nt-btn nt-quiet', href: url(`/notes/aulas/${note.lesson}/`) }, 'Abrir a aula') : null,
       h('button', { class: 'nt-btn nt-quiet nt-square', type: 'button', 'aria-label': 'Exportar em Markdown', title: 'Exportar em Markdown', onclick: () => { if (current) download(current.note); } }, icon('export')),
       h('button', { class: 'nt-btn nt-quiet nt-square', type: 'button', 'aria-label': 'Apagar página', title: 'Apagar página', onclick: remove }, icon('trash')))), holder);
-  current = editor(holder, note, (text) => { state.textContent = text; });
+  current = editor(holder, note, (text) => say(state, text));
   drawList();
   // A new page opens on its title; one that exists is left for reading.
   if (!note.updatedAt) holder.querySelector('textarea')!.focus();

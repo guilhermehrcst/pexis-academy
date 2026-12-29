@@ -25,7 +25,7 @@ const chapters: [string, string][] = [
   ['experimente', 'Experimente'], ['exemplos', 'Exemplos resolvidos'], ['resumo', 'Resumo'], ['desafios', 'Desafios da aula'],
 ];
 ---
-<Notes title={`${lesson.title} | Notes+ | Paulex Edu`} here={lesson.title} trail={[[routes.notesCourses, 'Cursos'], [routes.notesMath, 'Matemática']]} description={`${lesson.summary} Aula interativa com exemplos resolvidos e desafios.`} fit="bleed">
+<Notes title={`${lesson.title} | Notes+ | Paulex Edu`} here={lesson.title} trail={[[routes.notesCourses, 'Cursos'], [routes.notesMath, 'Matemática']]} description={`${lesson.summary} Aula interativa com exemplos resolvidos e desafios.`} fit="bleed" editorial>
   <Fragment slot="actions">
     <button class="nt-btn nt-quiet" type="button" data-calm-toggle aria-pressed="false" hidden><Icon name="focus" /><span>Foco</span></button>
     <button class="nt-btn" type="button" data-notes-toggle aria-expanded="false" aria-controls="anotacoes-da-aula" hidden><Icon name="notes" />Anotar</button>

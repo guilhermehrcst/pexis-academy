@@ -10,15 +10,15 @@ import { settleTime, SPRINGS } from '../../lib/notes/spring';
 import { TRACO_IDS } from '../../lib/notes/traco';
 
 const COLORS = [
-  ['paper', 'Papel', 'fundo'], ['sand', 'Areia', 'seleção'], ['clay', 'Terracota', 'o que você move e já fez'], ['clay-ink', 'Terracota escura', 'texto e links'],
-  ['olive', 'Oliva', 'referência'], ['ink', 'Grafite', 'texto e ação principal'], ['good', 'Certo', 'com texto e traço'], ['bad', 'Ainda não', 'com texto e traço'],
+  ['background', 'Fundo', 'onde se lê'], ['surface', 'Superfície', 'áreas secundárias'], ['active', 'Ativo', 'onde você está'], ['text-primary', 'Grafite', 'texto e ação principal'], ['text-muted', 'Cinza', 'texto de apoio'],
+  ['brand-accent', 'Terracota', 'só nos desenhos e no +'], ['link', 'Link', 'ao passar e no foco'], ['success', 'Certo', 'com texto e traço'], ['danger', 'Ainda não', 'com texto e traço'],
 ];
-const USE: Record<keyof typeof SPRINGS, string> = { stroke: 'o Traço muda de forma', panel: 'painéis e menus chegam', handle: 'controles respondem à mão' };
+const USE: Record<keyof typeof SPRINGS, string> = { stroke: 'o Traço muda de forma', panel: 'gavetas que o dedo segura', handle: 'controles respondem à mão' };
 const NAME: Record<keyof typeof SPRINGS, string> = { stroke: 'Traço', panel: 'Painel', handle: 'Mão' };
 const springs = Object.keys(SPRINGS) as (keyof typeof SPRINGS)[];
 const icons = Object.keys(ICONS) as IconId[];
 ---
-<Notes title="Sistema de design | Notes+ | Paulex Edu" here="Sistema de design" heading="Como o Notes+ é desenhado" lead="Uma linha, uma paleta de papel e barro, três molas. Tudo aqui é feito das mesmas peças do produto." description="Sistema de design e movimento do Notes+: cores com função, tipografia editorial, o Traço, ícones, molas e regras de acessibilidade.">
+<Notes title="Sistema de design | Notes+ | Paulex Edu" here="Sistema de design" heading="Como o Notes+ é desenhado" lead="Uma linha, branco e grafite, e terracota só nos desenhos. Tudo aqui é feito das mesmas peças do produto." description="Sistema de design e movimento do Notes+: cores com função, tipografia editorial, o Traço, ícones, molas e regras de acessibilidade.">
   <section class="cs">
     <div class="ws-part">
       <h2>O Traço</h2>
@@ -29,9 +29,9 @@ const icons = Object.keys(ICONS) as IconId[];
   </section>
   <section class="ws-part">
     <h2>Movimento</h2>
-    <p class="nt-lead">O que segue a mão usa molas: dá para interromper no meio. Quem prefere menos movimento recebe o estado final na hora.</p>
+    <p class="nt-lead">Controles respondem em 150 ms, conteúdo entra em 220 e painéis em 280. O que segue a mão usa molas: dá para interromper no meio. Quem prefere menos movimento recebe o estado final na hora.</p>
     <div style="display:grid;gap:var(--space-3)">
-      {springs.map((s) => <div><p><strong>{NAME[s]}</strong> <span class="nt-muted">{USE[s]}, {settleTime(SPRINGS[s])} ms</span></p><div style="padding-block:6px;border-bottom:1px solid var(--rule)"><i data-spring={s} style="display:block;width:28px;height:28px;border-radius:50%;background:var(--clay)"></i></div></div>)}
+      {springs.map((s) => <div><p><strong>{NAME[s]}</strong> <span class="nt-muted">{USE[s]}, {settleTime(SPRINGS[s])} ms</span></p><div style="padding-block:6px;border-bottom:1px solid var(--border)"><i data-spring={s} style="display:block;width:28px;height:28px;border-radius:50%;background:var(--brand-accent)"></i></div></div>)}
     </div>
     <div class="nt-row"><button class="nt-btn" type="button" data-push hidden>Empurrar as três</button></div>
   </section>
@@ -41,10 +41,10 @@ const icons = Object.keys(ICONS) as IconId[];
   </section>
   <section class="ws-part">
     <h2>Três vozes</h2>
-    <p style="font-family:var(--display);font-size:2.25rem;line-height:1.15">Young Serif dá nome às coisas</p>
-    <p style="font-family:var(--read);font-size:1.375rem">Newsreader é para ler com calma, inclusive fórmulas como <Fragment set:html={mathMarkup(parseMath('a² + b² = c²')).replace('display="block"', '')} />.</p>
-    <p>Google Sans Flex opera: botões, menus, estados.</p>
-    <p class="nt-muted nt-small">Fontes livres, hospedadas aqui: <a href="/licenses/YoungSerif-OFL.txt">Young Serif</a>, <a href="/licenses/Newsreader-OFL.txt">Newsreader</a>, <a href="/licenses/GoogleSansFlex-OFL.txt">Google Sans Flex</a> e <a href="/licenses/STIXTwoMath-OFL.txt">STIX Two Math</a>, para as raízes e frações.</p>
+    <p style="font-size:2.25rem;font-weight:600;letter-spacing:-0.03em;line-height:1.15">Geist opera: navegação, botões, suas páginas</p>
+    <p style="font-family:var(--font-editorial);font-size:1.25rem">Source Serif 4 ensina: títulos de aula, textos e fórmulas como <Fragment set:html={mathMarkup(parseMath('a² + b² = c²')).replace('display="block"', '')} />.</p>
+    <p style="font-family:var(--font-code);font-size:0.9375rem">JetBrains Mono é para código e LaTeX.</p>
+    <p class="nt-muted nt-small">Fontes livres, hospedadas aqui: <a href="/licenses/Geist-OFL.txt">Geist</a>, <a href="/licenses/SourceSerif4-OFL.txt">Source Serif 4</a>, <a href="/licenses/JetBrainsMono-OFL.txt">JetBrains Mono</a>, <a href="/licenses/YoungSerif-OFL.txt">Young Serif</a>, só no nome Notes+, e <a href="/licenses/STIXTwoMath-OFL.txt">STIX Two Math</a>, para as raízes e frações.</p>
   </section>
   <section class="ws-part">
     <h2>Ícones</h2>

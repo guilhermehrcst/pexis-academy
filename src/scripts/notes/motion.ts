@@ -51,23 +51,37 @@ export function springs(initial: ArrayLike<number>, config: SpringConfig, draw: 
 }
 
 const token = (name: string): string => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-/** Moves an element from an offset to its place with a system spring. Layout already happened: only the
+const ms = (name: string): number => Number.parseFloat(token(name));
+/** Moves an element from an offset to its place with the system's curve. Layout already happened: only the
  *  compositor works. Called again midway, it starts from where the element is on screen. */
-export function slide(el: HTMLElement, fromX: number, fromY = 0, spring: 'panel' | 'handle' = 'panel'): Animation | null {
+export function slide(el: HTMLElement, fromX: number, fromY = 0): Animation | null {
   if (reduced()) return null;
   for (const a of el.getAnimations()) if (a.id === 'slide') {
     const now = new DOMMatrixReadOnly(getComputedStyle(el).transform);
     fromX += now.m41; fromY += now.m42;
     a.cancel();
   }
-  const easing = token(`--e-${spring}`);
-  const options: KeyframeAnimationOptions = { duration: parseFloat(token(`--t-${spring}`)), id: 'slide' };
-  try { options.easing = easing; return el.animate([{ transform: `translate(${fromX}px, ${fromY}px)` }, { transform: 'none' }], options); }
-  // A browser without linear() still moves, on a plain curve.
-  catch { options.easing = 'ease-out'; return el.animate([{ transform: `translate(${fromX}px, ${fromY}px)` }, { transform: 'none' }], options); }
+  return el.animate([{ transform: `translate(${fromX}px, ${fromY}px)` }, { transform: 'none' }], { duration: ms('--motion-panel'), easing: token('--ease-enter'), id: 'slide' });
+}
+
+/** The folding sidebar keeps pace with the page beside it: uncovered as it opens, its colour following as it closes. */
+export function unfold(el: HTMLElement, from: number): void {
+  if (reduced()) return;
+  const d = from - el.offsetWidth;
+  // A shadow is only as wide as what casts it: enough of them, side by side, reach the page.
+  const colour = getComputedStyle(el).backgroundColor;
+  const at = (scale: number) => Array.from({ length: Math.max(1, Math.ceil(d / el.offsetWidth)) }, (_, i) => `${(d - i * el.offsetWidth) * scale}px 0 0 ${colour}`).join(', ');
+  el.animate(d < 0 ? [{ clipPath: `inset(0 ${-d}px 0 0)` }, { clipPath: 'inset(0)' }] : [{ boxShadow: at(1) }, { boxShadow: at(0) }], { duration: ms('--motion-panel'), easing: token('--ease-enter') });
 }
 
 /** Reveals what was just added, once, so the eye finds it. */
 export function appear(el: HTMLElement): void {
-  if (!reduced()) el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(0.22, 0.8, 0.24, 1)' });
+  if (!reduced()) el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: ms('--motion-normal'), easing: token('--ease-enter') });
+}
+
+/** Says something new in place (the state of saving): the words change, softly. */
+export function say(el: HTMLElement, text: string): void {
+  if (el.textContent === text) return;
+  el.textContent = text;
+  if (!reduced()) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms('--motion-fast') });
 }

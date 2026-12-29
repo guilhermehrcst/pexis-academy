@@ -610,13 +610,30 @@ async function faults() {
     await page.locator('[data-theme-set=dark]').click();
     await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
     assert.equal(await page.locator('[data-theme-set=dark]').getAttribute('aria-pressed'), 'true');
-    assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'), '#1e1d1a');
+    assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'), '#212121');
+    // The page itself, not only the sidebar: the catalogue's dark blue must not show through.
+    assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(33, 33, 33)');
     await page.goto(at('/'));
     assert.equal(await theme(), 'dark');
     assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'), '#0f1420');
     await context.close();
   });
 
+  await scenario('the typefaces of Notes+ load, each in its place', async () => {
+    const context = await fresh();
+    const page = await context.newPage();
+    await page.goto(at('/notes/aulas/funcoes/'));
+    const loaded = await page.evaluate(async () => { await document.fonts.ready; return [...new Set([...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replaceAll('"', '')))]; });
+    for (const family of ['Geist Variable', 'Source Serif 4 Variable', 'Notes Mark', 'Notes Math']) assert.ok(loaded.includes(family), `${family} in ${loaded}`);
+    const first = (selector) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).fontFamily.split(',')[0].replaceAll('"', ''));
+    assert.equal(await first('.nt-item'), 'Geist Variable');
+    assert.equal(await first('h1'), 'Source Serif 4 Variable');
+    assert.equal(await first('.ls-head .nt-lead'), 'Source Serif 4 Variable');
+    assert.equal(await first('.ls-read p'), 'Source Serif 4 Variable');
+    await page.getByRole('button', { name: 'Anotar', exact: true }).click();
+    assert.equal(await first('.ed-block textarea'), 'Geist Variable');
+    await context.close();
+  });
   await scenario('keyboard alone: skip link, the onboarding, a challenge; what has focus is seen', async () => {
     const context = await fresh();
     const page = await context.newPage();
@@ -670,7 +687,7 @@ async function sizes() {
   await scenario(`all ${paths.length} pages fit phone, iPad and desktop, light and dark`, async () => {
     assert.equal(paths.length, 48);
     const wide = [];
-    const runs = [[360, 780], [390, 844], [507, 1024], [768, 1024], [820, 1180], [1180, 820], [1440, 900]].flatMap(([width, height]) => (width === 390 || width === 1440 ? ['light', 'dark'] : ['light']).map((colorScheme) => ({ width, height, colorScheme })));
+    const runs = [[320, 640], [360, 780], [390, 844], [507, 1024], [768, 1024], [820, 1180], [1024, 768], [1180, 820], [1280, 720], [1440, 900]].flatMap(([width, height]) => (width === 390 || width === 1440 ? ['light', 'dark'] : ['light']).map((colorScheme) => ({ width, height, colorScheme })));
     const visit = async ({ width, height, colorScheme }) => {
       const context = await fresh({ viewport: { width, height }, colorScheme, hasTouch: width < 1200, reducedMotion: 'reduce' });
       const page = await context.newPage();
@@ -678,6 +695,10 @@ async function sizes() {
         await page.goto(at(path));
         const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         if (over > 0) wide.push(`${width} ${path} +${over}px`);
+        // A title wider than its column would run under the drawing beside it without widening the page.
+        const spill = await page.evaluate(() => [...document.querySelectorAll('[data-notes] h1')].filter((h) => h.scrollWidth > h.clientWidth + 1).length);
+        if (spill) wide.push(`${width} ${path} title out of its column`);
+        if (path.startsWith('/notes/') && !(await page.locator('.nt-foot').isVisible())) wide.push(`${width} ${path} no footer`);
       }
       await context.close();
     };

@@ -7,7 +7,7 @@ import { h, mount, saveWarning, store } from '../study/app.ts';
 import { icon } from './dom.ts';
 import { editor, lessonNote, type Editor } from './editor.ts';
 import { lab } from './labs.ts';
-import { appear, reduced, slide, springs } from './motion.ts';
+import { appear, reduced, say, slide, springs } from './motion.ts';
 import { run } from './player.ts';
 
 const root = document.querySelector<HTMLElement>('[data-lesson]')!;
@@ -71,7 +71,7 @@ function shut(): void {
   toggleNotes.setAttribute('aria-expanded', 'false');
 }
 function openNotes(): Editor {
-  page ??= editor(panel.querySelector<HTMLElement>('[data-notes-editor]')!, lessonNote(topic, TOPIC_LABEL[topic]), (text) => { status.textContent = text; });
+  page ??= editor(panel.querySelector<HTMLElement>('[data-notes-editor]')!, lessonNote(topic, TOPIC_LABEL[topic]), (text) => { say(status, text); });
   if (!isOpen()) {
     const before = body.getBoundingClientRect().left;
     root.dataset['notes'] = 'open';
