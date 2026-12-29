@@ -3,11 +3,14 @@
 import { questionsOf, TOPIC_LABEL } from '../../content/study/index.ts';
 import { SPRINGS } from '../../lib/notes/spring.ts';
 import { TOPIC_IDS } from '../../lib/study/types.ts';
-import { h, mount, saveWarning, store } from '../study/app.ts';
+import { h, mount, saveWarning, store, url } from '../study/app.ts';
 import { icon } from './dom.ts';
-import { editor, lessonNote, type Editor } from './editor.ts';
+import { load, openEditor, type Editor } from './editor/open.ts';
+import { STATUS_TEXT } from './editor/session.ts';
+import { lessonPageId } from '../../lib/notes/model.ts';
 import { lab } from './labs.ts';
 import { appear, reduced, say, slide, springs } from './motion.ts';
+import { changed, library } from './store.ts';
 import { run } from './player.ts';
 
 const root = document.querySelector<HTMLElement>('[data-lesson]')!;
@@ -61,7 +64,15 @@ const split = $('[data-split]');
 const toggleNotes = $<HTMLButtonElement>('[data-notes-toggle]');
 const narrow = matchMedia('(max-width: 899px)');
 const status = panel.querySelector<HTMLElement>('[data-notes-status]')!;
-let page: Editor | null = null;
+let page: Promise<Editor | null> | null = null;
+async function openPage(): Promise<Editor | null> {
+  const holder = panel.querySelector<HTMLElement>('[data-notes-editor]')!;
+  const loaded = await load(lessonPageId(topic), { title: TOPIC_LABEL[topic], link: { kind: 'lesson', id: topic } }).catch(() => 'damaged' as const);
+  if (loaded === 'newer' || loaded === 'damaged') { holder.replaceChildren(h('p', { class: 'st-notice' }, loaded === 'newer' ? 'Esta página foi escrita por uma versão mais nova do Notes+. Recarregue para abri-la.' : 'O conteúdo desta página não pôde ser lido. Ele foi mantido como está.')); return null; }
+  // Sent to the trash and asked for again: it comes back.
+  if (loaded.page.trashedAt !== null) { await (await library).patch([loaded.page.id], () => ({ trashedAt: null })); loaded.page = { ...loaded.page, trashedAt: null }; changed(); }
+  return openEditor(holder, loaded, { status: (s) => { status.dataset['is'] = s; say(status, STATUS_TEXT[s]); }, navigate: (id) => location.assign(`${url('/notes/anotacoes/')}#${id}`) });
+}
 const isOpen = () => root.dataset['notes'] === 'open';
 const body = root.querySelector<HTMLElement>('.ls-body')!;
 
@@ -71,8 +82,8 @@ function shut(): void {
   panel.style.transform = '';
   toggleNotes.setAttribute('aria-expanded', 'false');
 }
-function openNotes(): Editor {
-  page ??= editor(panel.querySelector<HTMLElement>('[data-notes-editor]')!, lessonNote(topic, TOPIC_LABEL[topic]), (text) => { say(status, text); });
+function openNotes(): Promise<Editor | null> {
+  page ??= openPage();
   if (!isOpen()) {
     const before = body.getBoundingClientRect().left;
     root.dataset['notes'] = 'open';
@@ -80,14 +91,13 @@ function openNotes(): Editor {
     if (narrow.matches) sheet.set([reduced() ? 0 : 1]);
     else { slide(panel, 60); slide(body, before - body.getBoundingClientRect().left); }
     try { sessionStorage.setItem('paulex.notes.panel', 'open'); } catch { /* opens closed next time */ }
-    for (const el of panel.querySelectorAll('textarea')) el.dispatchEvent(new Event('resize'));
     dispatchEvent(new Event('resize'));
   }
   if (narrow.matches) sheet.to([0]);
   return page;
 }
 function closeNotes(velocity?: number): void {
-  page?.flush();
+  void page?.then((p) => p?.flush());
   try { sessionStorage.removeItem('paulex.notes.panel'); } catch { /* nothing was kept */ }
   if (panel.contains(document.activeElement)) toggleNotes.focus({ preventScroll: true });
   if (narrow.matches) { sheet.to([1], velocity); if (reduced()) shut(); return; }
@@ -103,9 +113,14 @@ narrow.addEventListener('change', () => { if (isOpen()) sheet.set([0]); });
 for (const b of root.querySelectorAll<HTMLButtonElement>('[data-annotate]')) {
   b.hidden = false;
   b.addEventListener('click', () => {
-    const notes = openNotes();
-    if (!notes.note.blocks.some((x) => x.t === 'h3' && x.text === b.dataset['annotate'])) notes.add('h3', b.dataset['annotate']!);
-    notes.add('p', '');
+    void openNotes().then((p) => {
+      const doc = p?.document;
+      if (!doc) return;
+      let there = false;
+      doc.view.state.doc.forEach((n) => { if (n.type.name === 'heading' && n.textContent === b.dataset['annotate']) there = true; });
+      if (!there) doc.append('h2', b.dataset['annotate']!);
+      doc.append('paragraph', '');
+    });
   });
 }
 
@@ -164,7 +179,7 @@ const quiet = (on: boolean) => {
 calm.hidden = false;
 calm.addEventListener('click', () => quiet(!document.documentElement.hasAttribute('data-calm')));
 document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open]')) return;
+  if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open], .ed-pop')) return;
   if (panel.contains(document.activeElement)) closeNotes();
   else if (document.documentElement.hasAttribute('data-calm')) quiet(false);
 });

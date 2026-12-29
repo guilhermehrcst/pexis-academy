@@ -1,8 +1,8 @@
 // What every Notes+ page has: the sidebar, the theme, the recent pages and the search.
-import { noteTitle } from '../../lib/notes/notes.ts';
+import { pageTitle } from '../../lib/notes/model.ts';
 import { SPRINGS } from '../../lib/notes/spring.ts';
 import { h, url } from '../study/app.ts';
-import { notes } from './store.ts';
+import { library, onChange } from './store.ts';
 import { reduced, slide, springs, unfold } from './motion.ts';
 import { openFinder } from './finder.ts';
 
@@ -171,14 +171,14 @@ if (document.readyState === 'complete') press(); else document.addEventListener(
 
 /* ---- Recent pages. */
 const recent = document.querySelector<HTMLElement>('[data-recent]')!;
-export function drawRecent(): void {
-  const list = notes.list().notes.slice(0, 4);
+async function drawRecent(): Promise<void> {
+  const list = (await (await library).pages()).filter((p) => p.trashedAt === null && p.archivedAt === null).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 4);
   recent.hidden = !list.length;
-  recent.querySelector('ul')!.replaceChildren(...list.map((n) => h('li', {}, h('a', { class: 'nt-item', href: `${url('/notes/anotacoes/')}#${n.id}` }, h('span', {}, noteTitle(n))))));
+  recent.querySelector('ul')!.replaceChildren(...list.map((n) => h('li', {}, h('a', { class: 'nt-item', href: `${url('/notes/anotacoes/')}#${n.id}` }, h('span', {}, pageTitle(n))))));
 }
-drawRecent();
-window.addEventListener('storage', drawRecent);
-document.addEventListener('notes:changed', drawRecent);
+const recents = () => { drawRecent().catch(() => {}); };
+recents();
+onChange(recents);
 
 /* ---- Search. */
 for (const b of document.querySelectorAll<HTMLButtonElement>('[data-find-open]')) {
@@ -187,5 +187,5 @@ for (const b of document.querySelectorAll<HTMLButtonElement>('[data-find-open]')
   b.addEventListener('click', () => { closeDrawer(); openFinder(); });
 }
 document.addEventListener('keydown', (e) => {
-  if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') { e.preventDefault(); openFinder(); }
+  if (!e.defaultPrevented && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') { e.preventDefault(); openFinder(); }
 });

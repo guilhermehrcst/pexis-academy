@@ -1,6 +1,6 @@
 // The workspace: what to do now first, then the week, then what was written. Only what this browser recorded.
 import { lessonOf, QUESTIONS, TOPIC_LABEL } from '../../content/study/index.ts';
-import { excerpt, noteTitle } from '../../lib/notes/notes.ts';
+import { pageTitle, type Page } from '../../lib/notes/model.ts';
 import { nextChallenge } from '../../lib/notes/sim.ts';
 import type { TracoId } from '../../lib/notes/traco.ts';
 import { DAY_NAMES, weekday, weekStart } from '../../lib/study/calendar.ts';
@@ -9,7 +9,7 @@ import { continueLesson, history, topicProgress, weekSummary, type HistoryEntry 
 import { TOPIC_IDS, type TopicId } from '../../lib/study/types.ts';
 import { dateTime, h, mount, store, url } from '../study/app.ts';
 import { player } from './player.ts';
-import { notes } from './store.ts';
+import { library, onChange } from './store.ts';
 import { drawOn, liveTraco } from './traco.ts';
 
 const root = document.querySelector<HTMLElement>('[data-workspace]')!;
@@ -71,10 +71,10 @@ function drawChallenge(focus = false): void {
   else challenge.replaceChildren(h('p', {}, 'Você já resolveu todos os desafios dos seus assuntos. ', link('/notes/simulado/', 'Que tal um simulado?')));
 }
 
+let pages: Page[] = [];
 function draw(): void {
   open();
   const data = store.read();
-  const pages = notes.list().notes.slice(0, 4);
   const progress = topicProgress(data, QUESTIONS, data.profile?.topics ?? [...TOPIC_IDS]).filter((p) => p.answered || p.lessonDone || data.lessons[p.topic]);
   const past = history(data, QUESTIONS).slice(0, 5);
   const kept = [...data.favorites.lessons.map((t) => h('li', {}, h('a', { href: lesson(t) }, h('strong', {}, TOPIC_LABEL[t]), h('span', {}, 'Aula')))),
@@ -84,7 +84,7 @@ function draw(): void {
     h('div', { class: 'ws-cols' },
       part('Um desafio para agora', link('/notes/desafios/', 'Todos os desafios'), challenge),
       part('Anotações', link('/notes/anotacoes/', 'Todas as páginas'), pages.length
-        ? h('ul', { class: 'ws-notes' }, pages.map((n) => h('li', {}, h('a', { href: `${url('/notes/anotacoes/')}#${n.id}` }, h('strong', {}, noteTitle(n)), h('span', {}, excerpt(n, 90))))))
+        ? h('ul', { class: 'ws-notes' }, pages.map((n) => h('li', {}, h('a', { href: `${url('/notes/anotacoes/')}#${n.id}` }, h('strong', {}, pageTitle(n)), h('span', {}, n.excerpt.slice(0, 90))))))
         : h('p', { class: 'nt-muted' }, 'O que você escrever nas aulas ou em páginas soltas aparece aqui.'))),
     ...(progress.length ? [part('Em andamento', link('/notes/cursos/matematica/', 'O curso de Matemática'), h('ul', { class: 'ws-path' }, progress.map((p) => h('li', {},
       h('span', { class: 'nt-muted nt-small' }, `${p.correct}/${p.total}`), h('a', { href: lesson(p.topic) }, TOPIC_LABEL[p.topic]),
@@ -95,5 +95,9 @@ function draw(): void {
 
 drawChallenge();
 mount(draw);
+const readPages = async () => { pages = (await (await library).pages()).filter((p) => p.trashedAt === null && p.archivedAt === null).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 4); if (pages.length || root.querySelector('.ws-notes')) draw(); };
+const refresh = () => { readPages().catch(() => {}); };
+refresh();
+onChange(refresh);
 window.addEventListener('storage', draw);
 drawOn(svg);

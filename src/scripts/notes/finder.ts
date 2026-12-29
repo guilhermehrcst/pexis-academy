@@ -1,10 +1,10 @@
 // The search window: a native dialog with a combobox. Built the first time it is asked for.
 import { LESSONS } from '../../content/study/index.ts';
 import { find, type FindEntry } from '../../lib/notes/find.ts';
-import { excerpt, noteTitle } from '../../lib/notes/notes.ts';
+import { pageTitle } from '../../lib/notes/model.ts';
 import { h, url } from '../study/app.ts';
 import { icon } from './dom.ts';
-import { notes } from './store.ts';
+import { library } from './store.ts';
 
 const PLACES: FindEntry[] = [
   ['Início', '/notes/', 'espaço workspace'], ['Cursos', '/notes/cursos/', 'aulas trilhas'], ['Desafios', '/notes/desafios/', 'exercícios questões problemas'],
@@ -20,6 +20,14 @@ const LEARN: FindEntry[] = LESSONS.flatMap((l) => [
 let dialog: HTMLDialogElement | null = null;
 let field: HTMLInputElement;
 let draw: () => void;
+let mine: FindEntry[] = [];
+/** The pages with their words, read again each time the window opens. */
+async function readPages(): Promise<void> {
+  const lib = await library;
+  const [pages, texts] = await Promise.all([lib.pages(), lib.texts()]);
+  const words = new Map(texts.map((t) => [t.id, t.text]));
+  mine = pages.filter((p) => p.trashedAt === null).sort((a, b) => b.updatedAt - a.updatedAt).map((p) => ({ title: pageTitle(p), kind: 'Anotação', href: `${url('/notes/anotacoes/')}#${p.id}`, more: words.get(p.id) ?? p.excerpt }));
+}
 
 function build(): HTMLDialogElement {
   let shown: FindEntry[] = [];
@@ -39,7 +47,6 @@ function build(): HTMLDialogElement {
     if (shown[i]) field.setAttribute('aria-activedescendant', `busca-${i}`); else field.removeAttribute('aria-activedescendant');
   };
   draw = () => {
-    const mine = notes.list().notes.map((n): FindEntry => ({ title: noteTitle(n), kind: 'Anotação', href: `${url('/notes/anotacoes/')}#${n.id}`, more: excerpt(n, 4000) }));
     const query = field.value.trim();
     shown = query ? [...find([...PLACES, ...LEARN, ...mine], query, 10), { title: `Procurar “${query}” no catálogo`, kind: 'Paulex Edu', href: `${url('/buscar/')}?q=${encodeURIComponent(query)}` }] : [...mine.slice(0, 3), ...PLACES.slice(0, 7)];
     list.replaceChildren(...shown.map((e, i) => h('li', { role: 'option', id: `busca-${i}`, 'aria-selected': 'false', onclick: (ev: Event) => go(e, (ev as MouseEvent).metaKey || (ev as MouseEvent).ctrlKey), onpointermove: () => { if (at !== i) point(i); } }, h('span', {}, e.title), h('span', {}, e.kind))));
@@ -65,6 +72,7 @@ export function openFinder(): void {
   if (dialog.open) return;
   field.value = '';
   draw();
+  readPages().then(draw, () => {});
   dialog.showModal();
   field.focus();
 }

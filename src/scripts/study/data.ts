@@ -1,23 +1,24 @@
 // Seus dados: what is stored, and the way to delete all of it.
 import { h, mount, store } from './app.ts';
-import { notes } from '../notes/store.ts';
+import { eraseEverything, library, migration, onChange } from '../notes/store.ts';
 
 const root = document.querySelector<HTMLElement>('[data-records]')!;
 let message = '';
+let pages = 0;
+const count = async () => { pages = (await (await library).pages()).length + migration.unreadable; render(); };
 
 function render(): void {
   const data = store.read();
-  const pages = notes.list();
   const confirm = h('input', { type: 'checkbox' });
-  const erase = h('button', { class: 'st-btn st-danger', type: 'button', disabled: true, onclick: () => {
-    const erased = [store.erase(), notes.eraseAll()].every(Boolean);
-    document.dispatchEvent(new CustomEvent('notes:changed'));
+  const erase = h('button', { class: 'st-btn st-danger', type: 'button', disabled: true, onclick: async () => {
+    const erased = [store.erase(), await eraseEverything()].every(Boolean);
+    pages = erased ? 0 : pages;
     message = erased ? 'Histórico e anotações apagados deste navegador.' : 'Não foi possível apagar. Use a opção de limpar dados do site no navegador.';
     render();
   } }, 'Apagar histórico e anotações');
   confirm.addEventListener('change', () => { erase.disabled = !confirm.checked; });
   const counts: [string, number][] = [
-    ['Páginas de anotações', pages.notes.length + pages.unreadable],
+    ['Páginas de anotações', pages],
     ['Respostas a questões', data.attempts.length], ['Sessões de foco', data.sessions.length], ['Simulados entregues', data.exams.length],
     ['Aulas abertas', Object.keys(data.lessons).length], ['Atividades no plano', data.plan?.tasks.length ?? 0],
   ];
@@ -33,3 +34,6 @@ function render(): void {
 }
 
 mount(render);
+const recount = () => { count().catch(() => {}); };
+recount();
+onChange(recount);
