@@ -1,6 +1,7 @@
 // Every internal URL, derived from the taxonomy (spec §6.2). Pages never write an internal path by
 // hand: they ask here. URLs stay short and human; the technical grouping stays in the code.
 import { COURSE_PRESENTATIONS } from './course-presentations.ts';
+import { TOPIC_IDS, type TopicId } from './study/types.ts';
 import { ACADEMIC_SUBJECTS, EXAM_ORDER, PATH_ORDER, PREPARING_PATHS, SUBJECTS, type ObjectiveId, type SubjectId } from './taxonomy.ts';
 
 const objective = (id: ObjectiveId): string => `/${id}/`;
@@ -26,6 +27,23 @@ export const routes = {
   /** The two libraries (header V0.5): every published resource, by what it is. */
   courses: '/cursos/',
   materials: '/materiais/',
+  /** Notes+: the student's workspace. Its own shell (src/layouts/Notes.astro). */
+  notes: '/notes/',
+  notesStart: '/notes/comecar/',
+  notesCourses: '/notes/cursos/',
+  /** The one course written here so far. */
+  notesMath: '/notes/cursos/matematica/',
+  lesson: (id: TopicId): string => `/notes/aulas/${id}/`,
+  challenges: '/notes/desafios/',
+  pages: '/notes/anotacoes/',
+  plan: '/notes/planejamento/',
+  notesLibrary: '/notes/biblioteca/',
+  lab: '/notes/laboratorio/',
+  review: '/notes/revisao/',
+  focus: '/notes/foco/',
+  mockExam: '/notes/simulado/',
+  data: '/notes/dados/',
+  system: '/notes/sistema/',
   /** A course's own page: only for a course with a presentation (src/lib/course-presentations.ts). */
   course: (id: string): string => {
     if (!COURSE_PRESENTATIONS.some((p) => p.id === id)) throw new Error(`routes: course ${id} has no page`);
@@ -43,6 +61,21 @@ export const canonicalPaths = (): string[] => [
   routes.courses,
   ...COURSE_PRESENTATIONS.map((p) => `/cursos/${p.id}/`),
   routes.materials,
+  routes.notes,
+  routes.notesStart,
+  routes.notesCourses,
+  routes.notesMath,
+  ...TOPIC_IDS.map(routes.lesson),
+  routes.challenges,
+  routes.pages,
+  routes.plan,
+  routes.notesLibrary,
+  routes.lab,
+  routes.review,
+  routes.focus,
+  routes.mockExam,
+  routes.data,
+  routes.system,
   routes.search,
   routes.about,
 ];

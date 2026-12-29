@@ -33,6 +33,16 @@ const sourcesCopy = brands.some((brand) => brand.source) ? t.home.sources : t.ho
 <Base title={c.title} description={c.description}>
   <HomeHero />
 
+  <section class="wrap block" id="notes" aria-labelledby="notes-title">
+    <div class="notes">
+      <div>
+        <h2 id="notes-title">Notes+</h2>
+        <p>Seu espaço de estudo: aulas para manipular, desafios com dicas, anotações e a semana planejada. De graça e sem conta. Começa por Matemática.</p>
+      </div>
+      <p class="notes-go"><a class="all" href={routes.notes}>Abrir o Notes+{' '}<span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
   <section class="wrap block" id="objetivo" aria-labelledby="objetivo-title">
     <div class="head head-stack">
       <div><h2 id="objetivo-title">{t.home.objectives.heading}</h2></div>
@@ -128,6 +138,10 @@ const sourcesCopy = brands.some((brand) => brand.source) ? t.home.sources : t.ho
   .head .lead { max-width: 44ch; color: var(--muted); }
   .side { display: grid; gap: var(--space-3); justify-items: start; }
   @media (min-width: 1024px) { .head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; } }
+
+  .notes { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-5); background: var(--tint-brand); border-radius: var(--radius-lg); }
+  .notes h2 { font-size: var(--fs-h2); }
+  .notes p { max-width: 52ch; }
 
   /* Featured courses (after ART Course): the title at the left, the way to all at the right; the cards in one
      aligned row on a wide screen (Paulex Edu: one top line, one bottom line), sideways on a phone and a tablet. */

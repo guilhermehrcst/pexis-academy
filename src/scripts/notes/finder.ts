@@ -1,0 +1,70 @@
+// The search window: a native dialog with a combobox. Built the first time it is asked for.
+import { LESSONS } from '../../content/study/index.ts';
+import { find, type FindEntry } from '../../lib/notes/find.ts';
+import { excerpt, noteTitle } from '../../lib/notes/notes.ts';
+import { h, url } from '../study/app.ts';
+import { icon } from './dom.ts';
+import { notes } from './store.ts';
+
+const PLACES: FindEntry[] = [
+  ['Início', '/notes/', 'espaço workspace'], ['Cursos', '/notes/cursos/', 'aulas trilhas'], ['Desafios', '/notes/desafios/', 'exercícios questões problemas'],
+  ['Anotações', '/notes/anotacoes/', 'páginas notas caderno'], ['Planejamento', '/notes/planejamento/', 'plano semana horários'], ['Biblioteca', '/notes/biblioteca/', 'livros fichas provas'],
+  ['Laboratório', '/notes/laboratorio/', 'simulações gráficos'], ['Revisão', '/notes/revisao/', 'erros erradas'], ['Simulado', '/notes/simulado/', 'prova'],
+  ['Sessão de foco', '/notes/foco/', 'cronômetro tempo'], ['Seus dados', '/notes/dados/', 'apagar privacidade'], ['Objetivo e horários', '/notes/comecar/', 'personalizar meta'],
+].map(([title, href, more]) => ({ title: title!, href: url(href!), more: more!, kind: 'Página' }));
+const LEARN: FindEntry[] = LESSONS.flatMap((l) => [
+  { title: l.title, kind: 'Aula', href: url(`/notes/aulas/${l.id}/`), more: l.summary },
+  ...l.sections.map((s, i) => ({ title: s.title, kind: l.title, href: url(`/notes/aulas/${l.id}/#parte-${i + 1}`) })),
+]);
+
+let dialog: HTMLDialogElement | null = null;
+let field: HTMLInputElement;
+let draw: () => void;
+
+function build(): HTMLDialogElement {
+  let shown: FindEntry[] = [];
+  let at = 0;
+  const list = h('ul', { role: 'listbox', id: 'busca-lista', 'aria-label': 'Resultados' });
+  const none = h('p', { role: 'status' });
+  field = h('input', { type: 'text', role: 'combobox', 'aria-expanded': 'true', 'aria-controls': 'busca-lista', 'aria-autocomplete': 'list', 'aria-label': 'Buscar no Notes+', placeholder: 'Aula, anotação, curso ou página', autocomplete: 'off', spellcheck: 'false' });
+  const go = (entry: FindEntry | undefined, apart = false) => {
+    if (!entry) return;
+    dialog!.close();
+    if (apart) window.open(entry.href, '_blank', 'noopener,noreferrer');
+    else location.assign(entry.href);
+  };
+  const point = (i: number) => {
+    at = i;
+    [...list.children].forEach((el, n) => { el.setAttribute('aria-selected', String(n === i)); if (n === i) el.scrollIntoView({ block: 'nearest' }); });
+    if (shown[i]) field.setAttribute('aria-activedescendant', `busca-${i}`); else field.removeAttribute('aria-activedescendant');
+  };
+  draw = () => {
+    const mine = notes.list().notes.map((n): FindEntry => ({ title: noteTitle(n), kind: 'Anotação', href: `${url('/notes/anotacoes/')}#${n.id}`, more: excerpt(n, 4000) }));
+    const query = field.value.trim();
+    shown = query ? [...find([...PLACES, ...LEARN, ...mine], query, 10), { title: `Procurar “${query}” no catálogo`, kind: 'Paulex Edu', href: `${url('/buscar/')}?q=${encodeURIComponent(query)}` }] : [...mine.slice(0, 3), ...PLACES.slice(0, 7)];
+    list.replaceChildren(...shown.map((e, i) => h('li', { role: 'option', id: `busca-${i}`, 'aria-selected': 'false', onclick: (ev: Event) => go(e, (ev as MouseEvent).metaKey || (ev as MouseEvent).ctrlKey), onpointermove: () => { if (at !== i) point(i); } }, h('span', {}, e.title), h('span', {}, e.kind))));
+    // The way to the catalogue is always there; when it is all there is, say so.
+    none.textContent = query && shown.length === 1 ? `Nada com “${query}” no Notes+.` : '';
+    none.hidden = !none.textContent;
+    point(0);
+  };
+  field.addEventListener('input', draw);
+  field.addEventListener('keydown', (e) => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (step && shown.length) { e.preventDefault(); point((at + step + shown.length) % shown.length); }
+    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); go(shown[at], e.metaKey || e.ctrlKey); }
+  });
+  const el = h('dialog', { class: 'nt-find', 'aria-label': 'Busca' }, h('div', { class: 'nt-find-field' }, icon('search'), field), list, none);
+  el.addEventListener('click', (e) => { if (e.target === el) el.close(); });
+  document.body.append(el);
+  return el;
+}
+
+export function openFinder(): void {
+  dialog ??= build();
+  if (dialog.open) return;
+  field.value = '';
+  draw();
+  dialog.showModal();
+  field.focus();
+}

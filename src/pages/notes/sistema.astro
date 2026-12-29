@@ -1,0 +1,60 @@
+---
+// The design and motion system of Notes+, shown with its own parts. Values are read from the code that uses
+// them, so this page cannot disagree with the product.
+import Notes from '../../layouts/Notes.astro';
+import Icon from '../../components/notes/Icon.astro';
+import Traco from '../../components/notes/Traco.astro';
+import { ICONS, type IconId } from '../../lib/notes/icons';
+import { mathMarkup, parseMath } from '../../lib/notes/math';
+import { settleTime, SPRINGS } from '../../lib/notes/spring';
+import { TRACO_IDS } from '../../lib/notes/traco';
+
+const COLORS = [
+  ['background', 'Fundo', 'onde se lê'], ['surface', 'Superfície', 'áreas secundárias'], ['active', 'Ativo', 'onde você está'], ['text-primary', 'Grafite', 'texto e ação principal'], ['text-muted', 'Cinza', 'texto de apoio'],
+  ['brand-accent', 'Terracota', 'só nos desenhos e no +'], ['link', 'Link', 'ao passar e no foco'], ['success', 'Certo', 'com texto e traço'], ['danger', 'Ainda não', 'com texto e traço'],
+];
+const USE: Record<keyof typeof SPRINGS, string> = { stroke: 'o Traço muda de forma', panel: 'gavetas que o dedo segura', handle: 'controles respondem à mão' };
+const NAME: Record<keyof typeof SPRINGS, string> = { stroke: 'Traço', panel: 'Painel', handle: 'Mão' };
+const springs = Object.keys(SPRINGS) as (keyof typeof SPRINGS)[];
+const icons = Object.keys(ICONS) as IconId[];
+---
+<Notes title="Sistema de design | Notes+ | Paulex Edu" here="Sistema de design" heading="Como o Notes+ é desenhado" lead="Uma linha, branco e grafite, e terracota só nos desenhos. Tudo aqui é feito das mesmas peças do produto." description="Sistema de design e movimento do Notes+: cores com função, tipografia editorial, o Traço, ícones, molas e regras de acessibilidade.">
+  <section class="cs">
+    <div class="ws-part">
+      <h2>O Traço</h2>
+      <p class="nt-lead">Cada assunto é uma linha contínua, traçada por cálculo com o mesmo número de pontos. Por isso qualquer desenho vira qualquer outro, inclusive no meio do caminho.</p>
+      <ul class="sy-gallery" role="list">{TRACO_IDS.map((id) => <li><button type="button" data-shape={id} aria-pressed={id === 'funcoes' ? 'true' : 'false'} aria-label={`Desenhar ${id.replace('-', ' ')}`}><Traco id={id} tone="sand" /></button></li>)}</ul>
+    </div>
+    <div class="cs-art"><Traco id="funcoes" live shared /></div>
+  </section>
+  <section class="ws-part">
+    <h2>Movimento</h2>
+    <p class="nt-lead">Controles respondem em 150 ms, conteúdo entra em 220 e painéis em 280. O que segue a mão usa molas: dá para interromper no meio. Quem prefere menos movimento recebe o estado final na hora.</p>
+    <div style="display:grid;gap:var(--space-3)">
+      {springs.map((s) => <div><p><strong>{NAME[s]}</strong> <span class="nt-muted">{USE[s]}, {settleTime(SPRINGS[s])} ms</span></p><div style="padding-block:6px;border-bottom:1px solid var(--border)"><i data-spring={s} style="display:block;width:28px;height:28px;border-radius:50%;background:var(--brand-accent)"></i></div></div>)}
+    </div>
+    <div class="nt-row"><button class="nt-btn" type="button" data-push hidden>Empurrar as três</button></div>
+  </section>
+  <section class="ws-part">
+    <h2>Cores com função</h2>
+    <ul class="sy-colors" role="list">{COLORS.map(([token, name, use]) => <li><i style={`background:var(--${token})`}></i><strong>{name}</strong><br /><span class="nt-muted">{use}</span></li>)}</ul>
+  </section>
+  <section class="ws-part">
+    <h2>Três vozes</h2>
+    <p style="font-size:2.25rem;font-weight:600;letter-spacing:-0.03em;line-height:1.15">Geist opera: navegação, botões, suas páginas</p>
+    <p style="font-family:var(--font-editorial);font-size:1.25rem">Source Serif 4 ensina: títulos de aula, textos e fórmulas como <Fragment set:html={mathMarkup(parseMath('a² + b² = c²')).replace('display="block"', '')} />.</p>
+    <p style="font-family:var(--font-code);font-size:0.9375rem">JetBrains Mono é para código e LaTeX.</p>
+    <p class="nt-muted nt-small">Fontes livres, hospedadas aqui: <a href="/licenses/Geist-OFL.txt">Geist</a>, <a href="/licenses/SourceSerif4-OFL.txt">Source Serif 4</a>, <a href="/licenses/JetBrainsMono-OFL.txt">JetBrains Mono</a>, <a href="/licenses/YoungSerif-OFL.txt">Young Serif</a>, só no nome Notes+, e <a href="/licenses/STIXTwoMath-OFL.txt">STIX Two Math</a>, para as raízes e frações.</p>
+  </section>
+  <section class="ws-part">
+    <h2>Ícones</h2>
+    <ul class="sy-icons" role="list" aria-label="Ícones">{icons.map((id) => <li><Icon name={id} /></li>)}</ul>
+  </section>
+  <section class="ws-part">
+    <h2>Controles</h2>
+    <div class="nt-row"><button class="nt-btn nt-solid" type="button">Principal</button><button class="nt-btn" type="button">Secundário</button><button class="nt-btn" type="button" aria-pressed="true">Ativo</button><button class="nt-btn nt-quiet" type="button">Discreto</button><button class="nt-btn" type="button" disabled>Indisponível</button></div>
+  </section>
+</Notes>
+<script>
+  import '../../scripts/notes/system';
+</script>

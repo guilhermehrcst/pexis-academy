@@ -10,7 +10,8 @@ import { LEGACY_REDIRECTS } from './src/lib/routes.ts';
 export default defineConfig({
   site: 'https://guilhermehrcst.github.io',
   trailingSlash: 'always',
-  build: { format: 'directory' },
+  // Stylesheets stay files, whatever their size: the verifiers read them, and the browser caches them once.
+  build: { format: 'directory', inlineStylesheets: 'never' },
   output: 'static',
   redirects: { ...LEGACY_REDIRECTS },
 });

@@ -1,0 +1,6 @@
+---
+// One icon of Notes+ (src/lib/notes/icons.ts). Always decorative: the control beside it carries the name.
+import { pen, type IconId } from '../../lib/notes/icons';
+interface Props { name: IconId }
+---
+<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path {...pen(Astro.props.name)} /></svg>

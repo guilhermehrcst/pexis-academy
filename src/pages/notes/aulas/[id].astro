@@ -1,0 +1,119 @@
+---
+// A lesson. All of the theory, the solved examples and a static figure are in the page and read without
+// script; the script adds the model to move, the challenges, the notes beside the text and the quiet mode.
+import Notes from '../../../layouts/Notes.astro';
+import Formula from '../../../components/notes/Formula.astro';
+import Icon from '../../../components/notes/Icon.astro';
+import Traco from '../../../components/notes/Traco.astro';
+import Outside from '../../../components/notes/Outside.astro';
+import LessonFigure from '../../../components/LessonFigure.astro';
+import { LESSONS, lessonOf } from '../../../content/study/index';
+import { publishedResources } from '../../../lib/learning-resources';
+import { routes } from '../../../lib/routes';
+import type { TopicId } from '../../../lib/study/types';
+
+export const getStaticPaths = () => LESSONS.map((l) => ({ params: { id: l.id } }));
+
+const id = Astro.params.id as TopicId;
+const lesson = lessonOf(id);
+const at = LESSONS.findIndex((l) => l.id === id);
+const previous = LESSONS[at - 1];
+const next = LESSONS[at + 1];
+const materials = publishedResources.filter((r) => lesson.materials.includes(r.id));
+const chapters: [string, string][] = [
+  ...lesson.sections.map((s, i): [string, string] => [`parte-${i + 1}`, s.title]),
+  ['experimente', 'Experimente'], ['exemplos', 'Exemplos resolvidos'], ['resumo', 'Resumo'], ['desafios', 'Desafios da aula'],
+];
+---
+<Notes title={`${lesson.title} | Notes+ | Paulex Edu`} here={lesson.title} trail={[[routes.notesCourses, 'Cursos'], [routes.notesMath, 'Matemática']]} description={`${lesson.summary} Aula interativa com exemplos resolvidos e desafios.`} fit="bleed" editorial>
+  <Fragment slot="actions">
+    <button class="nt-btn nt-quiet" type="button" data-calm-toggle aria-pressed="false" hidden><Icon name="focus" /><span>Foco</span></button>
+    <button class="nt-btn" type="button" data-notes-toggle aria-expanded="false" aria-controls="anotacoes-da-aula" hidden><Icon name="notes" />Anotar</button>
+  </Fragment>
+  <div class="ls" data-lesson={id}>
+    <div class="ls-body">
+      <header class="ls-head">
+        <div class="ws-say">
+          <h1>{lesson.title}</h1>
+          <p class="nt-lead">{lesson.summary}</p>
+          {lesson.prerequisites.length > 0 && <p class="nt-muted">Ajuda ter visto {lesson.prerequisites.map((p, i) => <Fragment>{i > 0 && ' e '}<a href={routes.lesson(p)}>{lessonOf(p).title}</a></Fragment>)}.</p>}
+        </div>
+        <Traco id={id} shared />
+      </header>
+      <nav class="ls-chapters" aria-label="Partes da aula">
+        <ol role="list">{chapters.map(([anchor, label]) => <li><a href={`#${anchor}`}>{label}</a></li>)}</ol>
+      </nav>
+      <div class="ls-text">
+        <section class="ls-part">
+          <h2>O que você vai conseguir fazer</h2>
+          <div class="ls-read"><ul>{lesson.objectives.map((o) => <li>{o}</li>)}</ul></div>
+        </section>
+        {lesson.sections.map((section, i) => (
+          <section class="ls-part" id={`parte-${i + 1}`}>
+            <header>
+              <h2>{section.title}</h2>
+              <button class="nt-btn nt-quiet nt-square ls-plus" type="button" data-annotate={section.title} aria-label={`Anotar sobre ${section.title}`} title="Anotar esta parte" hidden><Icon name="plus" /></button>
+            </header>
+            <div class="ls-read">
+              {section.blocks.map((block) =>
+                'p' in block ? <p>{block.p}</p>
+                : 'formula' in block ? <Formula source={block.formula} />
+                : <ul>{block.list.map((item) => <li>{item}</li>)}</ul>)}
+            </div>
+          </section>
+        ))}
+        <section class="ls-part" id="experimente">
+          <h2>Experimente</h2>
+          <div data-lab><LessonFigure topic={id} /></div>
+        </section>
+        <section class="ls-part" id="exemplos">
+          <h2>Exemplos resolvidos</h2>
+          {lesson.examples.map((example) => (
+            <div class="ls-step" data-example>
+              <h3>{example.statement}</h3>
+              <ol class="ls-read">{example.steps.map((step) => <li>{step}</li>)}</ol>
+              <p class="ls-result" data-result>{example.result}</p>
+            </div>
+          ))}
+        </section>
+        <section class="ls-part" id="resumo">
+          <h2>Resumo</h2>
+          <div class="ls-read"><ul>{lesson.recap.map((r) => <li>{r}</li>)}</ul></div>
+        </section>
+        <section class="ls-part" id="desafios">
+          <h2>Desafios da aula</h2>
+          <div data-challenges><p class="nt-muted">Os desafios precisam de JavaScript.</p></div>
+        </section>
+        {materials.length > 0 && (
+          <section class="ls-part">
+            <h2>Para continuar em outro lugar</h2>
+            <p class="nt-muted">Materiais de terceiros. O que você fizer lá não aparece aqui.</p>
+            <Outside resources={materials} />
+            <div class="nt-row">{materials.map((r) => <button type="button" class="nt-btn" data-favorite={r.id} data-name={r.title} hidden>Favoritar {r.title}</button>)}</div>
+          </section>
+        )}
+        <div class="nt-row">
+          <button class="nt-btn nt-solid" type="button" data-done hidden>Concluir aula</button>
+          <button class="nt-btn" type="button" data-keep hidden>Favoritar</button>
+        </div>
+        <nav class="ls-end" aria-label="Outras aulas">
+          {previous ? <a class="nt-btn" href={routes.lesson(previous.id)}><Icon name="back" />{previous.title}</a> : <span />}
+          {next && <a class="nt-btn" href={routes.lesson(next.id)}>{next.title}<Icon name="next" /></a>}
+        </nav>
+      </div>
+    </div>
+    <div class="ls-split" data-split role="separator" tabindex="0" aria-orientation="vertical" aria-label="Largura das anotações" aria-valuemin="280" aria-valuemax="720" aria-valuenow="384"></div>
+    <section class="ls-panel" id="anotacoes-da-aula" aria-label="Anotações desta aula" data-notes-panel>
+      <div class="ls-grip" data-grip></div>
+      <div class="ls-panel-bar">
+        <h2>Anotações</h2>
+        <span class="nt-muted nt-small" role="status" data-notes-status></span>
+        <button class="nt-btn nt-quiet nt-square" type="button" data-notes-close aria-label="Fechar anotações"><Icon name="close" /></button>
+      </div>
+      <div data-notes-editor></div>
+    </section>
+  </div>
+</Notes>
+<script>
+  import '../../../scripts/notes/lesson';
+</script>

@@ -1,0 +1,29 @@
+---
+// Biblioteca: the summary sheets written here, the exercise lists, the past exams and the tracks. Books are
+// announced as what they are: not here yet.
+import Notes from '../../layouts/Notes.astro';
+import Icon from '../../components/notes/Icon.astro';
+import Traco from '../../components/notes/Traco.astro';
+import Outside from '../../components/notes/Outside.astro';
+import { LESSONS } from '../../content/study/index';
+import { publishedResources } from '../../lib/learning-resources';
+import { routes } from '../../lib/routes';
+
+const of = (...formats: string[]) => publishedResources.filter((r) => formats.includes(r.format));
+---
+<Notes editorial title="Biblioteca | Notes+ | Paulex Edu" here="Biblioteca" heading="Biblioteca" lead="Fichas para consultar rápido, listas para praticar e provas para medir." description="Biblioteca do Notes+: fichas de resumo de Matemática, listas de exercícios, provas anteriores e trilhas de instituições conferidas na fonte.">
+  <section aria-labelledby="fichas">
+    <h2 id="fichas" style="padding-bottom:var(--space-4)">Fichas de resumo</h2>
+    {LESSONS.map((l) => (
+      <details class="lb-sheet">
+        <summary><Traco id={l.id} tone="olive" /><h3>{l.title}</h3><Icon name="plus" /></summary>
+        <div class="lb-sheet-body"><div class="ls-read"><ul>{l.recap.map((r) => <li>{r}</li>)}</ul></div><a href={routes.lesson(l.id)}>Abrir a aula de {l.title}</a></div>
+      </details>
+    ))}
+  </section>
+  <section class="ws-part"><h2>Livros e apostilas</h2><p class="nt-lead">Em preparação. Um livro só entra aqui depois de conferidos a fonte e o direito de uso.</p></section>
+  <section class="ws-part"><h2>Listas de exercícios</h2><Outside resources={of('practice', 'simulator')} /></section>
+  <section class="ws-part"><h2>Provas anteriores</h2><Outside resources={of('past-exam')} /></section>
+  <section class="ws-part"><h2>Trilhas</h2><Outside resources={of('track')} /></section>
+  <p class="nt-muted">Listas, provas e trilhas são de outras instituições e abrem no site delas. <a href={routes.materials}>Ver todos os materiais com filtros</a></p>
+</Notes>

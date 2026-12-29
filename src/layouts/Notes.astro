@@ -1,0 +1,127 @@
+---
+// The Notes+ shell: a sidebar that folds, a thin bar with the way back, the page, and the search. On a
+// tablet the sidebar is a rail; on a phone, five tabs and a drawer. Complete without JavaScript: every link
+// is a link. The catalogue keeps its own shell (Base.astro).
+import '@fontsource-variable/geist/wght.css';
+import '@fontsource-variable/source-serif-4/wght.css';
+import '@fontsource-variable/source-serif-4/wght-italic.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
+import '../styles/global.css';
+import '../styles/notes.css';
+import '../styles/study.css';
+import sansLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import serifLatin from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url';
+import Head from '../components/Head.astro';
+import Icon from '../components/notes/Icon.astro';
+import { routes } from '../lib/routes';
+import { pt as t } from '../i18n/pt';
+import type { IconId } from '../lib/notes/icons';
+
+interface Props {
+  title: string;
+  description: string;
+  /** The page's name in the trail; defaults to its title without the brand. */
+  here?: string;
+  /** Pages between Notes+ and this one. */
+  trail?: [string, string][];
+  /** The title block. Pages that draw their own h1 leave it out. */
+  heading?: string;
+  lead?: string;
+  /** Its content comes from this browser's records, so it waits for the script that draws them. */
+  draws?: boolean;
+  /** 'page' is the padded column; 'bleed' hands the whole width to the page. */
+  fit?: 'page' | 'bleed';
+  /** The page opens with something to be read (a lesson, a challenge): its serif is asked for at once. */
+  editorial?: boolean;
+}
+const { title, description, here = title.split(' | ')[0], trail = [], heading, lead, draws = false, fit = 'page', editorial = false } = Astro.props;
+const path = Astro.url.pathname;
+const nav: [string, string, IconId][] = [
+  [routes.notes, 'Início', 'home'],
+  [routes.notesCourses, 'Cursos', 'courses'],
+  [routes.challenges, 'Desafios', 'challenge'],
+  [routes.pages, 'Anotações', 'notes'],
+  [routes.plan, 'Planejamento', 'plan'],
+  [routes.notesLibrary, 'Biblioteca', 'library'],
+  [routes.lab, 'Laboratório', 'lab'],
+];
+const practice: [string, string, IconId][] = [
+  [routes.review, 'Revisão', 'review'],
+  [routes.mockExam, 'Simulado', 'exam'],
+  [routes.focus, 'Sessão de foco', 'focus'],
+];
+const inside = (href: string) => (href === routes.notes ? path === href : path.startsWith(href)) || (href === routes.notesCourses && path.startsWith('/notes/aulas/'));
+const mark = (href: string) => ({ 'aria-current': href === path ? ('page' as const) : undefined, 'data-inside': inside(href) ? '' : undefined });
+---
+<!doctype html>
+<html lang={t.htmlLang} data-notes>
+<head>
+  <!-- Inline and first: read from the stylesheet it arrives too late one time in three, and the browser gives the transition up. -->
+  <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <Head {title} {description} />
+  <link rel="preload" href={sansLatin} as="font" type="font/woff2" crossorigin>
+  {editorial && <link rel="preload" href={serifLatin} as="font" type="font/woff2" crossorigin>}
+</head>
+<body class="nt">
+  <a class="skip" href="#main">{t.skip}</a>
+  <div class="nt-shell">
+    <div class="nt-side" id="lateral" role="region" aria-label="Barra lateral" data-sidebar>
+      <div class="nt-side-top">
+        <a class="nt-mark" href={routes.notes} aria-label="Notes+">Notes<b>+</b></a>
+        <button class="nt-btn nt-quiet nt-square" type="button" data-side-toggle aria-controls="lateral" aria-expanded="true" aria-label="Recolher barra lateral" hidden><Icon name="side" /></button>
+      </div>
+      <button class="nt-item" type="button" data-find-open title="Buscar no Notes+" hidden><Icon name="search" /><span>Buscar</span><kbd>Ctrl K</kbd></button>
+      <div class="nt-side-scroll">
+      <nav aria-label="Notes+">
+        <ul role="list">{nav.map(([href, label, icon]) => <li><a class="nt-item" href={href} title={label} {...mark(href)}><Icon name={icon} /><span>{label}</span></a></li>)}</ul>
+      </nav>
+      <nav aria-label="Praticar">
+        <ul role="list">{practice.map(([href, label, icon]) => <li><a class="nt-item" href={href} title={label} {...mark(href)}><Icon name={icon} /><span>{label}</span></a></li>)}</ul>
+      </nav>
+      <nav aria-label="Anotações recentes" data-recent hidden><p class="nt-side-label">Páginas recentes</p><ul role="list"></ul></nav>
+      </div>
+      <div class="nt-side-foot">
+        <a class="nt-item" href={routes.data} title="Seus dados" {...mark(routes.data)}><Icon name="data" /><span>Seus dados</span></a>
+        <a class="nt-item" href={routes.home} title="Paulex Edu" data-brand aria-label="Paulex Edu, página inicial"><Icon name="back" /><span>Paulex Edu</span></a>
+        <div class="nt-themes" role="group" aria-label="Tema" data-themes hidden>
+          <button type="button" data-theme-set="light" aria-label="Claro" title="Claro"><Icon name="sun" /></button>
+          <button type="button" data-theme-set="dark" aria-label="Escuro" title="Escuro"><Icon name="moon" /></button>
+          <button type="button" data-theme-set="auto" aria-label="Automático" title="Automático"><Icon name="auto" /></button>
+        </div>
+        {/* public/theme.js owns the choice; the buttons above only set this control. */}
+        <div data-theme-control hidden><select class="sr-only" data-theme-select aria-hidden="true" tabindex="-1"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select></div>
+      </div>
+    </div>
+    <div class="nt-main">
+      <div class="nt-bar">
+        <nav class="nt-crumbs" aria-label={t.breadcrumb.label} data-breadcrumb>
+          <ol role="list">
+            <li><a href={routes.home}>Paulex Edu</a></li>
+            {path !== routes.notes && <li><a href={routes.notes}>Notes+</a></li>}
+            {trail.map(([href, label]) => <li><a href={href}>{label}</a></li>)}
+            <li aria-current="page">{here}</li>
+          </ol>
+        </nav>
+        <slot name="actions" />
+      </div>
+      <main id="main" data-draws={draws ? '' : undefined} class:list={{ 'nt-page': fit === 'page' }}>
+        {heading && <header class="nt-title"><h1>{heading}</h1>{lead && <p class="nt-lead">{lead}</p>}</header>}
+        <p class="st-notice" data-st-banner role="status" hidden></p>
+        <noscript><p class="st-notice">Anotar, praticar e simular precisam de JavaScript. As aulas continuam legíveis sem ele.</p></noscript>
+        <slot />
+      </main>
+      <footer class="nt-foot"><p>O que você escreve e responde fica só neste navegador: não há conta nem sincronização, e limpar os dados do navegador apaga tudo. <a href={routes.system}>Como o Notes+ é desenhado</a></p></footer>
+    </div>
+  </div>
+  <div class="nt-scrim" data-scrim></div>
+  <nav class="nt-tabs" aria-label="Atalhos">
+    <ul role="list">
+      {([nav[0]!, nav[1]!, nav[2]!, nav[3]!]).map(([href, label, icon]) => <li><a href={href} {...mark(href)}><Icon name={icon} />{label}</a></li>)}
+      <li><button type="button" data-side-toggle aria-controls="lateral" aria-expanded="false" aria-label="Mais: abrir menu"><Icon name="more" />Mais</button></li>
+    </ul>
+  </nav>
+</body>
+</html>
+<script>
+  import '../scripts/notes/shell';
+</script>

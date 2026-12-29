@@ -27,6 +27,22 @@ const CANONICAL = [
   '/buscar/', '/sobre/',
 ];
 
+/** Notes+, written out by hand: the lessons are the nine topics of the pilot. */
+const LESSON_PAGES = ['aritmetica', 'fracoes', 'razao-proporcao', 'porcentagem', 'equacoes', 'funcoes', 'geometria', 'probabilidade', 'estatistica']
+  .map((id) => `/notes/aulas/${id}/`);
+const NOTES_PAGES = ['/notes/', '/notes/comecar/', '/notes/cursos/', '/notes/cursos/matematica/', ...LESSON_PAGES, '/notes/desafios/',
+  '/notes/anotacoes/', '/notes/planejamento/', '/notes/biblioteca/', '/notes/laboratorio/', '/notes/revisao/', '/notes/foco/',
+  '/notes/simulado/', '/notes/dados/', '/notes/sistema/'];
+CANONICAL.push(...NOTES_PAGES);
+
+/** The five areas of the product, on every page of the catalogue, in order. */
+const AREA_LINKS = ['/', '/notes/', '/cursos/', '/materiais/', '/notes/desafios/'];
+
+/** The sidebar of Notes+, on each of its pages, in order. */
+const NOTES_NAV = ['/notes/', '/notes/cursos/', '/notes/desafios/', '/notes/anotacoes/', '/notes/planejamento/', '/notes/biblioteca/', '/notes/laboratorio/'];
+const NOTES_PRACTICE = ['/notes/revisao/', '/notes/simulado/', '/notes/foco/'];
+const NOTES_TABS = NOTES_NAV.slice(0, 4);
+
 /** The six paths, in the approved order (V0.3), and the paths still in preparation: built and linked, but
  *  noindex, out of the sitemap, and listing no resource. */
 const PATHS = ['/ensino-fundamental/', '/ensino-medio/', '/vestibulares/', '/pre-militar/', '/ensino-superior/', '/tecnologia/'];
@@ -107,6 +123,12 @@ const EXTERNAL_HOSTS = new Set([...COURSE_HOSTS, ...OFFICIAL_HOSTS]);
 /** Pages that may run JavaScript of their own, beside the header's menu-placement script (which every page
  *  carries). Every other page is complete, static HTML (spec §7). */
 const SCRIPT_PAGES = new Set(['/buscar/']);
+
+/** The one classic script, in the head of every page: the theme choice, applied before the first paint. */
+const THEME_TAG = '<script src="/theme.js"></script>';
+const CSP = `<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">`;
+/** Nothing the site ships may open a connection, set a cookie or load further code from elsewhere. */
+const NETWORK = /\bfetch\s*\(|\b(XMLHttpRequest|sendBeacon|WebSocket|EventSource|RTCPeerConnection|importScripts)\b|document\.cookie/;
 
 /** The former personal site must leave no trace (spec §3, §9.2). The site's own origin is allowed only
  *  inside canonical and og:url, which are stripped before this check runs. */
@@ -195,7 +217,11 @@ function checkLinks(path, html) {
   }
 }
 
-function checkScripts(path, html) {
+function checkScripts(path, document) {
+  const head = document.slice(0, document.indexOf('</head>'));
+  if (head.split(THEME_TAG).length !== 2 || document.split(THEME_TAG).length !== 2) fail(path, 'the theme script is in the head, once');
+  if (!head.includes(CSP)) fail(path, 'the page forbids connections (Content-Security-Policy)');
+  const html = document.replace(THEME_TAG, '');
   // Every script is a first-party module (inlined or from /_astro/). A page may run the header's placement
   // script (Global Navigation hotfix) on every page, and the search page its own: nothing else.
   const tags = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
@@ -206,6 +232,11 @@ function checkScripts(path, html) {
     return src ? (existsSync(fileFor(src)) ? readFileSync(fileFor(src), 'utf8') : '') : inline;
   });
   if (scripts.length !== (html.match(/<script\b/g) ?? []).length) fail(path, 'a script tag is not closed');
+  // Notes+ has no institutional header, so nothing to place: its modules are the shell and the page's own.
+  if (NOTES_PAGES.includes(path)) {
+    if (scripts.length < 1 || scripts.length > 2) fail(path, `expected the shell's module and at most one of the page, found ${scripts.length}`);
+    return;
+  }
   // The header's script is told apart by what it does: it places a popover when it toggles. It touches no network,
   // storage or cookie, and loads nothing.
   const placement = scripts.filter((code) => /beforetoggle/.test(code) && /getBoundingClientRect/.test(code));
@@ -290,11 +321,51 @@ function checkUnique(list, what) {
   for (const [value, paths] of byValue) if (paths.length > 1) fail(paths.join(', '), `share the same ${what}: ${value}`);
 }
 
+/** The shell of Notes+: what checkShell asks of the catalogue, asked of a workspace that has no institutional
+ *  header or footer. The icons, the theme, the way back to Paulex Edu and the honest note on where the data
+ *  lives are on every page. */
+function checkNotesShell(path, html) {
+  if (!/<html\b[^>]*\sdata-notes[\s>=]/.test(html)) fail(path, 'a Notes+ page declares its theme scope');
+  if (/<html\b[^>]*\sdata-theme=/.test(html)) fail(path, 'the theme is the reader\'s, never the page\'s');
+  if (/<header class="site-header"/.test(html) || /\sdata-areas[\s>]/.test(html)) fail(path, 'Notes+ does not carry the catalogue\'s header');
+  const side = /<div\b[^>]*\sdata-sidebar[^>]*>[\s\S]*?<div\b[^>]*data-page/.exec(html)?.[0] ?? html.slice(html.indexOf('data-sidebar'), html.indexOf('<main'));
+  const navOf = (label) => new RegExp(`<nav\\b[^>]*aria-label="${label}"[^>]*>([\\s\\S]*?)</nav>`).exec(html)?.[1] ?? '';
+  for (const [label, links] of [['Notes\\+', NOTES_NAV], ['Praticar', NOTES_PRACTICE], ['Atalhos', NOTES_TABS]]) {
+    const nav = navOf(label);
+    if (JSON.stringify(hrefsIn(nav)) !== JSON.stringify(links)) fail(path, `navigation ${label}: ${hrefsIn(nav).join(',')}`);
+    for (const m of nav.matchAll(/<a\b([^>]*)>/g)) {
+      const href = /href="([^"]+)"/.exec(m[1])?.[1] ?? '';
+      if (/aria-current="page"/.test(m[1]) !== (href === path)) fail(path, `aria-current on ${href}`);
+    }
+  }
+  if (!hrefsIn(side).includes('/') || !hrefsIn(side).includes('/notes/dados/')) fail(path, 'the sidebar leads back to Paulex Edu and to the reader\'s data');
+  if (!/<select\b[^>]*\sdata-theme-select/.test(html)) fail(path, 'the theme can be chosen');
+  for (const icon of ['/favicon-32.png', '/icon-192.png', '/apple-touch-icon.png']) {
+    if (!html.includes(`href="${icon}"`)) fail(path, `the page links ${icon}`);
+    else if (!existsSync(fileFor(icon))) fail(path, `${icon} is missing from dist`);
+  }
+  const footer = /<footer\b[\s\S]*?<\/footer>/.exec(html)?.[0] ?? '';
+  if (!/só neste navegador/.test(footer) || !/apaga tudo/.test(footer)) fail(path, 'the footer says where what is written lives, and how it is lost');
+  if (!/<noscript>/.test(html)) fail(path, 'the page says what needs JavaScript');
+  // A button that only a script can answer is hidden until that script runs.
+  for (const m of html.matchAll(/<button\b[^>]*\s(data-find-open|data-theme-set)\b[^>]*>/g)) if (!/\shidden[\s>=]/.test(m[0]) && m[1] === 'data-find-open') fail(path, 'the search button waits for its script');
+}
+
 function checkShell(path, html) {
+  if (NOTES_PAGES.includes(path)) { checkNotesShell(path, html); return; }
   // One identity, the institutional one (V0.7): no page declares a theme of its own. The bottom navigation
   // belongs to /cursos/ alone.
   if (/<html\b[^>]*\sdata-theme=/.test(html)) fail(path, 'the Academy has one theme: no data-theme');
-  if (/\sdata-bottom-nav[\s>=]/.test(html) !== (path === '/cursos/')) fail(path, 'the bottom navigation belongs to /cursos/ alone');
+  if (/<html\b[^>]*\sdata-wide[\s>=]/.test(html) !== (path === '/cursos/')) fail(path, 'the full-width layout belongs to /cursos/ alone');
+  // The five areas: one navigation, before the header, each a real page, the current one marked.
+  const areas = /<nav\b[^>]*\sdata-areas[^>]*>[\s\S]*?<\/nav>/.exec(html)?.[0] ?? '';
+  if (!/aria-label="Áreas da Paulex Edu"/.test(areas) || html.indexOf(areas) > html.indexOf('<header class="site-header"')) fail(path, 'the areas navigation comes before the header');
+  if (JSON.stringify(hrefsIn(areas)) !== JSON.stringify(AREA_LINKS)) fail(path, `areas ${hrefsIn(areas).join(',')}`);
+  for (const m of areas.matchAll(/<a\b([^>]*)>/g)) {
+    const href = /href="([^"]+)"/.exec(m[1])?.[1] ?? '';
+    if (/aria-current="page"/.test(m[1]) !== (href === path)) fail(path, `areas: aria-current on ${href}`);
+  }
+  if (!/<select\b[^>]*\sdata-theme-select/.test(html)) fail(path, 'the theme can be chosen');
   if (!/<header\b/.test(html) || !/<footer\b/.test(html)) fail(path, 'header or footer landmark missing');
   // An id names one element: a second one makes anchors and aria references ambiguous.
   const ids = attrs(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ''), /<[a-z][^>]*\sid="([^"]+)"/g);
@@ -389,8 +460,8 @@ function checkShell(path, html) {
     if (!/^\s*<summary\b/.test(body)) fail(path, `the compact menu's ${id} opens by a <summary>`);
     if (JSON.stringify(readMenu('compact menu', id, name, body)) !== JSON.stringify(offers[id])) fail(path, `the compact menu offers ${id} differently`);
   }
-  const libraries = /<div class="sheet-libraries"[\s\S]*?<\/div>/.exec(mobile)?.[0] ?? '';
-  if (JSON.stringify(hrefsIn(libraries)) !== JSON.stringify(['/cursos/', '/materiais/'])) fail(path, `the compact menu's libraries ${hrefsIn(libraries).join(',')}`);
+  // Cursos and Materiais are areas of the product: the header never offers the same place a second time.
+  for (const href of hrefsIn(header)) if (href === '/cursos/' || href === '/materiais/') fail(path, `the header repeats the area ${href}`);
   NAV_OFFERS.set(path, offers);
   for (const m of header.matchAll(/<a\b([^>]*)>/g)) {
     const href = /href="([^"]+)"/.exec(m[1])?.[1] ?? '';
@@ -462,11 +533,6 @@ function checkCourseLibrary(path, html, resources) {
     if (shown === 0 && !hasEmpty) fail(path, `filter ${value} has no course and no empty state`);
     if (shown > 0 && hasEmpty) fail(path, `filter ${value} has courses and an empty state`);
   }
-  // The bottom navigation: five real places, in order, the current one marked.
-  const bottom = /<nav\b[^>]*\sdata-bottom-nav[\s\S]*?<\/nav>/.exec(html)?.[0] ?? '';
-  if (JSON.stringify(hrefsIn(bottom)) !== JSON.stringify(['/', '/cursos/', '/materiais/', '/materias/', '/buscar/'])) fail(path, `bottom navigation ${hrefsIn(bottom).join(',')}`);
-  const current = [...bottom.matchAll(/<a\b([^>]*)>/g)].filter((m) => /aria-current="page"/.test(m[1])).map((m) => /href="([^"]+)"/.exec(m[1])?.[1]);
-  if (JSON.stringify(current) !== JSON.stringify(['/cursos/'])) fail(path, `bottom navigation marks ${current.join(',')}`);
 }
 
 /** The hrefs of the links inside the first element matching `open`, up to its closing `tag`. */
@@ -596,7 +662,7 @@ function checkHome(path, html, resources) {
 
   // The order is fixed and closed: no section joins without a written reason (Home V1; V2 restores #fontes).
   const sections = attrs(main, /<section\b[^>]*\sid="([^"]+)"/g);
-  if (JSON.stringify(sections) !== JSON.stringify(['objetivo', 'cursos', 'trilhas', 'areas', 'fontes', 'curadoria', 'perguntas'])) fail(path, `Home sections ${sections.join(',')}`);
+  if (JSON.stringify(sections) !== JSON.stringify(['notes', 'objetivo', 'cursos', 'trilhas', 'areas', 'fontes', 'curadoria', 'perguntas'])) fail(path, `Home sections ${sections.join(',')}`);
   if (main.search(/<h1[\s>]/) > main.search(/<section\b/)) fail(path, 'the hero (with the h1) comes first');
   if ((main.match(/<section\b/g) ?? []).length !== sections.length) fail(path, 'every Home section has an id');
   // Questions as native disclosure (no JavaScript): each a <details> with its <summary>.
@@ -1171,6 +1237,14 @@ for (const f of files.filter((f) => /\.(html|css|js)$/.test(f))) {
       if (re.test(text) || re.test(name)) fail('/' + name, `the suspended resource ${id} is still in dist`);
     }
   }
+}
+
+/* Privacy, over every script shipped (the pages' inline ones included). */
+for (const f of files.filter((f) => /\.(js|html)$/.test(f))) {
+  const name = '/' + relative(DIST, f).split(sep).join('/');
+  const text = readFileSync(f, 'utf8');
+  const code = f.endsWith('.js') ? [text] : [...text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  for (const source of code) if (NETWORK.test(source)) fail(name, `a script reaches for the network or a cookie: ${NETWORK.exec(source)[0]}`);
 }
 
 if (errors.length) {

@@ -22,9 +22,6 @@ export const pt: Dict = {
     count: (n) => (n === 1 ? '1 publicado' : `${n} publicados`),
     explore: (name) => `Explorar ${name}`,
     of: (name) => `de ${name}`,
-    libraries: 'Bibliotecas',
-    allCourses: 'Todos os cursos',
-    allMaterials: 'Todos os materiais',
   },
   breadcrumb: { label: 'Você está em', home: 'Início' },
   footer: {
@@ -39,6 +36,7 @@ export const pt: Dict = {
     verified: (date) => `Recursos verificados em ${date}.`,
     copyright: '© 2026 Paulex Edu',
     statement: 'Cursos gratuitos e pagos e materiais de terceiros, escolhidos com curadoria editorial independente. Nomes e marcas pertencem aos seus titulares.',
+    theme: { label: 'Tema', auto: 'Automático', light: 'Claro', dark: 'Escuro' },
     licenses: 'Licenças',
   },
   pages: {
@@ -221,7 +219,7 @@ export const pt: Dict = {
     scope: 'Esta área não oferece treinamento físico, avaliação médica nem simulados.',
   },
   explore: { paths: 'Caminhos', areas: 'Áreas e matérias' },
-  bottomNav: { label: 'Seções da Paulex Edu', home: 'Início', courses: 'Cursos', materials: 'Materiais', explore: 'Explorar', search: 'Buscar' },
+  areas: { label: 'Áreas da Paulex Edu', home: 'Início', notes: 'Notes+', courses: 'Cursos', library: 'Biblioteca', challenges: 'Desafios' },
   courseLibrary: {
     catalogue: 'Catálogo de cursos',
     filterLegend: 'Filtrar por caminho',
@@ -344,10 +342,10 @@ export const pt: Dict = {
       items: [
         { q: 'A Paulex Edu é gratuita?', a: 'Sim. Navegar na Paulex Edu é gratuito. Os cursos indicados podem ser gratuitos, pagos ou por assinatura; o preço, quando houver, é cobrado pelo provedor. As condições aparecem antes de você abrir o curso.' },
         { q: 'Preciso criar uma conta?', a: 'Não na Paulex Edu. Alguns provedores podem exigir cadastro, assinatura ou pagamento; essas condições devem estar informadas no recurso.' },
-        { q: 'Os cursos são da Paulex?', a: 'Não. A Paulex Edu organiza cursos e materiais de terceiros e indica a fonte original. A matrícula e eventual pagamento acontecem no site de quem oferece o curso.' },
+        { q: 'Os cursos são da Paulex?', a: 'Os cursos do catálogo, não: a Paulex Edu organiza cursos e materiais de terceiros e indica a fonte original. As aulas de Matemática do Notes+ são um piloto próprio. A matrícula e eventual pagamento acontecem no site de quem oferece o curso.' },
         { q: 'Há material oficial para o ENEM?', a: 'Sim. O guia do ENEM leva às provas e aos gabaritos publicados pelo INEP e às Matrizes de Referência, que descrevem o que cada área avalia.' },
         { q: 'Como os recursos são escolhidos?', a: 'Conferimos o curso na fonte, inclusive se o acesso é gratuito, pago ou por assinatura, e registramos a verificação. O que não conseguimos confirmar permanece fora do catálogo até uma nova revisão.' },
-        { q: 'A Paulex Edu guarda o meu progresso?', a: 'Não. Como não há conta na Paulex Edu, nada é salvo aqui. Você estuda na página de quem publica, e o progresso, quando existe, fica lá.' },
+        { q: 'A Paulex Edu guarda o meu progresso?', a: 'No Notes+, o que você faz e escreve fica registrado só neste navegador, sem conta e sem sincronização. O que você faz no site de um provedor fica lá, não aqui.' },
       ],
     },
     objectives: {
@@ -385,7 +383,7 @@ export const pt: Dict = {
     },
   },
   about: {
-    intro: 'A Paulex Edu é a plataforma gratuita de curadoria educacional da Paulex, empresa fundada em 1984 no Rio de Janeiro. Ela não produz aulas nem vende cursos: organiza cursos gratuitos e pagos e materiais de instituições de ensino para ajudar você a escolher o que estudar.',
+    intro: 'A Paulex Edu é a plataforma gratuita de curadoria educacional da Paulex, empresa fundada em 1984 no Rio de Janeiro. Ela não vende cursos: organiza cursos gratuitos e pagos e materiais de instituições de ensino para ajudar você a escolher o que estudar, e oferece de graça o Notes+, um espaço de estudo com anotações, aulas e desafios próprios de Matemática em fase piloto.',
     curation: {
       heading: 'Regras de curadoria',
       rules: [
@@ -427,7 +425,7 @@ export const pt: Dict = {
   search: {
     label: 'Buscar na Paulex Edu',
     placeholder: 'Matéria, prova, trilha ou curso',
-    groups: { biblioteca: 'Bibliotecas', objetivo: 'Caminhos e provas', area: 'Áreas', materia: 'Matérias', trilha: 'Trilhas de tecnologia', recurso: 'Recursos' },
+    groups: { biblioteca: 'Bibliotecas', notes: 'Notes+', objetivo: 'Caminhos e provas', area: 'Áreas', materia: 'Matérias', trilha: 'Trilhas de tecnologia', recurso: 'Recursos' },
     results: (n) => (n === 1 ? '1 resultado' : `${n} resultados`),
     empty: 'Nada encontrado. Tente outra palavra, ou explore pelas áreas.',
     filters: {

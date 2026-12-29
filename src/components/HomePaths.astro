@@ -36,7 +36,7 @@ const TONE: Record<PathId, string> = {
     const preparing = PREPARING_PATHS.includes(id);
     return (
       <li>
-        <a href={routes.objective(id)} data-path-count={preparing ? undefined : facts.resources} class:list={['card', `tone-${TONE[id]}`, preparing && 'preparing']}>
+        <a href={routes.objective(id)} data-path-count={preparing ? undefined : facts.resources} class:list={['card', 'light-island', `tone-${TONE[id]}`, preparing && 'preparing']}>
           <span class="art"><PathArt path={id} /></span>
           <span class="go" aria-hidden="true"><ArrowTopRightIcon width={18} height={18} /></span>
           <span class="name">{OBJECTIVES[id].label}</span>

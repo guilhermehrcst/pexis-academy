@@ -1,0 +1,23 @@
+---
+import Notes from '../../layouts/Notes.astro';
+import { REASON_TEXT } from '../../lib/study/planner';
+---
+<Notes editorial draws title="Planejamento | Notes+ | Paulex Edu" here="Planejamento" heading="Planejamento" lead="A semana em blocos, montada por regras que você pode ler." description="Organize a semana: metas em minutos, sessões por dia, atividades concluídas e reorganização, com regras claras e sem inteligência artificial.">
+  <div class="st" data-plan></div>
+  <section class="st-section">
+    <h2>Como o plano é montado</h2>
+    <div class="ls-read">
+      <p>Os assuntos entram nesta ordem de prioridade:</p>
+      <ol>
+        <li>{REASON_TEXT['review-due']}</li>
+        <li>{REASON_TEXT['low-accuracy']}</li>
+        <li>{REASON_TEXT['next-lesson']} Depois dela vêm os exercícios.</li>
+        <li>{REASON_TEXT['keep-fresh']}</li>
+      </ol>
+      <p>O tempo de cada dia é dividido em blocos conforme o seu nível. “Refazer o que falta” mantém o que já foi concluído e replaneja de hoje em diante.</p>
+    </div>
+  </section>
+</Notes>
+<script>
+  import '../../scripts/study/plan';
+</script>

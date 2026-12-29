@@ -49,10 +49,9 @@ test('six buttons open six popovers; the menus come from the catalogue model, ne
   assert.equal((header.match(/<span class="state" data-entry-state>\{t\.preparing\.label\}<\/span>/g) ?? []).length, 2);
 });
 
-test('the compact menu: a <details> sheet, the six paths as an accordion of <details>, then the libraries', () => {
+test('the compact menu: a <details> sheet, the six paths as an accordion of <details>', () => {
   assert.match(header, /<details class="mobile" data-menu="mobile">/);
   assert.match(header, /<details class="sheet-path" name="caminho" data-menu=\{`mobile-\$\{menu\.id\}`\}/);
-  assert.match(header, /<div class="sheet-libraries" data-sheet-libraries>/);
   // At 320px (the reflow width) the button keeps its name for assistive tech and only its icon for sight.
   assert.match(header, /<span class="menu-label">\{n\.menu\}<\/span><\/summary>/);
   assert.match(css, /@media \(max-width: 359px\) \{\s*\.mobile > summary \{[^}]*width: 44px;[^}]*\}\s*\.menu-label \{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\);/);
@@ -74,9 +73,15 @@ test('one line from 1024px where popovers exist; else the Menu button (the safe 
   for (const rule of css.match(/[^{}]*:popover-open[^{}]*\{/g) ?? []) assert.doesNotMatch(rule, /,\s*(?![^()]*\))/, rule);
 });
 
-test('the bottom navigation and the header never offer the same place twice', () => {
-  assert.match(css, /@media \(max-width: 1023px\) \{[^}]*html\[data-bottom-nav\]\) \.compact > \.search,\s*:global\(html\[data-bottom-nav\]\) \.sheet-libraries \{ display: none; \}/);
-  assert.match(readFileSync(new URL('../src/components/BottomNav.astro', import.meta.url), 'utf8'), /@media \(min-width: 1024px\) \{\s*\.bottom-nav \{ display: none; \}/);
+test('the areas navigation and the header never offer the same place twice', () => {
+  // The libraries are areas of the product (AreaNav.astro), on every page at every width.
+  assert.doesNotMatch(header, /href=\{routes\.(courses|materials)\}/);
+  const areas = readFileSync(new URL('../src/components/AreaNav.astro', import.meta.url), 'utf8');
+  for (const route of ['home', 'notes', 'courses', 'materials', 'challenges']) assert.match(areas, new RegExp(`href: routes\\.${route},`), route);
+  // On a phone it is a tab bar at the bottom, and the page and the menu sheet keep clear of it.
+  assert.match(areas, /@media \(max-width: 767px\) \{\s*\.areas \{ position: fixed; inset: auto 0 0 0;/);
+  assert.match(areas, /:global\(body\) \{ padding-bottom: calc\(58px \+ env\(safe-area-inset-bottom\)\); \}/);
+  assert.match(css, /@media \(max-width: 767px\) \{\s*\.sheet \{ max-height: calc\(100dvh - 65px - 58px - env\(safe-area-inset-bottom\)\); \}/);
 });
 
 test('the mascot stands alone only while it exists: the brand link is never empty', () => {

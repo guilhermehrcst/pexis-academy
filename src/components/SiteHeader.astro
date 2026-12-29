@@ -12,7 +12,8 @@
 // "Em preparação" and is not a link.
 // The line needs 1024px (an iPad held sideways and up), and a browser with popovers: below it, or without
 // them, search and one "Menu" button, whose sheet holds the six paths as an accordion of native <details>
-// (one open at a time), then the two libraries. The cost of the sheet, accepted: it closes by its own
+// (one open at a time). The two libraries are
+// areas of the product (AreaNav.astro), so the header never repeats them. The cost of the sheet, accepted: it closes by its own
 // button or by choosing a link, not by Escape or a tap outside.
 // The brand is the official mascot alone (BrandMark.astro, iconOnly), a link named "Paulex Edu, página inicial".
 import BrandMark from './BrandMark.astro';
@@ -131,13 +132,6 @@ const n = t.nav;
               </li>
             ))}
           </ul>
-          <div class="sheet-libraries" data-sheet-libraries>
-            <p class="panel-label">{n.libraries}</p>
-            <ul role="list">
-              <li><a href={routes.courses} aria-current={current(routes.courses)}>{n.allCourses}</a></li>
-              <li><a href={routes.materials} aria-current={current(routes.materials)}>{n.allMaterials}</a></li>
-            </ul>
-          </div>
         </nav>
       </details>
     </div>
@@ -394,7 +388,7 @@ const n = t.nav;
     border-bottom: 1px solid var(--rule);
     box-shadow: var(--shadow-panel);
   }
-  .sheet > .panel-label, .sheet-libraries .panel-label { margin-inline: 0; }
+  .sheet > .panel-label { margin-inline: 0; }
   .sheet-list { display: grid; max-width: 40rem; border-top: 1px solid var(--rule); }
   .sheet-list > li { border-bottom: 1px solid var(--rule); }
   .sheet-path > summary {
@@ -421,18 +415,11 @@ const n = t.nav;
   .sheet-path > summary .chev { flex: none; margin-right: var(--space-2); }
   .sheet-entries { padding-bottom: var(--space-1); }
   .sheet-path .explore { margin: 0 0 var(--space-3); padding-top: var(--space-1); border-top: 0; }
-  .sheet-libraries { margin-top: var(--space-6); }
-  .sheet-libraries ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }
-  .sheet-libraries a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 560; }
-  .sheet-libraries a[aria-current='page'] { color: var(--ink); }
 
   /* The course library (/cursos/): the bar spans the page and aligns with the grid's edge. */
-  :global(html[data-bottom-nav]) .bar { max-width: none; padding-inline: max(var(--library-side, var(--gutter)), env(safe-area-inset-left)) max(var(--library-side, var(--gutter)), env(safe-area-inset-right)); }
-  /* With the bottom navigation (below 1024px), it already offers search and the two libraries: the header
-     keeps the wordmark and the Menu, so nothing is offered twice, and the sheet stops above the bar. */
-  @media (max-width: 1023px) {
-    :global(html[data-bottom-nav]) .compact > .search,
-    :global(html[data-bottom-nav]) .sheet-libraries { display: none; }
-    :global(html[data-bottom-nav]) .sheet { max-height: calc(100dvh - 65px - 58px - env(safe-area-inset-bottom)); }
+  :global(html[data-wide]) .bar { max-width: none; padding-inline: max(var(--library-side, var(--gutter)), env(safe-area-inset-left)) max(var(--library-side, var(--gutter)), env(safe-area-inset-right)); }
+  /* On a phone the tab bar of the five areas sits at the bottom: the sheet stops above it. */
+  @media (max-width: 767px) {
+    .sheet { max-height: calc(100dvh - 65px - 58px - env(safe-area-inset-bottom)); }
   }
 </style>

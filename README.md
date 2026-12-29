@@ -1,8 +1,12 @@
 # Paulex Edu
 
-A free, Portuguese-first place to study with direction: ENEM, UERJ, Ensino Médio, vestibulares and technology. Paulex Edu (formerly Pexis Academy; the repository and its public path keep the former name for now) does not produce lessons; it organises free resources from universities, public institutions and educational platforms by objective, area and subject, and says where to start.
+A Portuguese-first place to study with direction. Paulex Edu (formerly Pexis Academy; the repository and its public path keep the former name for now) has two parts. The catalogue organises courses and materials from universities, public institutions and educational platforms. **Notes+** (`/notes/`) is the personal workspace: a pilot of our own Mathematics (9 lessons with models to move, 72 challenges with hints), a page editor, a weekly plan, review, mock exams and a focus timer.
 
-Static output, built with [Astro](https://astro.build), TypeScript and hand-written CSS. No backend, no accounts, no analytics, no cookies, no third-party requests at runtime (fonts are self-hosted). The only JavaScript runs on `/buscar/`, and the page is complete without it.
+Static output, built with [Astro](https://astro.build), TypeScript and hand-written CSS. No backend, no accounts, no analytics, no cookies, no third-party requests at runtime (fonts are self-hosted), and every page forbids connections by Content-Security-Policy. JavaScript runs on `/buscar/`, on the Notes+ pages, and in one small theme script (`public/theme.js`); lessons and the catalogue read without it.
+
+**What a student writes and answers** stays in their browser (`localStorage`: `paulex.study.v1` for the study record, `paulex.notes.v1.<id>` for each page of notes; versioned and validated on read). No sync; clearing site data erases it. Design system, motion and architecture: `docs/superpowers/specs/2026-12-29-notes-plus-design.md`; the study rules underneath: `docs/superpowers/specs/2026-12-29-paulex-edu-study-design.md`.
+
+**The pilot content, its hints included, was written and checked by AI** (an independent blind solve of every question, `tests/study/answer-key.json`). No teacher has reviewed it yet.
 
 Design and plan: `docs/superpowers/specs/2026-10-11-pexis-academy-v01-design.md`, `docs/superpowers/plans/2026-10-11-pexis-academy-v01.md`.
 
@@ -17,6 +21,13 @@ Design and plan: `docs/superpowers/specs/2026-10-11-pexis-academy-v01-design.md`
 | `/materias/{matematica,portugues,redacao,fisica,quimica,biologia,historia,geografia,filosofia,sociologia,ingles,espanhol}/` | Subjects |
 | `/buscar/` | Search: a full directory, filtered in the browser by text and by five facets (path, subject, institution, language, format); a resource result opens its page at the resource (`#recurso-<id>`) |
 | `/sobre/` | Curation rules, verification, independence |
+| `/notes/` | Notes+: the workspace |
+| `/notes/cursos/`, `/notes/cursos/matematica/`, `/notes/aulas/<assunto>/` | Courses, the Mathematics path and its nine lessons |
+| `/notes/desafios/`, `/notes/simulado/`, `/notes/revisao/`, `/notes/foco/` | Challenges, mock exam (not official, no TRI score), review, focus session |
+| `/notes/anotacoes/` | Pages of notes (`#<id>` is the open one) |
+| `/notes/planejamento/`, `/notes/comecar/` | The week; objective and hours |
+| `/notes/laboratorio/`, `/notes/biblioteca/` | Nine models to move; formula sheets and external reading |
+| `/notes/dados/`, `/notes/sistema/` | Stored data; the design system, live |
 
 `/pt/` and the former `/courses/*`, `/pt/cursos/*` routes redirect (a page that refreshes to its destination, `noindex`: GitHub Pages cannot send HTTP redirects). `/resume/` and `/pt/curriculo/` are gone and answer with the 404.
 
@@ -32,6 +43,7 @@ npm run dev       # http://localhost:4321
 npm test          # unit tests (tests/**/*.test.{ts,mjs}, Node's test runner)
 npx astro check   # types
 npm run build     # astro build + original verifier + Pages base rewrite + independent final verifier
+npm run e2e       # after a build: browser journey, fault injection, layout sweep (needs Playwright + Chromium installed on the machine; not run by CI)
 ```
 
 CI (`.github/workflows/deploy.yml`) runs the same three steps; a push to `main` deploys `dist/` to GitHub Pages.
@@ -54,6 +66,10 @@ All content is typed TypeScript, validated at build time.
 - `src/lib/featured.ts`: the editorial highlights, ten per path, in staging until every one is homologated (V0.4).
 - `src/lib/search-index.ts`: the search index, derived from all of the above.
 - `src/lib/search-filter.ts` and `src/lib/search-facets.ts`: the search facets (pure, shared with the browser) and their options (build time).
+- `src/content/study/`: the lessons and questions, one file per topic, data only; ids are stored in students' history, so append and never reorder. A new question also needs its entry in `tests/study/answer-key.json`.
+- `src/lib/study/`: grading, review, planner, exam, timer, statistics, validation and storage. Pure, tested in `tests/study/`.
+- `src/lib/notes/`: the pure half of Notes+: springs, the Traço, formulas, page model and storage, simulations, search. Tested in `tests/notes/`.
+- `src/scripts/notes/`, `src/scripts/study/`: the pages' behaviour; it renders text as text, never as HTML.
 - `src/i18n/pt.ts`: interface copy (V0.1 is Portuguese only; the typed shape is kept for a future `/en/`).
 
 ### Add a resource
@@ -78,24 +94,25 @@ Each topic needs a source (`TopicSourceId`), and is published only after it was 
 
 `scripts/verify-dist.mjs` checks `dist/` after every build and fails the deploy on any violation, among them:
 
-- exactly the 21 canonical pages, the 7 redirects and the 404, nothing else;
+- exactly the canonical pages, the 7 redirects and the 404, nothing else;
 - per page: `lang="pt-BR"`, title and description patterns, canonical, Open Graph, one `h1`, unique ids, landmarks, the header navigation;
 - every internal link resolves; every external link is HTTPS, to an allowed host, in a new tab with `rel="noopener noreferrer"`;
 - every resource is an item of a resource list, with one outbound link that says it opens in a new tab;
 - page-specific structure (the Home's sections, the ENEM and UERJ sections, subject pages, technology tracks, the search directory);
-- JavaScript only on `/buscar/`, no third-party requests, no secrets, and no trace of the former personal site.
+- JavaScript only where listed above, no network APIs or cookies in any shipped script, no third-party requests, no secrets, and no trace of the former personal site;
+- the five-area navigation and the theme control on every page.
 
 Its lists (routes, redirects, hosts) are written by hand on purpose: they are an independent barrier against a mistake in `src/lib/routes.ts`, and tests keep the copies equal where they mirror data.
 
 ## Visual system
 
-"Acadêmica acolhedora": warm paper, graphite ink, hairlines and space instead of shadows and cards.
+Light, dark or automatic (the system's), chosen in the footer; hairlines and space instead of heavy shadows.
 
 **Colours.** White pages (`--paper`), the Paulex navy `#102a56` (`--brand`) for the identity and for text on the coloured path cards, and one primary blue `#175cd3` (`--action`) for every link, call to action and highlight on white and light surfaces. The six path tones of the Home are kept. The former wine is retired, and `tests/contrast.test.ts` fails if it returns.
 
-**Tokens.** Tokens live once, in `:root` of `src/styles/global.css`; no hex code appears elsewhere.
+**Tokens.** Tokens live once, in `src/styles/global.css` (the light set and the dark override); no hex code appears elsewhere. `.light-island` keeps a light ground inside the dark theme.
 
-**Fonts.** Two typefaces are self-hosted, both under the SIL OFL 1.1: Newsreader (`@fontsource-variable/newsreader`) for headings and Google Sans Flex (`@fontsource-variable/google-sans-flex`) for text. Their licences are published at `/licenses/`.
+**Fonts.** All typefaces are self-hosted under the SIL OFL 1.1. The catalogue has two: Newsreader (`@fontsource-variable/newsreader`) for headings and Google Sans Flex (`@fontsource-variable/google-sans-flex`) for text. Notes+ has its own: Geist for the interface, Source Serif 4 for lessons, JetBrains Mono for code, and small subsets of STIX Two Math (formulas) and Young Serif (its name). Their licences are published at `/licenses/`.
 
 **Identity.** The brand is the Paulex Edu wordmark, set in Google Sans Flex (`src/components/BrandMark.astro`). The official Paulex mascot is the owner's file as supplied (`src/assets/brand/paulex-mascot.png`); it is never redrawn, only scaled. The header shows the mascot alone, as a link named "Paulex Edu, página inicial"; the footer shows it beside the wordmark. The icons are derived from it; every brand file is recorded with its hash in `src/assets/brand/manifest.json` and checked by `tests/brand.test.ts`. The former Pexis Academy artwork and its rules (`docs/superpowers/brand/2026-10-11-pexis-academy-identity.md`) are history.
 

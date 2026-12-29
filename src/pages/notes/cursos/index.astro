@@ -1,0 +1,49 @@
+---
+// The visual library of courses: the one written here first, then the catalogue's, by area of knowledge.
+import Notes from '../../../layouts/Notes.astro';
+import Traco from '../../../components/notes/Traco.astro';
+import Outside from '../../../components/notes/Outside.astro';
+import { LESSONS } from '../../../content/study/index';
+import { areaOf, publishedResources } from '../../../lib/learning-resources';
+import { MATH_MODULES } from '../../../lib/notes/course';
+import { routes } from '../../../lib/routes';
+import { AREAS, type AreaId } from '../../../lib/taxonomy';
+
+const ABOUT: Record<AreaId, string> = {
+  matematica: 'Contar, medir e provar.', linguagens: 'Ler, escrever e ser entendido.', natureza: 'Como o mundo funciona, da célula à estrela.',
+  humanas: 'Sociedades, lugares e ideias.', idiomas: 'Outras línguas, outras conversas.', tecnologia: 'Programar, analisar dados e construir.',
+};
+const courses = publishedResources.filter((r) => r.format === 'course' || r.format === 'track');
+const areas = (Object.keys(AREAS) as AreaId[]).map((id) => ({ id, list: courses.filter((r) => areaOf(r) === id) })).filter((a) => a.list.length);
+const mixed = courses.filter((r) => areaOf(r) === null);
+---
+<Notes title="Cursos | Notes+ | Paulex Edu" here="Cursos" description="Biblioteca de cursos do Notes+ por área do conhecimento: o curso próprio de Matemática e cursos de instituições conferidos na fonte.">
+  <header class="nt-title"><h1>Cursos</h1><p class="nt-lead">Um curso feito aqui, com aulas para manipular, e cursos de outras instituições, conferidos na fonte.</p></header>
+  <div class="cs">
+    <div>
+      <section class="cs-area" aria-labelledby="curso-proprio">
+        <h2 id="curso-proprio">Feito no Notes+</h2>
+        <a class="cs-item" href={routes.notesMath} data-shape="matematica" data-about={ABOUT.matematica}>
+          <strong>Matemática</strong>
+          <span>Piloto: {LESSONS.length} aulas em {MATH_MODULES.length} módulos, do básico ao Ensino Médio</span>
+          <span class="cs-end" data-progress={LESSONS.map((l) => l.id).join(' ')}></span>
+        </a>
+      </section>
+      {areas.map(({ id, list }) => (
+        <section class="cs-area" aria-labelledby={`area-${id}`} data-shape={id} data-about={ABOUT[id]}>
+          <header><Traco id={id} tone="olive" /><h2 id={`area-${id}`}>{AREAS[id].label}</h2></header>
+          <Outside resources={list} />
+        </section>
+      ))}
+      {mixed.length > 0 && <section class="cs-area" aria-labelledby="area-varias"><h2 id="area-varias">Várias matérias</h2><Outside resources={mixed} /></section>}
+    </div>
+    <div class="cs-art">
+      <Traco id="matematica" live shared />
+      <p data-shape-text>{ABOUT.matematica}</p>
+    </div>
+  </div>
+  <p class="nt-muted">Os cursos de outras instituições acontecem no site delas e não entram no seu progresso aqui. <a href={routes.courses}>Ver o catálogo completo com filtros</a></p>
+</Notes>
+<script>
+  import '../../../scripts/notes/courses';
+</script>

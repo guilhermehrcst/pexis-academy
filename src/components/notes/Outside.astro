@@ -1,0 +1,13 @@
+---
+// Third-party courses and materials as a reading list. Always says who offers them and on what terms.
+import { resourceDisplayFacts } from '../../lib/resource-display';
+import type { PublishedLearningResource } from '../../lib/learning-resources';
+import { pt as t } from '../../i18n/pt';
+interface Props { resources: readonly PublishedLearningResource[] }
+const facts = (r: PublishedLearningResource) => { const f = resourceDisplayFacts(r, t.resource, true); return [...f.overview, ...f.access].join('. '); };
+---
+<ul class="lb-grid" role="list">
+  {Astro.props.resources.map((r) => (
+    <li><a href={r.url} target="_blank" rel="noopener noreferrer"><strong translate="no">{r.title}</strong><span>{facts(r)}</span><span class="sr-only"> ({t.resource.newTab})</span></a></li>
+  ))}
+</ul>
