@@ -1,7 +1,7 @@
 // The Traço in motion: the line of one subject becomes the line of another. Interruptible: pointing at a
 // third subject midway bends the line from where it is.
 import { SPRINGS } from '../../lib/notes/spring.ts';
-import { ground, pathOf, traco, type Point, type TracoId } from '../../lib/notes/traco.ts';
+import { pathOf, traco, type Point, type TracoId } from '../../lib/notes/traco.ts';
 import { reduced, springs } from './motion.ts';
 
 const flat = (points: readonly Point[]): number[] => points.flatMap((p) => [p[0], p[1]]);
@@ -12,9 +12,7 @@ export interface LiveTraco { to(id: TracoId): void; readonly id: TracoId }
 export function liveTraco(svg: SVGSVGElement): LiveTraco {
   let id = svg.dataset['traco'] as TracoId;
   const line = svg.querySelector('.traco-line')!;
-  const soil = svg.querySelector('.traco-ground')!;
   const pen = springs(flat(traco(id)), SPRINGS.stroke, (v) => line.setAttribute('d', pathOf(pairs(v))), undefined, 0.05);
-  const land = springs(flat(ground(id)), SPRINGS.stroke, (v) => soil.setAttribute('d', pathOf(pairs(v), true)), undefined, 0.1);
   return {
     get id() { return id; },
     to(next) {
@@ -22,7 +20,6 @@ export function liveTraco(svg: SVGSVGElement): LiveTraco {
       id = next;
       svg.dataset['traco'] = next;
       pen.to(flat(traco(next)));
-      land.to(flat(ground(next)));
     },
   };
 }

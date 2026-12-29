@@ -31,7 +31,7 @@ const mixed = courses.filter((r) => areaOf(r) === null);
       </section>
       {areas.map(({ id, list }) => (
         <section class="cs-area" aria-labelledby={`area-${id}`} data-shape={id} data-about={ABOUT[id]}>
-          <header><Traco id={id} tone="olive" /><h2 id={`area-${id}`}>{AREAS[id].label}</h2></header>
+          <header><Traco id={id} /><h2 id={`area-${id}`}>{AREAS[id].label}</h2></header>
           <Outside resources={list} />
         </section>
       ))}

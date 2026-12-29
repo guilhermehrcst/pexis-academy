@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { contrast } from '../../src/lib/contrast.ts';
 import { createHash } from 'node:crypto';
 import { advance, settleTime, settled, SPRINGS } from '../../src/lib/notes/spring.ts';
-import { ground, pathOf, traco, TRACO_IDS } from '../../src/lib/notes/traco.ts';
+import { pathOf, traco, TRACO_IDS } from '../../src/lib/notes/traco.ts';
 import { ICONS, pen } from '../../src/lib/notes/icons.ts';
 
 const css = readFileSync(new URL('../../src/styles/notes.css', import.meta.url), 'utf8');
@@ -41,10 +41,10 @@ for (const [name, theme] of [['light', light], ['dark', night]] as const) test(`
   assert.deepEqual(low.map(([fg, bg, min]) => `${fg} on ${bg}: ${contrast(fg, bg).toFixed(2)} < ${min}`), []);
 });
 
-test('terracotta stays in the drawings and in the + of the name', () => {
+test('terracotta stays in the models of the laboratory and in the + of the name', () => {
   const uses = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, , body]) => /var\(--(brand-accent|accent-wash)\)/.test(body!)).map(([, s]) => s!.trim());
   assert.ok(uses.length > 0);
-  assert.deepEqual(uses.filter((s) => !/^(\.nt-mark b|\.traco|\.lab-stage |\.lab-handle )/.test(s)), []);
+  assert.deepEqual(uses.filter((s) => !/^(\.nt-mark b|\.lab-stage |\.lab-handle )/.test(s)), []);
 });
 
 test('colours are written only in the two theme blocks', () => {
@@ -79,10 +79,18 @@ test('every line has the same number of points, inside its frame, so any one can
   for (const id of TRACO_IDS) {
     const line = traco(id);
     assert.equal(line.length, count, id);
-    for (const [x, y] of [...line, ...ground(id)]) assert.ok(x >= 0 && x <= 200 && y >= 0 && y <= 200, `${id}: ${x},${y}`);
+    for (const [x, y] of line) assert.ok(x >= 0 && x <= 200 && y >= 0 && y <= 200, `${id}: ${x},${y}`);
     assert.match(pathOf(line), /^M[\d. L-]+$/);
   }
   assert.equal(new Set(TRACO_IDS.map((id) => pathOf(traco(id)))).size, TRACO_IDS.length);
+});
+
+test('a drawing is one line in the colour of the text, with nothing behind it', () => {
+  const svg = readFileSync(new URL('../../src/components/notes/Traco.astro', import.meta.url), 'utf8').split('---')[2]!;
+  assert.deepEqual(svg.match(/<(path|circle|ellipse|rect|g|image)\b[^>]*class="[^"]*"/g), ['<path class="traco-line"']);
+  const rules = [...css.matchAll(/^(\.traco[^{]*)\{([^}]*)\}/gm)].map(([, s, body]) => `${s}${body}`).join('\n');
+  assert.match(rules, /\.traco-line [^\n]*fill: none; stroke: currentColor;/);
+  assert.doesNotMatch(rules, /background|fill: (?!none)|brand-accent/);
 });
 
 test('both icon grids are drawn with the same weight', () => {

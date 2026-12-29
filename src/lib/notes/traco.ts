@@ -86,19 +86,9 @@ export function traco(id: TracoId): readonly Point[] {
   return points;
 }
 
-/** The soft ground behind a line: a closed organic form, one per subject, always the same for the same subject. */
-export function ground(id: TracoId, count = 60): Point[] {
-  const s = TRACO_IDS.indexOf(id) * 1.7 + 0.6;
-  return Array.from({ length: count }, (_, i) => {
-    const a = (i / count) * 2 * Math.PI;
-    const r = 72 * (1 + 0.13 * Math.sin(2 * a + s) + 0.09 * Math.sin(3 * a + s * 2.3) + 0.04 * Math.cos(5 * a - s));
-    return [100 + r * Math.cos(a), 100 + r * Math.sin(a)] as const;
-  });
-}
-
 const r = (n: number): number => Math.round(n * 10) / 10;
-export function pathOf(points: ArrayLike<Point>, closed = false): string {
+export function pathOf(points: ArrayLike<Point>): string {
   let d = '';
   for (let i = 0; i < points.length; i++) d += `${i ? 'L' : 'M'}${r(points[i]![0])} ${r(points[i]![1])}`;
-  return closed ? `${d}Z` : d;
+  return d;
 }
