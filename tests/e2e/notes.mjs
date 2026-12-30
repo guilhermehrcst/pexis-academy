@@ -285,11 +285,19 @@ async function journey() {
     await page.locator('[data-theme-set=dark]').click();
     const erase = page.getByRole('button', { name: 'Apagar histórico e anotações' });
     assert.equal(await erase.isDisabled(), true);
-    await page.locator('[data-records] input[type=checkbox]').check();
+    await page.getByRole('checkbox', { name: /^Entendo que isso/ }).check();
     await erase.click();
     await page.getByText('apagados deste navegador').waitFor();
     assert.equal(await stored(page), null);
     assert.deepEqual(await pagesOf(page), []);
+    // Not the pages alone: no stroke, file, index or mark of them stays behind.
+    assert.deepEqual(await page.evaluate(async () => {
+      const db = await new Promise((done, no) => { const q = indexedDB.open('paulex-notes'); q.onsuccess = () => done(q.result); q.onerror = () => no(q.error); });
+      const left = [];
+      for (const name of db.objectStoreNames) { const n = await new Promise((done) => { const q = db.transaction(name).objectStore(name).count(); q.onsuccess = () => done(q.result); }); if (n && name !== 'meta') left.push(`${name}: ${n}`); }
+      db.close();
+      return left;
+    }), []);
     assert.equal(await page.evaluate(() => localStorage.getItem('paulex.theme')), 'dark');
   });
   await context.close();
