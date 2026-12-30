@@ -5,8 +5,8 @@ import { fold } from '../../lib/notes/find.ts';
 import { newId, pagesIn, pageTitle, tree, type Folder, type Page, type PageKind, type SortBy, type View } from '../../lib/notes/model.ts';
 import { dateTime, h, url } from '../study/app.ts';
 import { icon } from './dom.ts';
-import { exportMenu } from './export.ts';
-import { load, openEditor, type Editor } from './editor/open.ts';
+import { exportMenu, importText } from './export.ts';
+import { load, openEditor, pick, type Editor } from './editor/open.ts';
 import { button, menu, pop, type Item } from './editor/pop.ts';
 import { STATUS_TEXT } from './editor/session.ts';
 import { askName, eraseForever, failed, folderTree, chooseFolder, pageMenu, putFolder } from './manage.ts';
@@ -51,7 +51,16 @@ function create(kind: PageKind, over: Parameters<typeof load>[1] = {}): void {
 }
 for (const b of root.querySelectorAll<HTMLButtonElement>('[data-new]')) { b.hidden = false; b.addEventListener('click', () => create('document')); }
 const kindsButton = $<HTMLButtonElement>('[data-new-kind]');
-kindsButton.addEventListener('click', () => menu((Object.keys(KIND) as PageKind[]).map((k) => ({ label: KIND[k][0], icon: KIND[k][1], run: () => create(k) })), { from: kindsButton, label: 'Nova página' }));
+async function bring(files: File[]): Promise<void> {
+  let last: Page | null = null;
+  for (const f of files) {
+    if (/\.json$/i.test(f.name)) { toast('Uma cópia do Notes+ é trazida de volta em Seus dados.', { label: 'Abrir', run: () => { location.href = url('/notes/dados/'); } }); continue; }
+    last = await importText(f, view.kind === 'folder' ? view.id : null).catch(() => { toast(`“${f.name}” não pôde ser lido.`); return null; }) ?? last;
+  }
+  if (last) { await refresh(); location.hash = last.id; }
+}
+kindsButton.addEventListener('click', () => menu([...(Object.keys(KIND) as PageKind[]).map((k): Item => ({ label: KIND[k][0], icon: KIND[k][1], run: () => create(k) })),
+  { label: 'Trazer um texto…', hint: '.md, .txt, .html', icon: 'export', line: true, run: () => void pick('.md,.markdown,.txt,.html,.htm,.json,text/plain,text/markdown,text/html').then(bring) }], { from: kindsButton, label: 'Nova página' }));
 
 /* ---- The shelves. */
 async function refresh(): Promise<void> {
@@ -213,7 +222,13 @@ async function show(): Promise<void> {
   tied.hidden = true;
   page.dataset['kind'] = loaded.content.kind;
   const editor = openEditor(holder, loaded, {
-    status: (s) => { state.dataset['is'] = s; say(state, STATUS_TEXT[s]); },
+    status: (s) => {
+      state.dataset['is'] = s;
+      // On a phone the eye gets the first word; a screen reader still gets where it is saved.
+      const [first = '', ...rest] = STATUS_TEXT[s].split(' ');
+      if (s === 'saved') state.replaceChildren(first, h('span', { class: 'nb-where' }, ` ${rest.join(' ')}`));
+      else say(state, STATUS_TEXT[s]);
+    },
     navigate: (to) => { location.hash = to; },
     history: (t) => { undoButton.disabled = !t.canUndo; redoButton.disabled = !t.canRedo; },
   });

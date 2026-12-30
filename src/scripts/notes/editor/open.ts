@@ -39,7 +39,7 @@ export interface Editor {
 }
 
 /* ---- Files brought by the student. */
-const pick = (accept: string, many = true): Promise<File[]> => new Promise((done) => {
+export const pick = (accept: string, many = true): Promise<File[]> => new Promise((done) => {
   const input = h('input', { type: 'file', accept, multiple: many, hidden: true });
   input.addEventListener('change', () => { done([...(input.files ?? [])]); input.remove(); });
   input.addEventListener('cancel', () => { done([]); input.remove(); });

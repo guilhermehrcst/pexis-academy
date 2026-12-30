@@ -46,7 +46,7 @@ export function save(blob: Blob, name: string): void {
 
 const formula = (display: boolean): MakeBlock => (first, view, pos) => {
   let node = first;
-  const dom = h(display ? 'div' : 'span', { class: display ? 'ed-math' : 'ed-conta', role: 'button', 'aria-label': 'Fórmula: editar' });
+  const dom = h(display ? 'div' : 'span', { class: display ? 'ed-math' : 'ed-conta', role: 'button', title: 'Editar a fórmula' });
   const draw = () => void drawFormula(dom, node.attrs['tex'], node.attrs['syntax'], display);
   const edit = () => {
     askFormula(() => dom.getBoundingClientRect(), node.attrs['tex'], display, (tex, syntax) => {

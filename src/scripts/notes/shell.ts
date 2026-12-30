@@ -189,3 +189,10 @@ for (const b of document.querySelectorAll<HTMLButtonElement>('[data-find-open]')
 document.addEventListener('keydown', (e) => {
   if (!e.defaultPrevented && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') { e.preventDefault(); openFinder(); }
 });
+
+/* ---- Without a connection. After everything else, and not for who asked the browser to spare data. */
+const saving = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true;
+if (import.meta.env.PROD && 'serviceWorker' in navigator && !saving) {
+  const ask = () => setTimeout(() => { navigator.serviceWorker.register(url('/notes/sw.js'), { scope: url('/notes/'), updateViaCache: 'none' }).catch(() => { /* the site works as it did, with a connection */ }); }, 1500);
+  if (document.readyState === 'complete') ask(); else addEventListener('load', ask, { once: true });
+}

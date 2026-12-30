@@ -440,7 +440,12 @@ export function createDocument(root: HTMLElement, first: DocNode, host: Document
   const view: EditorView = new EditorView({ mount: h('div', { class: 'ed-doc' }) }, {
     state: EditorState.create({ doc: read(first), plugins }),
     attributes: { class: 'ed-doc', role: 'textbox', 'aria-multiline': 'true', 'aria-label': 'Conteúdo da página', lang: 'pt-BR' },
-    nodeViews: Object.fromEntries(Object.entries({ ...BLOCKS, ...host.blocks }).map(([name, make]) => [name, (node, v, pos) => make(node, v, pos)])),
+    nodeViews: Object.fromEntries(Object.entries({ ...BLOCKS, ...host.blocks }).map(([name, make]) => [name, (node, v, pos) => {
+      const made = make(node, v, pos);
+      if (node.isInline || !made.dom) return made;
+      // The editor makes a chosen block draggable by any point of it, and then no text inside it can be selected. Blocks move by their handle.
+      return Object.assign(made, { selectNode: made.selectNode ?? (() => made.dom.classList.add('ProseMirror-selectednode')), deselectNode: made.deselectNode ?? (() => made.dom.classList.remove('ProseMirror-selectednode')) });
+    }])),
     dispatchTransaction(tr) {
       const before = undoDepth(view.state);
       const state = view.state.apply(tr);

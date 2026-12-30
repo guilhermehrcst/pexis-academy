@@ -1,7 +1,7 @@
 // The document in and out of plain text, Markdown and HTML, and out of the first Notes+ (notes.ts).
 // Pure, and always by way of the schema: what comes in is nodes, never markup.
-import type { Mark, Node as PMNode } from 'prosemirror-model';
-import { isGraph, readDoc, safeHref, syntaxOf, TONES, type Graph, type Tone } from './schema.ts';
+import { DOMParser, type Mark, type Node as PMNode } from 'prosemirror-model';
+import { isGraph, readDoc, safeHref, schema, syntaxOf, TONES, type Graph, type Tone } from './schema.ts';
 import { newId, type DocNode } from './model.ts';
 import type { Note } from './notes.ts';
 
@@ -248,7 +248,7 @@ export const looksMarked = (text: string): boolean => /\n/.test(text.trim()) || 
 /* ---- HTML out: one file that opens anywhere, with nothing to run. */
 const html = (text: string): string => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 /** What a page needs drawn by the browser: formulas, handwriting, images. Each returns finished, escaped markup. */
-export interface Drawers { math(tex: string, syntax: string, display: boolean): string; ink(surface: string, node: PMNode): string; image(file: string, alt: string, width: number): string; graph(graph: Graph): string }
+export interface Drawers { math(tex: string, syntax: string, display: boolean): string; ink(surface: string, node: PMNode): string; image(file: string, alt: string, width: number): string; graph(graph: Graph): string; /** What was written about a PDF: its comments. */ pdf?(surface: string): string }
 export function toHtml(doc: PMNode, title: string, draw: Drawers): string {
   const inline = (node: PMNode): string => {
     let out = '';
@@ -281,7 +281,8 @@ export function toHtml(doc: PMNode, title: string, draw: Drawers): string {
       case 'divider': return '<hr>';
       case 'math_block': return `<div class="math">${draw.math(a['tex'], a['syntax'], true)}</div>`;
       case 'image': return `<figure>${draw.image(a['file'], a['alt'], a['width'])}${a['alt'] ? `<figcaption>${html(a['alt'])}</figcaption>` : ''}</figure>`;
-      case 'attachment': case 'pdf': return `<p>Arquivo: ${html(a['name'])}</p>`;
+      case 'attachment': return `<p>Arquivo: ${html(a['name'])}</p>`;
+      case 'pdf': return `<p>PDF: ${html(a['name'])}</p>${draw.pdf?.(a['surface']) ?? ''}`;
       case 'ink': return `<figure>${draw.ink(a['surface'], n)}</figure>`;
       case 'graph': return `<figure>${draw.graph(a['graph'])}</figure>`;
       case 'table': return `<table>${many(n)}</table>`;
@@ -298,6 +299,15 @@ export const htmlPage = (title: string, body: string): string => `<!doctype html
 <style>body{max-width:44rem;margin:3rem auto;padding:0 1.5rem;font:1rem/1.65 system-ui,sans-serif;color:#0d0d0d}h1{line-height:1.2}pre,aside,.math{padding:.75rem 1rem;background:#f7f7f7;border-radius:10px;overflow-x:auto}blockquote{margin:1rem 0;padding-left:1rem;border-left:3px solid #949494}table{border-collapse:collapse}td,th{border:1px solid #949494;padding:.4rem .6rem;text-align:left;vertical-align:top}figure{margin:1.5rem 0}figure>svg,img{max-width:100%;height:auto}.tasks{list-style:none;padding:0}.tasks li{display:flex;gap:.6rem}td p,th p,li p{margin:.25rem 0}.c-red{color:#b42318}.c-orange{color:#935500}.c-yellow{color:#7a5c00}.c-green{color:#16794a}.c-blue{color:#1d4ed8}.c-purple{color:#6d28d9}.c-grey{color:#666}mark{background:#fff1a8}.m-red{background:#ffd9d4}.m-orange{background:#ffe3c2}.m-green{background:#cdf3dc}.m-blue{background:#d7e6ff}.m-purple{background:#e9dcff}.m-grey{background:#e8e8e8}</style></head>
 <body><h1>${html(title)}</h1>${body}</body></html>
 `;
+
+/** Plain text: a paragraph a line. */
+export const fromPlain = (source: string): DocNode[] => source.split('\n').map((line): DocNode => (line.trim() ? { type: 'paragraph', attrs: { id: newId() }, content: [{ type: 'text', text: line }] } : para()));
+/** What the schema knows of a page of the web, from a document that was only parsed: nothing in it ran, and what the
+ *  schema has no name for (scripts, frames, images from elsewhere) is not in the result. */
+export function fromHtml(body: HTMLElement): DocNode[] {
+  for (const el of body.querySelectorAll('script, style, template, noscript, iframe, object, embed, svg, form, [data-block]')) el.remove();
+  return (DOMParser.fromSchema(schema).parse(body).toJSON() as DocNode).content ?? [];
+}
 
 /** Read back what a conversion made, so that a mistake in it is found here and not on the student's screen. */
 export const checked = (doc: DocNode): PMNode | null => readDoc(doc);

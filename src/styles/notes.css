@@ -163,9 +163,12 @@
 .nt-main > :is(.nt-bar, .nt-foot) { flex: none; }
 @media (prefers-reduced-motion: no-preference) { .nt-main { scroll-behavior: smooth; } }
 /* On paper there is no frame, or only what was on screen would be printed. */
+@media screen { .nb-print { position: fixed; inset: 0 auto auto 0; width: 1px; height: 1px; overflow: hidden; visibility: hidden; } }
 @media print {
   :root[data-notes], .nt, .nt-shell, .nt-main { display: block; height: auto; overflow: visible; }
   .nt :is(.nt-side, .nt-tabs, .nt-bar) { display: none; }
+  /* A page of the notebook is printed from a clean copy of it (export.ts). */
+  body:has(> .nb-print) > :not(.nb-print) { display: none !important; }
 }
 .nt-bar { display: flex; align-items: center; gap: var(--space-3); min-height: 60px; padding: var(--space-2) var(--gutter); }
 .nt-crumbs { flex: 1; min-width: 0; }

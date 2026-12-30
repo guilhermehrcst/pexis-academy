@@ -28,7 +28,7 @@
 .nb-list li > a > span:last-child, .nb-folder > button > span:last-child { grid-column: 2 / -1; font-size: 0.8125rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nb-star { display: grid; }
 .nb-star .ico { width: 14px; height: 14px; }
-.nb-list .nb-more { position: absolute; right: calc(-1 * var(--space-3)); top: 50%; translate: 0 -50%; border-color: transparent; }
+.nb-list .nb-more { position: absolute; right: calc(-1 * var(--space-3)); top: 50%; translate: 0 -50%; border-color: transparent; background: none; }
 @media (hover: hover) { .nb-list .nb-more { opacity: 0; } .nb-list li:hover .nb-more, .nb-more:is(:focus-visible, [aria-expanded='true']) { opacity: 1; } }
 
 /* ---- The page -------------------------------------------------------------------------------------- */
@@ -298,7 +298,8 @@ span[data-mark='blue'] { background: var(--mark-blue); } span[data-mark='purple'
 .ed-exprs { display: grid; gap: var(--space-1, 4px); }
 .ed-expr { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: var(--space-2); }
 .ed-expr label { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-code); font-size: 0.9375rem; white-space: nowrap; }
-.ed-expr input { flex: 1; min-width: 0; min-height: 44px; font: inherit; font-size: 1rem; }
+.ed-expr input, .pdf-at input { border: 1px solid var(--interactive-border); border-radius: 8px; }
+.ed-expr input { padding: 0 10px; flex: 1; min-width: 0; min-height: 44px; font: inherit; font-size: 1rem; }
 .ed-expr .ed-wrong { grid-column: 1 / -1; font-size: 0.8125rem; }
 .ed-graph .nt-btn { border-color: transparent; }
 .ed-read { margin-left: auto; font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--text-muted); }
@@ -325,7 +326,7 @@ span[data-mark='blue'] { background: var(--mark-blue); } span[data-mark='purple'
 /* The finger gets more than what is seen. */
 .pdf-marks button::after { content: ''; position: absolute; inset: -8px; }
 .pdf-pin { margin: -14px 0 0 -14px; color: var(--c) !important; }
-.pdf-grab { margin-top: -6px; }
+.pdf-grab { margin: -24px 0 0 -14px; }
 .pdf-marks .ico { width: 18px; height: 18px; }
 /* The letters of the page, laid over its picture so that they can be selected and read aloud (after PDF.js, Apache-2.0). */
 .pdf-text { position: absolute; inset: 0; overflow: clip; line-height: 1; text-align: initial; transform-origin: 0 0; -webkit-text-size-adjust: none; text-size-adjust: none; pointer-events: none; --min-font-size: 1; --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size)); --min-font-size-inv: calc(1 / var(--min-font-size)); }
@@ -384,5 +385,7 @@ span[data-mark='blue'] { background: var(--mark-blue); } span[data-mark='purple'
   .nb-tools .nb-back span, .nb-tools .nt-row .nt-btn:not(.nt-square) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .nb-tools .nt-btn { padding-inline: 10px; width: auto; min-width: 40px; }
   .nb-state { font-size: 0.75rem; line-height: 1.25; }
+  .nb-where { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .board .ink { height: calc(100dvh - 17.75rem - env(safe-area-inset-bottom)); }
 }
 @media (hover: none) { .nb-list li:has(.nb-more) { min-height: 44px; } }

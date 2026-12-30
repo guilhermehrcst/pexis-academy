@@ -373,6 +373,12 @@ export const groups = ({ scenario, fresh, at }) => ({
     // Only what is near is in memory.
     assert.ok(await page.evaluate(() => [...document.querySelectorAll('.pdf-page canvas')].filter((c) => !c.closest('.ink')).length) < 6);
     const words = page.locator('.pdf-text span', { hasText: 'A soma dos' }).first();
+    // Chosen as a block, by its handle, its words can still be selected.
+    await page.locator('.pdf-name').hover();
+    await page.locator('.ed-handle').click();
+    await page.keyboard.press('Escape');
+    await page.locator('.ed-pdf.ProseMirror-selectednode').waitFor();
+    assert.equal(await page.locator('.ed-pdf[draggable=true]').count(), 0);
     await words.waitFor();
     const word = await words.boundingBox();
     await page.mouse.move(word.x + 2, word.y + word.height / 2);

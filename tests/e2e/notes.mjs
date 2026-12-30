@@ -10,6 +10,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { newPage, old, pagesOf, saved, groups as notebook } from './editor.mjs';
 import { groups as handwriting } from './ink.mjs';
+import { groups as outside } from './keeping.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const DIST = fileURLToPath(new URL('../../dist/', import.meta.url));
@@ -17,7 +18,10 @@ const BASE = '/pexis-academy';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.xml': 'application/xml', '.json': 'application/json', '.ico': 'image/x-icon' };
 const key = JSON.parse(readFileSync(new URL('../study/answer-key.json', import.meta.url), 'utf8'));
 
+/** `up: false` is a site that cannot be reached: each request is cut. */
+const connection = { up: true };
 const server = createServer((req, res) => {
+  if (!connection.up) { req.socket.destroy(); return; }
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (!path.startsWith(`${BASE}/`)) { res.writeHead(404).end('outside the base path'); return; }
   let file = join(DIST, normalize(path.slice(BASE.length)));
@@ -36,12 +40,12 @@ const browser = await chromium.launch({ env: { ...process.env, LANG: 'C.UTF-8' }
 const problems = [];
 const watch = (context) => context.on('page', (page) => {
   page.on('pageerror', (e) => problems.push(`${page.url()}: ${e.message}`));
-  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') problems.push(`${page.url()}: ${m.text()}`); });
+  page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && connection.up && !/registration blocked by Playwright/.test(m.text())) problems.push(`${page.url()}: ${m.text()}`); });
   page.on('request', (r) => { if (!r.url().replace(/^blob:/, '').startsWith(origin) && !r.url().startsWith('data:')) problems.push(`external request: ${r.url()}`); });
   page.on('response', (r) => { if (r.status() >= 400) problems.push(`${r.status()} ${r.url()}`); });
 });
 const fresh = async (options = {}) => {
-  const context = await browser.newContext({ locale: 'pt-BR', ...options });
+  const context = await browser.newContext({ locale: 'pt-BR', serviceWorkers: 'block', ...options });
   // What does not come in this time will not come: a failure is known soon.
   context.setDefaultTimeout(8000);
   watch(context);
@@ -770,12 +774,14 @@ async function sizes() {
 
 // Each group has its own browser contexts, so they do not see each other.
 // `npm run e2e -- home faults` runs only those; with no name, all.
-const groups = { journey, ...notebook({ scenario, fresh, at, problems }), ...handwriting({ scenario, fresh, at }), shell, faults, home, sizes };
+const groups = { journey, ...notebook({ scenario, fresh, at, problems }), ...handwriting({ scenario, fresh, at }), ...outside({ scenario, fresh, at, connection }), shell, faults, home, sizes };
 const chosen = process.argv.slice(2);
 for (const name of chosen) assert.ok(name in groups, `no group ${name}: ${Object.keys(groups).join(', ')}`);
 const runs = (name) => !chosen.length || chosen.includes(name);
-await Promise.all(Object.keys(groups).filter((name) => name !== 'sizes' && runs(name)).map((name) => groups[name]()));
+await Promise.all(Object.keys(groups).filter((name) => !['sizes', 'offline'].includes(name) && runs(name)).map((name) => groups[name]()));
 if (runs('sizes')) await sizes();
+// Alone: it takes the site down for everyone.
+if (runs('offline')) await groups.offline();
 
 await browser.close();
 server.close();

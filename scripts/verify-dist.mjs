@@ -3,6 +3,7 @@
 //
 // The lists below are written out by hand on purpose. They repeat what src/lib/routes.ts derives, so an
 // accidental change there is caught here by an independent path (spec R10), not confirmed by it.
+import { createHash } from 'node:crypto';
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
@@ -1270,10 +1271,31 @@ for (const f of files.filter((f) => /\.(html|css|js)$/.test(f))) {
   }
 }
 
+/** The one script that may ask the network, and only for this site's own files: it is what opens Notes+ without a
+ *  connection. Its three lists are data, each file in dist; its code is the reviewed one, letter by letter. A change
+ *  to src/offline/sw.js is read again, against the points below, before its fingerprint is replaced here. */
+const OFFLINE_CODE = '63ad5bf71fea016d259dc3d6073b15892de403ab262bb8f4a2e7ace0dbb228e2';
+function checkOffline(name, text) {
+  const lists = {};
+  const code = text.replace(/^const (VERSION|PAGES|CORE|LATER) = (.*);$/gm, (_m, key, value) => { lists[key] = JSON.parse(value.replace(/^'(.*)'$/, '"$1"')); return `const ${key} = _;`; });
+  const print = createHash('sha256').update(code).digest('hex');
+  if (print !== OFFLINE_CODE) fail(name, `the code is not the reviewed one: ${print}`);
+  // What the review looked for, so that a careless replacement of the fingerprint is still caught.
+  if (/\b(XMLHttpRequest|WebSocket|EventSource|importScripts|indexedDB|postMessage|sendBeacon|eval|Function)\b|https?:/.test(code)) fail(name, 'it does more than serve files');
+  if ((code.match(/\bfetch\s*\(/g) ?? []).length !== 3 || !code.includes("if (request.method !== 'GET' || url.origin !== self.location.origin) return;")) fail(name, 'it asks only for what this site asked of itself');
+  if (!/^[0-9a-f]{12}$/.test(lists.VERSION)) fail(name, 'its version');
+  for (const path of [...lists.PAGES, ...lists.CORE, ...lists.LATER]) {
+    const at = new URL(path, 'https://x/notes/').pathname;
+    if (!/^\.\.?\//.test(path) || !existsSync(fileFor(at))) fail(name, `${path} is not in dist`);
+  }
+  for (const path of NOTES_PAGES) if (!lists.PAGES.includes(`./${path.slice('/notes/'.length)}`)) fail(name, `${path} does not open without a connection`);
+}
+
 /* Privacy, over every script shipped (the pages' inline ones included). */
 for (const f of files.filter((f) => /\.(js|html)$/.test(f))) {
   const name = '/' + relative(DIST, f).split(sep).join('/');
   const text = readFileSync(f, 'utf8');
+  if (name === '/notes/sw.js') { checkOffline(name, text); continue; }
   const code = f.endsWith('.js') ? [text] : [...text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   for (const source of code) if (NETWORK.test(source)) fail(name, `a script reaches for the network or a cookie: ${NETWORK.exec(source)[0]}`);
 }

@@ -60,6 +60,7 @@ const mark = (href: string) => ({ 'aria-current': href === path ? ('page' as con
   <!-- Inline and first: read from the stylesheet it arrives too late one time in three, and the browser gives the transition up. -->
   <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
   <Head {title} {description} />
+  <link rel="manifest" href="/notes/manifest.webmanifest">
   <link rel="preload" href={sansLatin} as="font" type="font/woff2" crossorigin>
   {editorial && <link rel="preload" href={serifLatin} as="font" type="font/woff2" crossorigin>}
 </head>
