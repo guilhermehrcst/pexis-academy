@@ -29,8 +29,10 @@ export async function assemble(project: Pick<Project, 'files'>, at: string, boot
     return file ?? null;
   };
   const source = fileAt(project, at)?.text ?? '';
-  const doc = new DOMParser().parseFromString(source, 'text/html');
-  for (const el of doc.querySelectorAll('iframe, frame, frameset, object, embed, portal, fencedframe, base, meta[http-equiv]')) el.remove();
+  const doc = new DOMParser().parseFromString(source.replace(/<noscript(?=[\s>])[\s\S]*?<\/noscript[^>]*>/gi, ''), 'text/html');
+  // Scripts always run here, so <noscript> says nothing; and read in two ways, it is where a page hides another.
+  const strip = (root: ParentNode): void => { for (const el of root.querySelectorAll('iframe, frame, frameset, object, embed, portal, fencedframe, base, noscript, meta[http-equiv]')) el.remove(); for (const t of root.querySelectorAll('template')) { for (const l of t.content.querySelectorAll('link')) l.remove(); strip(t.content); } };
+  strip(doc);
   const style = (text: string, from: string, deep = 0): string => text
     .replace(/@import\s+(?:url\(\s*)?(["']?)([^"')\s;]+)\1\s*\)?([^;]*);/gi, (_m, _q, address: string) => { const f = deep < 5 ? find(from, address) : null; return f ? style(f.text, f.path, deep + 1) : ''; })
     .replace(/url\(\s*(["']?)([^"')]+)\1\s*\)/gi, (all, _q, address: string) => { if (/^(data:|#)/i.test(address)) return all; const f = find(from, address); return f ? `url("${asData(f)}")` : 'url("data:,")'; });
@@ -53,6 +55,7 @@ export async function assemble(project: Pick<Project, 'files'>, at: string, boot
   const allow = async (code: string): Promise<string> => { hashes.push(await sha(code)); return code; };
   const texts = new Map(project.files.filter((f) => /\.(js|mjs|ts)$/.test(f.path)).map((f) => [f.path, made.get(f.path) ?? f.text]));
   const mains: string[] = [];
+  const scripts: { path: string; text: string }[] = [];
   let inline = 0;
   let from = 0;
   for (const el of doc.querySelectorAll('script')) {
@@ -78,14 +81,14 @@ export async function assemble(project: Pick<Project, 'files'>, at: string, boot
       mains.push(name);
       now.type = 'module';
       now.textContent = await allow(`${LOCK}__paulex.load(${closed(JSON.stringify(name))})`);
-    } else now.textContent = await allow(`${LOCK}${plain(guardLoops(text))}\n//# sourceURL=lab:///${encodeURI(path)}`);
+    } else now.textContent = await allow(`${LOCK}__paulex.run(${scripts.push({ path, text: guardLoops(text) }) - 1})`);
     // `defer` has no effect on a script that is written in the page.
     if (el.hasAttribute('defer') && src !== null && type !== 'module') { el.remove(); doc.body.append(now); } else el.replaceWith(now);
   }
   // onclick="…": the policy would refuse it, so each is a function given to its element.
   const handlers: string[] = [];
   for (const el of doc.querySelectorAll('*')) for (const { name, value } of [...el.attributes]) {
-    if (/^on[a-z]+$/i.test(name)) { const key = String(handlers.length); el.setAttribute('data-lab-on', `${el.getAttribute('data-lab-on') ?? ''} ${key}`.trim()); handlers.push(`__paulex.on("${key}",${JSON.stringify(name.slice(2).toLowerCase())},function(event){${value}\n});`); el.removeAttribute(name); }
+    if (/^on[a-z]+$/i.test(name)) { const key = String(handlers.length); el.setAttribute('data-lab-on', `${el.getAttribute('data-lab-on') ?? ''} ${key}`.trim()); handlers.push(`__paulex.on("${key}",${JSON.stringify(name.slice(2).toLowerCase())},function(event){${guardLoops(value)}\n});`); el.removeAttribute(name); }
     else if (/^\s*javascript:/i.test(value)) el.removeAttribute(name);
   }
   const last = doc.createElement('script');
@@ -94,9 +97,9 @@ export async function assemble(project: Pick<Project, 'files'>, at: string, boot
 
   const modules: Module[] = mains.length ? link(texts, mains).map((m) => ({ ...m, ...guarded(m) })) : [];
   const files = Object.fromEntries(project.files.filter((f) => !f.bytes && !/\.(js|mjs|ts|css)$/.test(f.path)).map((f) => [f.path, f.text]));
-  const put: Record<string, string> = { '/*LOCK*/': LOCK, '/*FILES*/{}': closed(JSON.stringify(files)), '/*MODULES*/[]': closed(JSON.stringify(modules)), '/*PAGE*/': closed(JSON.stringify(at).slice(1, -1).replaceAll("'", "\\'")), '/*LOOP*/': words.loop.replace(/['\\\n<]/g, ' '), '/*OUTSIDE*/': words.outside.replace(/[`$\\\n<]/g, ' ') };
+  const put: Record<string, string> = { '/*LOCK*/': LOCK, '/*FILES*/{}': closed(JSON.stringify(files)), '/*MODULES*/[]': closed(JSON.stringify(modules)), '/*SCRIPTS*/[]': closed(JSON.stringify(scripts)), '/*PAGE*/': closed(JSON.stringify(at).slice(1, -1).replaceAll("'", "\\'")), '/*LOOP*/': words.loop.replace(/['\\\n<]/g, ' '), '/*OUTSIDE*/': words.outside.replace(/[`$\\\n<]/g, ' ') };
   const first = doc.createElement('script');
-  first.textContent = await allow(plain(boot.replace(/\/\*(?:LOCK|PAGE|LOOP|OUTSIDE)\*\/|\/\*FILES\*\/\{\}|\/\*MODULES\*\/\[\]/g, (k) => put[k]!)));
+  first.textContent = await allow(plain(boot.replace(/\/\*(?:LOCK|PAGE|LOOP|OUTSIDE)\*\/|\/\*FILES\*\/\{\}|\/\*(?:MODULES|SCRIPTS)\*\/\[\]/g, (k) => put[k]!)));
   const policy = doc.createElement('meta');
   policy.httpEquiv = 'Content-Security-Policy';
   policy.content = pagePolicy(hashes);

@@ -5,20 +5,26 @@ const __paulex = (() => {
   /*LOCK*/
   /*FORMAT*/
   const APART = /^(iframe|frame|frameset|object|embed|portal|fencedframe|link|base|meta)$/i;
-  const tame = (html) => String(html).replace(/<(\/?)(iframe|frame|frameset|object|embed|portal|fencedframe|link|base|meta)(?=[\s/>])/gi, '<$1x-$2');
+  const tame = (html) => String(html).replace(/<(\/?)(?:[\w.-]+:)?(iframe|frame|frameset|object|embed|portal|fencedframe|link|base|meta)(?=[\s/>])/gi, '<$1x-$2');
+  /** A document that was read, and is still only read: what must not reach the page is taken out of it, whatever way it was written. */
+  const strip = (root) => { for (const el of [...root.querySelectorAll('*')]) if (APART.test(el.localName)) el.remove(); else if (el.content?.querySelectorAll) strip(el.content); return root; };
+  const wrapRead = (o, name) => { const real = o?.[name]; if (typeof real === 'function') Object.defineProperty(o, name, { configurable: true, writable: true, value: function (...args) { return strip(real.apply(this, args)); } }); };
   const wrapMethod = (o, name, at) => { const real = o?.[name]; if (typeof real === 'function') Object.defineProperty(o, name, { configurable: true, writable: true, value: function (...args) { args[at] = tame(args[at]); return real.apply(this, args); } }); };
   const wrapSetter = (o, name) => { const d = o && Object.getOwnPropertyDescriptor(o, name); if (d?.set) Object.defineProperty(o, name, { ...d, set(v) { d.set.call(this, v === null ? '' : tame(v)); } }); };
   for (const p of [Element.prototype, self.ShadowRoot?.prototype]) { wrapSetter(p, 'innerHTML'); wrapSetter(p, 'outerHTML'); wrapMethod(p, 'setHTMLUnsafe', 0); wrapMethod(p, 'setHTML', 0); }
   wrapMethod(Element.prototype, 'insertAdjacentHTML', 1);
   wrapMethod(Range.prototype, 'createContextualFragment', 0);
-  wrapMethod(DOMParser.prototype, 'parseFromString', 0);
+  wrapRead(DOMParser.prototype, 'parseFromString');
+  wrapMethod(Document.prototype, 'execCommand', 2);
   wrapMethod(Document, 'parseHTMLUnsafe', 0);
   wrapMethod(Document, 'parseHTML', 0);
+  const write = document.write.bind(document);
   for (const name of ['write', 'writeln']) wrapMethod(Document.prototype, name, 0);
-  for (const [name, at] of [['createElement', 0], ['createElementNS', 1]]) {
-    const real = Document.prototype[name];
-    Object.defineProperty(Document.prototype, name, { configurable: true, writable: true, value: function (...args) { const tag = String(args[at]); args[at] = APART.test(tag.split(':').pop()) ? `x-${tag.split(':').pop()}` : tag; return real.apply(this, args); } });
+  for (const [o, name, at] of [[Document.prototype, 'createElement', 0], [Document.prototype, 'createElementNS', 1], [DOMImplementation.prototype, 'createDocument', 1]]) {
+    const real = o[name];
+    Object.defineProperty(o, name, { configurable: true, writable: true, value: function (...args) { const tag = String(args[at]); args[at] = APART.test(tag.split(':').pop()) ? `x-${tag.split(':').pop()}` : tag; return real.apply(this, args); } });
   }
+  { const real = customElements.define; CustomElementRegistry.prototype.define = function (name, make) { return real.call(this, name, make); }; }
   delete self.XSLTProcessor;
 
   const up = parent;
@@ -26,8 +32,16 @@ const __paulex = (() => {
   const post = (m) => say(m, '*');
   let left = 200000;
   const out = (stream, text) => { if (left <= 0) return; if (text.length > left) text = text.slice(0, left); left -= text.length; post({ is: 'out', id: 0, parts: [[stream, text]] }); if (left <= 0) post({ is: 'limit', id: 0 }); };
-  const place = (file, line, column) => { const m = /lab:\/\/\/([^:?#]+)/.exec(file || ''); return m ? { path: decodeURIComponent(m[1]), line: line || null, column: column || null } : { path: null, line: null, column: null }; };
-  const fromStack = (e) => { const m = /lab:\/\/\/([^:?#\s)]+):(\d+)(?::(\d+))?/.exec(e?.stack ?? ''); return m ? { path: decodeURIComponent(m[1]), line: Number(m[2]), column: Number(m[3] ?? 1) } : null; };
+  /** Which file each script made here is. */
+  const names = new Map();
+  const place = (file, line, column) => { if (names.has(file)) return { path: names.get(file), line: line || null, column: column || null }; const m = /lab:\/\/\/([^:?#]+)/.exec(file || ''); return m ? { path: decodeURIComponent(m[1]), line: line || null, column: column || null } : { path: null, line: null, column: null }; };
+  const fromStack = (e) => {
+    const stack = String(e?.stack ?? '');
+    const m = /lab:\/\/\/([^:?#\s)]+):(\d+)(?::(\d+))?/.exec(stack);
+    if (m) return { path: decodeURIComponent(m[1]), line: Number(m[2]), column: Number(m[3] ?? 1) };
+    for (const [, url, line, column] of stack.matchAll(/(blob:[^\s:]*?[\w/-]+):(\d+)(?::(\d+))?/g)) if (names.has(url)) return { path: names.get(url), line: Number(line), column: Number(column ?? 1) };
+    return null;
+  };
   const fail = (e, at) => { const spot = fromStack(e) ?? at; const name = e instanceof Error ? e.name : 'Error'; const message = e instanceof Error ? e.message : showValue(e); out('err', `${name}: ${message}${spot?.path ? `\n    ${spot.path}:${spot.line}` : ''}\n`); post({ is: 'fault', error: { name, message: message.slice(0, 2000), path: spot?.path ?? null, line: spot?.line ?? null, column: spot?.column ?? null } }); };
   errorText = (e) => { const s = fromStack(e); return `${e.name}: ${e.message}${s ? `\n    ${s.path}:${s.line}` : ''}`; };
   addEventListener('error', (e) => { if (e.target !== self && e.target) return; e.preventDefault(); fail(e.error ?? new Error(e.message), place(e.filename, e.lineno, e.colno)); });
@@ -43,19 +57,21 @@ const __paulex = (() => {
   // Files of the project, and nothing else.
   const files = /*FILES*/{};
   const modules = /*MODULES*/[];
+  const scripts = /*SCRIPTS*/[];
   const near = (from, to) => { const parts = from.split('/').slice(0, -1); for (const p of String(to).split(/[?#]/)[0].split('/')) if (p === '..') parts.pop(); else if (p && p !== '.') parts.push(p); return parts.join('/'); };
   const types = { json: 'application/json', csv: 'text/csv', txt: 'text/plain', html: 'text/html', svg: 'image/svg+xml' };
   self.fetch = async (asked) => { const path = near('/*PAGE*/', typeof asked === 'string' ? asked : asked?.url ?? asked); if (!Object.hasOwn(files, path)) throw new TypeError(`fetch: ${path}`); return new Response(files[path], { headers: { 'content-type': types[path.split('.').pop()] ?? 'text/plain' } }); };
   const urls = new Map();
   const { createObjectURL } = URL;
   const ABlob = Blob;
+  const make = (path, text) => { const url = createObjectURL(new ABlob([`${text}\n//# sourceURL=lab:///${encodeURI(path)}`], { type: 'text/javascript' })); names.set(url, path.split('?')[0]); return url; };
   /** Each module comes after those it asks for, as the page put them in order. */
   const ready = (path) => {
     for (const m of modules) {
       if (urls.has(m.path)) continue;
       let { text } = m;
       for (const i of [...m.imports].sort((a, b) => b.from - a.from)) text = text.slice(0, i.from) + JSON.stringify(urls.get(i.path)) + text.slice(i.to);
-      urls.set(m.path, createObjectURL(new ABlob([`${text}\n//# sourceURL=lab:///${encodeURI(m.path)}`], { type: 'text/javascript' })));
+      urls.set(m.path, make(m.path, text));
     }
     return urls.get(path);
   };
@@ -75,6 +91,8 @@ const __paulex = (() => {
   addEventListener('submit', (e) => { e.preventDefault(); });
   return Object.freeze({
     load: (path) => { import(ready(path)).catch((e) => fail(e, null)); },
+    /** A script of the page, where it stands: the reading of the page waits for it, as it would for any other. */
+    run: (at) => { write(`<script src="${make(scripts[at].path, scripts[at].text)}"></` + 'script>'); },
     turn,
     on: (key, type, run) => { const el = document.querySelector(`[data-lab-on~="${key}"]`); if (el) el.addEventListener(type, function (event) { if (run.call(this, event) === false) event.preventDefault(); }); },
     test: async (list) => {
