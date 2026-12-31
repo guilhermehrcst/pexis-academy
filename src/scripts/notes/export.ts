@@ -15,6 +15,7 @@ import { menu } from './editor/pop.ts';
 import { BLOCK_WIDTH } from './ink/pages.ts';
 import { INKS, linesOf, palette } from './ink/tools.ts';
 import { changed, library, toast } from './store.ts';
+import { msg } from '../../i18n/words/editor.ts';
 
 /** A surface as it leaves: what it is on, and how much of it. */
 interface Drawing { name: string; surface: string; paper: Paper; spacing: number; tone: PaperTone; box: Box | null }
@@ -38,10 +39,10 @@ function drawingSvg(d: Drawing, strokes: readonly Stroke[], paper = true): strin
 }
 function drawings(editor: Editor): Drawing[] {
   const c = editor.content();
-  if (c.kind === 'notebook') return c.sheets.map((s, i) => ({ name: `Folha ${i + 1}`, surface: s.surface, paper: s.paper, spacing: s.spacing, tone: s.tone, box: [0, 0, s.width, s.height] }));
-  if (c.kind === 'board') return [{ name: 'Quadro', surface: c.surface, paper: c.paper, spacing: c.spacing, tone: c.tone, box: null }];
+  if (c.kind === 'notebook') return c.sheets.map((s, i) => ({ name: msg('export.folha', { n: i + 1 }), surface: s.surface, paper: s.paper, spacing: s.spacing, tone: s.tone, box: [0, 0, s.width, s.height] }));
+  if (c.kind === 'board') return [{ name: msg('export.quadro'), surface: c.surface, paper: c.paper, spacing: c.spacing, tone: c.tone, box: null }];
   const out: Drawing[] = [];
-  editor.document?.view.state.doc.descendants((n) => { if (n.type.name === 'ink') out.push({ name: `Desenho ${out.length + 1}`, surface: n.attrs['surface'], paper: n.attrs['paper'], spacing: n.attrs['spacing'], tone: n.attrs['tone'], box: [0, 0, BLOCK_WIDTH, n.attrs['height']] }); });
+  editor.document?.view.state.doc.descendants((n) => { if (n.type.name === 'ink') out.push({ name: msg('export.desenho', { n: out.length + 1 }), surface: n.attrs['surface'], paper: n.attrs['paper'], spacing: n.attrs['spacing'], tone: n.attrs['tone'], box: [0, 0, BLOCK_WIDTH, n.attrs['height']] }); });
   return out;
 }
 const MAX_PIXELS = 16_000_000; // what an iPad gives a canvas
@@ -79,7 +80,7 @@ async function pageHtml(editor: Editor): Promise<string> {
       try { return mathml!(source, display); } catch { return `<code>${escape(source)}</code>`; }
     },
     ink: (surface) => { const d = all.find((x) => x.surface === surface); return d ? drawingSvg(d, ink.get(surface) ?? []) : ''; },
-    image: (file, alt, width) => (images.has(file) ? `<img src="${images.get(file)}" alt="${escape(alt)}" style="width:${Number(width)}%">` : `<p>${escape(alt || 'Imagem')}</p>`),
+    image: (file, alt, width) => (images.has(file) ? `<img src="${images.get(file)}" alt="${escape(alt)}" style="width:${Number(width)}%">` : `<p>${escape(alt || msg('open.imagem'))}</p>`),
     graph: (graph) => graphSvg(graph, { axis: c.axis, grid: c.grid, text: c.text, lines: linesOf(graph).map((x) => c.ink(x)) }, describe(graph)),
     pdf: (surface) => { const said = (marks.get(surface) ?? []).filter((m) => m.text).map((m) => ({ page: Number(/-p(\d+)$/.exec(m.surface)?.[1] ?? 1), text: m.text })).sort((a, b) => a.page - b.page); return said.length ? `<ul>${said.map((m) => `<li>Página ${m.page}: ${escape(m.text)}</li>`).join('')}</ul>` : ''; },
   });
@@ -103,7 +104,7 @@ export async function saveCopy(ids: readonly string[] | null, study: unknown, na
   const whole = await (await library).everything();
   const all = ids ? only(whole, ids) : whole;
   if (!files) all.files = [];
-  if (all.files.reduce((n, f) => n + f.size * 1.34, 0) + all.strokes.reduce((n, s) => n + s.points.byteLength * 1.34, 0) > MAX_BYTES) { toast('As imagens e os arquivos são grandes demais para uma cópia só. Exporte sem eles, ou uma página por vez.'); return false; }
+  if (all.files.reduce((n, f) => n + f.size * 1.34, 0) + all.strokes.reduce((n, s) => n + s.points.byteLength * 1.34, 0) > MAX_BYTES) { toast(msg('export.asImagensEOsArquivos')); return false; }
   save(new Blob([...backup(all, study)], { type: 'application/json' }), `${name}.json`);
   return true;
 }
@@ -111,31 +112,31 @@ export async function saveCopy(ids: readonly string[] | null, study: unknown, na
 export function exportMenu(from: HTMLElement, editor: Editor): void {
   const name = pageTitle(editor.page);
   const doc = editor.document;
-  const text = (kind: string, ending: string, make: () => string | Promise<string>) => () => { void (async () => { try { save(new Blob([await make()], { type: `${kind};charset=utf-8` }), `${name}.${ending}`); } catch { toast('Não foi possível exportar esta página.'); } })(); };
+  const text = (kind: string, ending: string, make: () => string | Promise<string>) => () => { void (async () => { try { save(new Blob([await make()], { type: `${kind};charset=utf-8` }), `${name}.${ending}`); } catch { toast(msg('export.naoFoiPossivelExportarEsta')); } })(); };
   const list = drawings(editor);
   /** Which drawing, when there are several. */
   const which = (go: (d: Drawing, strokes: Stroke[]) => Promise<void>) => () => {
-    const run = (d: Drawing) => void editor.flush().then(() => library).then((lib) => lib.strokes(d.surface)).then((s) => go(d, s)).catch(() => toast('Não foi possível exportar este desenho.'));
-    if (list.length === 1) run(list[0]!); else menu(list.map((d) => ({ label: d.name, icon: 'pen', run: () => run(d) })), { from, label: 'Qual?' });
+    const run = (d: Drawing) => void editor.flush().then(() => library).then((lib) => lib.strokes(d.surface)).then((s) => go(d, s)).catch(() => toast(msg('export.naoFoiPossivelExportarEste')));
+    if (list.length === 1) run(list[0]!); else menu(list.map((d) => ({ label: d.name, icon: 'pen', run: () => run(d) })), { from, label: msg('export.qual') });
   };
   const title = (d: Drawing) => (list.length > 1 ? `${name}, ${d.name.toLowerCase()}` : name);
   void editor.flush();
   menu([
-    doc && { label: 'Markdown (.md)', icon: 'file', run: text('text/markdown', 'md', () => toMarkdown(doc.view.state.doc, name)) },
-    doc && { label: 'Texto (.txt)', icon: 'text', run: text('text/plain', 'txt', () => `${name}\n\n${toText(doc.view.state.doc)}\n`) },
-    { label: 'Página da web (.html)', icon: 'code', run: text('text/html', 'html', () => pageHtml(editor)) },
-    { label: 'Imprimir ou salvar em PDF', icon: 'file', run: () => void print(editor).catch(() => toast('Não foi possível preparar a impressão.')) },
-    list.length > 0 && { label: doc ? 'Desenho em PNG' : 'Imagem (.png)', icon: 'image', line: true, run: which(async (d, s) => save(await png(drawingSvg(d, s)), `${title(d)}.png`)) },
-    list.length > 0 && { label: doc ? 'Desenho em SVG' : 'Vetor (.svg)', icon: 'shapes', run: which(async (d, s) => save(new Blob([drawingSvg(d, s, false)], { type: 'image/svg+xml' }), `${title(d)}.svg`)) },
-    { label: 'Cópia para o Notes+ (.json)', icon: 'archive', line: true, run: () => void editor.flush().then(() => saveCopy([editor.page.id], null, name)).catch(() => toast('Não foi possível exportar esta página.')) },
-  ], { from, label: 'Exportar' });
+    doc && { label: msg('export.markdownMd'), icon: 'file', run: text('text/markdown', 'md', () => toMarkdown(doc.view.state.doc, name)) },
+    doc && { label: msg('export.textoTxt'), icon: 'text', run: text('text/plain', 'txt', () => `${name}\n\n${toText(doc.view.state.doc)}\n`) },
+    { label: msg('export.paginaDaWebHtml'), icon: 'code', run: text('text/html', 'html', () => pageHtml(editor)) },
+    { label: msg('export.imprimirOuSalvarEmPdf'), icon: 'file', run: () => void print(editor).catch(() => toast(msg('export.naoFoiPossivelPrepararA'))) },
+    list.length > 0 && { label: doc ? msg('export.desenhoEmPng') : msg('export.imagemPng'), icon: 'image', line: true, run: which(async (d, s) => save(await png(drawingSvg(d, s)), `${title(d)}.png`)) },
+    list.length > 0 && { label: doc ? msg('export.desenhoEmSvg') : msg('export.vetorSvg'), icon: 'shapes', run: which(async (d, s) => save(new Blob([drawingSvg(d, s, false)], { type: 'image/svg+xml' }), `${title(d)}.svg`)) },
+    { label: msg('export.copiaParaONotesJson'), icon: 'archive', line: true, run: () => void editor.flush().then(() => saveCopy([editor.page.id], null, name)).catch(() => toast(msg('export.naoFoiPossivelExportarEsta'))) },
+  ], { from, label: msg('export.exportar') });
 }
 
 /** A text of the student's becomes a page. What it carries that could run is not read: only words and their shape. */
 export async function importText(file: File, folder: string | null): Promise<Page | null> {
-  if (file.size > LIMITS.doc) { toast(`“${file.name}” é grande demais para uma página.`); return null; }
+  if (file.size > LIMITS.doc) { toast(msg('export.eGrandeDemaisParaUma', { name: file.name })); return null; }
   const source = (await file.text()).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
-  if (source.includes('\u0000')) { toast(`“${file.name}” não é um arquivo de texto.`); return null; }
+  if (source.includes('\u0000')) { toast(msg('export.naoEUmArquivoDe', { name: file.name })); return null; }
   const kind = /\.html?$/i.test(file.name) ? 'html' : /\.(md|markdown)$/i.test(file.name) ? 'md' : 'txt';
   let title = file.name.replace(/\.[^.]+$/, '').slice(0, LIMITS.title);
   let nodes;
@@ -148,7 +149,7 @@ export async function importText(file: File, folder: string | null): Promise<Pag
   const first = nodes[0];
   if (kind !== 'txt' && first?.type === 'heading' && first.content?.length) { const words = first.content.map((n) => n.text ?? '').join('').trim(); if (words && words.length <= LIMITS.title && (kind === 'md' || words === title)) { title = words; nodes.shift(); } }
   const saved = await (await library).save(newPage({ title, folder }), { kind: 'document', doc: docOf(nodes) });
-  if (saved.result !== 'saved') { toast(`“${file.name}” não pôde ser lido.`); return null; }
+  if (saved.result !== 'saved') { toast(msg('export.naoPodeSerLido', { name: file.name })); return null; }
   changed({ page: saved.page.id });
   return saved.page;
 }

@@ -16,7 +16,7 @@ import { routes } from '../../../lib/routes';
           {m.topics.map((id) => (
             <a class="cs-item" href={routes.lesson(id)} data-shape={id} data-about={lessonOf(id).summary}>
               <strong>{lessonOf(id).title}</strong>
-              <span>{lessonOf(id).prerequisites.length ? `Depois de ${lessonOf(id).prerequisites.map((p) => lessonOf(p).title).join(' e ')}` : 'Sem pré-requisito'}</span>
+              <span>{lessonOf(id).prerequisites.length ? `Depois de ${lessonOf(id).prerequisites.map((p) => lessonOf(p).title).join('; ')}` : 'Sem pré-requisito'}</span>
               <span class="cs-end" data-progress={id}></span>
             </a>
           ))}
@@ -25,7 +25,7 @@ import { routes } from '../../../lib/routes';
     </div>
     <div class="cs-art" data-hue="matematica">
       <Traco id="aritmetica" live shared />
-      <p data-shape-text>{lessonOf('aritmetica').summary}</p>
+      <p data-shape-text lang="pt-BR">{lessonOf('aritmetica').summary}</p>
     </div>
   </div>
   <p class="nt-muted">Conteúdo piloto, escrito com apoio de IA e conferido por testes automáticos. Ainda não passou por revisão de um professor.</p>

@@ -1,5 +1,6 @@
 // Functions of x, as a student types them: 2x² − 3, sen(x), raiz(x), |x|, 0,5x. Read by a small parser into plain
 // functions: nothing that is typed is ever run as code.
+import { msg } from '../../i18n/words/editor.ts';
 export class ExpressionError extends Error {}
 type Fn = (x: number) => number;
 
@@ -25,8 +26,8 @@ function tokens(source: string): Token[] {
     const name = NAMES.find((w) => s.startsWith(w, i));
     if (name) { out.push({ t: 'w', v: name }); i += name.length; continue; }
     if ('+-*/^()|'.includes(c)) { out.push({ t: 'o', v: c }); i++; continue; }
-    if (/\p{L}/u.test(c)) throw new ExpressionError(`Não conheço “${/^\p{L}+/u.exec(s.slice(i))![0]}”. A variável é x.`);
-    throw new ExpressionError(`“${c}” não faz parte de uma função.`);
+    if (/\p{L}/u.test(c)) throw new ExpressionError(msg('expression.naoConhecoAVariavelE', { n: /^\p{L}+/u.exec(s.slice(i))![0] }));
+    throw new ExpressionError(msg('expression.naoFazParteDeUma', { c }));
   }
   return out;
 }
@@ -34,15 +35,15 @@ function tokens(source: string): Token[] {
 /** The function an expression says, or an ExpressionError that tells what is wrong with it. */
 export function compile(source: string): Fn {
   const list = tokens(source.slice(0, 200));
-  if (!list.length) throw new ExpressionError('Escreva uma função de x.');
+  if (!list.length) throw new ExpressionError(msg('expression.escrevaUmaFuncaoDeX'));
   let at = 0;
   let deep = 0;
   let bars = 0;
   const is = (v: string) => list[at]?.t === 'o' && list[at]!.v === v;
   const take = (v: string) => { if (!is(v)) return false; at++; return true; };
-  const close = (v: string) => { if (!take(v) && at < list.length) throw new ExpressionError('Falta um sinal entre as partes.'); }; // one left open at the end closes there
+  const close = (v: string) => { if (!take(v) && at < list.length) throw new ExpressionError(msg('expression.faltaUmSinalEntreAs')); }; // one left open at the end closes there
   const sum = (): Fn => {
-    if (++deep > 60) throw new ExpressionError('Há parênteses demais.');
+    if (++deep > 60) throw new ExpressionError(msg('expression.haParentesesDemais'));
     let a = product();
     for (;;) {
       if (take('+')) { const [l, r] = [a, product()]; a = (x) => l(x) + r(x); } else if (take('-')) { const [l, r] = [a, product()]; a = (x) => l(x) - r(x); } else break;
@@ -67,7 +68,7 @@ export function compile(source: string): Fn {
   };
   const atom = (): Fn => {
     const t = list[at++];
-    if (!t) throw new ExpressionError('A função está incompleta.');
+    if (!t) throw new ExpressionError(msg('expression.aFuncaoEstaIncompleta'));
     if (t.t === 'n') return () => t.v;
     if (t.t === 'w') {
       if (t.v === 'x') return (x) => x;
@@ -81,11 +82,11 @@ export function compile(source: string): Fn {
     }
     if (t.v === '(') { const saved = bars; bars = 0; const v = sum(); bars = saved; close(')'); return v; }
     if (t.v === '|') { bars++; const v = sum(); bars--; close('|'); return (x) => Math.abs(v(x)); }
-    throw new ExpressionError('Falta algo antes de “' + t.v + '”.');
+    throw new ExpressionError(msg('expression.missingBefore', { sign: t.v }));
   };
   // sen 2x is the sine of 2x.
   const beside = (): Fn => { if (is('-')) return signed(); let a = power(); while (list[at]?.t === 'n' || (list[at]?.t === 'w' && !FUNCTIONS[list[at]!.v as string])) { const [l, r] = [a, power()]; a = (x) => l(x) * r(x); } return a; };
   const f = sum();
-  if (at < list.length) throw new ExpressionError(is(')') ? 'Há um parêntese a mais.' : 'Falta um sinal entre as partes.');
+  if (at < list.length) throw new ExpressionError(is(')') ? msg('expression.haUmParenteseAMais') : msg('expression.faltaUmSinalEntreAs'));
   return f;
 }

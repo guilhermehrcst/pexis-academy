@@ -3,6 +3,7 @@
 // no storage; the query and the filters live in the URL (?q=…&caminho=…) so a search can be shared.
 // V0.4 M4: the resources also filter by five facets (src/lib/search-filter.ts): AND across facets, OR
 // inside one. While a filter is set, only resources can match.
+import { msg } from '../i18n/words/courses.ts';
 import { filterEntries } from '../lib/search-normalize';
 import { entryMatches, FACETS, parseSelection, writeSelection, type FacetId, type Facets, type Selection } from '../lib/search-filter';
 
@@ -28,8 +29,6 @@ if (root && form && input && status && empty && emptyFiltered && filters && acti
   };
   const entries = items.map((li) => ({ id: li.dataset['entryId'] ?? '', terms: li.dataset['terms'] ?? '', facets: facetsOf(li) }));
   const options = Object.fromEntries(FACETS.map((facet) => [facet, boxes.filter((b) => b.name === facet).map((b) => ({ value: b.value }))])) as Record<FacetId, { value: string }[]>;
-  const one = status.dataset['one'] ?? '';
-  const many = status.dataset['many'] ?? '';
 
   const selected = (): Selection =>
     Object.fromEntries(FACETS.map((facet) => [facet, boxes.filter((b) => b.name === facet && b.checked).map((b) => b.value)]));
@@ -57,7 +56,7 @@ if (root && form && input && status && empty && emptyFiltered && filters && acti
     emptyFiltered.hidden = count !== 0 || active === 0;
     for (const clear of clears) if (!emptyFiltered.contains(clear)) clear.hidden = active === 0;
     activeCount.textContent = active ? ` (${active})` : '';
-    status.textContent = query.trim() || active ? (count === 1 ? one : many.replace('{n}', String(count))) : '';
+    status.textContent = query.trim() || active ? msg('search.results', { count }) : '';
 
     const url = new URL(location.href);
     if (query.trim()) url.searchParams.set('q', query);

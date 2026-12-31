@@ -3,6 +3,17 @@ import { defineConfig } from 'astro/config';
 import { quiet } from './scripts/vite-quiet.mjs';
 import { LEGACY_REDIRECTS } from './src/lib/routes.ts';
 
+/** The texts of a language are told apart from the rest by their names: scripts/offline.mjs keeps them only for who reads it.
+ *  @type {import('vite').Plugin} */
+const named = {
+  name: 'paulex-words',
+  outputOptions: (options) => ({ ...options, chunkFileNames: (chunk) => {
+    const of = /\/src\/locales\/([^/]+)\/([^/]+)\.json/.exec(chunk.facadeModuleId ?? '');
+    if (of) return `_astro/words-${of[1]}-${of[2]}.[hash].js`;
+    return typeof options.chunkFileNames === 'function' ? options.chunkFileNames(chunk) : options.chunkFileNames ?? '_astro/[name].[hash].js';
+  } }),
+};
+
 // Author/root-relative paths are intentional: the independent historical verifier checks them
 // BEFORE scripts/rebase-dist.mjs prefixes the generated output for the GitHub Pages project
 // URL /pexis-academy/. A second independent verifier tests the prefixed artifact.
@@ -16,7 +27,7 @@ export default defineConfig({
   output: 'static',
   redirects: { ...LEGACY_REDIRECTS },
   vite: {
-    plugins: [quiet()],
+    plugins: [quiet(), named],
     worker: { format: 'es', plugins: () => [quiet()] },
     // What a script loads later is found from the script itself, so it is right under any base path.
     experimental: { renderBuiltUrl: (_file, { hostType }) => (hostType === 'js' ? { relative: true } : undefined) },

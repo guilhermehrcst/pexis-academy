@@ -4,6 +4,7 @@
 // verified facts, the summary read at the source, the modules only as the source lists them, one action
 // to the source, and related courses from the catalogue (same paths). A video is a link to YouTube,
 // never an embed: the page makes no request to a third party. No presentation, no page.
+import InPortuguese from '../../components/InPortuguese.astro';
 import Base from '../../layouts/Base.astro';
 import PageIntro from '../../components/PageIntro.astro';
 import CourseThumb from '../../components/CourseThumb.astro';
@@ -52,11 +53,12 @@ const description = p.summary.length > 157 ? `${p.summary.slice(0, 156).replace(
     </div>
     <section class="summary" aria-labelledby="resumo-title">
       <h2 id="resumo-title">{c.summary}</h2>
-      <p>{p.summary}</p>
+      <InPortuguese />
+      <p lang="pt-BR">{p.summary}</p>
       {p.modules && (
         <>
           <h3>{c.modules}</h3>
-          <ol class="modules">{p.modules.map((m) => <li>{m}</li>)}</ol>
+          <ol class="modules" lang="pt-BR">{p.modules.map((m) => <li>{m}</li>)}</ol>
         </>
       )}
     </section>
@@ -87,7 +89,7 @@ const description = p.summary.length > 157 ? `${p.summary.slice(0, 156).replace(
   .action:hover { background: var(--button-primary-hover); color: var(--button-primary-text); }
   .summary { display: grid; gap: var(--space-3); max-width: var(--measure); }
   .summary h3 { margin-top: var(--space-3); font-size: var(--fs-body); font-weight: 600; }
-  .modules { display: grid; gap: var(--space-2); padding-left: 1.4em; list-style: decimal; }
+  .modules { display: grid; gap: var(--space-2); padding-inline-start: 1.4em; list-style: decimal; }
   .related { display: grid; gap: var(--space-5); padding-block: var(--space-6) var(--space-8); border-top: 1px solid var(--rule); }
   .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6) var(--space-5); }
   @media (min-width: 600px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -76,8 +76,8 @@ test('one palette in two themes by tokens alone; the full-width layout on /curso
   }
   // The theme is chosen in one place (public/theme.js) and painted in one place (the tokens of global.css):
   // no component knows which theme is on, and none follows the system on its own.
-  for (const file of ['src/layouts/Base.astro', 'src/components/SiteHeader.astro', 'src/components/SiteFooter.astro', 'src/components/AreaNav.astro', 'src/components/CourseLibrary.astro', 'src/components/CourseCard.astro', 'src/components/CourseThumb.astro', 'src/components/CourseAvatar.astro', 'src/pages/cursos/index.astro', 'src/styles/study.css']) {
-    assert.doesNotMatch(read(file), /data-theme=|\[data-theme[=\]]|--video-|prefers-color-scheme|color-scheme:/, file);
+  for (const file of ['src/layouts/Base.astro', 'src/components/SiteHeader.astro', 'src/components/SiteFooter.astro', 'src/components/CourseLibrary.astro', 'src/components/CourseCard.astro', 'src/components/CourseThumb.astro', 'src/components/CourseAvatar.astro', 'src/pages/cursos/index.astro', 'src/styles/study.css']) {
+    assert.doesNotMatch(read(file), /data-theme=|\[data-theme=|--video-|prefers-color-scheme|color-scheme:/, file);
   }
   assert.doesNotMatch(read('src/styles/global.css'), /prefers-color-scheme/, 'the system preference is read by the script');
   assert.match(read('src/components/Head.astro'), /<meta name="theme-color" content="#ffffff">/);
@@ -85,10 +85,9 @@ test('one palette in two themes by tokens alone; the full-width layout on /curso
   // The theme script keeps only the choice itself, and opens no connection.
   const theme = read('public/theme.js');
   assert.doesNotMatch(theme, /fetch|XMLHttpRequest|sendBeacon|WebSocket|cookie|sessionStorage|indexedDB/);
-  assert.deepEqual([...theme.matchAll(/localStorage\.\w+\((\w+)/g)].map((m) => m[1]), ['KEY', 'KEY', 'KEY']);
-  // The chosen chip is the navy with white text; the areas navigation marks its section in the navy.
+  assert.deepEqual([...theme.matchAll(/localStorage\.(\w+)\((\w+)/g)].map((m) => `${m[1]} ${m[2]}`), ['getItem key', 'removeItem KEY', 'setItem KEY']);
+  // The chosen chip is the navy with white text.
   assert.match(read('src/components/CourseLibrary.astro'), /\.chip\[data-filter='pre-militar'\] span \{ background: var\(--brand\); color: var\(--on-brand\); \}/);
-  assert.match(read('src/components/AreaNav.astro'), /a\[data-current\] \{ color: var\(--brand\);/);
 });
 
 test('a duration appears on the thumbnail only when the record states it', () => {

@@ -16,7 +16,7 @@ const square = mark ? (() => { const [x0, y0, x1, y1] = mark.bbox; const r = (x1
   {square && mark ? (
     <Image src={mark.src} alt="" width={30} height={30} densities={[1, 2, 3]} format="png" />
   ) : (
-    <span class="initials">{initialsOf(provider)}</span>
+    <span class="initials" translate="no">{initialsOf(provider)}</span>
   )}
 </span>
 

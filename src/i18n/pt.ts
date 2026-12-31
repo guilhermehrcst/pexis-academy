@@ -24,21 +24,6 @@ export const pt: Dict = {
     of: (name) => `de ${name}`,
   },
   breadcrumb: { label: 'Você está em', home: 'Início' },
-  footer: {
-    quote: 'A simplicidade é o último grau da sofisticação.',
-    quoteSource: 'Apple, 1977',
-    groups: { paths: 'Caminhos', library: 'Biblioteca', goals: 'Objetivos', institutional: 'Institucional' },
-    nav: {
-      courses: 'Cursos', materials: 'Materiais', subjects: 'Matérias', search: 'Buscar', explore: 'Explorar',
-      enem: 'ENEM', uerj: 'UERJ', programming: 'Programação', military: 'Pré-Militar',
-      about: 'Sobre a Paulex Edu', curation: 'Nossa curadoria', verification: 'Como verificamos', faq: 'Perguntas frequentes',
-    },
-    verified: (date) => `Recursos verificados em ${date}.`,
-    copyright: '© 2026 Paulex Edu',
-    statement: 'Cursos gratuitos e pagos e materiais de terceiros, escolhidos com curadoria editorial independente. Nomes e marcas pertencem aos seus titulares.',
-    theme: { label: 'Tema', auto: 'Automático', light: 'Claro', dark: 'Escuro' },
-    licenses: 'Licenças',
-  },
   pages: {
     home: {
       title: 'Paulex Edu: aprenda com direção',
@@ -219,7 +204,6 @@ export const pt: Dict = {
     scope: 'Esta área não oferece treinamento físico, avaliação médica nem simulados.',
   },
   explore: { paths: 'Caminhos', areas: 'Áreas e matérias' },
-  areas: { label: 'Áreas da Paulex Edu', home: 'Início', notes: 'Notes+', courses: 'Cursos', library: 'Biblioteca', challenges: 'Desafios' },
   courseLibrary: {
     catalogue: 'Catálogo de cursos',
     filterLegend: 'Filtrar por caminho',
@@ -409,9 +393,9 @@ export const pt: Dict = {
       body: [
         'A Paulex Edu não tem vínculo com o INEP, com a UERJ nem com os provedores dos recursos indicados. Os nomes e as marcas pertencem aos seus titulares e aparecem apenas para identificar a origem de cada material.',
         'Não usamos links de afiliado: indicar um recurso não depende de nenhum acordo com quem o oferece.',
-        'A frase do rodapé, “A simplicidade é o último grau da sofisticação.”, foi usada pela Apple em 1977. Citá-la não indica vínculo nem apoio da Apple à Paulex Edu.',
       ],
     },
+    licences: { heading: 'Licenças', body: 'O site usa fontes e programas livres, hospedados aqui. O texto de cada licença:' },
   },
   tecnologia: { chooser: 'Escolha uma trilha' },
   sectionNav: { areas: 'Escolha uma área', page: 'Nesta página' },
@@ -429,7 +413,6 @@ export const pt: Dict = {
     label: 'Buscar na Paulex Edu',
     placeholder: 'Matéria, prova, trilha ou curso',
     groups: { biblioteca: 'Bibliotecas', notes: 'Notes+', objetivo: 'Caminhos e provas', area: 'Áreas', materia: 'Matérias', trilha: 'Trilhas de tecnologia', recurso: 'Recursos' },
-    results: (n) => (n === 1 ? '1 resultado' : `${n} resultados`),
     empty: 'Nada encontrado. Tente outra palavra, ou explore pelas áreas.',
     filters: {
       title: 'Filtrar recursos',

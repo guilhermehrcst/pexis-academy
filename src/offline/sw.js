@@ -1,16 +1,24 @@
 // Notes+ without a connection. It serves the files of this site and nothing else: it reads no page of the student,
 // sends nothing, and answers only to requests this same site makes to itself.
-// PAGES, CORE and LATER are written by scripts/offline.mjs from what was built.
+// PAGES, CORE, LATER and WORDS are written by scripts/offline.mjs from what was built.
 const VERSION = '__VERSION__';
 const PAGES = __PAGES__;
 const CORE = __CORE__;
 const LATER = __LATER__;
+/** The texts of each language: kept, all of one, from the first page read in it. */
+const WORDS = __WORDS__;
 const PREFIX = 'paulex-notes-';
 const NAME = PREFIX + VERSION;
 const at = (path) => new URL(path, self.registration.scope).href;
+/** Kept by name, and new with each version: the pages, and what picks the theme and the language before the first paint. */
+const named = new Set(PAGES.map(at));
 /** Files whose name changes with their content: what is kept is right for ever. */
-const lasting = new Set([...CORE, ...LATER].map(at));
-const later = new Set(LATER.map(at));
+const lasting = new Set([...CORE, ...LATER, ...Object.values(WORDS).flat()].map(at));
+/** What comes together: once one of these is asked for, all are kept. */
+const together = [LATER, ...Object.values(WORDS)];
+const groupOf = new Map(together.flatMap((group) => group.map((path) => [at(path), group])));
+/** The faces of other scripts are in dozens of parts: each is kept as a page uses it. */
+const isFace = (address) => /\/_astro\/noto-sans-[^/]+\.woff2$/.test(address);
 
 /** Puts a file in this version's cache, from an older version's when it has it. */
 async function keep(cache, path, fixed) {
@@ -24,9 +32,12 @@ async function keep(cache, path, fixed) {
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(NAME);
-    // What reads a PDF is large: it is kept from the first PDF on.
-    const reads = LATER.length > 0 && (await Promise.all(LATER.map((path) => caches.match(at(path))))).some(Boolean);
-    await Promise.all([...PAGES.map((p) => keep(cache, p, false)), ...CORE.map((p) => keep(cache, p, true)), ...(reads ? LATER.map((p) => keep(cache, p, true)) : [])]);
+    // Of what is kept only on use (what reads a PDF, a language), a new version keeps what the one before had: by name without the hash.
+    const had = (await Promise.all((await caches.keys()).filter((name) => name.startsWith(PREFIX)).map(async (name) => (await (await caches.open(name)).keys()).map((r) => r.url)))).flat();
+    const stem = (address) => address.replace(/\.[^./]+\.(\w+)$/, '.$1');
+    const used = new Set(had.map(stem));
+    const again = together.filter((group) => group.some((path) => used.has(stem(at(path))))).flat();
+    await Promise.all([...PAGES.map((p) => keep(cache, p, false)), ...[...CORE, ...again].map((p) => keep(cache, p, true)), ...had.filter(isFace).map((url) => keep(cache, url, true))]);
     // Safe to take over at once: the version before stays, so a page that is open still finds its own files.
     await self.skipWaiting();
   })());
@@ -50,12 +61,12 @@ async function first(event, address) {
   const kept = await caches.match(address);
   if (kept) return kept;
   const answer = await fetch(event.request);
-  if (answer.ok && answer.status === 200 && lasting.has(address)) {
+  if (answer.ok && answer.status === 200 && (lasting.has(address) || isFace(address))) {
     const copy = answer.clone();
     event.waitUntil((async () => {
       const cache = await caches.open(NAME);
       await cache.put(address, copy);
-      if (later.has(address)) await Promise.all(LATER.map((p) => keep(cache, p, true)));
+      await Promise.all((groupOf.get(address) ?? []).map((p) => keep(cache, p, true)));
     })().catch(() => { /* asked again next time */ }));
   }
   return answer;
@@ -66,5 +77,6 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
   const address = url.origin + url.pathname;
   if (request.mode === 'navigate') { if (address.startsWith(self.registration.scope)) event.respondWith(newest(event, address)); }
-  else if (lasting.has(address)) event.respondWith(first(event, address));
+  else if (named.has(address)) event.respondWith(newest(event, address));
+  else if (lasting.has(address) || isFace(address)) event.respondWith(first(event, address));
 });

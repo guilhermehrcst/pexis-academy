@@ -1,6 +1,8 @@
 // What every Notes+ script shares: the store, internal links that survive the GitHub Pages base path, a tiny
 // DOM builder (text is always text, never HTML) and the storage warnings.
 import { BACKUP_KEY, createStore, DATA_KEY, type StorageLike } from '../../lib/study/store.ts';
+import { msg } from '../../i18n/words/notes.ts';
+import { intl } from '../../i18n/core.ts';
 
 const storage = ((): StorageLike | null => {
   try {
@@ -40,16 +42,16 @@ export const meter = (label: string, value: number, max: number): HTMLElement =>
   h('div', { class: 'st-meter', role: 'meter', 'aria-label': label, 'aria-valuemin': '0', 'aria-valuemax': String(max), 'aria-valuenow': String(Math.min(value, max)) },
     h('i', { style: `width:${max > 0 ? Math.min(100, (value / max) * 100) : 0}%` }));
 
-export const dateTime = (at: number): string => new Date(at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+export const dateTime = (at: number): string => intl.date(at, { dateStyle: 'short', timeStyle: 'short' });
 
 export function banner(): void {
   const el = document.querySelector<HTMLElement>('[data-st-banner]');
   if (!el) return;
   const text = {
     ok: '',
-    recovered: 'Parte dos dados salvos estava corrompida. Guardamos uma cópia do original neste navegador e seguimos com o que estava íntegro.',
-    unavailable: 'Este navegador não está permitindo salvar (modo privado, bloqueio ou falta de espaço). O que você fizer agora será perdido ao sair da página.',
-    future: 'Os dados salvos vieram de uma versão mais nova da Paulex Edu. Para não apagá-los, nada será gravado: recarregue a página.',
+    recovered: msg('app.parteDosDadosSalvosEstava'),
+    unavailable: msg('app.esteNavegadorNaoEstaPermitindo'),
+    future: msg('app.osDadosSalvosVieramDe'),
   }[store.status()];
   el.textContent = text;
   el.hidden = !text;

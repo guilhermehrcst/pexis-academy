@@ -5,6 +5,8 @@ import { h, url } from '../study/app.ts';
 import { library, onChange } from './store.ts';
 import { reduced, slide, springs, unfold } from './motion.ts';
 import { openFinder } from './finder.ts';
+import { msg } from '../../i18n/words/notes.ts';
+import { way } from '../../i18n/core.ts';
 
 const root = document.documentElement;
 const side = document.querySelector<HTMLElement>('[data-sidebar]')!;
@@ -50,13 +52,13 @@ function label(): void {
   for (const b of toggles) {
     b.hidden = false;
     b.setAttribute('aria-expanded', String(open));
-    if (b.closest('[data-sidebar]')) b.setAttribute('aria-label', open ? 'Recolher barra lateral' : 'Abrir barra lateral');
+    if (b.closest('[data-sidebar]')) b.setAttribute('aria-label', open ? msg('shell.recolherBarraLateral') : msg('shell.abrirBarraLateral'));
   }
 }
 
 /** 0 closed, 1 open. */
 const drawer = springs([0], SPRINGS.panel, ([p]) => {
-  side.style.transform = `translateX(${(p! - 1) * 104}%)`;
+  side.style.transform = `translateX(${way * (p! - 1) * 104}%)`;
   scrim.style.opacity = String(Math.min(1, Math.max(0, p!)));
 }, () => { if (drawer.values[0]! < 0.5) finishClose(); }, 0.002);
 let closing = false;
@@ -65,7 +67,7 @@ function finishClose(): void {
   closing = false;
   side.removeAttribute('data-over');
   side.setAttribute('role', 'region');
-  side.setAttribute('aria-label', 'Barra lateral');
+  side.setAttribute('aria-label', msg('shell.barraLateral'));
   side.style.transform = '';
   scrim.style.opacity = '';
   label();
@@ -73,7 +75,7 @@ function finishClose(): void {
 function openDrawer(from: HTMLElement): void {
   opener = from;
   closing = false;
-  if (!isOver()) { side.setAttribute('data-over', ''); side.setAttribute('role', 'dialog'); side.setAttribute('aria-label', 'Menu'); if (!reduced()) drawer.set([0]); }
+  if (!isOver()) { side.setAttribute('data-over', ''); side.setAttribute('role', 'dialog'); side.setAttribute('aria-label', msg('shell.menu')); if (!reduced()) drawer.set([0]); }
   scrim.style.pointerEvents = 'auto';
   inert(true);
   drawer.to([1]);
@@ -117,11 +119,11 @@ side.addEventListener('pointerdown', (down) => {
   let last = { x: down.clientX, t: down.timeStamp, v: 0 };
   let dragging = false;
   const move = (e: PointerEvent) => {
-    const dx = e.clientX - down.clientX;
+    const dx = way * (e.clientX - down.clientX);
     if (!dragging && dx > -8) return;
     dragging = true;
     const dt = Math.max(1, e.timeStamp - last.t);
-    last = { x: e.clientX, t: e.timeStamp, v: ((e.clientX - last.x) / width / dt) * 1000 };
+    last = { x: e.clientX, t: e.timeStamp, v: (way * (e.clientX - last.x) / width / dt) * 1000 };
     drawer.set([Math.min(1, 1 + (dx + 8) / width)]);
   };
   const up = () => {
@@ -146,17 +148,13 @@ addEventListener('pageswap', (e) => {
   t.skipTransition();
 });
 
-/* ---- Theme: the new one opens from the button that asked for it. */
-const select = document.querySelector<HTMLSelectElement>('[data-theme-select]')!;
-const themes = document.querySelector<HTMLElement>('[data-themes]')!;
-const buttons = [...themes.querySelectorAll<HTMLButtonElement>('[data-theme-set]')];
-const press = () => { for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset['themeSet'] === select.value)); };
-for (const b of buttons) b.addEventListener('click', () => {
-  if (select.value === b.dataset['themeSet']) return;
-  const { left, top, width, height } = b.getBoundingClientRect();
+/* ---- Theme: public/theme.js changes it; here the new one opens from the button that asked for it. */
+document.addEventListener('paulex:theme', (e) => {
+  if (reduced() || !document.startViewTransition) return;
+  e.preventDefault();
+  const { change, button } = (e as CustomEvent<{ change: () => void; button: HTMLElement }>).detail;
+  const { left, top, width, height } = button.getBoundingClientRect();
   const [x, y] = [left + width / 2, top + height / 2];
-  const change = () => { select.value = b.dataset['themeSet']!; select.dispatchEvent(new Event('change')); press(); };
-  if (reduced() || !document.startViewTransition) { change(); return; }
   root.dataset['theming'] = '';
   const t = document.startViewTransition(change);
   t.ready.then(() => {
@@ -165,9 +163,6 @@ for (const b of buttons) b.addEventListener('click', () => {
   }).catch(() => {});
   t.finished.catch(() => {}).then(() => { delete root.dataset['theming']; });
 });
-themes.hidden = false;
-// theme.js reads the saved choice on DOMContentLoaded, which comes after module scripts.
-if (document.readyState === 'complete') press(); else document.addEventListener('DOMContentLoaded', () => press());
 
 /* ---- Recent pages. */
 const recent = document.querySelector<HTMLElement>('[data-recent]')!;

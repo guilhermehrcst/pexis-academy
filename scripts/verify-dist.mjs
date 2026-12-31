@@ -4,8 +4,14 @@
 // The lists below are written out by hand on purpose. They repeat what src/lib/routes.ts derives, so an
 // accidental change there is caught here by an independent path (spec R10), not confirmed by it.
 import { createHash } from 'node:crypto';
-import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync as readFile, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+/** What a reader gets: a page without the keys src/middleware.ts leaves beside its texts (scripts/verify-i18n.mjs reads those). */
+const readFileSync = (file, encoding) => {
+  const text = readFile(file, encoding);
+  return String(file).endsWith('.html') && typeof text === 'string' ? text.replace(/<!--t:.*?-->/gs, '').replace(/\sdata-t='[^']*'/g, '') : text;
+};
+
 
 const DIST = new URL('../dist/', import.meta.url).pathname;
 const SITE = 'https://guilhermehrcst.github.io';
@@ -36,9 +42,6 @@ const NOTES_PAGES = ['/notes/', '/notes/comecar/', '/notes/cursos/', '/notes/cur
   '/notes/simulado/', '/notes/dados/', '/notes/sistema/'];
 CANONICAL.push(...NOTES_PAGES);
 
-/** The five areas of the product, on every page of the catalogue, in order. */
-const AREA_LINKS = ['/', '/notes/', '/cursos/', '/materiais/', '/notes/desafios/'];
-
 /** The sidebar of Notes+, on each of its pages, in order. */
 const NOTES_NAV = ['/notes/', '/notes/cursos/', '/notes/desafios/', '/notes/anotacoes/', '/notes/planejamento/', '/notes/biblioteca/', '/notes/laboratorio/'];
 const NOTES_PRACTICE = ['/notes/revisao/', '/notes/simulado/', '/notes/foco/'];
@@ -67,25 +70,24 @@ const REDIRECTS = {
 /** Routes of the former personal site that are gone: they fall through to the 404 (spec §8.4, Q2). */
 const GONE = ['/resume/', '/pt/curriculo/'];
 
-/** The global navigation (V1): the six paths in the owner's order (it differs from PATHS on purpose), each a
- *  button with its short name that opens a menu titled with its full name: Cursos, Livros, Provas, then the
- *  path's own page. Search after them, a magnifying glass named "Buscar" for assistive tech. */
-const NAV = [
-  ['ensino-fundamental', 'Fundamental', 'Ensino Fundamental'],
-  ['ensino-medio', 'Médio', 'Ensino Médio'],
-  ['pre-militar', 'Pré-Militar', 'Pré-Militar'],
-  ['vestibulares', 'Vestibular', 'Vestibular'],
-  ['ensino-superior', 'Superior', 'Ensino Superior'],
-  ['tecnologia', 'Tecnologia', 'Tecnologia'],
-];
+/** What the header leads to, written out by hand. Each of the six paths, in the owner's order; */
+const NAV = [['ensino-fundamental', 'Ensino Fundamental'], ['ensino-medio', 'Ensino Médio'], ['pre-militar', 'Pré-Militar'], ['vestibulares', 'Vestibular'], ['ensino-superior', 'Ensino Superior'], ['tecnologia', 'Tecnologia']];
+/** the other three menus, link by link. */
+const TRACKS = ['ciencia-da-computacao', 'desenvolvimento-web', 'python', 'inteligencia-artificial', 'dados', 'seguranca-e-privacidade', 'computacao-em-nuvem'];
+const MENUS = {
+  subjects: ['/materias/matematica/', '/materias/#area-linguagens', '/materias/portugues/', '/materias/redacao/', '/materias/#area-natureza', '/materias/fisica/', '/materias/quimica/', '/materias/biologia/',
+    '/materias/#area-humanas', '/materias/historia/', '/materias/geografia/', '/materias/filosofia/', '/materias/sociologia/', '/materias/#area-idiomas', '/materias/ingles/', '/materias/espanhol/', '/tecnologia/', '/materias/'],
+  tracks: ['/enem/', '/vestibulares/', '/uerj/', '/tecnologia/#comecar-a-programar', ...TRACKS.map((id) => `/tecnologia/#${id}`)],
+  resources: ['/materiais/', '/notes/laboratorio/', '/notes/desafios/', '/notes/simulado/', '/#perguntas'],
+};
 const NAV_TYPES = ['cursos', 'livros', 'provas'];
 /** Where each kind of a path lands: its library, filtered by the URL (the view is the fragment). */
 const VIEW_HREF = (type, path) => (type === 'cursos' ? `/cursos/?caminho=${path}#cursos-${path}` : `/materiais/?caminho=${path}&tipo=${type}#${type}-${path}`);
 /** What each kind is, read from a library's items: Provas are past exams and simulados (practice never is);
  *  Livros are references an editor classified (data-book); Cursos are the course library. */
 const PROVA_FORMATS = ['past-exam', 'simulator'];
-/** The page of each path and exam, and the path it belongs to in the header. */
-const NAV_PATH_OF = { '/enem/': 'vestibulares', '/uerj/': 'vestibulares', ...Object.fromEntries(NAV.map(([id]) => [`/${id}/`, id])) };
+/** The menu each page is found under, marked in the header. */
+const MENU_OF = (path) => (['/enem/', '/uerj/'].includes(path) ? 'tracks' : path.startsWith('/cursos/') || NAV.some(([id]) => path === `/${id}/`) ? 'courses' : path.startsWith('/materias/') ? 'subjects' : path === '/materiais/' ? 'resources' : null);
 /** What the header's menus offer, page by page (path -> type -> count or null), compared at the end with
  *  what the libraries really hold. */
 const NAV_OFFERS = new Map();
@@ -121,11 +123,11 @@ const COURSE_HOSTS = [
 const OFFICIAL_HOSTS = ['www.gov.br', 'sistema.vestibular.uerj.br', 'www.revista.vestibular.uerj.br'];
 const EXTERNAL_HOSTS = new Set([...COURSE_HOSTS, ...OFFICIAL_HOSTS]);
 
-/** Pages that may run JavaScript of their own, beside the header's menu-placement script (which every page
+/** Pages that may run JavaScript of their own, beside the header's and the language's (which every page of the catalogue
  *  carries). Every other page is complete, static HTML (spec §7). */
-const SCRIPT_PAGES = new Set(['/buscar/']);
+const SCRIPT_PAGES = new Set(['/', '/buscar/']);
 
-/** The one classic script, in the head of every page: the theme choice, applied before the first paint. */
+/** The one classic script, in the head of every page: the theme and the language, chosen before the first paint. */
 const THEME_TAG = '<script src="/theme.js"></script>';
 const CSP = `<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">`;
 /** Nothing the site ships may open a connection, set a cookie or load further code from elsewhere. */
@@ -144,14 +146,15 @@ const errors = [];
 const fail = (page, msg) => errors.push(`${page}: ${msg}`);
 const fileFor = (p) => join(DIST, p.endsWith('/') ? p + 'index.html' : p);
 const attrs = (html, re) => [...html.matchAll(re)].map((m) => m[1]);
-/** The footer's map (Paulex Edu): Caminhos (the six paths), Biblioteca (the two libraries, the subjects, search),
- *  Objetivos (ENEM, UERJ, programming, Pré-Militar) and Institucional (about, curation, verification, FAQ).
- *  Hand-written, independent of the routes module; each anchor is checked to exist like every other link.
- *  The subjects themselves are reached from /materias/ (checked there), not listed one by one here. */
-const FOOTER_PAGES = [
-  ...PATHS, '/cursos/', '/materiais/', '/materias/', '/buscar/',
-  '/enem/', '/uerj/', '/tecnologia/#comecar-a-programar', '/pre-militar/',
-  '/sobre/', '/sobre/#curadoria', '/sobre/#verificacao', '/#perguntas',
+/** The footer: six columns, every link a page or a section that exists. The repository is the one address outside. */
+const REPOSITORY = 'https://github.com/guilhermehrcst/pexis-academy';
+const FOOTER = [
+  ['Aprender', ['/cursos/', '/materias/', '/#trilhas', '/vestibulares/', '/enem/']],
+  ['Notes+', ['/notes/anotacoes/', '/notes/desafios/', '/notes/laboratorio/', '/notes/planejamento/', '/notes/biblioteca/', '/notes/simulado/']],
+  ['Institucional', ['/sobre/', '/sobre/#curadoria', '/#fontes']],
+  ['Recursos', ['/materiais/', '/buscar/', '/#perguntas']],
+  ['Termos e políticas', ['/notes/dados/', '/sobre/#licencas']],
+  ['Conectar', [REPOSITORY]],
 ];
 const BRAND = 'Paulex Edu';
 const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
@@ -210,6 +213,7 @@ function checkLinks(path, html) {
     }
     let url;
     try { url = new URL(href); } catch { fail(path, `bad link ${href}`); continue; }
+    if (href === REPOSITORY) { if (!/rel="noopener"/.test(m[1])) fail(path, 'the repository link is noopener'); continue; }
     if (url.protocol !== 'https:') fail(path, `external link not https: ${href}`);
     if (!EXTERNAL_HOSTS.has(url.hostname)) fail(path, `external link to a host that is not allowed: ${href}`);
     if (!/target="_blank"/.test(m[1])) fail(path, `external link must open in a new tab: ${href}`);
@@ -233,31 +237,22 @@ function checkScripts(path, document) {
     return src ? (existsSync(fileFor(src)) ? readFileSync(fileFor(src), 'utf8') : '') : inline;
   });
   if (scripts.length !== (html.match(/<script\b/g) ?? []).length) fail(path, 'a script tag is not closed');
-  // Notes+ has no institutional header, so nothing to place: its modules are the shell and the page's own.
+  // Notes+: the shell, the choice of language, and at most one of the page.
   if (NOTES_PAGES.includes(path)) {
-    if (scripts.length < 1 || scripts.length > 2) fail(path, `expected the shell's module and at most one of the page, found ${scripts.length}`);
+    if (scripts.length < 2 || scripts.length > 3) fail(path, `expected the shell, the language and at most one module of the page, found ${scripts.length}`);
     return;
   }
-  // The Home has no popover to place (its menu is a <details>): one module, for the demonstration and what moves.
-  // It is a first page for minors too: it keeps nothing and reaches nowhere.
-  if (path === '/') {
-    if (scripts.length !== 1) fail(path, `expected exactly the Home's one module, found ${scripts.length}`);
-    for (const code of scripts) {
-      if (/\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|localStorage|sessionStorage|indexedDB)\b|document\.cookie|\bimport\s*\(|importScripts/.test(code)) fail(path, 'the Home script reaches for the network, storage or another script');
-      if (code.length > 32768) fail(path, `the Home script is ${code.length} bytes`);
-    }
-    return;
+  // Everywhere else: the header, the language, and only on the Home and the search one of the page. They keep nothing but the
+  // language chosen and reach nowhere: what the language brings is a file of this site.
+  const ofHeader = scripts.filter((code) => /data-scrolled/.test(code));
+  if (ofHeader.length !== 1) fail(path, `expected one header script, found ${ofHeader.length}`);
+  for (const code of ofHeader) {
+    if (/\b(localStorage|sessionStorage|indexedDB)\b|\bimport\s*\(/.test(code) || NETWORK.test(code)) fail(path, 'the header script reaches for storage, the network or another script');
+    if (code.length > 3072) fail(path, `the header script is ${code.length} bytes`);
   }
-  // The header's script is told apart by what it does: it places a popover when it toggles. It touches no network,
-  // storage or cookie, and loads nothing.
-  const placement = scripts.filter((code) => /beforetoggle/.test(code) && /getBoundingClientRect/.test(code));
-  if (placement.length !== 1) fail(path, `expected exactly one header placement script, found ${placement.length}`);
-  for (const code of placement) {
-    if (/\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|localStorage|sessionStorage|indexedDB)\b|document\.cookie|\bimport\s*\(|importScripts/.test(code)) fail(path, 'the header script reaches for the network, storage or another script');
-    if (code.length > 2048) fail(path, `the header script is ${code.length} bytes: it only places six menus`);
-  }
-  const others = scripts.length - placement.length;
-  if (others !== (SCRIPT_PAGES.has(path) ? 1 : 0)) fail(path, SCRIPT_PAGES.has(path) ? `expected exactly one module script beside the header's, found ${others}` : 'content pages carry no JavaScript but the header\'s');
+  for (const code of scripts) if (NETWORK.test(code) || /\b(sessionStorage|indexedDB)\b/.test(code)) fail(path, 'a script of the catalogue reaches for the network or for storage');
+  const others = scripts.length - 2;
+  if (others !== (SCRIPT_PAGES.has(path) ? 1 : 0)) fail(path, `expected ${SCRIPT_PAGES.has(path) ? 'one module' : 'no module'} of the page beside the header's and the language's, found ${others}`);
 }
 
 /* Accessibility, structurally (spec §7): what can be read from the HTML without a browser. */
@@ -338,7 +333,7 @@ function checkUnique(list, what) {
 function checkNotesShell(path, html) {
   if (!/<html\b[^>]*\sdata-notes[\s>=]/.test(html)) fail(path, 'a Notes+ page declares its theme scope');
   if (/<html\b[^>]*\sdata-theme=/.test(html)) fail(path, 'the theme is the reader\'s, never the page\'s');
-  if (/<header class="site-header"/.test(html) || /\sdata-areas[\s>]/.test(html)) fail(path, 'Notes+ does not carry the catalogue\'s header');
+  if (/<header class="edu-header"/.test(html) || /<footer class="edu-footer"/.test(html)) fail(path, 'Notes+ does not carry the catalogue\'s header or footer');
   const side = /<div\b[^>]*\sdata-sidebar[^>]*>[\s\S]*?<div\b[^>]*data-page/.exec(html)?.[0] ?? html.slice(html.indexOf('data-sidebar'), html.indexOf('<main'));
   const navOf = (label) => new RegExp(`<nav\\b[^>]*aria-label="${label}"[^>]*>([\\s\\S]*?)</nav>`).exec(html)?.[1] ?? '';
   for (const [label, links] of [['Notes\\+', NOTES_NAV], ['Praticar', NOTES_PRACTICE], ['Atalhos', NOTES_TABS]]) {
@@ -350,8 +345,8 @@ function checkNotesShell(path, html) {
     }
   }
   if (!hrefsIn(side).includes('/') || !hrefsIn(side).includes('/notes/dados/')) fail(path, 'the sidebar leads back to Paulex Edu and to the reader\'s data');
-  if (!/<select\b[^>]*\sdata-theme-select/.test(html)) fail(path, 'the theme can be chosen');
-  for (const icon of ['/favicon-32.png', '/icon-192.png', '/apple-touch-icon.png']) {
+  checkChoices(path, html);
+  for (const icon of ICON_FILES) {
     if (!html.includes(`href="${icon}"`)) fail(path, `the page links ${icon}`);
     else if (!existsSync(fileFor(icon))) fail(path, `${icon} is missing from dist`);
   }
@@ -359,150 +354,76 @@ function checkNotesShell(path, html) {
   if (!/só neste navegador/.test(footer) || !/apaga tudo/.test(footer)) fail(path, 'the footer says where what is written lives, and how it is lost');
   if (!/<noscript>/.test(html)) fail(path, 'the page says what needs JavaScript');
   // A button that only a script can answer is hidden until that script runs.
-  for (const m of html.matchAll(/<button\b[^>]*\s(data-find-open|data-theme-set)\b[^>]*>/g)) if (!/\shidden[\s>=]/.test(m[0]) && m[1] === 'data-find-open') fail(path, 'the search button waits for its script');
+  for (const m of html.matchAll(/<button\b[^>]*\sdata-find-open\b[^>]*>/g)) if (!/\shidden[\s>=]/.test(m[0])) fail(path, 'the search button waits for its script');
 }
 
-/** What every page of the catalogue and the Home share, whatever their header: the theme choice, the landmarks, unique
- *  ids, the brand's files and the institutional footer. */
+const ICON_FILES = ['/favicon.svg', '/favicon-32.png', '/icon-192.png', '/apple-touch-icon.png'];
+/** The appearance and the language can be chosen, once, by controls that wait for their scripts. */
+function checkChoices(path, html) {
+  const themes = [...html.matchAll(/<button\b[^>]*\sdata-theme-set="([^"]+)"/g)].map((m) => m[1]);
+  if (themes.join() !== 'auto,light,dark') fail(path, `the theme is the system's, light or dark: ${themes}`);
+  if (!/<div\b[^>]*\sdata-themes[^>]*\shidden[\s>]/.test(html) || !/<div\b[^>]*\sdata-lang[^>]*\shidden[\s>]/.test(html)) fail(path, 'the theme and the language wait for their scripts');
+  const codes = attrs(html, /<li\b[^>]*\srole="option"[^>]*\sdata-code="([^"]+)"/g);
+  if (codes.join() !== 'pt-BR,en,es,zh-Hans,zh-Hant,hi,ar,fr,de,it,ja,ko,ru,id,tr') fail(path, `the fifteen languages: ${codes}`);
+}
+const SYMBOL = readFileSync(new URL('../src/assets/brand/paulex-edu.svg', import.meta.url), 'utf8').match(/\sd="[^"]+"/g);
+const showsSymbol = (html) => { const svg = /<svg class="neural"[\s\S]*?<\/svg>/.exec(html)?.[0] ?? ''; return JSON.stringify(svg.match(/\sd="[^"]+"/g)) === JSON.stringify(SYMBOL); };
+
+/** What every page of Paulex Edu but Notes+ shares: unique ids, the icons, the footer. */
 function checkIdentity(path, html) {
-  if (!/<select\b[^>]*\sdata-theme-select/.test(html)) fail(path, 'the theme can be chosen');
+  checkChoices(path, html);
   if (!/<header\b/.test(html) || !/<footer\b/.test(html)) fail(path, 'header or footer landmark missing');
   // An id names one element: a second one makes anchors and aria references ambiguous.
   const ids = attrs(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ''), /<[a-z][^>]*\sid="([^"]+)"/g);
   for (const id of new Set(ids.filter((id, i) => ids.indexOf(id) !== i))) fail(path, `duplicate id "${id}"`);
-  // The Paulex Edu wordmark is in every footer, and the icons are the recorded ones (src/assets/brand/manifest.json).
-  // The mascot appears only from its file.
-  const wordmark = (fragment) => /\sdata-wordmark[\s>][\s\S]*?>Paulex<\/span>\s*<span class="edu[^"]*"[^>]*>Edu<\/span>/.test(fragment);
-  for (const img of html.match(/<img\b[^>]*\sdata-mascot[^>]*>/g) ?? []) if (!/\ssrc="\/_astro\/paulex-mascot\./.test(img)) fail(path, 'a mascot shown is the official file');
-  if (/sig-a|sig-b/.test(html)) fail(path, 'the temporary typographic signature is gone');
-  for (const icon of ['/favicon-32.png', '/icon-192.png', '/apple-touch-icon.png']) {
+  for (const icon of ICON_FILES) {
     if (!html.includes(`href="${icon}"`)) fail(path, `the page links ${icon}`);
     else if (!existsSync(fileFor(icon))) fail(path, `${icon} is missing from dist`);
   }
   const footer = /<footer\b[\s\S]*<\/footer>/.exec(html)?.[0] ?? '';
-  const footerLinks = new Set(hrefsIn(footer));
-  for (const page of FOOTER_PAGES) if (!footerLinks.has(page)) fail(path, `the footer does not link ${page}`);
-  // A path in preparation says so wherever it is linked, the footer included (V0.3 §2.1).
-  for (const page of PREPARING) {
-    if (!new RegExp(`href="${page}"[^>]*>[^<]*</a>\\s*<span\\b[^>]*\\sdata-path-state[^>]*>Em preparação</span>`).test(footer)) fail(path, `the footer marks ${page} as in preparation`);
-  }
-  if (!wordmark(footer)) fail(path, 'the footer shows the wordmark');
-  // The editorial quote keeps its historical attribution, and the legal area says the citation is no tie.
-  if (!/<blockquote\b[\s\S]*A simplicidade é o último grau da sofisticação\.[\s\S]*<\/blockquote>\s*<figcaption\b[^>]*>Apple, 1977<\/figcaption>/.test(footer)) fail(path, 'the footer quote and its attribution');
-  if (/Steve Jobs|Leonardo|da Vinci/.test(footer)) fail(path, 'the quote is not attributed to a person');
-  // V1.1: the footer keeps one short line (free third-party resources, independent curation, owners' marks);
-  // the note on the quotation and what Paulex is live in /sobre/ (checkAbout).
-  const statement = /<p class="statement"[^>]*>([^<]*)<\/p>/.exec(footer)?.[1] ?? '';
-  if (!/gratuitos/.test(statement) || !/terceiros/.test(statement) || !/independente/.test(statement) || !/titulares/.test(statement)) fail(path, 'the footer states free third-party resources, independent curation and owners\' marks');
-}
-
-/** The Home's header: one line, the brand by its mascot and name, the four places, search and Notes+; below 900px a
- *  native <details> with the same places and the six paths, so no script is needed to go anywhere. */
-const HOME_LINKS = ['/cursos/', '/materias/', '#trilhas', '/materiais/'];
-function checkHomeHeader(path, html) {
-  const header = /<header class="home-header"[\s\S]*?<\/header>/.exec(html)?.[0] ?? '';
-  const brand = /<a\b[^>]*\sdata-brand[^>]*>([\s\S]*?)<\/a>/.exec(header);
-  if (!brand || !/href="\/"/.test(brand[0]) || !/aria-label="Paulex Edu, página inicial"/.test(brand[0]) || !/<img\b[^>]*\sdata-mascot/.test(brand[1])) fail(path, 'the header shows the brand, linked home and named');
-  const line = /<nav\b[^>]*aria-label="Principal"[^>]*>([\s\S]*?)<\/nav>/.exec(header)?.[1] ?? '';
-  if (JSON.stringify(hrefsIn(line)) !== JSON.stringify(HOME_LINKS)) fail(path, `header links ${hrefsIn(line).join(',')}`);
-  if (!/<a\b[^>]*href="\/buscar\/"[^>]*\sdata-search-link[^>]*>[\s\S]*?<span[^>]*>Buscar<\/span>/.test(header)) fail(path, 'the header leads to the search, named "Buscar"');
-  const bar = header.replace(/<details\b[\s\S]*<\/details>/, '');
-  if (!/<a\b[^>]*href="\/notes\/"[^>]*>Notes\+<\/a>/.test(bar)) fail(path, 'Notes+ is in the bar at every width');
-  const menu = /<details\b[^>]*>\s*<summary\b[^>]*aria-label="[^"]+"[\s\S]*<\/details>/.exec(header)?.[0] ?? '';
-  if (JSON.stringify(hrefsIn(menu)) !== JSON.stringify([...HOME_LINKS, '/notes/', ...HOME_PATHS])) fail(path, `the narrow menu links ${hrefsIn(menu).join(',')}`);
-  for (const page of PREPARING) if (!new RegExp(`href="${page}"[^>]*>[^<]*</a>\\s*<span\\b[^>]*>Em preparação</span>`).test(menu)) fail(path, `the narrow menu marks ${page} as in preparation`);
+  const columns = [...footer.matchAll(/<nav\b[^>]*aria-labelledby="([^"]+)"[^>]*>([\s\S]*?)<\/nav>/g)].map(([, id, body]) => [new RegExp(`<h2\\b[^>]*\\sid="${id}"[^>]*>(?:<!--[^>]*-->)?([^<]*)<`).exec(body)?.[1], hrefsIn(body)]);
+  if (JSON.stringify(columns) !== JSON.stringify(FOOTER)) fail(path, `footer ${JSON.stringify(columns)}`);
+  if (!showsSymbol(footer)) fail(path, 'the footer shows the symbol of Paulex Edu');
+  if (!new RegExp(`©[\\s\\S]{0,40}<span data-year[^>]*>20\\d\\d</span>`).test(footer)) fail(path, 'the footer has the year');
 }
 
 function checkShell(path, html) {
   if (NOTES_PAGES.includes(path)) { checkNotesShell(path, html); return; }
   if (/<html\b[^>]*\sdata-home[\s>=]/.test(html) !== (path === '/')) fail(path, 'the Home shell belongs to / alone');
-  // One identity, the institutional one (V0.7): no page declares a theme of its own. The bottom navigation
-  // belongs to /cursos/ alone.
-  if (/<html\b[^>]*\sdata-theme=/.test(html)) fail(path, 'the Academy has one theme: no data-theme');
+  if (/<html\b[^>]*\sdata-theme=/.test(html)) fail(path, 'the theme is the reader\'s, never the page\'s');
   if (/<html\b[^>]*\sdata-wide[\s>=]/.test(html) !== (path === '/cursos/')) fail(path, 'the full-width layout belongs to /cursos/ alone');
   checkIdentity(path, html);
-  if (path === '/') { checkHomeHeader(path, html); return; }
-  // The five areas: one navigation, before the header, each a real page, the current one marked.
-  const areas = /<nav\b[^>]*\sdata-areas[^>]*>[\s\S]*?<\/nav>/.exec(html)?.[0] ?? '';
-  if (!/aria-label="Áreas da Paulex Edu"/.test(areas) || html.indexOf(areas) > html.indexOf('<header class="site-header"')) fail(path, 'the areas navigation comes before the header');
-  if (JSON.stringify(hrefsIn(areas)) !== JSON.stringify(AREA_LINKS)) fail(path, `areas ${hrefsIn(areas).join(',')}`);
-  for (const m of areas.matchAll(/<a\b([^>]*)>/g)) {
-    const href = /href="([^"]+)"/.exec(m[1])?.[1] ?? '';
-    if (/aria-current="page"/.test(m[1]) !== (href === path)) fail(path, `areas: aria-current on ${href}`);
-  }
-  // The brand is the official mascot alone in this header (a link home, named by its label: the image is decorative).
-  const header = /<header class="site-header"[\s\S]*?<\/header>/.exec(html)?.[0] ?? '';
-  const brandLink = /<a\b[^>]*\sdata-brand[^>]*>([\s\S]*?)<\/a>/.exec(header);
-  const headerMascot = brandLink && /<img\b[^>]*\sdata-mascot[^>]*>/.exec(brandLink[1])?.[0];
-  if (!brandLink || !/href="\/"/.test(brandLink[0]) || !/aria-label="Paulex Edu, página inicial"/.test(brandLink[0]) || !headerMascot || !/\salt(=""|[\s>])/.test(headerMascot) || /Paulex<\/span>/.test(brandLink[1])) fail(path, 'the header shows the mascot alone, linked home and named');
-  // The header is the institutional wine (checked in the stylesheet below): the six paths in order, each a
-  // button that opens its menu (a native popover: no JavaScript), then search; and a compact Menu (a native
-  // <details>) that reaches the same places, then the two libraries.
+  // One header on every page: the brand, four menus, the search, and the way into Notes+.
+  const header = /<header class="edu-header"[\s\S]*?<\/header>/.exec(html)?.[0] ?? '';
+  const brand = /<a\b[^>]*\sdata-brand[^>]*>([\s\S]*?)<\/a>/.exec(header);
+  if (!brand || !/href="\/"/.test(brand[0]) || !/aria-label="Paulex Edu, página inicial"/.test(brand[0]) || !showsSymbol(brand[1]) || !/>Paulex Edu<\/span>/.test(brand[1])) fail(path, 'the header shows the symbol and the name, linked home');
   const nav = /<nav\b[^>]*aria-label="Principal"[^>]*>([\s\S]*?)<\/nav>/.exec(header)?.[1];
   if (!nav) { fail(path, 'main navigation (aria-label="Principal") missing'); return; }
-  if (/<details\b/.test(nav)) fail(path, 'the line\'s menus are popovers, not <details>');
-  const textOf = (fragment) => decode(fragment.replace(/<span class="sr-only"[\s\S]*?<\/span>/g, '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim().replace(/ →$/, '');
-  const buttons = [...nav.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)];
-  const line = buttons.map((m) => [/\spopovertarget="menu-([^"]+)"/.exec(m[1])?.[1], textOf(m[2])]);
-  if (JSON.stringify(line) !== JSON.stringify(NAV.map(([id, label]) => [id, label]))) fail(path, `header line ${JSON.stringify(line)}`);
-  for (const m of buttons) if (!/type="button"/.test(m[1])) fail(path, 'a menu button is type="button"');
-  // The current path: its page or an exam inside it, marked on its button and on no other.
-  const marked = buttons.filter((m) => /aria-current="true"/.test(m[1])).map((m) => /data-path="([^"]+)"/.exec(m[1])?.[1]);
-  if (JSON.stringify(marked) !== JSON.stringify(NAV_PATH_OF[path] ? [NAV_PATH_OF[path]] : [])) fail(path, `the header marks ${marked.join(',') || 'no path'}`);
-  // Search follows the six, and is an icon whose name comes from text hidden for sight, never the glyph.
-  if (nav.lastIndexOf('<button') > nav.search(/\sdata-search-link[\s>]/)) fail(path, 'search follows the six paths');
-  for (const m of header.matchAll(/<a\b[^>]*\sdata-search-link[^>]*>([\s\S]*?)<\/a>/g)) {
-    if (!/<svg\b[^>]*aria-hidden="true"/.test(m[1]) || !/<span class="sr-only"[^>]*>Buscar<\/span>/.test(m[1])) fail(path, 'the search icon is decorative and its link is named "Buscar"');
-  }
-  if ((header.match(/\sdata-search-link[\s>]/g) ?? []).length !== 2) fail(path, 'search is in the bar at every width');
-  // A menu's entries, in order: a link to its view with a count, or "Em preparação" and no link; then the
-  // path's own page.
-  const readMenu = (where, id, name, body) => {
-    const offers = {};
-    const entries = [...body.matchAll(/<(a|p)\b([^>]*\sdata-entry="([^"]+)"[^>]*)>([\s\S]*?)<\/\1>/g)];
-    if (JSON.stringify(entries.map((m) => m[3])) !== JSON.stringify(NAV_TYPES)) fail(path, `${where} ${id}: entries ${entries.map((m) => m[3]).join(',')}`);
-    for (const [, tag, attributes, type, inner] of entries) {
-      if (tag === 'a') {
-        const href = decode(/\shref="([^"]+)"/.exec(attributes)?.[1] ?? '');
-        if (href !== VIEW_HREF(type, id)) fail(path, `${where} ${id} ${type} links ${href}`);
-        const count = Number(/<span class="count"[^>]*>(\d+)<\/span>/.exec(inner)?.[1] ?? NaN);
-        if (!(count > 0)) fail(path, `${where} ${id} ${type}: a link shows how many it holds`);
-        if (/Em preparação/.test(inner)) fail(path, `${where} ${id} ${type}: a link is not in preparation`);
-        offers[type] = count;
-      } else {
-        if (!/<span class="state"[^>]*>Em preparação<\/span>/.test(inner)) fail(path, `${where} ${id} ${type}: no link says "Em preparação"`);
-        if (/<a\b/.test(inner)) fail(path, `${where} ${id} ${type}: in preparation, no link`);
-        offers[type] = null;
-      }
-    }
-    const links = hrefsIn(body).map(decode);
-    const explore = [...body.matchAll(/<a\b[^>]*class="explore"[^>]*>([\s\S]*?)<\/a>/g)];
-    if (explore.length !== 1 || links.at(-1) !== `/${id}/` || textOf(explore[0][1]) !== `Explorar ${name}`) fail(path, `${where} ${id}: ends with "Explorar ${name}" to /${id}/`);
-    return offers;
-  };
+  const menus = new Map([...nav.matchAll(/<details\b[^>]*data-menu="([^"]+)"[^>]*>([\s\S]*?)<\/details>/g)].map((m) => [m[1], m[2]]));
+  if ([...menus.keys()].join() !== 'courses,subjects,tracks,resources') { fail(path, `the header has ${[...menus.keys()]}`); return; }
+  const here = [...menus].filter(([, body]) => /<summary\b[^>]*\sdata-here/.test(body)).map(([id]) => id);
+  if (here.join() !== (MENU_OF(path) ?? '')) fail(path, `the header marks ${here.join() || 'no menu'}`);
+  for (const [id, links] of Object.entries(MENUS)) if (JSON.stringify(hrefsIn(menus.get(id))) !== JSON.stringify(links)) fail(path, `menu ${id}: ${hrefsIn(menus.get(id)).join(' ')}`);
+  // A path: its page, then the kinds it holds something of; one in preparation says so.
   const offers = {};
-  for (const [id, , name] of NAV) {
-    const panel = new RegExp(`<div\\b[^>]*\\sid="menu-${id}"[^>]*>([\\s\\S]*?)<a\\b[^>]*class="explore"[\\s\\S]*?<\\/a>`).exec(nav);
-    if (!panel || !/\spopover[\s>=]/.test(panel[0].slice(0, panel[0].indexOf('>')))) { fail(path, `the menu of ${id} is a popover`); continue; }
-    if (!new RegExp(`<p class="panel-label"[^>]*>${name}</p>`).test(panel[1])) fail(path, `the menu of ${id} is titled "${name}"`);
-    offers[id] = readMenu('menu', id, name, panel[0]);
+  const courses = menus.get('courses').split(/(?=<li class="place")/).slice(1);
+  for (const [i, [id, name]] of NAV.entries()) {
+    const place = courses[i] ?? '';
+    const [own, ...inside] = hrefsIn(place).map(decode);
+    if (own !== `/${id}/` || !place.includes(`${name}</a>`)) fail(path, `menu courses: ${own} where ${id} is expected`);
+    if (/\sdata-path-state[^>]*>(?:<!--[^>]*-->)?Em preparação</.test(place) !== PREPARING.includes(`/${id}/`)) fail(path, `menu courses: ${id} says whether it is in preparation`);
+    offers[id] = NAV_TYPES.filter((type) => inside.includes(VIEW_HREF(type, id)));
+    if (offers[id].length !== inside.filter((href) => href !== '/cursos/').length) fail(path, `menu courses: ${id} leads to ${inside}`);
   }
-  const mobile = /<details\b[^>]*data-menu="mobile"[^>]*>([\s\S]*)<\/details>\s*<\/div>\s*<\/div>\s*<\/header>/.exec(header)?.[1] ?? '';
-  if (!/^\s*<summary\b/.test(mobile)) fail(path, 'the compact menu is a <details> with a <summary>');
-  const sheetPaths = [...mobile.matchAll(/<details\b[^>]*data-menu="mobile-([^"]+)"[^>]*>([\s\S]*?)<\/details>/g)];
-  if (JSON.stringify(sheetPaths.map((m) => m[1])) !== JSON.stringify(NAV.map(([id]) => id))) fail(path, `the compact menu ${sheetPaths.map((m) => m[1]).join(',')}`);
-  for (const [, id, body] of sheetPaths) {
-    const name = NAV.find(([n]) => n === id)?.[2] ?? id;
-    if (!/^\s*<summary\b/.test(body)) fail(path, `the compact menu's ${id} opens by a <summary>`);
-    if (JSON.stringify(readMenu('compact menu', id, name, body)) !== JSON.stringify(offers[id])) fail(path, `the compact menu offers ${id} differently`);
-  }
-  // Cursos and Materiais are areas of the product: the header never offers the same place a second time.
-  for (const href of hrefsIn(header)) if (href === '/cursos/' || href === '/materiais/') fail(path, `the header repeats the area ${href}`);
+  if (courses.length !== NAV.length || hrefsIn(menus.get('courses')).at(-1) !== '/cursos/') fail(path, 'menu courses: the six paths, then the whole library');
   NAV_OFFERS.set(path, offers);
+  const actions = header.slice(header.indexOf('class="actions'));
+  if (!/<summary\b[^>]*aria-label="Buscar"[^>]*data-search-link/.test(actions) || (header.match(/<form\b[^>]*action="\/buscar\/"[^>]*method="get"/g) ?? []).length !== 2) fail(path, 'the search is in the bar and in the menu, by the search page\'s address');
+  if (JSON.stringify(hrefsIn(actions)) !== '["/notes/"]' || !/aria-label="Abrir Notes\+"/.test(actions)) fail(path, 'the one button leads to Notes+');
+  if (!/<button\b[^>]*data-burger[^>]*\shidden[\s>]/.test(actions)) fail(path, 'the menu button waits for its script');
   for (const m of header.matchAll(/<a\b([^>]*)>/g)) {
     const href = /href="([^"]+)"/.exec(m[1])?.[1] ?? '';
-    const current = /aria-current="page"/.test(m[1]);
-    if (current !== (href === path)) fail(path, `aria-current on ${href} should be ${href === path}`);
+    if (/aria-current="page"/.test(m[1]) !== (href === path)) fail(path, `aria-current on ${href} should be ${href === path}`);
   }
 }
 
@@ -728,7 +649,7 @@ function checkAreaGroups(path, fragment) {
 function checkHomeAreaCards(path, fragment) {
   const cards = [...fragment.matchAll(/<article\b[^>]*\sdata-area="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)]
     .map((m) => [m[1], hrefsIn(m[2])]);
-  const expected = AREA_GROUPS.map(([id]) => [id, [id === 'tecnologia' ? '/tecnologia/' : `/materias/#area-${id}`]]);
+  const expected = AREA_GROUPS.map(([id]) => [id, [id === 'tecnologia' ? '/tecnologia/' : id === 'matematica' ? '/materias/matematica/' : `/materias/#area-${id}`]]);
   if (JSON.stringify(cards) !== JSON.stringify(expected)) fail(path, `area card destinations ${JSON.stringify(cards)}`);
   if (/<ul\b[^>]*\sclass="subjects"/.test(fragment)) fail(path, '#areas should not list individual subjects');
 }
@@ -736,18 +657,17 @@ function checkHomeAreaCards(path, fragment) {
 /** /sobre/: the curation policy, how verification works (with the same date as the footer), and
  *  independence from the institutions cited (spec §6.3). */
 function checkAbout(path, html) {
-  for (const id of ['curadoria', 'verificacao', 'afiliacao']) {
+  for (const id of ['curadoria', 'verificacao', 'afiliacao', 'licencas']) {
     if (!new RegExp(`<section\\b[^>]*\\sid="${id}"`).test(html)) fail(path, `section#${id} missing`);
   }
   const verification = sectionOf(html, /<section\b[^>]*\sid="verificacao"/) ?? '';
-  const footerDate = /<time datetime="([^"]+)" data-verified-on/.exec(html)?.[1];
-  const pageDate = /<time datetime="([^"]+)"/.exec(verification)?.[1];
-  if (!footerDate || pageDate !== footerDate) fail(path, `verification date ${pageDate} must match the footer's ${footerDate}`);
-  // Moved from the footer (V1.1): who runs Paulex Edu, and that quoting Apple implies no tie.
+  if (!/<time datetime="\d{4}-\d\d-\d\d"/.test(verification)) fail(path, 'the page says when the catalogue was last verified');
   const main = /<main\b[\s\S]*<\/main>/.exec(html)?.[0] ?? '';
   if (!/plataforma gratuita de curadoria educacional da Paulex, empresa fundada em 1984 no Rio de Janeiro/.test(main)) fail(path, 'the about page says that Paulex Edu is a free-to-use curation service');
   const independence = sectionOf(html, /<section\b[^>]*\sid="afiliacao"/) ?? '';
-  if (!/Apple em 1977/.test(independence) || !/não indica vínculo nem apoio/.test(independence)) fail(path, 'the about page says the footer quotation implies no tie');
+  if (!/pertencem aos seus titulares/.test(independence) || !/não tem vínculo/.test(independence)) fail(path, 'the about page says that names and marks are their owners\', and that there is no tie');
+  const licences = hrefsIn(sectionOf(html, /<section\b[^>]*\sid="licencas"/) ?? '').map((href) => href.split('/').pop()).sort();
+  if (licences.join() !== readdirSync(join(DIST, 'licenses')).sort().join()) fail(path, `the licences listed are the files published: ${licences}`);
 }
 
 const OBJECTIVE_PATHS = ['/enem/', '/uerj/', '/ensino-medio/', '/vestibulares/', '/ensino-superior/', '/tecnologia/'];
@@ -1093,7 +1013,7 @@ for (const path of SECTION_NAV_PAGES) {
 }
 
 /* The header offers what the libraries hold (Global Navigation V1): every page's menus agree, a kind links
-   to its view exactly when the library holds one for the path, and its count is what the view shows. Read
+   to its view exactly when the library holds one for the path. Read
    from the built pages, independently of src/lib/global-nav.ts. */
 {
   const offers = [...NAV_OFFERS.values()].map((o) => JSON.stringify(o));
@@ -1104,8 +1024,7 @@ for (const path of SECTION_NAV_PAGES) {
     for (const type of NAV_TYPES) {
       const page = type === 'cursos' ? '/cursos/' : '/materiais/';
       const held = PREPARING.includes(`/${id}/`) ? 0 : libraryHolds(page, pages[page], type, id);
-      const offered = offer[id]?.[type];
-      if ((offered ?? 0) !== held) fail('header', `${id} ${type}: the menu offers ${offered ?? 'nothing'}, ${page} holds ${held}`);
+      if ((offer[id] ?? []).includes(type) !== held > 0) fail('header', `${id} ${type}: the menu and ${page}, which holds ${held}, disagree`);
     }
   }
   // A path in preparation holds nothing anywhere, so its menu and its views agree.
@@ -1183,8 +1102,8 @@ const files = walk(DIST);
   const css = files.filter((f) => f.endsWith('.css')).map((f) => readFileSync(f, 'utf8')).join('\n');
   if (!/:focus-visible\s*\{[^}]*outline:\s*2px/.test(css)) fail('css', 'a visible :focus-visible outline is required');
   // The header and the footer are white (Paulex Edu): never a coloured band.
-  if (!/\.site-header\[[^\]]+\]\s*\{[^}]*background:\s*var\(--paper\)|\.site-header\s*\{[^}]*background:\s*var\(--paper\)/.test(css)) fail('css', 'the header is white');
-  if (!/\.site-footer\[[^\]]+\]\s*\{[^}]*background:\s*var\(--paper\)|\.site-footer\s*\{[^}]*background:\s*var\(--paper\)/.test(css)) fail('css', 'the footer is white');
+  if (!/\.edu-header\[[^\]]+\]\s*\{[^}]*background:\s*var\(--background\)|\.edu-header\s*\{[^}]*background:\s*var\(--background\)/.test(css)) fail('css', 'the header is white');
+  if (!/\.edu-footer\[[^\]]+\]\s*\{[^}]*background:\s*var\(--background\)|\.edu-footer\s*\{[^}]*background:\s*var\(--background\)/.test(css)) fail('css', 'the footer is white');
   if (!/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[^}]*transition:\s*none/.test(css)) fail('css', 'reduced motion must switch transitions off');
 }
 
@@ -1228,7 +1147,7 @@ for (const f of files.filter((f) => /\.(html|css|js)$/.test(f))) {
   }
   for (const re of SECRET_PATTERNS) if (re.test(text)) fail(f, `matches secret pattern ${re}`);
 
-  const visible = text
+  const visible = text.replaceAll(REPOSITORY, '')
     .replace(/<link rel="canonical" href="[^"]*">/g, '')
     .replace(/<meta property="og:url" content="[^"]*">/g, '');
   for (const re of DENY) if (re.test(visible)) fail('/' + relative(DIST, f).split(sep).join('/'), `trace of the former personal site: ${re}`);
@@ -1272,19 +1191,19 @@ for (const f of files.filter((f) => /\.(html|css|js)$/.test(f))) {
 }
 
 /** The one script that may ask the network, and only for this site's own files: it is what opens Notes+ without a
- *  connection. Its three lists are data, each file in dist; its code is the reviewed one, letter by letter. A change
+ *  connection. Its lists are data, each file in dist; its code is the reviewed one, letter by letter. A change
  *  to src/offline/sw.js is read again, against the points below, before its fingerprint is replaced here. */
-const OFFLINE_CODE = '63ad5bf71fea016d259dc3d6073b15892de403ab262bb8f4a2e7ace0dbb228e2';
+const OFFLINE_CODE = '58e1da04b4cf58744ded11199f8baa0098f236bae3518c4284607ccece04924d';
 function checkOffline(name, text) {
   const lists = {};
-  const code = text.replace(/^const (VERSION|PAGES|CORE|LATER) = (.*);$/gm, (_m, key, value) => { lists[key] = JSON.parse(value.replace(/^'(.*)'$/, '"$1"')); return `const ${key} = _;`; });
+  const code = text.replace(/^const (VERSION|PAGES|CORE|LATER|WORDS) = (.*);$/gm, (_m, key, value) => { lists[key] = JSON.parse(value.replace(/^'(.*)'$/, '"$1"')); return `const ${key} = _;`; });
   const print = createHash('sha256').update(code).digest('hex');
   if (print !== OFFLINE_CODE) fail(name, `the code is not the reviewed one: ${print}`);
   // What the review looked for, so that a careless replacement of the fingerprint is still caught.
   if (/\b(XMLHttpRequest|WebSocket|EventSource|importScripts|indexedDB|postMessage|sendBeacon|eval|Function)\b|https?:/.test(code)) fail(name, 'it does more than serve files');
   if ((code.match(/\bfetch\s*\(/g) ?? []).length !== 3 || !code.includes("if (request.method !== 'GET' || url.origin !== self.location.origin) return;")) fail(name, 'it asks only for what this site asked of itself');
   if (!/^[0-9a-f]{12}$/.test(lists.VERSION)) fail(name, 'its version');
-  for (const path of [...lists.PAGES, ...lists.CORE, ...lists.LATER]) {
+  for (const path of [...lists.PAGES, ...lists.CORE, ...lists.LATER, ...Object.values(lists.WORDS).flat()]) {
     const at = new URL(path, 'https://x/notes/').pathname;
     if (!/^\.\.?\//.test(path) || !existsSync(fileFor(at))) fail(name, `${path} is not in dist`);
   }

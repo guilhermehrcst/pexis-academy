@@ -5,6 +5,7 @@ import { incorrectQuestions } from '../../lib/study/review.ts';
 import { TOPIC_IDS, type Question, type TopicId } from '../../lib/study/types.ts';
 import { h, mount, store } from '../study/app.ts';
 import { player } from './player.ts';
+import { msg } from '../../i18n/words/notes.ts';
 
 const root = document.querySelector<HTMLElement>('[data-challenges]')!;
 const topics = document.querySelector<HTMLElement>('[data-topics]')!;
@@ -17,7 +18,7 @@ let skipped = new Set<string>();
 const solved = () => new Set(store.read().attempts.filter((a) => a.correct).map((a) => a.q));
 const buttons = [null, ...TOPIC_IDS].map((t) => {
   const count = h('span');
-  const button = h('button', { type: 'button', onclick: () => { topic = t; skipped = new Set(); mark(); show(true); } }, h('span', {}, t ? TOPIC_LABEL[t] : 'Todos os assuntos'), count);
+  const button = h('button', { type: 'button', onclick: () => { topic = t; skipped = new Set(); mark(); show(true); } }, h('span', {}, t ? TOPIC_LABEL[t] : msg('challenges.todosOsAssuntos')), count);
   return { t, button, count };
 });
 topics.replaceChildren(...buttons.map((b) => h('li', {}, b.button)));
@@ -27,8 +28,8 @@ function mark(): void {
   for (const { t, button, count } of buttons) {
     const bank = QUESTIONS.filter((q) => !t || q.topic === t);
     button.setAttribute('aria-pressed', String(t === topic));
-    count.textContent = `${bank.filter((q) => ok.has(q.id)).length} de ${bank.length}`;
-    count.setAttribute('aria-label', `${count.textContent} resolvidos`);
+    count.textContent = msg('challenges.of', { done: bank.filter((q) => ok.has(q.id)).length, total: bank.length });
+    count.setAttribute('aria-label', msg('challenges.solved', { done: count.textContent }));
     // On a narrow screen the subjects are a strip: the chosen one is brought to its middle.
     if (t === topic) topics.scrollLeft += button.getBoundingClientRect().left + button.offsetWidth / 2 - topics.getBoundingClientRect().left - topics.clientWidth / 2;
   }
@@ -43,19 +44,19 @@ function show(focus: boolean): void {
   const question: Question | null = missed ? fresh[0] ?? null : nextChallenge(fresh, solved()) ?? fresh.find((q) => solved().has(q.id)) ?? null;
   if (!question) {
     const again = list.length > 0;
-    root.replaceChildren(h('div', { class: 'ws-say', tabindex: '-1' }, h('h2', {}, again ? 'Você passou por todos deste filtro' : 'Nenhum desafio neste filtro'),
-      h('p', { class: 'nt-muted' }, missed && !again ? 'Você não tem erros pendentes aqui.' : 'Escolha outro assunto ou outra dificuldade.'),
-      again ? h('button', { class: 'nt-btn', type: 'button', onclick: () => { skipped = new Set(); show(true); } }, 'Recomeçar') : null));
+    root.replaceChildren(h('div', { class: 'ws-say', tabindex: '-1' }, h('h2', {}, again ? msg('challenges.vocePassouPorTodosDeste') : msg('challenges.nenhumDesafioNesteFiltro')),
+      h('p', { class: 'nt-muted' }, missed && !again ? msg('challenges.voceNaoTemErrosPendentes') : msg('challenges.escolhaOutroAssuntoOuOutra')),
+      again ? h('button', { class: 'nt-btn', type: 'button', onclick: () => { skipped = new Set(); show(true); } }, msg('challenges.recomecar')) : null));
     if (focus) root.querySelector<HTMLElement>('[tabindex]')!.focus();
     return;
   }
-  const other = h('button', { class: 'nt-btn nt-quiet', type: 'button', onclick: () => { skipped.add(question.id); show(true); } }, 'Trocar de desafio');
+  const other = h('button', { class: 'nt-btn nt-quiet', type: 'button', onclick: () => { skipped.add(question.id); show(true); } }, msg('challenges.trocarDeDesafio'));
   const holder = h('div');
   root.replaceChildren(holder, other);
   player(holder, question, {
     source: missed ? 'review' : 'practice', label: (q) => TOPIC_LABEL[q.topic],
-    place: () => (solved().has(question.id) ? 'já resolvido' : ''),
-    next: { label: 'Próximo desafio', run: () => { skipped.add(question.id); show(true); } },
+    place: () => (solved().has(question.id) ? msg('challenges.jaResolvido') : ''),
+    next: { label: msg('challenges.proximoDesafio'), run: () => { skipped.add(question.id); show(true); } },
     recorded: () => { mark(); other.hidden = true; },
   }, focus);
 }

@@ -2,6 +2,7 @@
 // tabs writing different pages never collide. Text is text: nothing here is or becomes markup.
 import { TOPIC_IDS, type TopicId } from '../study/types.ts';
 import type { StorageLike } from '../study/store.ts';
+import { msg } from '../../i18n/words/editor.ts';
 
 export const NOTE_PREFIX = 'paulex.notes.v1.';
 
@@ -98,7 +99,7 @@ export function createNoteStore(storage: NoteStorage | null): NoteStore {
   };
 }
 
-export const noteTitle = (note: Note): string => note.title.trim() || note.blocks.find((b) => b.text.trim())?.text.trim().slice(0, 60) || 'Sem título';
+export const noteTitle = (note: Note): string => note.title.trim() || note.blocks.find((b) => b.text.trim())?.text.trim().slice(0, 60) || msg('open.semTitulo');
 export const isBlank = (note: Note): boolean => !note.title.trim() && note.blocks.every((b) => !b.text.trim());
 export const excerpt = (note: Note, max = 120): string => {
   const text = note.blocks.map((b) => b.text.trim()).filter(Boolean).join(' ').replace(/\s+/g, ' ');

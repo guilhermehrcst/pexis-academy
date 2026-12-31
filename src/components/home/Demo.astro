@@ -72,7 +72,7 @@ const ys = Array.from({ length: 9 }, (_, i) => i - 4);
                 <p class="demo-h2">Feito no Notes+</p>
                 <span class="cs-item demo-course" data-at="matematica"><strong>Matemática</strong><span>{LESSONS.length} aulas em {MATH_MODULES.length} módulos</span><span class="cs-end"><Icon name="next" /></span></span>
                 <p class="demo-h2 demo-gap">Aulas do curso</p>
-                {LESSONS.slice(4, 8).map((l) => <span class="cs-item" data-at={l.id === 'funcoes' ? 'funcoes' : undefined}><strong>{l.title}</strong><span>{l.summary}</span></span>)}
+                {LESSONS.slice(4, 8).map((l) => <span class="cs-item" data-at={l.id === 'funcoes' ? 'funcoes' : undefined}><strong lang="pt-BR">{l.title}</strong><span lang="pt-BR">{l.summary}</span></span>)}
               </div>
               <div class="cs-art"><Traco id="matematica" /></div>
             </div>
@@ -82,10 +82,10 @@ const ys = Array.from({ length: 9 }, (_, i) => i - 4);
         <div class="demo-view" data-view="aula">
           <div class="nt-bar demo-over"><p class="demo-trail">Matemática <i>/</i> <b>Funções</b></p><span class="nt-btn" data-at="anotar"><Icon name="notes" />Anotar</span></div>
           <div class="demo-lesson ls" data-d="lesson" data-hue="matematica">
-            <ol class="demo-chapters">{[...lesson.sections.map((s) => s.title), 'Experimente', 'Exemplos resolvidos', 'Desafios da aula'].map((c, i) => <li data-now={i === 2 ? '' : undefined}>{c}</li>)}</ol>
+            <ol class="demo-chapters">{[...lesson.sections.map((s) => s.title), 'Experimente', 'Exemplos resolvidos', 'Desafios da aula'].map((c, i) => <li data-now={i === 2 ? '' : undefined} lang={i < lesson.sections.length ? 'pt-BR' : undefined}>{c}</li>)}</ol>
             <div class="demo-column" data-d="column">
-              <div class="demo-head"><div class="ws-say"><p class="demo-h1">{lesson.title}</p><p class="nt-lead">{lesson.summary}</p></div><Traco id="funcoes" /></div>
-              <div class="ls-part"><p class="demo-h2">{quadratic.title}</p><div class="ls-read">{quadratic.blocks.map((b) => 'p' in b ? <p>{b.p}</p> : 'formula' in b ? <Formula source={b.formula} /> : null)}</div></div>
+              <div class="demo-head"><div class="ws-say"><p class="demo-h1" lang="pt-BR">{lesson.title}</p><p class="nt-lead" lang="pt-BR">{lesson.summary}</p></div><Traco id="funcoes" /></div>
+              <div class="ls-part"><p class="demo-h2" lang="pt-BR">{quadratic.title}</p><div class="ls-read" lang="pt-BR">{quadratic.blocks.map((b) => 'p' in b ? <p>{b.p}</p> : 'formula' in b ? <Formula source={b.formula} /> : null)}</div></div>
               <div class="ls-part" data-d="lab">
                 <p class="demo-h2">Experimente</p>
                 <div class="lab">
@@ -97,7 +97,7 @@ const ys = Array.from({ length: 9 }, (_, i) => i - 4);
                     <circle r="7" class="fill-other" data-d="root-a" style={`transform:translate(${px(-0.914)}px,${py(0)}px)`} /><circle r="7" class="fill-other" data-d="root-b" style={`transform:translate(${px(1.914)}px,${py(0)}px)`} />
                     <g class="lab-handle" data-d="vertex" style={`transform:translate(${px(PATH[0].x)}px,${py(PATH[0].y)}px)`}><path d={CURVE} class="ink" /><circle class="halo" r="20" data-d="halo" /><circle class="dot" r="10" /></g>
                   </svg>
-                  <div class="demo-stack lab-read">{READINGS.map((r, i) => <p data-d={`reading-${i}`}>{r.text}</p>)}</div>
+                  <div class="demo-stack lab-read" lang="pt-BR">{READINGS.map((r, i) => <p data-d={`reading-${i}`}>{r.text}</p>)}</div>
                   <div class="demo-stack"><p class="lab-goal"><Icon name="focus" />Coloque as raízes em −1 e 3.</p><p class="lab-goal" data-done data-d="goal"><Icon name="check" />Coloque as raízes em −1 e 3.</p></div>
                 </div>
               </div>
@@ -105,7 +105,7 @@ const ys = Array.from({ length: 9 }, (_, i) => i - 4);
           </div>
           <div class="demo-panel" data-d="panel">
             <div class="ls-panel-bar"><p class="demo-h3">Anotações</p><span class="nt-muted nt-small" data-d="saved">Salvo neste navegador</span><Icon name="close" /></div>
-            <div class="demo-note">
+            <div class="demo-note" lang="pt-BR">
               <p class="demo-note-title">Funções</p>
               <p class="demo-h3">Vértice</p>
               <p class="demo-type"><span data-type>Com a &gt; 0, o vértice é o</span><span data-type><span data-mark="royal">ponto mais baixo</span> da curva.</span></p>
@@ -121,10 +121,10 @@ const ys = Array.from({ length: 9 }, (_, i) => i - 4);
             <p class="demo-h1">Desafios</p>
             <div class="pl">
               <div class="pl-meta"><span data-hue="matematica">{lesson.title}</span><span class="pl-level">Média <i data-on></i><i data-on></i><i></i></span></div>
-              <p class="pl-prompt">{question.prompt}</p>
-              <div class="pl-options">{question.options.map((o, i) => <span class="pl-option" data-at={i === question.answer ? 'opcao' : undefined}><span class="demo-radio">{i === question.answer && <i data-d="radio"></i>}</span><span>{o}</span>{i === question.answer && <svg class="pl-ink" viewBox="0 0 200 9" preserveAspectRatio="none" data-d="ink" focusable="false"><path d="M2 5C30 2 52 7 84 4s70 3 114-1" vector-effect="non-scaling-stroke" /></svg>}</span>)}</div>
+              <p class="pl-prompt" lang="pt-BR">{question.prompt}</p>
+              <div class="pl-options" lang="pt-BR">{question.options.map((o, i) => <span class="pl-option" data-at={i === question.answer ? 'opcao' : undefined}><span class="demo-radio">{i === question.answer && <i data-d="radio"></i>}</span><span>{o}</span>{i === question.answer && <svg class="pl-ink" viewBox="0 0 200 9" preserveAspectRatio="none" data-d="ink" focusable="false"><path d="M2 5C30 2 52 7 84 4s70 3 114-1" vector-effect="non-scaling-stroke" /></svg>}</span>)}</div>
               <div class="demo-stack"><div class="nt-row" data-d="ask"><span class="nt-btn nt-solid" data-at="responder">Responder</span><span class="nt-btn nt-quiet"><Icon name="hint" />Uma dica</span></div>
-                <div class="pl-verdict" data-ok="true" data-d="verdict"><strong>Certo.</strong><p>{question.explanation}</p></div></div>
+                <div class="pl-verdict" data-ok="true" data-d="verdict"><strong>Certo.</strong><p lang="pt-BR">{question.explanation}</p></div></div>
             </div>
           </div>
         </div>

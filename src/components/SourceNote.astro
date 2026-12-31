@@ -13,8 +13,8 @@ const { inPage } = Astro.props;
 ---
 <p class="source" data-source-note>
   {t.source.label}{' '}{inPage
-    ? <a href={`#${inPage}`}>{s.title}</a>
-    : <a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}<span class="sr-only"> ({t.resource.newTab})</span></a>},{' '}<time datetime={s.verified.on}>{t.source.verified(formatDate(s.verified.on))}</time>.
+    ? <a href={`#${inPage}`}><span lang="pt-BR">{s.title}</span></a>
+    : <a href={s.url} target="_blank" rel="noopener noreferrer"><span lang="pt-BR">{s.title}</span><span class="sr-only"> ({t.resource.newTab})</span></a>},{' '}<time datetime={s.verified.on}>{t.source.verified(formatDate(s.verified.on))}</time>.
 </p>
 
 <style>

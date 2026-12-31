@@ -71,7 +71,7 @@ const SHOWN = 3;
           <li>
             <span class="n" aria-hidden="true">{i + 1}</span>
             <span class="name" translate={path.id === track.id ? 'no' : undefined}>{step.title}</span>
-            <span class="note">{'by' in step && <><span translate="no">{step.by}</span>{', '}</>}{step.note}</span>
+            <span class="note">{'by' in step && <><span translate="no">{step.by}</span>{', '}</>}<span>{step.note}</span></span>
           </li>
         ))}
       </ol>

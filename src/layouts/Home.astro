@@ -8,7 +8,7 @@ import '../styles/notes.css';
 import '../styles/home.css';
 import sansLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import Head from '../components/Head.astro';
-import Header from '../components/home/Header.astro';
+import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { pt as t } from '../i18n/pt';
 
@@ -23,10 +23,10 @@ const { title, description } = Astro.props;
 </head>
 <body>
   <a class="skip" href="#main">{t.skip}</a>
-  <Header />
+  <SiteHeader />
   <main id="main">
     <slot />
   </main>
-  <SiteFooter fonts="notes" />
+  <SiteFooter />
 </body>
 </html>

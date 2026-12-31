@@ -3,6 +3,7 @@ import type { Graph } from '../../../lib/notes/schema.ts';
 import { COLOR_NAMES, COLORS } from '../../../lib/notes/model.ts';
 import { isInkColor, type InkTool } from '../../../lib/notes/ink/types.ts';
 import { SHAPES, type Colors, type Shape } from '../../../lib/notes/ink/geometry.ts';
+import { msg } from '../../../i18n/words/editor.ts';
 
 export const DRAWING = ['pen', 'pencil', 'fine', 'marker', 'shape', 'text'] as const satisfies readonly InkTool[];
 export type Held = InkTool | 'eraser' | 'lasso' | 'hand';
@@ -53,7 +54,7 @@ export const fingerWrites = (): boolean => now.finger === 'on' || (now.finger ==
 
 /* ---- Colours, as each theme draws them. */
 export const INKS = ['ink', ...COLORS] as const;
-export const INK_NAMES: Readonly<Record<string, string>> = { ink: 'Tinta', ...COLOR_NAMES };
+export const INK_NAMES: Readonly<Record<string, string>> = { ink: msg('tools.tinta'), ...COLOR_NAMES };
 /** The colours of a graph's curves, in order. Families match (blue, red, green, purple, orange), so "a curva azul" is blue in both. */
 export const linesOf = (graph: Graph): readonly string[] => (graph.tone === 'brand' ? ['royal', 'carmine', 'emerald', 'violet', 'tropical', 'celeste'] : ['blue', 'red', 'green', 'purple', 'orange', 'grey']);
 /** The colours seen from an element: a page may be dark in a light theme. */

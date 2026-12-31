@@ -5,6 +5,7 @@ import { isBody, isPage } from '../../lib/notes/model.ts';
 import { NOTE_PREFIX, type NoteStorage } from '../../lib/notes/notes.ts';
 import { h } from '../study/app.ts';
 import { appear } from './motion.ts';
+import { msg } from '../../i18n/words/notes.ts';
 
 /** The small storage: the first Notes+ kept its pages in it, and it is the only one that can be written while a page closes. */
 const small = ((): NoteStorage | null => { try { return window.localStorage; } catch { return null; } })();
@@ -46,7 +47,7 @@ async function recover(lib: Library): Promise<void> {
     small.removeItem(key);
     if (result !== 'nothing') done++;
   }
-  if (done) { toast(done === 1 ? 'O que você estava escrevendo quando a página fechou foi recuperado.' : `${done} páginas que estavam sendo escritas foram recuperadas.`); }
+  if (done) { toast(msg('store.recovered', { count: done })); }
 }
 
 export let migration: Migration = { imported: 0, unreadable: 0, failed: 0 };

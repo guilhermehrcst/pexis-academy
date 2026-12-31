@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { languages } from './languages.mjs';
 import { newPage, old, pagesOf, saved, groups as notebook } from './editor.mjs';
 import { groups as handwriting } from './ink.mjs';
 import { groups as outside } from './keeping.mjs';
@@ -717,7 +718,7 @@ async function home() {
     await context.close();
   });
 
-  await scenario('Home: the ring follows who points, the row scrolls by its buttons, the menu closes by Escape', async () => {
+  await scenario('Home: the ring follows who points, the row scrolls by its buttons', async () => {
     const context = await fresh({ viewport: { width: 1024, height: 768 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
     await page.goto(at('/'));
@@ -728,12 +729,6 @@ async function home() {
     await next.click();
     await page.waitForFunction(() => document.querySelector('[data-row]').scrollLeft > 50);
     await page.waitForFunction(() => document.querySelector('[data-row-to="-1"]').getAttribute('aria-disabled') === 'false');
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.locator('[data-home-menu] summary').click();
-    await page.locator('[data-home-menu] a').first().waitFor();
-    await page.keyboard.press('Escape');
-    assert.equal(await page.evaluate(() => document.querySelector('[data-home-menu]').open), false);
-    assert.ok(await page.evaluate(() => document.activeElement.matches('[data-home-menu] summary')));
     await context.close();
   });
 
@@ -744,10 +739,10 @@ async function home() {
     assert.ok(!(await page.locator('[data-demo-controls]').isVisible()));
     assert.ok(await page.locator('.demo-view[data-view=inicio] .demo-h1').isVisible());
     assert.equal(await page.locator('#notes [data-eco-tool] p').count(), 9);
-    await page.locator('[data-home-menu] summary').click();
-    assert.ok(await page.locator('[data-home-menu] a[href$="/materias/"]').isVisible());
-    await page.locator('[data-home-menu] summary').click();
-    await page.locator('#home-q').fill('python');
+    // The navigation is part of the page.
+    await page.locator('.edu-header details[data-menu=subjects] summary').click();
+    assert.ok(await page.locator('.edu-header details[data-menu=subjects] a[href$="/materias/fisica/"]').isVisible());
+    await page.locator('.edu-header input[name=q]').first().fill('python');
     await page.keyboard.press('Enter');
     await page.waitForURL('**/buscar/?q=python');
     await context.close();
@@ -787,7 +782,7 @@ async function sizes() {
 
 // Each group has its own browser contexts, so they do not see each other.
 // `npm run e2e -- home faults` runs only those; with no name, all.
-const groups = { journey, ...notebook({ scenario, fresh, at, problems }), ...handwriting({ scenario, fresh, at }), ...outside({ scenario, fresh, at, connection }), shell, faults, home, sizes };
+const groups = { journey, ...notebook({ scenario, fresh, at, problems }), ...handwriting({ scenario, fresh, at }), ...outside({ scenario, fresh, at, connection }), ...languages({ scenario, fresh, at }), shell, faults, home, sizes };
 const chosen = process.argv.slice(2);
 for (const name of chosen) assert.ok(name in groups, `no group ${name}: ${Object.keys(groups).join(', ')}`);
 const runs = (name) => !chosen.length || chosen.includes(name);

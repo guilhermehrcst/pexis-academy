@@ -11,6 +11,7 @@ import { menu } from '../editor/pop.ts';
 import { drawAll, drawStroke, outline, paint, textWidth } from './draw.ts';
 import { fresh, type Changed, type InkStore } from './store.ts';
 import { fingerWrites, INK_NAMES, INKS, onTools, palette, sawPen, swatch, tools, type Held } from './tools.ts';
+import { msg } from '../../../i18n/words/editor.ts';
 
 export type Tone = PaperTone;
 export interface Look { paper: Paper; spacing: number; tone: Tone }
@@ -81,7 +82,7 @@ export class InkView {
     this.surface = options.surface;
     this.look = options.look;
     this.size = options.size ?? null;
-    this.el = h('div', { class: 'ink', tabindex: '0', role: 'group', 'aria-label': options.label, 'aria-roledescription': 'área de escrita à mão', 'data-board': options.size ? null : '' }, this.base, this.live, this.over);
+    this.el = h('div', { class: 'ink', tabindex: '0', role: 'group', 'aria-label': options.label, 'aria-roledescription': msg('view.areaDeEscritaAMao'), 'data-board': options.size ? null : '' }, this.base, this.live, this.over);
     this.over.append(this.dot);
     this.setLook(options.look);
     const el = this.el;
@@ -500,13 +501,13 @@ export class InkView {
     this.frameEl?.remove();
     this.frameEl = null;
     if (!list.length) return;
-    const turn = h('button', { type: 'button', class: 'ink-turn', 'aria-label': 'Girar a seleção' });
-    const size = h('button', { type: 'button', class: 'ink-size', 'aria-label': 'Mudar o tamanho da seleção' });
+    const turn = h('button', { type: 'button', class: 'ink-turn', 'aria-label': msg('view.girarASelecao') });
+    const size = h('button', { type: 'button', class: 'ink-size', 'aria-label': msg('view.mudarOTamanhoDaSelecao') });
     const tool = (label: string, name: Parameters<typeof icon>[0], run: (b: HTMLButtonElement) => void) => { const b: HTMLButtonElement = h('button', { type: 'button', 'aria-label': label, title: label, onclick: () => run(b) }, icon(name)); return b; };
-    const bar = h('div', { class: 'ink-actions', role: 'toolbar', 'aria-label': 'Seleção' },
-      tool('Mudar a cor', 'pen', (b) => menu(INKS.map((c) => ({ label: INK_NAMES[c]!, run: () => this.replace((s) => ({ ...s, color: c })) })), { from: b, label: 'Cor' }).el.querySelectorAll('button').forEach((x, i) => { x.prepend(h('i', { class: 'ink-swatch', style: `--c:${swatch(INKS[i]!)}` })); })),
-      tool('Duplicar', 'plus', () => this.duplicate()), tool('Copiar', 'copy', () => this.copy()), tool('Apagar', 'trash', () => this.remove()));
-    const el = h('div', { class: 'ink-sel', role: 'group', 'aria-label': list.length === 1 ? '1 traço selecionado' : `${list.length} traços selecionados` }, turn, size, bar);
+    const bar = h('div', { class: 'ink-actions', role: 'toolbar', 'aria-label': msg('view.selecao') },
+      tool(msg('view.mudarACor'), 'pen', (b) => menu(INKS.map((c) => ({ label: INK_NAMES[c]!, run: () => this.replace((s) => ({ ...s, color: c })) })), { from: b, label: msg('pdf.cor') }).el.querySelectorAll('button').forEach((x, i) => { x.prepend(h('i', { class: 'ink-swatch', style: `--c:${swatch(INKS[i]!)}` })); })),
+      tool(msg('document.duplicar'), 'plus', () => this.duplicate()), tool(msg('document.copiar'), 'copy', () => this.copy()), tool(msg('document.apagar'), 'trash', () => this.remove()));
+    const el = h('div', { class: 'ink-sel', role: 'group', 'aria-label': msg('view.selected', { count: list.length }) }, turn, size, bar);
     this.frameEl = el;
     this.over.append(el);
     this.overlay();
@@ -616,7 +617,7 @@ export class InkView {
     const old = this.strokes().filter((s) => s.tool === 'text' && touches(s, at, at, 4 / this.z)).at(-1) ?? null;
     const [size, color] = old ? [old.width, old.color] : [style.width, style.color];
     const [x, y] = old ? [old.points[0]!, old.points[1]!] : [at[0], at[1] + size * 0.35];
-    const field = h('input', { class: 'ink-field', type: 'text', maxlength: '500', 'aria-label': 'Texto na folha', enterkeyhint: 'done', style: `font-size:${size * this.z}px;color:${this.color(color)};left:${(x - this.camera.x) * this.z}px;top:${(y - this.camera.y - size) * this.z}px` });
+    const field = h('input', { class: 'ink-field', type: 'text', maxlength: '500', 'aria-label': msg('view.textoNaFolha'), enterkeyhint: 'done', style: `font-size:${size * this.z}px;color:${this.color(color)};left:${(x - this.camera.x) * this.z}px;top:${(y - this.camera.y - size) * this.z}px` });
     field.value = old?.text ?? '';
     const wide = () => { field.style.width = `${Math.max(60, textWidth(field.value, size) * this.z + size * this.z)}px`; };
     this.field = field;
@@ -647,7 +648,7 @@ export class InkView {
     const [l, t, r, b] = this.visible();
     this.ruler = { x: (l + r) / 2, y: Math.min((t + b) / 2, t + 260 / this.z), angle: 0 };
     const said = h('output', {});
-    const body = h('div', { class: 'ink-ruler-body', tabindex: '0', role: 'slider', 'aria-label': 'Régua. Setas movem; Shift e setas giram', 'aria-valuemin': '0', 'aria-valuemax': '179' }, said);
+    const body = h('div', { class: 'ink-ruler-body', tabindex: '0', role: 'slider', 'aria-label': msg('view.reguaSetasMovemShiftE'), 'aria-valuemin': '0', 'aria-valuemax': '179' }, said);
     const ends = [0, 1].map((i) => h('span', { class: 'ink-ruler-end', 'data-end': String(i) }));
     const el = h('div', { class: 'ink-ruler' }, body, ...ends);
     this.rulerEl = el;
@@ -690,7 +691,7 @@ export class InkView {
     el.style.transform = `translate(${(u.x - this.camera.x - RULER.length / 2) * this.z}px, ${(u.y - this.camera.y - RULER.width / 2) * this.z}px) rotate(${u.angle}rad)`;
     const body = el.firstElementChild as HTMLElement;
     body.setAttribute('aria-valuenow', String(degrees(u.angle)));
-    body.setAttribute('aria-valuetext', `${degrees(u.angle)} graus`);
+    body.setAttribute('aria-valuetext', msg('view.degrees', { count: degrees(u.angle) }));
     body.firstElementChild!.textContent = `${degrees(u.angle)}°`;
   }
 }

@@ -5,6 +5,7 @@ import { TOPIC_IDS, type TopicId } from '../../lib/study/types.ts';
 import type { TracoId } from '../../lib/notes/traco.ts';
 import { h, mount, store } from '../study/app.ts';
 import { liveTraco } from './traco.ts';
+import { msg } from '../../i18n/words/notes.ts';
 
 const svg = document.querySelector<SVGSVGElement>('[data-traco]');
 const items = [...document.querySelectorAll<HTMLElement>('[data-shape]')];
@@ -33,7 +34,7 @@ mount(() => {
     const correct = of.reduce((n, p) => n + p.correct, 0);
     const total = of.reduce((n, p) => n + p.total, 0);
     const lessons = of.filter((p) => p.lessonDone).length;
-    const text = ids.length > 1 ? `${lessons} de ${ids.length} aulas` : lessons ? 'Aula concluída' : correct ? `${correct} de ${total} certas` : '';
+    const text = ids.length > 1 ? msg('courses.lessons', { done: lessons, total: ids.length }) : lessons ? msg('courses.aulaConcluida') : correct ? msg('courses.right', { right: correct, total }) : '';
     slot.replaceChildren(...(text ? [text, h('span', { class: 'nt-line', 'aria-hidden': 'true' }, h('i', { style: `transform:scaleX(${correct / total})` }))] : []));
   }
 });

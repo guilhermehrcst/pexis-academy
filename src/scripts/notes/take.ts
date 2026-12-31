@@ -7,6 +7,7 @@ import type { TopicId } from '../../lib/study/types.ts';
 import { url } from '../study/app.ts';
 import type { DocumentEditor } from './editor/document.ts';
 import { changed, library, toast } from './store.ts';
+import { msg } from '../../i18n/words/notes.ts';
 
 export interface Taken { title: string; text: string; svg: SVGSVGElement; graph: Graph | null }
 
@@ -41,15 +42,15 @@ export async function takeToNotes(topic: TopicId, taken: Taken, open: DocumentEd
     if (!taken.graph) { const data = await picture(taken.svg); await lib.putFile({ id: file, page: id, name: `${taken.title}.png`, type: 'image/png', size: data.byteLength, data, createdAt: Date.now() }); }
     const block: DocNode = taken.graph ? { type: 'graph', attrs: { graph: taken.graph } } : { type: 'image', attrs: { file, alt: `${taken.title}. ${taken.text}`.slice(0, 500), width: 100 } };
     const nodes: DocNode[] = [{ type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: taken.title }] }, block, { type: 'paragraph', content: [{ type: 'text', text: taken.text }] }];
-    if (open) { open.add(nodes); toast('O modelo foi para a página desta aula.'); return; }
+    if (open) { open.add(nodes); toast(msg('take.oModeloFoiParaA')); return; }
     const { load } = await import('./editor/open.ts');
     const page = await load(id, { title: TOPIC_LABEL[topic], link: { kind: 'lesson', id: topic } });
-    if (typeof page === 'string' || page.content.kind !== 'document') { toast('A página desta aula não pôde ser aberta. Nada foi mudado.'); return; }
+    if (typeof page === 'string' || page.content.kind !== 'document') { toast(msg('take.aPaginaDestaAulaNao')); return; }
     const before = page.page.rev ? page.content.doc.content ?? [] : [];
     const saved = await lib.save({ ...page.page, trashedAt: null }, { kind: 'document', doc: { type: 'doc', content: [...before, ...nodes] } });
-    if (saved.result !== 'saved') { toast('A página desta aula mudou agora mesmo em outra aba. Tente de novo.'); return; }
+    if (saved.result !== 'saved') { toast(msg('take.aPaginaDestaAulaMudou')); return; }
     if (page.page.trashedAt !== null) await lib.patch([id], () => ({ trashedAt: null }));
     changed({ page: id });
-    toast('O modelo foi para a página desta aula.', { label: 'Abrir', run: () => location.assign(`${url('/notes/anotacoes/')}#${id}`) });
-  } catch { toast('Não foi possível guardar. Pode faltar espaço neste navegador.'); }
+    toast(msg('take.oModeloFoiParaA'), { label: msg('take.abrir'), run: () => location.assign(`${url('/notes/anotacoes/')}#${id}`) });
+  } catch { toast(msg('take.naoFoiPossivelGuardarPode')); }
 }

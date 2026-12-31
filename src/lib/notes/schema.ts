@@ -3,10 +3,11 @@
 import { Schema, type Attrs, type DOMOutputSpec, type MarkSpec, type Node as PMNode, type NodeSpec } from 'prosemirror-model';
 import { tableNodes } from 'prosemirror-tables';
 import { COLOR_NAMES, COLORS, isId, PAPER_TONES, PAPERS, SPACING } from './model.ts';
+import { msg } from '../../i18n/words/editor.ts';
 
 /** Colours by name: each theme gives them its own legible value (notes.css). */
 export { COLOR_NAMES, COLORS };
-export const TONES = { note: 'Nota', idea: 'Ideia', warn: 'Atenção' } as const;
+export const TONES = { note: msg('schema.nota'), idea: msg('schema.ideia'), warn: msg('schema.atencao') } as const;
 export type Tone = keyof typeof TONES;
 
 /** Where a link may lead. Everything else (javascript:, data:, relative) is not a link. */
@@ -67,13 +68,13 @@ const nodes: Record<string, NodeSpec> = {
   attachment: thing('arquivo', { file: ref, name: text(200) }, (el) => (idOf(el, 'file') ? { file: idOf(el, 'file'), name: (data(el, 'name') ?? '').slice(0, 200) } : false), (n) => n.attrs['name']),
   pdf: thing('pdf', { file: ref, name: text(200), surface: ref }, (el) => (idOf(el, 'file') && idOf(el, 'surface') ? { file: idOf(el, 'file'), name: (data(el, 'name') ?? '').slice(0, 200), surface: idOf(el, 'surface') } : false), (n) => n.attrs['name']),
   ink: thing('tinta', { surface: ref, use: among(['write', 'draw'], 'write'), height: number(80, 6000, 320), paper: among(PAPERS, 'ruled'), spacing: number(SPACING.min, SPACING.max, SPACING.normal), tone: among(PAPER_TONES, 'auto') },
-    (el) => (idOf(el, 'surface') ? { surface: idOf(el, 'surface'), use: data(el, 'use') === 'draw' ? 'draw' : 'write', height: num(el, 'height', 80, 6000, 320), paper: (PAPERS as readonly unknown[]).includes(data(el, 'paper')) ? data(el, 'paper') : 'ruled', spacing: num(el, 'spacing', SPACING.min, SPACING.max, SPACING.normal), tone: (PAPER_TONES as readonly unknown[]).includes(data(el, 'tone')) ? data(el, 'tone') : 'auto' } : false), (n) => (n.attrs['use'] === 'draw' ? '[desenho]' : '[escrita à mão]')),
+    (el) => (idOf(el, 'surface') ? { surface: idOf(el, 'surface'), use: data(el, 'use') === 'draw' ? 'draw' : 'write', height: num(el, 'height', 80, 6000, 320), paper: (PAPERS as readonly unknown[]).includes(data(el, 'paper')) ? data(el, 'paper') : 'ruled', spacing: num(el, 'spacing', SPACING.min, SPACING.max, SPACING.normal), tone: (PAPER_TONES as readonly unknown[]).includes(data(el, 'tone')) ? data(el, 'tone') : 'auto' } : false), (n) => (n.attrs['use'] === 'draw' ? `[${msg('open.desenho').toLocaleLowerCase()}]` : msg('schema.escritaAMao'))),
   graph: thing('grafico', { graph: { default: FIRST_GRAPH, validate: (v: unknown) => { if (!isGraph(v)) throw new RangeError('graph'); } } }, (el) => { try { const g: unknown = JSON.parse(data(el, 'graph') ?? ''); return isGraph(g) ? { graph: g } : false; } catch { return false; } }, (n) => (n.attrs['graph'] as Graph).exprs.map((e) => `y = ${e}`).join('; ')),
   // Cells hold paragraphs: a table inside a table, or handwriting inside a cell, is not worth its confusion.
   ...tableNodes({ tableGroup: 'block', cellContent: 'paragraph+', cellAttributes: {} }),
   text: { group: 'inline' },
   math: thing('conta', { tex: text(2000), syntax: among(['latex', 'simple'], 'latex') }, (el) => ({ tex: (data(el, 'tex') ?? '').slice(0, 2000), syntax: data(el, 'syntax') === 'simple' ? 'simple' : 'latex' }), (n) => `$${n.attrs['tex']}$`, true),
-  page: thing('pagina', { page: ref, title: text(200) }, (el) => (idOf(el, 'page') ? { page: idOf(el, 'page'), title: (data(el, 'title') ?? '').slice(0, 200) } : false), (n) => n.attrs['title'] || 'Página', true),
+  page: thing('pagina', { page: ref, title: text(200) }, (el) => (idOf(el, 'page') ? { page: idOf(el, 'page'), title: (data(el, 'title') ?? '').slice(0, 200) } : false), (n) => n.attrs['title'] || msg('schema.pagina'), true),
   hard_break: { group: 'inline', inline: true, selectable: false, parseDOM: [{ tag: 'br' }], toDOM: () => ['br'], leafText: () => '\n' },
 };
 nodes['table'] = { ...nodes['table']!, attrs: { id: idAttr } };

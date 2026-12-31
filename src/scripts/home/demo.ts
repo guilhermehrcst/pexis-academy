@@ -3,6 +3,7 @@
 // compositor; nothing here draws frame by frame. It stands still off screen, in a hidden tab, when paused, and for whoever asks
 // for less motion, who opens the scenes one by one. It reads and writes no storage.
 import { gesture, px, py, READINGS, SCENES, sceneAt, STAGE, TOTAL } from '../../lib/home/demo.ts';
+import { msg } from '../../i18n/words/home.ts';
 
 type Frame = Keyframe & { at: number };
 const MOVE = 'cubic-bezier(0.4, 0, 0.1, 1)';
@@ -180,7 +181,7 @@ function run(): void {
 }
 function want(on: boolean): void {
   wanted = on;
-  button.setAttribute('aria-label', on ? 'Pausar a demonstração' : 'Reproduzir a demonstração');
+  button.setAttribute('aria-label', on ? msg('demo.pausarADemonstracao') : msg('demo.reproduzirADemonstracao'));
   root.toggleAttribute('data-paused', !on);
   run();
 }

@@ -3,6 +3,7 @@ import { TOPIC_LABEL } from '../../content/study/index.ts';
 import { elapsedMs, endFocus, includeGap, MIN_SESSION_MS, pauseFocus, resumeFocus, startFocus, touchFocus } from '../../lib/study/focus.ts';
 import { TOPIC_IDS, type FocusState, type TopicId } from '../../lib/study/types.ts';
 import { banner, dateTime, h, saveWarning, store } from './app.ts';
+import { msg } from '../../i18n/words/notes.ts';
 
 const root = document.querySelector<HTMLElement>('[data-focus]')!;
 let clock = 0;
@@ -24,7 +25,7 @@ function finish(): void {
     data.focus = null;
     if (session && !data.sessions.some((s) => s.id === session.id)) data.sessions.push(session);
   }));
-  message = session ? `Sessão registrada: ${Math.round(session.ms / 60_000)} min.` : `Sessões com menos de ${MIN_SESSION_MS / 60_000} minuto não são registradas.`;
+  message = session ? msg('focus.sessaoRegistradaMin', { n: Math.round(session.ms / 60_000) }) : msg('focus.sessoesComMenosDeMinuto', { n: MIN_SESSION_MS / 60_000 });
   gap = 0;
   render();
 }
@@ -46,7 +47,7 @@ function beat(): void {
 
 function setup(): void {
   const length = h('input', { type: 'number', min: '1', max: '180', value: '25', required: true });
-  const topic = h('select', {}, h('option', { value: '' }, 'Sem assunto definido'), TOPIC_IDS.map((t) => h('option', { value: t }, TOPIC_LABEL[t])));
+  const topic = h('select', {}, h('option', { value: '' }, msg('focus.semAssuntoDefinido')), TOPIC_IDS.map((t) => h('option', { value: t }, TOPIC_LABEL[t])));
   const sessions = [...store.read().sessions].reverse().slice(0, 8);
   root.replaceChildren(
     message ? h('p', { class: 'st-notice', role: 'status' }, message) : h('span'),
@@ -60,23 +61,23 @@ function setup(): void {
       root.querySelector<HTMLElement>('[data-main]')?.focus();
     } },
       h('div', { class: 'st-row' },
-        h('label', { class: 'st-field' }, h('span', {}, 'Duração (minutos)'), length),
-        h('label', { class: 'st-field' }, h('span', {}, 'Assunto'), topic)),
-      h('div', { class: 'st-row' }, h('button', { class: 'st-btn st-primary', type: 'submit' }, 'Começar sessão'))),
-    sessions.length ? h('section', { class: 'st-section' }, h('h2', {}, 'Sessões recentes'), h('ul', { class: 'st-list' }, sessions.map((s) => h('li', {},
-      h('span', {}, `${Math.round(s.ms / 60_000)} min${s.topic ? ` de ${TOPIC_LABEL[s.topic]}` : ''}`), h('span', { class: 'st-muted st-small' }, dateTime(s.endedAt)))))) : h('span'),
+        h('label', { class: 'st-field' }, h('span', {}, msg('focus.duracaoMinutos')), length),
+        h('label', { class: 'st-field' }, h('span', {}, msg('focus.assunto')), topic)),
+      h('div', { class: 'st-row' }, h('button', { class: 'st-btn st-primary', type: 'submit' }, msg('focus.comecarSessao')))),
+    sessions.length ? h('section', { class: 'st-section' }, h('h2', {}, msg('focus.sessoesRecentes')), h('ul', { class: 'st-list' }, sessions.map((s) => h('li', {},
+      h('span', {}, s.topic ? msg('focus.minutesOf', { minutes: Math.round(s.ms / 60_000), topic: TOPIC_LABEL[s.topic] }) : msg('focus.minutes', { minutes: Math.round(s.ms / 60_000) })), h('span', { class: 'st-muted st-small' }, dateTime(s.endedAt)))))) : h('span'),
   );
 }
 
 function running(state: FocusState): void {
   const paused = state.runningSince === null;
   root.replaceChildren(h('div', { class: 'st st-focus st-focus-on' },
-    h('p', { class: 'st-muted' }, state.topic ? TOPIC_LABEL[state.topic] : 'Sessão de foco'),
-    h('p', { class: 'st-timer', role: 'timer', 'aria-label': 'Tempo restante', 'data-time': true }, format(state.targetMs - elapsedMs(state, Date.now()))),
-    h('p', { class: 'st-muted', role: 'status' }, paused ? 'Pausada' : 'Em andamento'),
+    h('p', { class: 'st-muted' }, state.topic ? TOPIC_LABEL[state.topic] : msg('finder.sessaoDeFoco')),
+    h('p', { class: 'st-timer', role: 'timer', 'aria-label': msg('exam.tempoRestante'), 'data-time': true }, format(state.targetMs - elapsedMs(state, Date.now()))),
+    h('p', { class: 'st-muted', role: 'status' }, paused ? msg('focus.pausada') : msg('workspace.emAndamento')),
     gap ? h('div', { class: 'st-notice' },
-      h('p', {}, `A página ficou fechada ou suspensa por ${Math.max(1, Math.round(gap / 60_000))} min. Esse tempo não foi contado.`),
-      h('button', { class: 'st-btn', type: 'button', onclick: () => { const s = current(); if (s) save(includeGap(s, gap)); gap = 0; render(); } }, 'Eu estava estudando: contar')) : null,
+      h('p', {}, msg('focus.aPaginaFicouFechadaOu', { n: Math.max(1, Math.round(gap / 60_000)) })),
+      h('button', { class: 'st-btn', type: 'button', onclick: () => { const s = current(); if (s) save(includeGap(s, gap)); gap = 0; render(); } }, msg('focus.euEstavaEstudandoContar'))) : null,
     h('div', { class: 'st-row' },
       h('button', { class: 'st-btn st-primary', type: 'button', 'data-main': true, onclick: () => {
         const s = current();
@@ -84,8 +85,8 @@ function running(state: FocusState): void {
         save(paused ? resumeFocus(s, Date.now()) : pauseFocus(s, Date.now()));
         render();
         root.querySelector<HTMLElement>('[data-main]')?.focus();
-      } }, paused ? 'Retomar' : 'Pausar'),
-      h('button', { class: 'st-btn', type: 'button', onclick: finish }, 'Encerrar e registrar'))));
+      } }, paused ? msg('focus.retomar') : msg('focus.pausar')),
+      h('button', { class: 'st-btn', type: 'button', onclick: finish }, msg('focus.encerrarERegistrar')))));
 }
 
 function render(): void {

@@ -1,122 +1,63 @@
 ---
-// The footer (Paulex Edu): white and wide, closing every page. On the left the wordmark and, well below it,
-// an editorial quote in the serif with its historical attribution (Apple, 1977: a source, never a sponsor;
-// /sobre/ says so). On the right four groups: Caminhos (the six paths, the one in preparation says so),
-// Biblioteca (the two libraries, the subjects, search), Objetivos (ENEM, UERJ, programming, Pré-Militar) and
-// Institucional (about, curation, verification, the FAQ). Then one quiet area (V1.1, compact): copyright, when
-// the catalogue was last verified, the real licences, and one short line on free third-party resources,
-// independent curation and their owners' marks. What Paulex is and the note on the quotation live in /sobre/.
-// Every link is a real page or anchor (verify-dist checks the map, and that every anchor exists).
-// On a phone the brand and the quote come first, then the groups two by two. No legal policy is invented.
-import BrandMark from './BrandMark.astro';
+// The institutional footer of Paulex Edu: six columns of real destinations, then one line with the brand and the year, the
+// appearance and the language. Neutral on purpose: no colour of a discipline stands here.
+//   A page that does not exist is not listed, and docs/i18n.md says which are waited for. verify-dist follows every link.
+import NeuralMark from './NeuralMark.astro';
+import ThemePill from './ThemePill.astro';
+import LangPicker from './LangPicker.astro';
 import { routes } from '../lib/routes';
-import { OBJECTIVES, PATH_ORDER, PREPARING_PATHS } from '../lib/taxonomy';
-import { VERIFIED_ON } from '../lib/learning-resources';
-import { formatDate } from '../lib/dates';
-import { pt as t } from '../i18n/pt';
+import f from '../locales/pt-BR/footer.json';
 
-/** The typefaces the page around it is set in, each with its licence: the catalogue's, or Notes+'s on the Home. */
-interface Props { fonts?: 'catalogue' | 'notes' }
-const licences: [string, string][] = Astro.props.fonts === 'notes'
-  ? [['Geist (OFL)', 'Geist-OFL'], ['Source Serif 4 (OFL)', 'SourceSerif4-OFL'], ['Young Serif (OFL)', 'YoungSerif-OFL'], ['STIX Two Math (OFL)', 'STIXTwoMath-OFL']]
-  : [['Google Sans Flex (OFL)', 'GoogleSansFlex-OFL'], ['Newsreader (OFL)', 'Newsreader-OFL'], ['Radix Icons (MIT)', 'RadixIcons-MIT']];
-const f = t.footer;
-const n = f.nav;
-const date = formatDate(VERIFIED_ON);
-const paths = PATH_ORDER.map((id) => ({ id, label: OBJECTIVES[id].label, preparing: PREPARING_PATHS.includes(id) }));
-const groups = [
-  { label: f.groups.library, links: [[n.courses, routes.courses], [n.materials, routes.materials], [n.subjects, routes.subjectIndex], [n.search, routes.search]] },
-  { label: f.groups.goals, links: [[n.enem, routes.objective('enem')], [n.uerj, routes.objective('uerj')], [n.programming, `${routes.objective('tecnologia')}#comecar-a-programar`], [n.military, routes.objective('pre-militar')]] },
-  { label: f.groups.institutional, links: [[n.about, routes.about], [n.curation, `${routes.about}#curadoria`], [n.verification, `${routes.about}#verificacao`], [n.faq, `${routes.home}#perguntas`]] },
-] as const;
+const REPOSITORY = 'https://github.com/guilhermehrcst/pexis-academy';
+const columns: [string, [string, string][]][] = [
+  [f['title.learn'], [[f['link.courses'], routes.courses], [f['link.subjects'], routes.subjectIndex], [f['link.tracks'], `${routes.home}#trilhas`], [f['link.exams'], routes.objective('vestibulares')], [f['link.enem'], routes.objective('enem')]]],
+  [f['title.notes'], [[f['link.pages'], routes.pages], [f['link.challenges'], routes.challenges], [f['link.lab'], routes.lab], [f['link.plan'], routes.plan], [f['link.library'], routes.notesLibrary], [f['link.mockExams'], routes.mockExam]]],
+  [f['title.institution'], [[f['link.about'], routes.about], [f['link.method'], `${routes.about}#curadoria`], [f['link.sources'], `${routes.home}#fontes`]]],
+  [f['title.resources'], [[f['link.materials'], routes.materials], [f['link.search'], routes.search], [f['link.faq'], `${routes.home}#perguntas`]]],
+  [f['title.terms'], [[f['link.data'], routes.data], [f['link.licences'], `${routes.about}#licencas`]]],
+  [f['title.connect'], [['GitHub', REPOSITORY]]],
+];
 ---
-<footer class="site-footer">
-  <div class="wrap grid">
-    <div class="identity">
-      <p class="brand"><BrandMark size="footer" /></p>
-      <figure class="quote">
-        <blockquote><p><span class="open" aria-hidden="true">“</span>{f.quote}<span aria-hidden="true">”</span></p></blockquote>
-        <figcaption>{f.quoteSource}</figcaption>
-      </figure>
+<footer class="edu-footer">
+  <div class="inner">
+    <div class="columns">
+      {columns.map(([title, links], i) => (
+        <nav aria-labelledby={`foot-${i}`}>
+          <h2 id={`foot-${i}`}>{title}</h2>
+          <ul role="list">{links.map(([label, href]) => <li><a href={href} rel={href === REPOSITORY ? 'noopener' : undefined}>{label}{href === routes.notesLibrary && <span class="sr-only" translate="no">: Notes+</span>}</a></li>)}</ul>
+        </nav>
+      ))}
     </div>
-    <nav aria-label={f.groups.paths} class="group">
-      <p class="label">{f.groups.paths}</p>
-      <ul role="list">
-        {paths.map((p) => (
-          <li><a href={routes.objective(p.id)}>{p.label}</a>{p.preparing && <span class="state" data-path-state>{t.preparing.label}</span>}</li>
-        ))}
-      </ul>
-    </nav>
-    {groups.map((group) => (
-      <nav aria-label={group.label} class="group">
-        <p class="label">{group.label}</p>
-        <ul role="list">
-          {group.links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}
-        </ul>
-      </nav>
-    ))}
+    <div class="base">
+      <p class="own"><NeuralMark /><span>© <span data-year>{new Date().getFullYear()}</span> <span translate="no">Paulex Edu</span></span><span class="motto">{f.motto}</span></p>
+      <div class="choices"><ThemePill class="themes" /><LangPicker /></div>
+    </div>
   </div>
-  <div class="wrap"><div class="legal">
-    <p class="line"><span>{f.copyright}</span><time datetime={VERIFIED_ON} data-verified-on>{f.verified(date)}</time></p>
-    <p class="licenses">
-{f.licenses}:{' '}{licences.map(([name, file], i) => <>{i > 0 && ', '}<a href={`/licenses/${file}.txt`}>{name}</a></>)}.
-    </p>
-    <p class="statement">{f.statement}</p>
-    <p class="theme" data-theme-control hidden>
-      <label for="theme-choice">{f.theme.label}</label>
-      <select id="theme-choice" data-theme-select>
-        <option value="auto">{f.theme.auto}</option>
-        <option value="light">{f.theme.light}</option>
-        <option value="dark">{f.theme.dark}</option>
-      </select>
-    </p>
-  </div></div>
 </footer>
 
 <style>
-  /* V1.1: the same composition, about 40% shorter. Paddings, the gap under the wordmark and the rows of the
-     groups are tighter; the bottom area is two quiet lines. A row stays a 32px target with a pointer (WCAG
-     2.5.8 asks 24px) and 40px on touch. */
-  .site-footer { margin-top: var(--space-7); background: var(--paper); color: var(--ink); border-top: 1px solid var(--rule); }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-5) var(--space-5);
-    padding-block: var(--space-7) var(--space-5);
-  }
-  .identity { grid-column: 1 / -1; display: grid; align-content: start; gap: var(--space-4); }
-  /* The narrowest phones: one column, so a path's name and its state keep their line. */
-  @media (max-width: 359px) { .grid { grid-template-columns: minmax(0, 1fr); } }
-  /* A tablet: the brand on its own row, the four groups side by side under it. */
-  @media (min-width: 760px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  /* A laptop and up: the brand on the left, the four groups on the right (the reference's proportions). */
-  @media (min-width: 1180px) {
-    .grid { grid-template-columns: minmax(0, 5fr) repeat(4, minmax(0, 3fr)); column-gap: var(--space-6); }
-    .identity { grid-column: auto; gap: var(--space-5); }
-  }
+  .edu-footer { margin-top: var(--space-8); color: var(--text-primary); background: var(--background); border-top: 1px solid var(--border); font-size: 0.9375rem; line-height: 1.4; padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+  .inner { max-width: 100rem; margin-inline: auto; padding: clamp(40px, 6vw, 72px) clamp(20px, 4vw, 56px) calc(24px + env(safe-area-inset-bottom)); }
+  .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 20px; }
+  @media (min-width: 640px) { .columns { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px 28px; } }
+  @media (min-width: 1000px) { .columns { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  h2 { margin-bottom: 6px; font-family: inherit; font-size: inherit; font-weight: 450; letter-spacing: 0; line-height: 1.4; color: var(--text-muted); }
+  li a { display: inline-flex; align-items: center; min-height: 34px; color: var(--text-primary); text-decoration: none; text-underline-offset: 0.3em; overflow-wrap: anywhere; hyphens: auto; }
+  a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 4px; }
+  @media (hover: hover) { li a:hover { color: var(--text-primary); text-decoration: underline; } }
+  @media (pointer: coarse) { li a { min-height: 44px; } }
 
-  .brand { line-height: 0; }
-  .quote { max-width: 26ch; }
-  .quote blockquote p { font-family: var(--serif); font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem); line-height: 1.38; letter-spacing: -0.005em; color: var(--ink); }
-  /* The opening mark hangs in the margin, so the words align with the wordmark. */
-  .open { margin-left: -0.42em; }
-  .quote figcaption { margin-top: var(--space-2); font-size: var(--fs-small); color: var(--muted); }
+  .base { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 24px; margin-top: clamp(40px, 5vw, 64px); }
+  .own { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .own :global(.neural) { width: 26px; height: 26px; flex: none; }
+  .motto { color: var(--text-muted); }
+  .choices { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  @media (max-width: 639px) { .base { flex-direction: column; align-items: flex-start; } }
 
-  .label { margin-bottom: var(--space-2); font-size: var(--fs-small); color: var(--muted); }
-  ul { display: grid; }
-  li { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2); }
-  li a { display: inline-flex; align-items: center; min-height: 32px; color: var(--ink); font-size: 0.9375rem; text-decoration: none; }
-  @media (pointer: coarse) { li a { min-height: 40px; } }
-  li a:hover { color: var(--action); }
-  /* A path in preparation says so here too, outside the link so its name stays the path's. */
-  .state { white-space: nowrap; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
-
-  /* The bottom area: copyright and date, the licences, then one short statement; small, two or three lines. */
-  .legal { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-5); padding-block: var(--space-4) var(--space-5); border-top: 1px solid var(--rule); font-size: 0.8125rem; line-height: 1.5; color: var(--muted); }
-  .line { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); color: var(--ink-soft); }
-  .statement { flex-basis: 100%; max-width: 92ch; }
-  .theme { display: flex; align-items: center; gap: var(--space-2); }
-  .theme select { min-height: 40px; padding-inline: var(--space-2); font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule-strong); border-radius: var(--radius); }
-  .legal a { display: inline-block; padding-block: 2px; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-color: var(--rule-strong); }
-  .legal a:hover { color: var(--action); text-decoration-color: currentColor; }
+  .choices :global(.themes) { display: flex; padding: 3px; border: 1px solid var(--border); border-radius: 999px; }
+  .choices :global(.themes button) { display: grid; place-items: center; width: 42px; height: 36px; padding: 0; color: var(--text-muted); background: none; border: 0; border-radius: 999px; cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
+  .choices :global(.themes .ico) { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+  .choices :global(.themes button[aria-pressed='true']) { color: var(--text-primary); background: var(--active); }
+  .choices :global(.themes button:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+  @media (hover: hover) { .choices :global(.themes button:hover) { color: var(--text-primary); } }
 </style>

@@ -1,5 +1,7 @@
 // What a page of the student's notebook is. Pure: nothing here knows the browser.
 import { TOPIC_IDS } from '../study/types.ts';
+import { msg } from '../../i18n/words/editor.ts';
+import { intl } from '../../i18n/core.ts';
 
 export const KINDS = ['document', 'notebook', 'board'] as const;
 export type PageKind = (typeof KINDS)[number];
@@ -13,7 +15,7 @@ export type PaperTone = (typeof PAPER_TONES)[number];
  *  none changes its colour (tests/palette.test.ts), or what a student already drew would change with it. */
 export const PALETTE = ['royal', 'celeste', 'emerald', 'solar', 'tropical', 'carmine', 'violet'] as const;
 export const COLORS = [...PALETTE, 'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'grey'] as const;
-export const COLOR_NAMES: Readonly<Record<string, string>> = { royal: 'Royal', celeste: 'Celeste', emerald: 'Esmeralda', solar: 'Solar', tropical: 'Tropical', carmine: 'Carmim', violet: 'Violeta', red: 'Vermelho', orange: 'Laranja', yellow: 'Amarelo', green: 'Verde', blue: 'Azul', purple: 'Roxo', grey: 'Cinza' };
+export const COLOR_NAMES: Readonly<Record<string, string>> = { royal: msg('model.royal'), celeste: msg('model.celeste'), emerald: msg('model.esmeralda'), solar: msg('model.solar'), tropical: msg('model.tropical'), carmine: msg('model.carmim'), violet: msg('model.violeta'), red: msg('model.vermelho'), orange: msg('model.laranja'), yellow: msg('model.amarelo'), green: msg('model.verde'), blue: msg('model.azul'), purple: msg('model.roxo'), grey: msg('model.cinza') };
 
 /** What a page is about: a lesson, a course, a subject or a challenge of the platform. */
 export const LINK_KINDS = ['lesson', 'course', 'subject', 'challenge'] as const;
@@ -71,7 +73,7 @@ export function emptyContent(kind: PageKind): Content {
 export function newPage(over: Partial<Page> = {}, now = Date.now()): Page {
   return { id: newId(now), title: '', kind: 'document', folder: null, parent: null, tags: [], favorite: false, link: null, archivedAt: null, trashedAt: null, createdAt: now, updatedAt: now, openedAt: now, excerpt: '', rev: 0, ...over };
 }
-export const pageTitle = (page: Pick<Page, 'title' | 'excerpt'>): string => page.title.trim() || page.excerpt.trim().slice(0, 60) || 'Sem título';
+export const pageTitle = (page: Pick<Page, 'title' | 'excerpt'>): string => page.title.trim() || page.excerpt.trim().slice(0, 60) || msg('open.semTitulo');
 
 /* ---- Reading what comes from outside: storage of an older version, a backup file. Accepted whole or not at all. */
 type Rec = Record<string, unknown>;
@@ -139,7 +141,6 @@ export function below(folders: readonly Folder[], id: string): Set<string> {
 
 export type SortBy = 'recent' | 'created' | 'title';
 export type View = { kind: 'all' | 'recent' | 'favorite' | 'archived' | 'trash' } | { kind: 'folder' | 'tag'; id: string };
-const TITLES = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' });
 export function pagesIn(pages: readonly Page[], folders: readonly Folder[], view: View, sort: SortBy): Page[] {
   const inside = view.kind === 'folder' ? below(folders, view.id) : null;
   const list = pages.filter((p) => {
@@ -152,7 +153,7 @@ export function pagesIn(pages: readonly Page[], folders: readonly Folder[], view
   });
   if (view.kind === 'recent') return list.sort((a, b) => b.openedAt - a.openedAt).slice(0, 20);
   if (view.kind === 'trash') return list.sort((a, b) => b.trashedAt! - a.trashedAt!);
-  return list.sort(sort === 'title' ? (a, b) => TITLES.compare(pageTitle(a), pageTitle(b)) || a.id.localeCompare(b.id) : sort === 'created' ? (a, b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id) : (a, b) => b.updatedAt - a.updatedAt || a.id.localeCompare(b.id));
+  return list.sort(sort === 'title' ? (a, b) => intl.compare(pageTitle(a), pageTitle(b)) || a.id.localeCompare(b.id) : sort === 'created' ? (a, b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id) : (a, b) => b.updatedAt - a.updatedAt || a.id.localeCompare(b.id));
 }
 /** Pages under their parents, depth first; one whose parent is not in the list stands at the first level. */
 export function tree(pages: readonly Page[]): { page: Page; depth: number }[] {

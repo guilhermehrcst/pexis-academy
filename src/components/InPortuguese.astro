@@ -1,0 +1,10 @@
+---
+// Said only when the interface is in another language: what follows was written in Portuguese and has no translation yet.
+import c from '../locales/pt-BR/common.json';
+---
+<p class="in-portuguese">{c['content.portuguese']}</p>
+
+<style>
+  .in-portuguese { font-size: 0.9375rem; color: var(--text-muted); }
+  :global(html:lang(pt)) .in-portuguese { display: none; }
+</style>

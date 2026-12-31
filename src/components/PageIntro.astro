@@ -35,7 +35,7 @@ const trail = crumbs === false ? [] : [{ label: t.breadcrumb.home, href: routes.
   .intro { padding-block: var(--space-6) var(--space-7); }
   .crumbs { margin-bottom: var(--space-6); }
   .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); font-size: var(--fs-small); color: var(--muted); }
-  .crumbs li + li::before { content: '/'; margin-right: var(--space-2); color: var(--rule-strong); }
+  .crumbs li + li::before { content: '/'; margin-inline-end: var(--space-2); color: var(--rule-strong); }
   .crumbs a { display: inline-flex; align-items: center; min-height: 32px; color: var(--muted); text-decoration-color: var(--rule-strong); }
   .crumbs a:hover { color: var(--action); text-decoration-color: currentColor; }
   .crumbs [aria-current] { color: var(--ink); font-weight: 500; }

@@ -22,7 +22,7 @@ const pairs: [string, string, number][] = [
   ['button-primary-text', 'button-primary', 4.5], ['button-primary-text', 'button-primary-hover', 7],
   ['button-secondary-text', 'button-secondary', 7], ['button-secondary-text', 'button-secondary-hover', 7],
   ['ink', 'raised', 7], ['muted', 'raised', 4.5], ['action', 'raised', 4.5],
-  ['ink', 'tint-brand', 7], ['muted', 'tint-brand', 4.5], ['action', 'tint-brand', 4.5], ['ink-soft', 'tint-brand', 4.5],
+  ['ink', 'hover', 7], ['muted', 'hover', 4.5], ['action', 'hover', 4.5], ['ink-soft', 'hover', 4.5],
   // The wordmark and headings, and text set on their black.
   ['brand', 'paper', 7], ['on-brand', 'brand', 7],
   // Menus and the course library: panels, chips and avatars on the neutral grounds; the chosen chip on black.
@@ -47,27 +47,14 @@ for (const [fg, bg, min] of pairs) {
 
 test('dark: every surface and ink of the light theme is redefined', () => {
   for (const name of ['paper', 'surface', 'ink', 'ink-soft', 'muted', 'rule', 'rule-strong', 'brand', 'action', 'on-brand',
-    'raised', 'tint-brand', 'tint-neutral', 'success', 'success-wash', 'error', 'error-wash', 'warning', 'warning-wash']) assert.notEqual(token(name), dark(name), name);
+    'raised', 'hover', 'tint-neutral', 'success', 'success-wash', 'error', 'error-wash', 'warning', 'warning-wash']) assert.notEqual(token(name), dark(name), name);
 });
 
-// The header is frosted glass: --paper at the share set in SiteHeader.astro over whatever scrolls beneath.
-// The worst backdrop is pure black (the blur only mixes what is there), so the floor is that share of white.
-test('the glass header keeps its text legible over any backdrop', () => {
-  const header = readFileSync(new URL('src/components/SiteHeader.astro', root), 'utf8');
-  const share = Number(/background: color-mix\(in srgb, var\(--paper\) (\d+)%, transparent\);/.exec(header)?.[1]);
-  assert.ok(share > 0 && share <= 100, 'the glass mixes --paper with transparency');
-  assert.equal(token('paper'), '#ffffff', 'the floor below assumes white paper');
-  const floor = `#${Math.floor(255 * share / 100).toString(16).padStart(2, '0').repeat(3)}`;
-  for (const [fg, min] of [['ink', 7], ['ink-soft', 4.5], ['brand', 7], ['action', 4.5], ['muted', 4.5]] as const) {
-    const ratio = contrast(token(fg), floor);
-    assert.ok(ratio >= min, `--${fg} on ${floor}: ${ratio.toFixed(2)}:1`);
-  }
-  // In the dark theme the worst backdrop is pure white.
-  const night = `#${[1, 3, 5].map((i) => Math.ceil(Number.parseInt(dark('paper').slice(i, i + 2), 16) * share / 100 + 255 * (100 - share) / 100).toString(16).padStart(2, '0')).join('')}`;
-  for (const [fg, min] of [['ink', 7], ['ink-soft', 4.5], ['brand', 7], ['action', 4.5], ['muted', 4.5]] as const) {
-    const ratio = contrast(dark(fg), night);
-    assert.ok(ratio >= min, `dark --${fg} on ${night}: ${ratio.toFixed(2)}:1`);
-  }
+// The header is solid in both themes: what scrolls beneath never shows, so its contrast is that of the tokens above.
+test('the header stands on the page ground, with no transparency', () => {
+  const style = readFileSync(new URL('src/components/SiteHeader.astro', root), 'utf8').split('<style>')[1]!;
+  assert.match(style, /\.edu-header \{[^}]*background: var\(--background\); color: var\(--text-primary\);/);
+  assert.doesNotMatch(style, /backdrop-filter|transparent\)|opacity: 0\.\d/);
 });
 
 test('no hex colour outside :root, but the theme-color meta, which equals --paper', () => {

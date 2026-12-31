@@ -39,7 +39,7 @@ test('every area has its picture: the owner\'s file, untouched, as the manifest 
 });
 
 test('each area is one link to its place, with its subjects read as text and a decorative line', () => {
-  assert.ok(component.includes("<h3><a href={area.id === 'tecnologia' ? routes.subject('tecnologia') : `${routes.subjectIndex}#area-${area.id}`}>{area.label}</a></h3>"));
+  assert.ok(component.includes("<h3><a href={area.subjects.length === 1 ? routes.subject(area.subjects[0]!) : `${routes.subjectIndex}#area-${area.id}`}>{area.label}</a></h3>"));
   assert.equal((component.match(/<a\b/g) ?? []).length, 1, 'one link per area');
   assert.match(component, /<article class="area" data-area=\{area\.id\} data-hue=\{area\.id\}>/);
   assert.doesNotMatch(component, /class="subjects"|routes\.subject\(id\)/);

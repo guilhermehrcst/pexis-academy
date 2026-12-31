@@ -19,6 +19,8 @@ const profile = (over: Partial<Profile> = {}): Profile =>
 test('a number is read as written in Portuguese, and anything else is not a number', () => {
   const good: [string, number][] = [['0,5', 0.5], ['.5'.replace('.', '0.'), 0.5], ['1.250', 1250], ['1.250,5', 1250.5], ['-3', -3], ['−3', -3], ['3/4', 0.75], ['40%', 40], [' 1 000 ', 1000], ['0.125', 0.125]];
   for (const [text, value] of good) assert.equal(parseNumber(text), value, text);
+  // In English the point and the comma change places; what could be read both ways is asked again, never marked wrong.
+  for (const [text, value] of [['0.5', 0.5], ['0,5', 0.5], ['12.5', 12.5], ['1250', 1250], ['1.250', null], ['1,250', null], ['1,250.5', 1250.5], ['-3', -3], ['3/4', 0.75]] as const) assert.equal(parseNumber(text, '.'), value, text);
   for (const text of ['', '   ', 'abc', '1/0', '1,2,3', '1..2', '2x', 'Infinity', 'NaN', '1e3', '12.34,5', '--1']) assert.equal(parseNumber(text), null, text);
 });
 

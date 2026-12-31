@@ -78,5 +78,5 @@ const label = (source: NonNullable<HomeBrandCell['source']>) =>
   .count { font-size: 0.8125rem; line-height: 1.4; color: var(--muted); text-wrap: balance; max-width: 16ch; }
   .go { display: inline-block; transition: transform var(--t-ui) var(--ease); }
   .marks a:hover .count { color: var(--action); }
-  .marks a:hover .go { transform: translateX(2px); }
+  .marks a:hover .go { transform: translateX(calc(2px * var(--way, 1))); }
 </style>

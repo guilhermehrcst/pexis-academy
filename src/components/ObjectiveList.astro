@@ -66,7 +66,7 @@ const superior = superiorCopyFor();
     transition: transform var(--t-ui) var(--ease), color var(--t-ui);
   }
   a:hover .name, a:focus-visible .name { color: var(--action); }
-  a:hover .arrow, a:focus-visible .arrow { color: var(--action); transform: translateX(4px); }
+  a:hover .arrow, a:focus-visible .arrow { color: var(--action); transform: translateX(calc(4px * var(--way, 1))); }
 
   @media (min-width: 900px) {
     a {
@@ -79,7 +79,7 @@ const superior = superiorCopyFor();
     .what, .facts { margin-top: 0; }
     /* One line per name: the longest, "Ensino Fundamental", sets the size. */
     .name { font-size: min(var(--fs-h2), 2.5rem, 3vw); white-space: nowrap; }
-    .facts { text-align: right; white-space: nowrap; color: var(--muted); }
+    .facts { text-align: end; white-space: nowrap; color: var(--muted); }
     a:hover { background: var(--surface); }
   }
 </style>

@@ -14,6 +14,9 @@ import sansLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.
 import serifLatin from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url';
 import Head from '../components/Head.astro';
 import Icon from '../components/notes/Icon.astro';
+import ThemePill from '../components/ThemePill.astro';
+import InPortuguese from '../components/InPortuguese.astro';
+import LangPicker from '../components/LangPicker.astro';
 import { routes } from '../lib/routes';
 import { pt as t } from '../i18n/pt';
 import type { IconId } from '../lib/notes/icons';
@@ -34,8 +37,10 @@ interface Props {
   fit?: 'page' | 'bleed';
   /** The page opens with something to be read (a lesson, a challenge): its serif is asked for at once. */
   editorial?: boolean;
+  /** Written in Portuguese and shown so in every language. */
+  portuguese?: boolean;
 }
-const { title, description, here = title.split(' | ')[0], trail = [], heading, lead, draws = false, fit = 'page', editorial = false } = Astro.props;
+const { title, description, here = title.split(' | ')[0], trail = [], heading, lead, draws = false, fit = 'page', editorial = false, portuguese = false } = Astro.props;
 const path = Astro.url.pathname;
 const nav: [string, string, IconId][] = [
   [routes.notes, 'Início', 'home'],
@@ -85,13 +90,8 @@ const mark = (href: string) => ({ 'aria-current': href === path ? ('page' as con
       <div class="nt-side-foot">
         <a class="nt-item" href={routes.data} title="Seus dados" {...mark(routes.data)}><Icon name="data" /><span>Seus dados</span></a>
         <a class="nt-item" href={routes.home} title="Paulex Edu" data-brand aria-label="Paulex Edu, página inicial"><Icon name="back" /><span>Paulex Edu</span></a>
-        <div class="nt-themes" role="group" aria-label="Tema" data-themes hidden>
-          <button type="button" data-theme-set="light" aria-label="Claro" title="Claro"><Icon name="sun" /></button>
-          <button type="button" data-theme-set="dark" aria-label="Escuro" title="Escuro"><Icon name="moon" /></button>
-          <button type="button" data-theme-set="auto" aria-label="Automático" title="Automático"><Icon name="auto" /></button>
-        </div>
-        {/* public/theme.js owns the choice; the buttons above only set this control. */}
-        <div data-theme-control hidden><select class="sr-only" data-theme-select aria-hidden="true" tabindex="-1"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select></div>
+        <ThemePill class="nt-themes" />
+        <LangPicker class="nt-lang" />
       </div>
     </div>
     <div class="nt-main">
@@ -106,7 +106,8 @@ const mark = (href: string) => ({ 'aria-current': href === path ? ('page' as con
         </nav>
         <slot name="actions" />
       </div>
-      <main id="main" data-draws={draws ? '' : undefined} class:list={{ 'nt-page': fit === 'page' }}>
+      <main id="main" data-draws={draws ? '' : undefined} class:list={{ 'nt-page': fit === 'page' }} lang={portuguese ? 'pt-BR' : undefined}>
+        {portuguese && <InPortuguese />}
         {heading && <header class="nt-title"><h1>{heading}</h1>{lead && <p class="nt-lead">{lead}</p>}</header>}
         <p class="st-notice" data-st-banner role="status" hidden></p>
         <noscript><p class="st-notice">Anotar, praticar e simular precisam de JavaScript. As aulas continuam legíveis sem ele.</p></noscript>

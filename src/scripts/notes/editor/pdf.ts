@@ -13,6 +13,7 @@ import { library, toast } from '../store.ts';
 import { downloadFile, type MakeBlock } from './blocks.ts';
 import { button, pop, type Pop } from './pop.ts';
 import type { PDFDocumentProxy } from './pdfjs.ts';
+import { msg } from '../../../i18n/words/editor.ts';
 
 type Mode = 'read' | 'ink' | 'comment';
 const MARKS = [...PALETTE, 'yellow', 'green', 'blue', 'red', 'purple'];
@@ -31,12 +32,12 @@ export const pdfBlock = (ink: InkStore, marks: MarkStore, hand: Hand): MakeBlock
 
   const pages = h('div', { class: 'pdf-pages' });
   const scroller = h('div', { class: 'pdf-scroll', tabindex: '0', role: 'region', 'aria-label': `PDF ${name}` }, pages);
-  const at = h('input', { type: 'text', inputmode: 'numeric', value: '1', 'aria-label': 'Página' });
+  const at = h('input', { type: 'text', inputmode: 'numeric', value: '1', 'aria-label': msg('pdf.pagina') });
   const of = h('span', {}, '');
-  const shown = h('output', { 'aria-label': 'Ampliação' }, '100%');
-  const modes = ([['read', 'Ler e destacar', 'text'], ['ink', 'Escrever', 'pen'], ['comment', 'Comentar', 'comment']] as const).map(([m, label, sign]) => { const b = button(label, sign, () => setMode(m)); b.dataset['mode'] = m; return b; });
-  const bar = h('div', { class: 'pdf-bar', role: 'toolbar', 'aria-label': 'PDF' }, ...modes, h('label', { class: 'pdf-at' }, at, of), h('span', { class: 'nt-row' }, button('Diminuir', 'minus', () => rescale(1 / 1.25)), shown, button('Ampliar', 'plus', () => rescale(1.25)), button('Baixar o original', 'export', () => void library.then((l) => l.file(file)).then((f) => { if (f) downloadFile(f); else toast('Este arquivo não está neste navegador.'); }))));
-  const state = h('p', { class: 'pdf-state', role: 'status' }, 'Abrindo o PDF…');
+  const shown = h('output', { 'aria-label': msg('pdf.ampliacao') }, '100%');
+  const modes = ([['read', msg('pdf.lerEDestacar'), 'text'], ['ink', msg('pdf.escrever'), 'pen'], ['comment', msg('pdf.comentar'), 'comment']] as const).map(([m, label, sign]) => { const b = button(label, sign, () => setMode(m)); b.dataset['mode'] = m; return b; });
+  const bar = h('div', { class: 'pdf-bar', role: 'toolbar', 'aria-label': 'PDF' }, ...modes, h('label', { class: 'pdf-at' }, at, of), h('span', { class: 'nt-row' }, button(msg('pdf.diminuir'), 'minus', () => rescale(1 / 1.25)), shown, button(msg('pdf.ampliar'), 'plus', () => rescale(1.25)), button(msg('pdf.baixarOOriginal'), 'export', () => void library.then((l) => l.file(file)).then((f) => { if (f) downloadFile(f); else toast(msg('blocks.esteArquivoNaoEstaNeste')); }))));
+  const state = h('p', { class: 'pdf-state', role: 'status' }, msg('pdf.abrindoOPdf'));
   const dom = h('div', { class: 'ed-pdf', 'data-mode': mode }, h('p', { class: 'pdf-name' }, icon('file'), h('strong', {}, name)), state);
 
   function setMode(next: Mode): void {
@@ -78,14 +79,14 @@ export const pdfBlock = (ink: InkStore, marks: MarkStore, hand: Hand): MakeBlock
     let live = true;
     let task: { cancel(): void; promise: Promise<unknown> } | null = null;
     const id = `${surface}-p${s.n}`;
-    const canvas = h('canvas', { role: 'img', 'aria-label': `Página ${s.n}` });
+    const canvas = h('canvas', { role: 'img', 'aria-label': msg('pdf.pagina2', { n: s.n }) });
     const words = h('div', { class: 'pdf-text' });
     const over = h('div', { class: 'pdf-marks' });
     const view = new InkView({
-      store: ink, surface: id, label: `Página ${s.n}: escrita à mão`, look: { paper: 'plain', spacing: 32, tone: 'light' }, size: { width: s.w, height: s.h }, ...hand.options(),
+      store: ink, surface: id, label: msg('pdf.paginaEscritaAMao', { n: s.n }), look: { paper: 'plain', spacing: 32, tone: 'light' }, size: { width: s.w, height: s.h }, ...hand.options(),
       gesture: (g) => { const r = scroller.getBoundingClientRect(); if (Math.abs(g.scale - 1) > 1e-4) rescale(g.scale, g.x - r.left, g.y - r.top); scroller.scrollBy(-g.dx, -g.dy); },
     });
-    hand.add(view, () => toast('Aqui o papel é a própria página do PDF.'));
+    hand.add(view, () => toast(msg('pdf.aquiOPapelEA')));
     const stop = marks.watch(id, () => drawMarks());
     void marks.ready(id).then(() => { if (live) drawMarks(); });
     s.el.replaceChildren(canvas, words, over, view.el);
@@ -95,9 +96,9 @@ export const pdfBlock = (ink: InkStore, marks: MarkStore, hand: Hand): MakeBlock
       over.replaceChildren(...marks.strokes(id).flatMap((m) => {
         const open = (e: Event) => { e.stopPropagation(); editMark(m, e.currentTarget as HTMLElement); };
         const place = (b: Box) => `left:${(b[0] / s.w) * 100}%;top:${(b[1] / s.h) * 100}%;width:${((b[2] - b[0]) / s.w) * 100}%;height:${((b[3] - b[1]) / s.h) * 100}%;--c:var(--${m.kind === 'comment' ? 'pen' : 'mark'}-${m.color === 'ink' ? 'grey' : m.color})`;
-        if (m.kind === 'comment') return [h('button', { type: 'button', class: 'pdf-pin', style: place(m.boxes[0]!), 'aria-label': `Comentário: ${m.text.slice(0, 80) || 'vazio'}`, onclick: open }, icon('comment'))];
+        if (m.kind === 'comment') return [h('button', { type: 'button', class: 'pdf-pin', style: place(m.boxes[0]!), 'aria-label': msg('pdf.comentario', { n: m.text.slice(0, 80) || 'vazio' }), onclick: open }, icon('comment'))];
         const last = union(m.boxes)!;
-        return [...m.boxes.map((b) => h('i', { class: 'pdf-light', style: place(b) })), h('button', { type: 'button', class: 'pdf-grab', style: `left:${(last[2] / s.w) * 100}%;top:${(last[1] / s.h) * 100}%`, 'aria-label': m.text ? `Destaque com comentário: ${m.text.slice(0, 80)}` : 'Destaque: opções', onclick: open }, icon(m.text ? 'comment' : 'dots'))];
+        return [...m.boxes.map((b) => h('i', { class: 'pdf-light', style: place(b) })), h('button', { type: 'button', class: 'pdf-grab', style: `left:${(last[2] / s.w) * 100}%;top:${(last[1] / s.h) * 100}%`, 'aria-label': m.text ? msg('pdf.destaqueComComentario', { n: m.text.slice(0, 80) }) : msg('pdf.destaqueOpcoes'), onclick: open }, icon(m.text ? 'comment' : 'dots'))];
       }));
     }
     const page = await doc!.getPage(s.n);
@@ -146,13 +147,13 @@ export const pdfBlock = (ink: InkStore, marks: MarkStore, hand: Hand): MakeBlock
     return boxes.length ? { s, boxes: boxes.slice(0, 500), rect: range.getBoundingClientRect() } : null;
   }
   const mark = (s: Sheet, over: Partial<Mark>): Mark => ({ id: newId(), surface: `${surface}-p${s.n}`, kind: 'highlight', color: 'yellow', boxes: [], text: '', at: Date.now(), ...over });
-  const colors = (now: string | null, pick: (c: string) => void) => h('div', { class: 'ink-colors', role: 'group', 'aria-label': 'Cor' }, ...MARKS.map((c) => h('button', { type: 'button', 'aria-label': `Destacar em ${INK_NAMES[c]!.toLowerCase()}`, 'aria-pressed': String(c === now), style: `--c:var(--mark-${c})`, onclick: () => pick(c) })));
+  const colors = (now: string | null, pick: (c: string) => void) => h('div', { class: 'ink-colors', role: 'group', 'aria-label': msg('pdf.cor') }, ...MARKS.map((c) => h('button', { type: 'button', 'aria-label': msg('pdf.destacarEm', { n: INK_NAMES[c]!.toLowerCase() }), 'aria-pressed': String(c === now), style: `--c:var(--mark-${c})`, onclick: () => pick(c) })));
   const offer = () => {
     if (mode !== 'read') return;
     const got = selected();
     if (!got) return;
     const add = (color: string) => { const m = mark(got.s, { color, boxes: got.boxes }); marks.change(m.surface, [], [m]); getSelection()?.removeAllRanges(); choice?.close(); };
-    choice = pop([colors(null, add)], { label: 'Destacar', box: () => got.rect, above: true, class: 'pdf-choice', onclose: () => { choice = null; } });
+    choice = pop([colors(null, add)], { label: msg('pdf.destacar'), box: () => got.rect, above: true, class: 'pdf-choice', onclose: () => { choice = null; } });
   };
   pages.addEventListener('pointerup', () => setTimeout(offer, 10));
   pages.addEventListener('keyup', (e) => { if (e.shiftKey || e.key === 'Shift') offer(); });
@@ -167,7 +168,7 @@ export const pdfBlock = (ink: InkStore, marks: MarkStore, hand: Hand): MakeBlock
   });
   function editMark(m: Mark, from: HTMLElement | null, spot?: DOMRect): void {
     const isNew = !marks.strokes(m.surface).some((x) => x.id === m.id);
-    const text = h('textarea', { rows: '3', maxlength: '5000', 'aria-label': 'Comentário', placeholder: 'Escreva um comentário' }) as HTMLTextAreaElement;
+    const text = h('textarea', { rows: '3', maxlength: '5000', 'aria-label': msg('pdf.comentario2'), placeholder: msg('pdf.escrevaUmComentario') }) as HTMLTextAreaElement;
     text.value = m.text;
     let now = m;
     let removed = false;
@@ -175,21 +176,21 @@ export const pdfBlock = (ink: InkStore, marks: MarkStore, hand: Hand): MakeBlock
     const box = spot ?? from!.getBoundingClientRect();
     const p = pop([
       m.kind === 'highlight' ? colors(m.color, (color) => { put({ ...now, color }); p.close(); }) : null, text,
-      h('div', { class: 'nt-row' }, h('button', { type: 'button', class: 'nt-btn', onclick: () => p.close() }, 'Pronto'), isNew ? null : button('Apagar', 'trash', () => { removed = true; marks.change(m.surface, [now], []); p.close(); })),
-    ], { label: m.kind === 'comment' ? 'Comentário' : 'Destaque', box: () => box, class: 'pdf-edit', onclose: () => { if (!removed && text.value.trim() !== now.text) put({ ...now, text: text.value.trim() }); } });
+      h('div', { class: 'nt-row' }, h('button', { type: 'button', class: 'nt-btn', onclick: () => p.close() }, msg('formula.pronto')), isNew ? null : button(msg('document.apagar'), 'trash', () => { removed = true; marks.change(m.surface, [now], []); p.close(); })),
+    ], { label: m.kind === 'comment' ? msg('pdf.comentario2') : msg('pdf.destaque'), box: () => box, class: 'pdf-edit', onclose: () => { if (!removed && text.value.trim() !== now.text) put({ ...now, text: text.value.trim() }); } });
     if (m.kind === 'comment') text.focus({ preventScroll: true });
   }
 
   /* ---- Opening. */
   const near = new IntersectionObserver((list) => { for (const e of list) { const s = sheets.find((x) => x.el === e.target); if (!s) continue; if (e.isIntersecting) { if (!s.drop) void fill(s).catch(() => {}); } else s.drop?.(); } }, { root: scroller, rootMargin: '80% 0px' });
   const ask = (again: boolean): Promise<string> => new Promise((done) => {
-    const field = h('input', { type: 'password', 'aria-label': 'Senha do PDF', autocomplete: 'off' });
-    state.replaceChildren(again ? 'A senha não abriu o arquivo. ' : 'Este PDF pede uma senha. ', field, h('button', { type: 'button', class: 'nt-btn', onclick: () => done(field.value) }, 'Abrir'));
+    const field = h('input', { type: 'password', 'aria-label': msg('pdf.senhaDoPdf'), autocomplete: 'off' });
+    state.replaceChildren(again ? `${msg('pdf.wrongPassword')} ` : `${msg('pdf.asksPassword')} `, field, h('button', { type: 'button', class: 'nt-btn', onclick: () => done(field.value) }, msg('pdf.abrir')));
     field.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); done(field.value); } });
   });
   async function start(): Promise<void> {
     const stored = await (await library).file(file);
-    if (!stored) { state.textContent = 'O arquivo deste PDF não está neste navegador.'; return; }
+    if (!stored) { state.textContent = msg('pdf.oArquivoDestePdfNao'); return; }
     kit = await import('./pdfjs.ts');
     if (gone) return;
     const opened = kit.openPdf(stored.data, ask);
@@ -197,17 +198,17 @@ export const pdfBlock = (ink: InkStore, marks: MarkStore, hand: Hand): MakeBlock
     doc = await opened.ready;
     const first = (await doc.getPage(1)).getViewport({ scale: 1 });
     if (gone) return;
-    sheets = Array.from({ length: doc.numPages }, (_, i) => ({ n: i + 1, el: h('section', { class: 'pdf-page', 'data-tone': 'light', 'aria-label': `Página ${i + 1}` }), w: first.width, h: first.height, drop: null, draw: null }));
+    sheets = Array.from({ length: doc.numPages }, (_, i) => ({ n: i + 1, el: h('section', { class: 'pdf-page', 'data-tone': 'light', 'aria-label': msg('pdf.pagina2', { n: i + 1 }) }), w: first.width, h: first.height, drop: null, draw: null }));
     sheets.forEach(frame);
     pages.append(...sheets.map((s) => s.el));
-    of.textContent = `de ${doc.numPages}`;
+    of.textContent = msg('pdf.de', { numPages: doc.numPages });
     state.replaceWith(bar, scroller);
     setMode('read');
     for (const s of sheets) near.observe(s.el);
     sized.observe(scroller);
   }
   // Only when it comes near: a page with five books opens none until it is scrolled to.
-  const waiting = new IntersectionObserver((list) => { if (list.some((e) => e.isIntersecting)) { waiting.disconnect(); start().catch((e: unknown) => { if (!gone) state.replaceChildren(`Este PDF não pôde ser lido${e instanceof Error && /password/i.test(e.message) ? ' sem a senha' : ''}. O arquivo continua guardado. `, button('Baixar o original', 'export', () => void library.then((l) => l.file(file)).then((f) => { if (f) downloadFile(f); }))); }); } }, { rootMargin: '600px' });
+  const waiting = new IntersectionObserver((list) => { if (list.some((e) => e.isIntersecting)) { waiting.disconnect(); start().catch((e: unknown) => { if (!gone) state.replaceChildren(`${msg(e instanceof Error && /password/i.test(e.message) ? 'pdf.locked' : 'pdf.unreadable')} `, button(msg('pdf.baixarOOriginal'), 'export', () => void library.then((l) => l.file(file)).then((f) => { if (f) downloadFile(f); }))); }); } }, { rootMargin: '600px' });
   waiting.observe(dom);
   return {
     dom, update: (next) => next.type === node.type && next.attrs['file'] === file && next.attrs['surface'] === surface,

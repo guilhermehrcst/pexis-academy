@@ -1,6 +1,7 @@
 // The geometry of handwriting: from what the hand did to what is seen, touched, cut and moved. Pure.
 import { newId } from '../model.ts';
 import { STRIDE, type Box, type Stroke } from './types.ts';
+import { msg } from '../../../i18n/words/editor.ts';
 
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 export type Point = readonly [number, number];
@@ -152,7 +153,7 @@ export function moved(s: Stroke, [a, b, c, d, e, f]: Matrix): Stroke {
 }
 
 /* ---- Shapes: lines like any other, made with a ruler. */
-export const SHAPES = { line: 'Linha reta', arrow: 'Seta ou vetor', rect: 'Retângulo', ellipse: 'Elipse', triangle: 'Triângulo', axes: 'Eixos cartesianos' } as const;
+export const SHAPES = { line: msg('geometry.linhaReta'), arrow: msg('geometry.setaOuVetor'), rect: msg('geometry.retangulo'), ellipse: msg('geometry.elipse'), triangle: msg('geometry.triangulo'), axes: msg('geometry.eixosCartesianos') } as const;
 export type Shape = keyof typeof SHAPES;
 /** The end of a line, straightened when it is nearly so; `exact`, always to a multiple of 15 degrees. */
 export function straight(a: Point, b: Point, exact = false): Point {

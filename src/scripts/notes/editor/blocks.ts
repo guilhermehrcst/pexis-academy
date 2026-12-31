@@ -11,6 +11,8 @@ import { icon } from '../dom.ts';
 import { library, toast } from '../store.ts';
 import { askFormula, drawFormula } from './formula.ts';
 import { button, menu } from './pop.ts';
+import { msg } from '../../../i18n/words/editor.ts';
+import { intl } from '../../../i18n/core.ts';
 
 export type Pos = () => number | undefined;
 export interface Block extends NodeView { dom: HTMLElement }
@@ -33,7 +35,7 @@ export function fileUrl(id: string): Promise<string | null> {
   }
   return url;
 }
-export const sizeText = (n: number): string => (n < 1024 ? `${n} B` : n < 1024 ** 2 ? `${Math.round(n / 1024)} KB` : `${(n / 1024 ** 2).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB`);
+export const sizeText = (n: number): string => (n < 1024 ? `${n} B` : n < 1024 ** 2 ? `${Math.round(n / 1024)} KB` : `${intl.number(n / 1024 ** 2, { maximumFractionDigits: 1 })} MB`);
 export function downloadFile(file: Pick<FileRecord, 'data' | 'name'>): void {
   // Never opened as a page of this site, whatever it says it is.
   save(new Blob([file.data], { type: 'application/octet-stream' }), file.name);
@@ -46,7 +48,7 @@ export function save(blob: Blob, name: string): void {
 
 const formula = (display: boolean): MakeBlock => (first, view, pos) => {
   let node = first;
-  const dom = h(display ? 'div' : 'span', { class: display ? 'ed-math' : 'ed-conta', role: 'button', title: 'Editar a fórmula' });
+  const dom = h(display ? 'div' : 'span', { class: display ? 'ed-math' : 'ed-conta', role: 'button', title: msg('blocks.editarAFormula') });
   const draw = () => void drawFormula(dom, node.attrs['tex'], node.attrs['syntax'], display);
   const edit = () => {
     askFormula(() => dom.getBoundingClientRect(), node.attrs['tex'], display, (tex, syntax) => {
@@ -74,7 +76,7 @@ export const editors = new WeakMap<Element, () => void>();
 
 const task: MakeBlock = (first, view, pos) => {
   let node = first;
-  const box = h('input', { type: 'checkbox', 'aria-label': 'Concluída' });
+  const box = h('input', { type: 'checkbox', 'aria-label': msg('blocks.concluida') });
   const contentDOM = h('div', { class: 'ed-item' });
   const dom = h('li', { class: 'ed-task' }, h('span', { contenteditable: 'false' }, box), contentDOM);
   const show = () => { box.checked = node.attrs['done']; dom.toggleAttribute('data-checked', box.checked); };
@@ -88,7 +90,7 @@ const details: MakeBlock = (first, view, pos) => {
   const contentDOM = h('div', { class: 'ed-fold-body' });
   const toggle = h('button', { type: 'button', class: 'ed-fold-mark', contenteditable: 'false', onclick: () => setAttr(view, pos, 'open', !node.attrs['open']) }, icon('fold'));
   const dom = h('div', { class: 'ed-fold' }, toggle, contentDOM);
-  const show = () => { dom.toggleAttribute('data-open', node.attrs['open']); toggle.setAttribute('aria-expanded', String(node.attrs['open'])); toggle.setAttribute('aria-label', node.attrs['open'] ? 'Recolher seção' : 'Abrir seção'); };
+  const show = () => { dom.toggleAttribute('data-open', node.attrs['open']); toggle.setAttribute('aria-expanded', String(node.attrs['open'])); toggle.setAttribute('aria-label', node.attrs['open'] ? msg('blocks.recolherSecao') : msg('blocks.abrirSecao')); };
   show();
   return { dom, contentDOM, update(next) { if (next.type !== node.type) return false; node = next; show(); return true; }, stopEvent: (e) => toggle.contains(e.target as Node), ...own(contentDOM) };
 };
@@ -96,9 +98,9 @@ const details: MakeBlock = (first, view, pos) => {
 const callout: MakeBlock = (first, view, pos) => {
   let node = first;
   const contentDOM = h('div', {});
-  const tone = h('button', { type: 'button', contenteditable: 'false', class: 'ed-tone', 'aria-haspopup': 'menu', onclick: () => menu((Object.keys(TONES) as Tone[]).map((t) => ({ label: TONES[t], pressed: node.attrs['tone'] === t, run: () => setAttr(view, pos, 'tone', t) })), { from: tone, label: 'Tipo de destaque' }) });
+  const tone = h('button', { type: 'button', contenteditable: 'false', class: 'ed-tone', 'aria-haspopup': 'menu', onclick: () => menu((Object.keys(TONES) as Tone[]).map((t) => ({ label: TONES[t], pressed: node.attrs['tone'] === t, run: () => setAttr(view, pos, 'tone', t) })), { from: tone, label: msg('blocks.tipoDeDestaque') }) });
   const dom = h('aside', { class: 'ed-callout' }, tone, contentDOM);
-  const show = () => { dom.dataset['tone'] = node.attrs['tone']; const name = TONES[node.attrs['tone'] as Tone]; tone.replaceChildren(icon(({ note: 'info', idea: 'hint', warn: 'warn' } as const)[node.attrs['tone'] as Tone])); tone.setAttribute('aria-label', `${name}: trocar o tipo de destaque`); };
+  const show = () => { dom.dataset['tone'] = node.attrs['tone']; const name = TONES[node.attrs['tone'] as Tone]; tone.replaceChildren(icon(({ note: 'info', idea: 'hint', warn: 'warn' } as const)[node.attrs['tone'] as Tone])); tone.setAttribute('aria-label', msg('blocks.trocarOTipoDeDestaque', { name })); };
   show();
   return { dom, contentDOM, update(next) { if (next.type !== node.type) return false; node = next; show(); return true; }, stopEvent: (e) => tone.contains(e.target as Node), ...own(contentDOM) };
 };
@@ -106,9 +108,9 @@ const callout: MakeBlock = (first, view, pos) => {
 const code: MakeBlock = (first, view, pos) => {
   let node = first;
   const contentDOM = h('code', { spellcheck: 'false' });
-  const lang = h('select', { 'aria-label': 'Linguagem' }, Object.entries(LANGS).map(([id, l]) => h('option', { value: id }, l.name)));
+  const lang = h('select', { 'aria-label': msg('blocks.linguagem') }, Object.entries(LANGS).map(([id, l]) => h('option', { value: id }, l.name)));
   const dom = h('div', { class: 'ed-code' },
-    h('div', { class: 'ed-code-bar', contenteditable: 'false' }, lang, button('Copiar código', 'copy', () => { navigator.clipboard?.writeText(node.textContent).then(() => toast('Código copiado.'), () => toast('O navegador não permitiu copiar.')); })),
+    h('div', { class: 'ed-code-bar', contenteditable: 'false' }, lang, button(msg('blocks.copiarCodigo'), 'copy', () => { navigator.clipboard?.writeText(node.textContent).then(() => toast(msg('blocks.codigoCopiado')), () => toast(msg('blocks.oNavegadorNaoPermitiuCopiar'))); })),
     h('pre', {}, contentDOM));
   const show = () => { lang.value = langOf(node.attrs['lang']); };
   lang.addEventListener('change', () => { setAttr(view, pos, 'lang', lang.value); view.focus(); });
@@ -119,8 +121,8 @@ const code: MakeBlock = (first, view, pos) => {
 const image: MakeBlock = (first, view, pos) => {
   let node = first;
   const img = h('img', { alt: '', draggable: 'false' });
-  const alt = h('input', { type: 'text', maxlength: '500', placeholder: 'Descreva a imagem', 'aria-label': 'Descrição da imagem' });
-  const sizes = h('div', { class: 'ed-sizes', role: 'group', 'aria-label': 'Largura' }, ([['Pequena', 40], ['Média', 70], ['Inteira', 100]] as const).map(([name, w]) => h('button', { type: 'button', 'data-w': String(w), onclick: () => setAttr(view, pos, 'width', w) }, name)));
+  const alt = h('input', { type: 'text', maxlength: '500', placeholder: msg('blocks.descrevaAImagem'), 'aria-label': msg('blocks.descricaoDaImagem') });
+  const sizes = h('div', { class: 'ed-sizes', role: 'group', 'aria-label': msg('blocks.largura') }, ([[msg('blocks.pequena'), 40], [msg('blocks.media'), 70], [msg('blocks.inteira'), 100]] as const).map(([name, w]) => h('button', { type: 'button', 'data-w': String(w), onclick: () => setAttr(view, pos, 'width', w) }, name)));
   const dom = h('figure', { class: 'ed-image' }, img, h('figcaption', {}, alt, sizes));
   const show = () => {
     img.alt = node.attrs['alt'];
@@ -128,7 +130,7 @@ const image: MakeBlock = (first, view, pos) => {
     dom.style.setProperty('--w', `${node.attrs['width']}%`);
     for (const b of sizes.querySelectorAll('button')) b.setAttribute('aria-pressed', String(Number(b.dataset['w']) === node.attrs['width']));
   };
-  const load = () => void fileUrl(node.attrs['file']).then((u) => { if (u) img.src = u; else { dom.dataset['missing'] = ''; img.alt = 'Imagem não encontrada neste navegador'; } });
+  const load = () => void fileUrl(node.attrs['file']).then((u) => { if (u) img.src = u; else { dom.dataset['missing'] = ''; img.alt = msg('blocks.imagemNaoEncontradaNesteNavegador'); } });
   alt.addEventListener('change', () => setAttr(view, pos, 'alt', alt.value));
   show();
   load();
@@ -137,9 +139,9 @@ const image: MakeBlock = (first, view, pos) => {
 
 const attachment: MakeBlock = (node) => {
   const size = h('span', { class: 'nt-muted nt-small' });
-  const get = () => void library.then((lib) => lib.file(node.attrs['file'])).then((f) => { if (f) downloadFile(f); else toast('Este arquivo não está neste navegador.'); });
-  const down = button(`Baixar ${node.attrs['name']}`, 'export', get);
-  void library.then((lib) => lib.file(node.attrs['file'])).then((f) => { size.textContent = f ? sizeText(f.size) : 'não está neste navegador'; }).catch(() => {});
+  const get = () => void library.then((lib) => lib.file(node.attrs['file'])).then((f) => { if (f) downloadFile(f); else toast(msg('blocks.esteArquivoNaoEstaNeste')); });
+  const down = button(msg('blocks.baixar', { n: node.attrs['name'] }), 'export', get);
+  void library.then((lib) => lib.file(node.attrs['file'])).then((f) => { size.textContent = f ? sizeText(f.size) : msg('blocks.naoEstaNesteNavegador'); }).catch(() => {});
   const dom = h('div', { class: 'ed-file' }, icon('file'), h('span', {}, h('strong', {}, node.attrs['name']), size), down);
   return { dom, stopEvent: (e) => down.contains(e.target as Node), ...own() };
 };

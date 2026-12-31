@@ -4,6 +4,8 @@ import { dueQuestions, incorrectQuestions, LOW_ACCURACY, topicStates } from '../
 import type { Question } from '../../lib/study/types.ts';
 import { banner, h, store, url } from './app.ts';
 import { run as play } from '../notes/player.ts';
+import { msg } from '../../i18n/words/notes.ts';
+import { intl } from '../../i18n/core.ts';
 
 const root = document.querySelector<HTMLElement>('[data-review]')!;
 const byId = new Map(QUESTIONS.map((q) => [q.id, q]));
@@ -22,17 +24,17 @@ function render(): void {
     .sort((a, b) => a.accuracy - b.accuracy || b.daysSince - a.daysSince);
   root.replaceChildren(
     h('div', { class: 'st-grid' },
-      h('div', { class: 'st-panel' }, h('h2', {}, `Vencidas: ${due.length}`), h('p', { class: 'st-muted' }, 'Questões que já passaram do intervalo de revisão.'),
-        h('div', { class: 'st-row' }, h('button', { class: 'st-btn st-primary', type: 'button', disabled: !due.length, onclick: () => run(due) }, 'Revisar vencidas'))),
-      h('div', { class: 'st-panel' }, h('h2', {}, `Erradas: ${wrong.length}`), h('p', { class: 'st-muted' }, 'Questões cuja última resposta não estava certa.'),
-        h('div', { class: 'st-row' }, h('button', { class: 'st-btn', type: 'button', disabled: !wrong.length, onclick: () => run(wrong) }, 'Refazer erradas')))),
+      h('div', { class: 'st-panel' }, h('h2', {}, msg('review.vencidas', { count: due.length })), h('p', { class: 'st-muted' }, msg('review.questoesQueJaPassaramDo')),
+        h('div', { class: 'st-row' }, h('button', { class: 'st-btn st-primary', type: 'button', disabled: !due.length, onclick: () => run(due) }, msg('review.revisarVencidas')))),
+      h('div', { class: 'st-panel' }, h('h2', {}, msg('review.erradas', { count: wrong.length })), h('p', { class: 'st-muted' }, msg('review.questoesCujaUltimaRespostaNao')),
+        h('div', { class: 'st-row' }, h('button', { class: 'st-btn', type: 'button', disabled: !wrong.length, onclick: () => run(wrong) }, msg('review.refazerErradas'))))),
     runner,
-    h('section', { class: 'st-section' }, h('h2', {}, 'Assuntos que pedem atenção'),
+    h('section', { class: 'st-section' }, h('h2', {}, msg('review.assuntosQuePedemAtencao')),
       topics.length
         ? h('ul', { class: 'st-list' }, topics.map((t) => h('li', {},
             h('a', { href: url(`/notes/aulas/${t.topic}/`) }, TOPIC_LABEL[t.topic]),
-            h('span', { class: 'st-muted st-small' }, `${Math.round(t.accuracy * 100)}% de acerto em ${t.answered} ${t.answered === 1 ? 'questão' : 'questões'}; ${t.due} vencida(s); último estudo há ${t.daysSince} dia(s)`))))
-        : h('p', { class: 'st-muted' }, data.attempts.length ? 'Nada vencido e nenhum assunto abaixo de 70%.' : 'Responda exercícios para que a revisão tenha no que se basear.')),
+            h('span', { class: 'st-muted st-small' }, `${msg('review.accuracy', { share: intl.number(t.accuracy, { style: 'percent' }), count: t.answered })}; ${msg('review.due', { count: t.due })}; ${msg('review.daysSince', { count: t.daysSince })}`))))
+        : h('p', { class: 'st-muted' }, data.attempts.length ? msg('review.nadaVencidoENenhumAssunto') : msg('review.respondaExerciciosParaQueA'))),
   );
   banner();
 }

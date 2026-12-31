@@ -3,6 +3,7 @@ import { QUESTIONS } from '../../content/study/index.ts';
 import { generatePlan, MIN_BLOCK } from '../../lib/study/planner.ts';
 import { LEVELS, OBJECTIVE_IDS, TOPIC_IDS, type Profile } from '../../lib/study/types.ts';
 import { banner, store, url } from './app.ts';
+import { msg } from '../../i18n/words/notes.ts';
 
 const form = document.querySelector<HTMLFormElement>('[data-onboarding]')!;
 const error = form.querySelector<HTMLElement>('[data-error]')!;
@@ -27,11 +28,11 @@ form.addEventListener('submit', (event) => {
   const level = LEVELS.find((l) => l === fields.get('level'));
   const topics = TOPIC_IDS.filter((t) => boxes.some((b) => b.checked && b.value === t));
   const week = minutes.map((m) => Math.round(Number(m.value || 0)));
-  const problem = !objective ? 'Escolha um objetivo.'
-    : !level ? 'Escolha um nível.'
-    : !topics.length ? 'Escolha ao menos um assunto de Matemática.'
-    : week.some((m) => !Number.isFinite(m) || m < 0 || m > 600) ? 'Cada dia aceita de 0 a 600 minutos.'
-    : !week.some((m) => m >= MIN_BLOCK) ? `Reserve ao menos ${MIN_BLOCK} minutos em um dia da semana.`
+  const problem = !objective ? msg('onboarding.escolhaUmObjetivo')
+    : !level ? msg('onboarding.escolhaUmNivel')
+    : !topics.length ? msg('onboarding.escolhaAoMenosUmAssunto')
+    : week.some((m) => !Number.isFinite(m) || m < 0 || m > 600) ? msg('onboarding.cadaDiaAceitaDe0')
+    : !week.some((m) => m >= MIN_BLOCK) ? msg('onboarding.reserveAoMenosMinutosEm', { MIN_BLOCK })
     : '';
   error.textContent = problem;
   error.hidden = !problem;

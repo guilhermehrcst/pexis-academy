@@ -1,19 +1,26 @@
 ---
 // What Paulex Edu is, how resources are chosen and verified, and its independence (spec §6.3).
 // No reporting channel until the product owner names one (plan §0.2, Q4); no personal data.
+import InPortuguese from '../../components/InPortuguese.astro';
 import Base from '../../layouts/Base.astro';
 import PageIntro from '../../components/PageIntro.astro';
 import { VERIFIED_ON } from '../../lib/learning-resources';
 import { formatDate } from '../../lib/dates';
 import { pt as t } from '../../i18n/pt';
 
+const LICENCES = [
+  ['Google Sans Flex', 'GoogleSansFlex-OFL'], ['Newsreader', 'Newsreader-OFL'], ['Geist', 'Geist-OFL'], ['Source Serif 4', 'SourceSerif4-OFL'], ['Young Serif', 'YoungSerif-OFL'],
+  ['STIX Two Math', 'STIXTwoMath-OFL'], ['JetBrains Mono', 'JetBrainsMono-OFL'], ['Noto Sans Arabic', 'NotoSansArabic-OFL'], ['Noto Sans Devanagari', 'NotoSansDevanagari-OFL'],
+  ['Noto Sans JP', 'NotoSansJP-OFL'], ['Noto Sans KR', 'NotoSansKR-OFL'], ['Noto Sans SC', 'NotoSansSC-OFL'], ['Noto Sans TC', 'NotoSansTC-OFL'],
+  ['Radix Icons', 'RadixIcons-MIT'], ['ProseMirror', 'ProseMirror-MIT'], ['KaTeX', 'KaTeX-MIT'], ['PDF.js', 'PDFjs-Apache-2.0'], ['PDF.js (decodificadores)', 'PDFjs-decoders'],
+] as const;
 const c = t.pages.sobre;
 const a = t.about;
 ---
 <Base title={c.title} description={c.description}>
   <PageIntro heading={c.heading} lead={c.lead} />
 
-  <div class="wrap"><div class="prose">
+  <div class="wrap"><InPortuguese /><div class="prose" lang="pt-BR">
     <p class="intro">{a.intro}</p>
 
     <section id="curadoria" aria-labelledby="curadoria-title">
@@ -33,6 +40,12 @@ const a = t.about;
       <h2 id="afiliacao-title">{a.independence.heading}</h2>
       {a.independence.body.map((p) => <p>{p}</p>)}
     </section>
+
+    <section id="licencas" aria-labelledby="licencas-title">
+      <h2 id="licencas-title">{a.licences.heading}</h2>
+      <p>{a.licences.body}</p>
+      <ul role="list" class="licences">{LICENCES.map(([name, file]) => <li><a href={`/licenses/${file}.txt`}>{name}</a></li>)}</ul>
+    </section>
   </div></div>
 </Base>
 
@@ -45,5 +58,7 @@ const a = t.about;
   section > p { color: var(--ink); }
   .rules li { padding-block: var(--space-4); border-top: 1px solid var(--rule); }
   .rules h3 { font-size: var(--fs-h3); margin-bottom: var(--space-2); }
+  .licences { display: flex; flex-wrap: wrap; column-gap: var(--space-5); margin-top: var(--space-3); }
+  .licences a { display: inline-flex; align-items: center; min-height: 40px; }
   .rules p { color: var(--muted); }
 </style>
