@@ -3,7 +3,7 @@
 The suite has two kinds of test.
 
 - **`tests/release-candidate/`** proves the code is ready for the catalogue a release would publish (`context.ts`: the 37 published records plus the typed Gate B candidates). These tests pass **today and after the release**; a release must not touch them.
-- **Every other test** holds the current state. The ones listed below (42) are *staging guards and snapshots*: they pass today and **fail by design** once a release promotes the candidates. A release commit updates each of them deliberately, one by one, with the reason; it never deletes or skips one.
+- **Every other test** holds the current state. The ones listed below (41) are *staging guards and snapshots*: they pass today and **fail by design** once a release promotes the candidates. A release commit updates each of them deliberately, one by one, with the reason; it never deletes or skips one.
 
 Measured on 2026-10-12 by applying a release's deliberate steps (`docs/superpowers/qa/2026-10-12-v04-evidence/rc-apply.py`: promotion, 60 highlights released, Fundamental and Pré-Militar active, verify-dist hand lists) to a discardable worktree, with **no workaround** for any finding: build and verify-dist pass (24 pages), `tests/release-candidate/` passes, and exactly these fail (41 measured on 2026-10-12, plus one added with the menu fix from the Codex review on PR #38).
 
@@ -11,8 +11,8 @@ Measured on 2026-10-12 by applying a release's deliberate steps (`docs/superpowe
 no longer promotes staging into the catalogue; it applies authorized lots (`src/data/academy-release/`,
 `docs/academy/operacao-publicacao-incremental.md`). `rc-apply.py` is kept as the record of this measurement
 and is refused by the engine if run today. The guards a partial (lot) release meets are measured separately
-in `docs/superpowers/qa/2026-10-12-incremental-release/guards-AB.txt`. This table and its 42 rows are
-unchanged.
+in `docs/superpowers/qa/2026-10-12-incremental-release/guards-AB.txt`. This table keeps its
+rows but one: `home-sources.test.ts` went with the Home's row of institutions, which was taken off the page.
 
 Kinds: **A** guards against publication or activation (they must flip only with an authorised release); **B** snapshots of counts and lists that grow with the catalogue.
 
@@ -36,7 +36,6 @@ Kinds: **A** guards against publication or activation (they must flip only with 
 | `gateb-typed-staging.test.ts` | Gate B: reuse 23 published and 23 typed staging records, add exactly 14 without duplicates | A |
 | `gateb-typed-staging.test.ts` | Gate B draft remains unpublished even after the independently authorized ITA L002 | A |
 | `higher-education.test.ts` | L001: the two V0.3 groups and Psicologia are shown (yale-psyc-110; mit-1801sc joins Matemática) | A |
-| `home-sources.test.ts` | L001: every institution keeps its link and count; MIT spans two areas and opens the search | A |
 | `learning-axes.test.ts` | a technology resource serves Tecnologia and never Ensino Médio by inheritance | B |
 | `learning-axes.test.ts` | every count is the number of distinct published resources of that path or exam | B |
 | `learning-library.test.ts` | objectivesFor derives, in the Home order, the objectives a subject has resources for | B |
@@ -47,7 +46,7 @@ Kinds: **A** guards against publication or activation (they must flip only with 
 | `path-status.test.ts` | P2: one status per path; PREPARING_PATHS is derived from it | A |
 | `placement.test.ts` | P1: the 37 published resources keep exactly the page they live on at 5bc12a6 (ENEM/UERJ unchanged) | B |
 | `placement.test.ts` | P1: no destination on a page in preparation; a published resource without a destination fails | A |
-| `routes.test.ts` | the 48 canonical routes, exactly and in a stable order | B |
+| `routes.test.ts` | the 50 canonical routes, exactly and in a stable order | B |
 | `routes.test.ts` | the paths in preparation have pages but are not canonical (noindex, out of the sitemap) | A |
 | `search-filter.test.ts` | facet options: only values some resource has, in the taxonomy order, each with its label | B |
 | `search-index.test.ts` | one entry per library, objective, area, subject, published track and published resource | B |

@@ -24,6 +24,7 @@ export const routes = {
   topic,
   search: '/buscar/',
   about: '/sobre/',
+  help: '/ajuda/',
   /** The two libraries (header V0.5): every published resource, by what it is. */
   courses: '/cursos/',
   /** A video or a playlist beside the notes. Which one comes after the # (src/lib/video/address.ts). */
@@ -81,6 +82,7 @@ export const canonicalPaths = (): string[] => [
   routes.system,
   routes.search,
   routes.about,
+  routes.help,
 ];
 
 /** Pages of paths in preparation: built and linked, but noindex and out of the sitemap. */

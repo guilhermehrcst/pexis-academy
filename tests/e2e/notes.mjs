@@ -683,18 +683,18 @@ async function home() {
     const context = await fresh({ viewport: { width: 1280, height: 800 } });
     const page = await context.newPage();
     await page.goto(at('/'));
-    const at0 = () => page.evaluate(() => Math.max(0, ...document.getAnimations().filter((a) => a.effect.getComputedTiming().duration === 30000).map((a) => Number(a.currentTime))));
+    const at0 = () => page.evaluate(() => Math.max(0, ...document.getAnimations().filter((a) => a.effect.getComputedTiming().duration === 42500).map((a) => Number(a.currentTime))));
     await page.locator('[data-demo]').scrollIntoViewIfNeeded();
     await page.waitForFunction(() => document.querySelector('[data-demo]').hasAttribute('data-playing'));
     const first = await at0();
-    await page.waitForFunction((t) => document.getAnimations().some((a) => a.effect.getComputedTiming().duration === 30000 && Number(a.currentTime) > t + 200), first);
-    await page.locator('#perguntas').scrollIntoViewIfNeeded();
+    await page.waitForFunction((t) => document.getAnimations().some((a) => a.effect.getComputedTiming().duration === 42500 && Number(a.currentTime) > t + 200), first);
+    await page.locator('#comecar').scrollIntoViewIfNeeded();
     await page.waitForFunction(() => !document.querySelector('[data-demo]').hasAttribute('data-playing'));
     const stopped = await at0();
     await page.waitForTimeout(250);
     assert.equal(await at0(), stopped, 'out of sight, nothing runs');
-    await page.locator('[data-demo-scene]').nth(6).click();
-    assert.match(await page.locator('[data-demo-says]').innerText(), /desafio|questão|resposta/i);
+    await page.locator('[data-demo-scene]').nth(4).click();
+    assert.match(await page.locator('.demo-says').innerText(), /desafio/i);
     await page.locator('[data-demo-play]').click();
     assert.equal(await page.locator('[data-demo-play]').getAttribute('aria-label'), 'Reproduzir a demonstração');
     assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie]), [0, 0, '']);
@@ -711,24 +711,69 @@ async function home() {
     const seen = new Set();
     for (let i = 0; i < 8; i++) {
       await page.locator('[data-demo-scene]').nth(i).click();
-      seen.add(await page.evaluate(() => [...document.querySelectorAll('.demo-view')].filter((v) => getComputedStyle(v).opacity === '1').length > 0 && document.querySelector('[data-demo-says]').textContent));
+      seen.add(await page.evaluate(() => [...document.querySelectorAll('.demo-view')].filter((v) => getComputedStyle(v).opacity === '1').length > 0 && [...document.querySelectorAll('[data-demo-says]')].filter((s) => !s.hidden).map((s) => s.textContent).join()));
     }
     assert.equal(seen.size, 8);
     assert.ok(!seen.has(false));
     await context.close();
   });
 
-  await scenario('Home: the ring follows who points, the row scrolls by its buttons', async () => {
+  await scenario('Home: the title takes turns without moving the page, stops out of sight and when paused', async () => {
+    const context = await fresh({ viewport: { width: 1280, height: 800 } });
+    const page = await context.newPage();
+    await page.addInitScript(() => { window.__shift = 0; new PerformanceObserver((list) => { for (const e of list.getEntries()) window.__shift += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
+    await page.goto(at('/'));
+    assert.equal((await page.locator('h1 .sr-only').textContent()).trim(), 'Aprenda sem limites.');
+    const top = await page.locator('.hero-lead').boundingBox();
+    const shown = () => page.evaluate(() => [...document.querySelectorAll('.promise-word')].filter((w) => Number(getComputedStyle(w).opacity) > 0.9).map((w) => w.dataset.word).join());
+    const words = new Set();
+    for (const end = Date.now() + 9500; words.size < 3 && Date.now() < end;) { const word = await shown(); if (word) words.add(word); await page.waitForTimeout(120); }
+    assert.equal(words.size, 3, [...words].join(' '));
+    assert.ok([...words].every((w) => !w.includes(',')), 'one word at a time');
+    assert.deepEqual(await page.locator('.hero-lead').boundingBox(), top, 'what is under the title stays where it is');
+    assert.ok(await page.evaluate(() => window.__shift) < 0.02);
+    await page.locator('[data-hero-play]').click();
+    const running = () => page.evaluate(() => [...document.querySelectorAll('.promise *, .promise')].flatMap((el) => el.getAnimations()).filter((a) => a.playState === 'running').length);
+    assert.equal(await running(), 0, 'paused');
+    await page.locator('[data-hero-play]').click();
+    await page.waitForFunction(() => [...document.querySelectorAll('.promise *, .promise')].some((el) => el.getAnimations().some((a) => a.playState === 'running')));
+    await page.locator('#comecar').scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => ![...document.querySelectorAll('.promise *, .promise')].some((el) => el.getAnimations().some((a) => a.playState === 'running')));
+    await context.close();
+  });
+
+  await scenario('Home: the row filters and scrolls by its buttons; a level leaves its disciplines; a route opens', async () => {
     const context = await fresh({ viewport: { width: 1024, height: 768 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
     await page.goto(at('/'));
-    await page.locator('[data-eco-tool] a').nth(5).focus();
-    assert.equal(await page.evaluate(() => [...document.querySelectorAll('[data-eco-tool]')].findIndex((t) => t.hasAttribute('data-now'))), 5);
     const [back, next] = [page.locator('[data-row-to="-1"]'), page.locator('[data-row-to="1"]')];
     assert.equal(await back.getAttribute('aria-disabled'), 'true');
     await next.click();
     await page.waitForFunction(() => document.querySelector('[data-row]').scrollLeft > 50);
     await page.waitForFunction(() => document.querySelector('[data-row-to="-1"]').getAttribute('aria-disabled') === 'false');
+    // Every filter leaves only what it says, and from the beginning.
+    const filters = await page.locator('[data-row-filter] button').all();
+    for (const button of [...filters.slice(1), filters[0]]) {
+      await button.click();
+      const [by, value] = (await button.getAttribute('data-show')).split(':');
+      await page.waitForFunction(([by, value]) => { const shown = [...document.querySelectorAll('[data-row] > li')].filter((li) => !li.hidden); return shown.length > 0 && shown.every((li) => !by || li.dataset[by] === value) && document.querySelector('[data-row]').scrollLeft === 0; }, [by, value]);
+      assert.equal(await page.locator('[data-row-filter] [aria-pressed=true]').count(), 1);
+    }
+    // A level: the disciplines that have something for it, with their links inside that level's page.
+    assert.equal(await page.locator('.discipline:visible').count(), 6);
+    await page.locator('[data-level=ensino-superior]').click();
+    await page.waitForFunction(() => [...document.querySelectorAll('.discipline')].filter((c) => !c.hidden).length === 2);
+    for (const link of await page.locator('.discipline:visible [data-area-link]').all()) assert.match(await link.getAttribute('href'), /\/ensino-superior\/#/);
+    assert.ok(await page.locator('[data-level-of=ensino-superior]').isVisible());
+    await page.locator('[data-level=""]').click();
+    await page.waitForFunction(() => [...document.querySelectorAll('.discipline')].every((c) => !c.hidden));
+    assert.match(await page.locator('.discipline[data-area=natureza] [data-area-link]').getAttribute('href'), /\/materias\/#area-natureza$/, 'and back to where it led');
+    const more = page.locator('[data-route-more]').first();
+    assert.equal(await more.getAttribute('aria-expanded'), 'false');
+    await more.focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await more.getAttribute('aria-expanded'), 'true');
+    await page.waitForFunction(() => document.querySelector('.route .note p').getBoundingClientRect().height > 10 && getComputedStyle(document.querySelector('.route .note')).visibility !== 'hidden');
     await context.close();
   });
 
@@ -737,8 +782,11 @@ async function home() {
     const page = await context.newPage();
     await page.goto(at('/'));
     assert.ok(!(await page.locator('[data-demo-controls]').isVisible()));
-    assert.ok(await page.locator('.demo-view[data-view=inicio] .demo-h1').isVisible());
-    assert.equal(await page.locator('#notes [data-eco-tool] p').count(), 9);
+    assert.ok(await page.locator('.demo-view[data-view=planejamento] .demo-h1').isVisible());
+    // No button that does nothing, and what the buttons would show is here: the levels, and what each step holds.
+    for (const control of ['[data-hero-play]', '[data-row-filter]', '[data-row-arrows]', '[data-levels]', '[data-route-more]']) assert.equal(await page.locator(control).locator('visible=true').count(), 0, control);
+    assert.equal(await page.locator('[data-level-of]:visible').count(), 6);
+    assert.equal(await page.locator('.route .note:visible').count(), await page.locator('.route li').count());
     // The navigation is part of the page.
     await page.locator('.edu-header details[data-menu=subjects] summary').click();
     assert.ok(await page.locator('.edu-header details[data-menu=subjects] a[href$="/materias/fisica/"]').isVisible());
@@ -754,7 +802,7 @@ const sitemap = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
 const paths = [...sitemap.matchAll(/<loc>[^<]*?\/pexis-academy(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
 async function sizes() {
   await scenario(`all ${paths.length} pages fit phone, iPad and desktop, light and dark`, async () => {
-    assert.equal(paths.length, 48);
+    assert.equal(paths.length, 50);
     const wide = [];
     const runs = [[320, 640], [360, 780], [390, 844], [507, 1024], [768, 1024], [820, 1180], [1024, 768], [1180, 820], [1280, 720], [1440, 900]].flatMap(([width, height]) => (width === 390 || width === 1440 ? ['light', 'dark'] : ['light']).map((colorScheme) => ({ width, height, colorScheme })));
     const visit = async ({ width, height, colorScheme }) => {

@@ -176,7 +176,7 @@ export const headerMenus = (): HeaderMenu[] => {
         { id: 'lab', label: texts['header.lab'], note: texts['header.labNote'], icon: 'lab', href: routes.lab },
         { id: 'challenges', label: texts['header.challenges'], note: texts['header.challengesNote'], icon: 'challenge', href: routes.challenges },
         { id: 'exams', label: texts['header.exams'], note: texts['header.examsNote'], icon: 'exam', href: routes.mockExam },
-        { id: 'help', label: texts['header.help'], note: texts['header.helpNote'], icon: 'info', href: `${routes.home}#perguntas` },
+        { id: 'help', label: texts['header.help'], note: texts['header.helpNote'], icon: 'info', href: routes.help },
       ],
     },
   ];
@@ -186,5 +186,5 @@ export const menuOf = (pathname: string): HeaderMenu['id'] | null => {
   if (navPathOf(pathname) === 'vestibulares' && pathname !== routes.objective('vestibulares')) return 'tracks';
   if (navPathOf(pathname) || pathname.startsWith(routes.courses)) return 'courses';
   if (pathname.startsWith(routes.subjectIndex)) return 'subjects';
-  return pathname === routes.materials ? 'resources' : null;
+  return pathname === routes.materials || pathname === routes.help ? 'resources' : null;
 };

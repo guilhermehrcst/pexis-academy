@@ -1,0 +1,19 @@
+---
+// The promise of the Home, in type: "Aprenda sem limites.", where the first word takes turns with two others. Who listens to the
+// page hears one sentence, the same the page is called by; the turns are for the eye. The three words stand in one cell as wide as
+// the widest of them, so nothing beside them moves. Without script, or with less motion, it is the first sentence, still.
+//   What happens to a word, and when: src/lib/home/hero.ts, played by src/scripts/home/hero.ts.
+import { WORDS } from '../../lib/home/hero';
+---
+<h1 class="promise" data-hero>
+  <span class="sr-only">Aprenda sem limites.</span>
+  <span class="promise-line" aria-hidden="true">
+    <span class="promise-words">{WORDS.map((w) => (
+      <span class="promise-word" data-word={w.id}>
+        <span data-letters>{w.text}</span>
+        <svg viewBox="0 0 300 22" preserveAspectRatio="none" data-hue={w.line} focusable="false"><path d={w.drawing} pathLength="1" /></svg>
+      </span>
+    ))}</span>
+    <span>sem limites.</span>
+  </span>
+</h1>

@@ -14,13 +14,14 @@ Design and plan: `docs/superpowers/specs/2026-10-11-pexis-academy-v01-design.md`
 
 | Route | Page |
 | --- | --- |
-| `/` | Home: choose an objective, or explore by area |
+| `/` | Home: Notes+ at work, courses and lessons, disciplines and levels, ready routes |
 | `/enem/`, `/uerj/`, `/ensino-medio/`, `/vestibulares/` | Objectives |
 | `/tecnologia/` | Technology: objective, area and its tracks |
 | `/materias/` | All areas and subjects ("Explorar") |
 | `/materias/{matematica,portugues,redacao,fisica,quimica,biologia,historia,geografia,filosofia,sociologia,ingles,espanhol}/` | Subjects |
 | `/buscar/` | Search: a full directory, filtered in the browser by text and by five facets (path, subject, institution, language, format); a resource result opens its page at the resource (`#recurso-<id>`) |
-| `/sobre/` | Curation rules, verification, independence |
+| `/sobre/` | Commitments, curation rules, verification, independence |
+| `/ajuda/` | Frequently asked questions |
 | `/notes/` | Notes+: the workspace |
 | `/notes/cursos/`, `/notes/cursos/matematica/`, `/notes/aulas/<assunto>/` | Courses, the Mathematics path and its nine lessons |
 | `/notes/desafios/`, `/notes/simulado/`, `/notes/revisao/`, `/notes/foco/` | Challenges, mock exam (not official, no TRI score), review, focus session |

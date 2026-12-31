@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { AREA_ORDER } from '../src/lib/taxonomy.ts';
 
-// The six areas on the Home are a list of large links with one line drawing (Homepage Redesign). The owner's pictures
+// The six areas on the Home are cards of their own colour with an original drawing (src/lib/home/disciplines.ts). The owner's pictures
 // (src/assets/areas/manifest.json) are no longer shown, but the files stay as they were supplied: held to their hashes.
 const root = new URL('../', import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root));
@@ -12,7 +12,7 @@ const manifest = JSON.parse(read('src/assets/areas/manifest.json').toString()) a
   provenance: { status: string; c2pa: { generator: string; digitalSourceType: string } };
   files: Record<string, { source: string; sha256: string; width: number; height: number; ground?: { value: string } }>;
 };
-const component = read('src/components/HomeAreas.astro').toString();
+const component = read('src/components/home/Disciplines.astro').toString();
 /** Width and height of a PNG, read from its IHDR chunk. */
 const pngSize = (bytes: Uint8Array): [number, number] => {
   const u32 = (at: number): number => bytes[at]! * 16777216 + bytes[at + 1]! * 65536 + bytes[at + 2]! * 256 + bytes[at + 3]!;
@@ -38,18 +38,20 @@ test('every area has its picture: the owner\'s file, untouched, as the manifest 
   }
 });
 
-test('each area is one link to its place, with its subjects read as text and a decorative line', () => {
-  assert.ok(component.includes("<h3><a href={area.subjects.length === 1 ? routes.subject(area.subjects[0]!) : `${routes.subjectIndex}#area-${area.id}`}>{area.label}</a></h3>"));
-  assert.equal((component.match(/<a\b/g) ?? []).length, 1, 'one link per area');
-  assert.match(component, /<article class="area" data-area=\{area\.id\} data-hue=\{area\.id\}>/);
-  assert.doesNotMatch(component, /class="subjects"|routes\.subject\(id\)/);
-  assert.match(read('src/components/notes/Traco.astro').toString(), /aria-hidden="true"/, 'the line is decorative');
+test('each area leads to its place and to each of its subjects, with a decorative drawing', () => {
+  assert.match(component, /const own = subjects\.length === 1 \? routes\.subject\(subjects\[0\]!\) : `\$\{routes\.subjectIndex\}#area-\$\{id\}`/);
+  assert.match(component, /<h3><a href=\{own\} data-area-link>\{AREAS\[id\]\.label\}<\/a><\/h3>/);
+  assert.match(component, /subjects\.map\(\(s\) => <a href=\{routes\.subject\(s\)\}>/, 'no destination was lost');
+  assert.match(component, /<svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">/, 'the drawing is decorative');
+  const order = /const ORDER: readonly AreaId\[\] = \[([^\]]+)\]/.exec(component)![1]!.match(/[a-z]+/g)!;
+  assert.deepEqual(order, ['matematica', 'linguagens', 'natureza', 'humanas', 'tecnologia', 'idiomas'], 'the order of the brief');
+  assert.deepEqual([...order].sort(), [...AREA_ORDER].sort(), 'every area once');
 });
 
 test('an area is drawn on its own colour, which comes from the palette, and has no picture', () => {
   const style = component.slice(component.indexOf('<style>'));
   assert.doesNotMatch(component, /areaImages|<Image\b|<img\b/);
   assert.doesNotMatch(style, /#[0-9a-f]{3,8}\b|rgb\(|filter\s*:|gradient/i);
-  for (const [, ground] of style.matchAll(/background(?:-color)?: ([^;}]+)/g)) assert.match(ground!, /^var\(--hue(-field)?\)$/, 'the colour of the area and no other');
-  assert.match(style, /@media \(hover: hover\) and \(prefers-reduced-motion: no-preference\)/, 'what moves is for who points and accepts motion');
+  assert.match(style, /\.discipline \{[^}]*color: var\(--hue-on\); background: var\(--hue\);/, 'the colour of the area, and the ink that reads on it');
+  assert.doesNotMatch(style, /animation:|@keyframes/, 'nothing repeats by itself: a drawing is made when it is seen or pointed at');
 });

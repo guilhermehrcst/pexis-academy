@@ -1,0 +1,121 @@
+---
+// "Comece por um caminho pronto.": three routes, each real and complete. The ENEM and UERJ guides with their own sections as stops
+// (resolveGuide, the same data as their pages), and the first technology track with its courses in order (resourcesByIds fails
+// the build on an unknown id). A stop leads to that very section, or course; what it holds is one press away.
+//   The line between the stops has the colours of the areas the route goes through. It says nothing about the student: how far
+// someone has gone is only shown where Notes+ knows it (data-stop, src/scripts/home/kept.ts), and never invented.
+import Icon from '../notes/Icon.astro';
+import { resolveGuide } from '../../lib/exam-guides';
+import { areaShares, filterResources, resourcesByIds } from '../../lib/learning-library';
+import { publishedResources, type PublishedLearningResource } from '../../lib/learning-resources';
+import { routes } from '../../lib/routes';
+import { AREA_ORDER, type AreaId } from '../../lib/taxonomy';
+import { publishedTracks } from '../../lib/tech-tracks';
+import { pt as t } from '../../i18n/pt';
+
+const f = t.home.tracks;
+const g = t.guides;
+const [track] = publishedTracks();
+if (!track) throw new Error('Routes: no published technology track');
+const areasOf = (resources: readonly PublishedLearningResource[]): AreaId[] => { const mine = new Set(areaShares(resources).map(({ area }) => area)); return AREA_ORDER.filter((a) => mine.has(a)); };
+
+interface Stop { title: string; note: string; href: string; id?: string; by?: string }
+const paths: { id: string; title: string; why: string; stops: Stop[]; areas: AreaId[]; href: string; link: string }[] = [
+  {
+    id: 'enem', title: f.titles.enem, why: f.why.enem,
+    stops: resolveGuide('enem').map((s) => ({ title: g.enem[s.id as keyof typeof g.enem].title, note: f.hints.enem[s.id as keyof typeof f.hints.enem], href: `${routes.objective('enem')}#${s.id}` })),
+    areas: areasOf(filterResources(publishedResources, { exams: ['enem'] })), href: routes.objective('enem'), link: f.links.enem,
+  },
+  {
+    id: 'uerj', title: f.titles.uerj, why: f.why.uerj,
+    stops: resolveGuide('uerj').map((s) => ({ title: g.uerj[s.id as keyof typeof g.uerj].title, note: f.hints.uerj[s.id as keyof typeof f.hints.uerj], href: `${routes.objective('uerj')}#${s.id}` })),
+    areas: areasOf(filterResources(publishedResources, { exams: ['uerj'] })), href: routes.objective('uerj'), link: f.links.uerj,
+  },
+  {
+    id: track.id, title: track.label, why: track.why,
+    stops: resourcesByIds(publishedResources, track.resourceIds).map((r) => ({ title: r.title, by: r.provider, id: r.id, href: r.url, note: [r.duration && `${r.duration.value} ${t.resource.units[r.duration.unit]}`, t.resource.languages[r.language]].filter(Boolean).join(', ') })),
+    areas: ['tecnologia'], href: `${routes.objective('tecnologia')}#${track.id}`, link: f.links.track,
+  },
+];
+/** Where a stop stands on the line: up, down, up. On a 100 by 44 grid for each. */
+const y = (i: number) => (i % 2 ? 32 : 12);
+---
+<div class="ready">
+  {paths.map((path) => (
+    <article class="route" data-featured={path.id} aria-labelledby={`trilha-${path.id}`} style={`--stops:${path.stops.length}`}>
+      <header>
+        <h3 id={`trilha-${path.id}`}><a href={path.href}>{path.title}</a></h3>
+        <p class="why">{path.why}</p>
+        <div class="ways">
+          <a class="nt-btn" href={path.href}>{path.link}</a>
+          <button class="nt-btn nt-quiet" type="button" aria-expanded="false" aria-controls={`etapas-${path.id}`} aria-describedby={`trilha-${path.id}`} data-route-more hidden>{f.details}<Icon name="plus" /></button>
+        </div>
+      </header>
+      <div class="way">
+        <svg class="line" viewBox={`0 0 ${path.stops.length * 100} 44`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          {path.stops.slice(1).map((_, i) => <path data-hue={path.areas[i % path.areas.length]} d={`M${50 + i * 100} ${y(i)}C${90 + i * 100} ${y(i)} ${110 + i * 100} ${y(i + 1)} ${150 + i * 100} ${y(i + 1)}`} vector-effect="non-scaling-stroke" />)}
+        </svg>
+        <ol role="list" id={`etapas-${path.id}`}>
+          {path.stops.map((s, i) => (
+            <li data-hue={path.areas[Math.min(i, path.stops.length - 2) % path.areas.length]} data-stop={s.id} style={`--y:${y(i)}`}>
+              <span class="n" aria-hidden="true">{i + 1}</span>
+              {s.id
+                ? <a class="name" href={s.href} target="_blank" rel="noopener noreferrer"><span translate="no">{s.title}</span><span class="sr-only"> ({t.resource.newTab})</span></a>
+                : <a class="name" href={s.href}>{s.title}<span class="sr-only" translate="no"> ({path.id.toUpperCase()})</span></a>}
+              <div class="note"><p>{s.by && <><span translate="no">{s.by}</span>{', '}</>}<span>{s.note}</span></p></div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </article>
+  ))}
+</div>
+
+<style>
+  .ready { display: grid; }
+  .route { display: grid; gap: var(--space-5); padding-block: clamp(1.5rem, 1rem + 1.6vw, 2.5rem); border-top: 1px solid var(--border); }
+  .route:last-child { border-bottom: 1px solid var(--border); }
+  header { display: grid; align-content: start; gap: var(--space-2); }
+  h3 { font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem); font-weight: 600; letter-spacing: -0.028em; line-height: 1.15; }
+  h3 a { color: inherit; text-decoration: none; }
+  h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.16em; }
+  .why { max-width: 44ch; color: var(--text-secondary); line-height: 1.5; }
+  .ways { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+  .ways button :global(.ico) { transition: transform var(--motion-part) var(--ease-out); }
+  .ways [aria-expanded='true'] :global(.ico) { transform: rotate(45deg); }
+
+  .way { position: relative; }
+  ol { display: grid; }
+  li { position: relative; }
+  .n { position: relative; z-index: 1; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-size: 0.9375rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--hue-on); background: var(--hue); box-shadow: 0 0 0 5px var(--background); transition: transform var(--motion-micro) var(--ease-out); }
+  li:is(:hover, :focus-within) .n { transform: scale(1.14); }
+  .name { color: var(--text-primary); font-weight: 500; line-height: 1.35; text-decoration: none; text-wrap: balance; }
+  .name:hover { text-decoration: underline; text-underline-offset: 0.18em; }
+  .name:focus-visible, h3 a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; border-radius: 4px; }
+  .note { color: var(--text-muted); font-size: 0.9375rem; line-height: 1.45; }
+  /* The details open without moving what is read: the row grows, the words fade in. */
+  :global(:root[data-theme]) .note { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows var(--motion-part) var(--ease-out), opacity var(--motion-part) var(--ease-out), visibility 0s var(--motion-part); }
+  :global(:root[data-theme]) .note > p { min-height: 0; overflow: hidden; }
+  :global(:root[data-theme]) [data-open] .note { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition-delay: 0s; }
+
+  /* A phone goes down the route; the line goes with it. */
+  @media (max-width: 899px) {
+    .line { display: none; }
+    ol { gap: var(--space-4); }
+    li { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; column-gap: var(--space-4); }
+    li:not(:last-child)::before { content: ''; position: absolute; inset-inline-start: 15px; top: 34px; bottom: calc(-1 * var(--space-4)); width: 4px; background: var(--hue); }
+    .name { display: flex; align-items: center; min-height: 44px; }
+    .note { grid-column: 2; }
+  }
+  @media (min-width: 900px) {
+    .route { grid-template-columns: minmax(0, 22.5rem) minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 3rem); align-items: center; }
+    .line { position: absolute; inset: 0 0 auto; width: 100%; height: 66px; fill: none; }
+    .line path { stroke: var(--hue); stroke-width: 4; stroke-linecap: round; }
+    :global([dir='rtl']) .line { transform: scaleX(-1); }
+    ol { grid-template-columns: repeat(var(--stops), minmax(0, 1fr)); align-items: start; }
+    li { display: grid; justify-items: center; gap: 6px; padding-inline: 8px; text-align: center; }
+    /* 66 px of height for 44 of the grid. */
+    .n { margin-top: calc(var(--y) * 1.5px - 17px); }
+    .name { margin-top: calc((44 - var(--y)) * 1.5px - 14px); }
+  }
+</style>

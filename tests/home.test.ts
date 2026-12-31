@@ -4,11 +4,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { FEATURED_COURSE_IDS, featuredCourses, homeCourseProblems } from '../src/lib/home-featured.ts';
+import { FEATURED_COURSE_IDS, FEATURED_VIDEO_IDS, featuredCourses, featuredVideos, homeCourseProblems } from '../src/lib/home-featured.ts';
 import { publishedResources } from '../src/lib/learning-resources.ts';
 import { libraryOf } from '../src/lib/libraries.ts';
 import { GATEB_NEW_RESOURCES } from '../src/lib/staging-gateb.ts';
-import { COMMITMENT_DRAWINGS, PATH_DRAWINGS } from '../src/lib/home/drawings.ts';
+import { COMMITMENT_DRAWINGS } from '../src/lib/home/drawings.ts';
+import { areaHref } from '../src/lib/home/levels.ts';
+import { CYCLE, WORDS } from '../src/lib/home/hero.ts';
+import { TEAM } from '../src/lib/video/team.ts';
 import { pt } from '../src/i18n/pt.ts';
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -32,21 +35,31 @@ test('the featured cards cover with a photograph or the colour and line of their
   for (const area of AREA_ORDER) assert.ok(TRACO_IDS.includes(area), area);
 });
 
-test('the path and commitment drawings are original lines: one path each, on one grid, no colour and nothing loaded', () => {
-  assert.deepEqual(Object.keys(PATH_DRAWINGS).sort(), ['ensino-fundamental', 'ensino-medio', 'ensino-superior', 'pre-militar', 'tecnologia', 'vestibulares']);
+test('the playlists beside them are the ones the team chose, each once, with the picture their author gave them', () => {
+  assert.equal(new Set(FEATURED_VIDEO_IDS).size, FEATURED_VIDEO_IDS.length);
+  // The records themselves, not copies.
+  for (const pick of featuredVideos()) assert.equal(pick, TEAM.find((p) => p.id === pick.id));
+  const card = read('src/components/VideoCard.astro');
+  const markup = card.slice(card.indexOf('---', 3), card.indexOf('<style>'));
+  assert.doesNotMatch(markup, /views|visualiza|inscritos|duration|\d+ (?:aulas|vídeos)/i, 'nothing is said that the catalogue does not know');
+  const cover = read('src/components/VideoCover.astro');
+  assert.match(cover, /loading="lazy"/);
+  assert.match(cover, /referrerpolicy="no-referrer"/);
+  assert.doesNotMatch(card + cover, /<iframe|autoplay/, 'a card plays nothing');
+});
+
+test('the commitment drawings are original lines: one path each, on one grid, no colour and nothing loaded', () => {
   assert.deepEqual(Object.keys(COMMITMENT_DRAWINGS), ['acesso', 'fonte', 'independencia']);
-  for (const [id, d] of [...Object.entries(PATH_DRAWINGS), ...Object.entries(COMMITMENT_DRAWINGS)]) {
+  for (const [id, d] of Object.entries(COMMITMENT_DRAWINGS)) {
     assert.match(d, /^M[-\d.,\sA-Za-z]+$/, `${id} is path data`);
     assert.ok(d.length < 2500, `${id} is light`);
   }
-  for (const file of ['src/components/HomePaths.astro', 'src/pages/index.astro']) {
-    const src = read(file);
-    assert.match(src, /<svg class="drawing" viewBox="0 0 200 200" aria-hidden="true" focusable="false">/, file);
-    assert.doesNotMatch(src, /<image\b|xlink|url\(|linearGradient/, file);
-  }
+  const about = read('src/pages/sobre/index.astro');
+  assert.match(about, /<svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><path d=\{COMMITMENT_DRAWINGS/);
+  assert.doesNotMatch(about, /<image\b|xlink|url\(|linearGradient/);
 });
 
-test('the six path cards read in the order of the header, from a list of their own (V2.2)', async () => {
+test('the six levels read in the order of the header, from a list of their own (V2.2)', async () => {
   const { HOME_PATH_ORDER } = await import('../src/lib/home-featured.ts');
   const { NAV_PATHS } = await import('../src/lib/global-nav.ts');
   const { PATH_ORDER } = await import('../src/lib/taxonomy.ts');
@@ -55,32 +68,24 @@ test('the six path cards read in the order of the header, from a list of their o
   assert.deepEqual([...HOME_PATH_ORDER].sort(), [...PATH_ORDER].sort(), 'every path once');
   // The taxonomy's own order orders other pages (filters, footer, sitemap): the Home does not change it.
   assert.deepEqual([...PATH_ORDER], ['ensino-fundamental', 'ensino-medio', 'vestibulares', 'pre-militar', 'ensino-superior', 'tecnologia']);
-  const paths = read('src/components/HomePaths.astro');
-  assert.match(paths, /\{HOME_PATH_ORDER\.map\(\(id\) => \{/);
-  assert.doesNotMatch(paths, /(?<!HOME_)PATH_ORDER\.map/);
+  const levels = read('src/components/home/Disciplines.astro');
+  assert.equal((levels.match(/HOME_PATH_ORDER\.map\(/g) ?? []).length, 3, 'the choices, the counts of each discipline and the list');
+  assert.doesNotMatch(levels, /(?<!HOME_)PATH_ORDER\.map/);
 });
 
-test('every path card has one structure, in one reading order, and one link (V2.2)', () => {
-  const paths = read('src/components/HomePaths.astro');
-  const markup = paths.slice(paths.indexOf('<ul class="paths"'), paths.indexOf('</ul>'));
-  // The same four parts, in order, for every card: the drawing, the name, the line, what is published.
-  const parts = [...markup.matchAll(/<(?:span|svg) class="(drawing|name|what|fact)"/g)].map((m) => m[1]);
-  assert.deepEqual(parts, ['drawing', 'name', 'what', 'fact']);
-  assert.equal((markup.match(/<a\b/g) ?? []).length, 1, 'one link per card, nothing inside it that is a link or a button');
-  assert.doesNotMatch(markup, /<button\b/);
-  // No card turns over, and nothing cuts the art with a polygon.
-  assert.doesNotMatch(paths, /flip|clip-path|rotate\(/);
-  // One neutral ground for all six pictures: the colours of a path are its areas, in the band (AreaStrip); a card neither lifts nor loops.
-  const ground = [...paths.matchAll(/background: ([^;]+);/g)].map((m) => m[1]);
-  assert.deepEqual(ground, ['var(--surface-alternative)']);
-  assert.doesNotMatch(paths, /@keyframes|animation:|box-shadow|--path-|--sage|--peach|--sky|--blush/);
-  assert.match(paths, /\.card:focus-visible \{ outline: 3px solid var\(--focus-ring\); outline-offset: 3px;/);
-  // The rows are shared by a row of cards, so names, lines and labels line up; and a column on a phone.
-  assert.match(paths, /grid-template-rows: subgrid/);
-  assert.match(paths, /@media \(min-width: 1024px\) \{ \.paths \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \} \}/);
-  assert.match(paths, /@media \(min-width: 600px\) \{ \.paths \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
-  // Colours and type come from the tokens only.
-  assert.doesNotMatch(paths.slice(paths.indexOf('<style>')), /#[0-9a-f]{3,8}\b|font-family: (?!var\()/i);
+test('a level is a filter with script and a list of links without it, and says what is published for it', () => {
+  const src = read('src/components/home/Disciplines.astro');
+  assert.match(src, /<div class="chips" role="group" aria-label=\{l\.group\} data-levels hidden>/, 'a filter that needs script is not offered without it');
+  assert.match(src, /<li data-level-of=\{id\}>\s*<h3><a href=\{routes\.objective\(id\)\}/);
+  // Counted from the catalogue, never typed; a path in preparation has no number.
+  assert.match(src, /const facts = objectiveFacts\(id\)/);
+  assert.match(src, /data-path-count=\{preparing \? undefined : facts\.resources\}/);
+  assert.match(src, /const superior = superiorCopyFor\(\)/);
+  assert.doesNotMatch(src, /\b\d+ recursos\b/);
+  // A card with nothing for a level has no count, and the script takes it away: it never shows a zero.
+  assert.match(src, /\.filter\(\(\{ n \}\) => n > 0\)/);
+  assert.equal(areaHref('ensino-superior', 'tecnologia'), '/ensino-superior/#computacao');
+  assert.equal(areaHref('tecnologia', 'tecnologia'), '/tecnologia/', 'a level that is not divided by area leads to its page');
 });
 
 test('an id that is not a published course is refused', () => {
@@ -93,38 +98,41 @@ test('an id that is not a published course is refused', () => {
 });
 
 test('the Home search is the site search: a native GET form to /buscar/ with q, labelled', () => {
-  const hero = read('src/pages/index.astro');
-  assert.match(hero, /<form class="search" action=\{routes\.search\} method="get" role="search" data-home-search>/);
-  assert.match(hero, /<label class="sr-only" for="home-q">/);
-  assert.match(hero, /<input id="home-q" name="q" type="search" placeholder=\{h\.searchPlaceholder\}/);
+  const page = read('src/pages/index.astro');
+  assert.match(page, /<form class="search" action=\{routes\.search\} method="get" role="search" data-home-search>/);
+  assert.match(page, /<label class="sr-only" for="home-q">/);
+  assert.match(page, /<input id="home-q" name="q" type="search" placeholder=\{h\.searchPlaceholder\}/);
   assert.equal(pt.home.hero.searchPlaceholder, 'O que você quer aprender?');
   assert.match(read('src/scripts/search.ts'), /input\.value = params\.get\('q'\) \?\? ''/, 'the search page reads q');
 });
 
-test('the Home keeps its promise: the lema, and no claim the catalogue does not keep', () => {
-  assert.equal(pt.pages.home.heading, 'Aprenda com direção. Conhecimento sem limites.');
-  // The hero sets it in two lines: the two parts are the heading, word for word.
-  assert.equal(`${pt.home.hero.headingLead} ${pt.home.hero.headingStrong}`, pt.pages.home.heading);
-  assert.match(read('src/pages/index.astro'), /<h1><span>\{h\.headingLead\}<\/span>\{' '\}<span>\{h\.headingStrong\}<\/span><\/h1>/);
+test('the Home keeps its promise: one title, read whole whatever moves, and no claim the catalogue does not keep', () => {
+  assert.equal(pt.pages.home.title, 'Paulex Edu: aprenda sem limites');
+  assert.equal(pt.home.hero.lead, 'Conhecimento para cada etapa da sua jornada.');
+  // The words change for sight only: the heading itself is one sentence, there without script and the only thing a screen reader has.
+  const title = read('src/components/home/HeroTitle.astro');
+  assert.match(title, /<span class="sr-only">/);
+  assert.match(title, /aria-hidden="true"/);
+  assert.equal((title.match(/<h1\b/g) ?? []).length, 1);
+  assert.deepEqual(WORDS.map((w) => w.text), ['Aprenda', 'Explore', 'Descubra']);
+  assert.ok(CYCLE >= 8000 && CYCLE <= 10000, 'a cycle takes eight to ten seconds');
   const copy = JSON.stringify(pt.home);
   assert.doesNotMatch(copy, /Em português · Fontes oficiais/i, 'not every course is in Portuguese nor every source official');
   assert.doesNotMatch(copy, /patroc[ií]n|parceir[oa]s? oficia|endoss/i);
   assert.ok(pt.home.curation.commitments.some((c) => /Independência/.test(c.title)));
 });
 
-test('the paths on the Home are counted from the catalogue, never typed', () => {
-  const paths = read('src/components/HomePaths.astro');
-  assert.match(paths, /const facts = objectiveFacts\(id\)/);
-  assert.match(paths, /data-path-count=\{preparing \? undefined : facts\.resources\}/);
-  assert.match(paths, /const superior = superiorCopyFor\(\)/);
-  assert.doesNotMatch(paths, /\b\d+ recursos\b/);
-});
-
-test('the long learning demo is gone; the sections keep their order (V2 restores #fontes)', () => {
-  for (const file of ['HeroDemo', 'LearningPath', 'ProductWindow']) assert.ok(!existsSync(new URL(`../src/components/${file}.astro`, import.meta.url)), file);
+test('the Home is six things in one order, and what left it has a place of its own', () => {
+  for (const file of ['HeroDemo', 'LearningPath', 'ProductWindow', 'HomePaths', 'HomeAreas', 'OfficialSources', 'home/Ecosystem']) assert.ok(!existsSync(new URL(`../src/components/${file}.astro`, import.meta.url)), file);
   const page = read('src/pages/index.astro');
   const order = [...page.matchAll(/<section class="[^"]*\bblock\b[^"]*" id="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(order, ['notes', 'objetivo', 'cursos', 'trilhas', 'areas', 'fontes', 'curadoria', 'perguntas']);
-  assert.match(page, /<section class="wrap closing" id="comecar"/, 'and the closing after them');
+  assert.deepEqual(order, ['cursos', 'areas', 'trilhas']);
+  assert.match(page, /<section class="wrap closing" id="comecar"/, 'and the closing after them, kept by the owner');
+  // The questions are in the help area and the commitments in the institutional one, both reached from every footer.
+  assert.match(read('src/pages/ajuda/index.astro'), /t\.home\.faq\.items\.map/);
+  assert.match(read('src/pages/sobre/index.astro'), /id="compromissos"/);
+  const footer = read('src/components/SiteFooter.astro');
+  assert.match(footer, /routes\.help/);
+  assert.match(footer, /#compromissos/);
   assert.match(page, /featuredCourses\(\)/);
 });

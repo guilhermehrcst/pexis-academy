@@ -105,7 +105,8 @@ test('thumbnails are local: no third-party image, the supplied files or the Acad
 
 test('no course page today: none without a verified presentation', () => {
   assert.deepEqual(COURSE_PRESENTATIONS, []);
-  assert.ok(!canonicalPaths().some((p) => /^\/cursos\/[^/]+\/$/.test(p)));
+  // The place where a video opens is not a course's page.
+  assert.ok(!canonicalPaths().some((p) => /^\/cursos\/[^/]+\/$/.test(p) && p !== routes.watch));
   assert.throws(() => routes.course('cs50x'), /has no page/);
   assert.match(read('scripts/verify-dist.mjs'), /const COURSE_PAGES = \[\];/, 'verify-dist mirrors the empty list');
 });

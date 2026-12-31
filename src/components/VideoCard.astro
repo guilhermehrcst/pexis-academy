@@ -3,6 +3,7 @@
 // (/cursos/assistir/). The title and the channel are written as YouTube writes them; how many lessons there are and how long they last are
 // not said, because the catalogue does not know.
 import VideoCover from './VideoCover.astro';
+import { areaOf } from '../lib/learning-resources';
 import { pathsOf, examsOf, watchPath, type Pick } from '../lib/video/team';
 import { pt as t } from '../i18n/pt';
 
@@ -10,7 +11,7 @@ interface Props { pick: Pick; headingLevel?: 'h3' | 'h4'; sizes?: string }
 const { pick, headingLevel: Heading = 'h3', sizes } = Astro.props;
 const l = t.resource;
 ---
-<li class="video" data-item={`${pick.kind}:${pick.id}`} data-subject={pick.subject} data-topic={pick.topic} data-paths={pathsOf(pick).join(' ')} data-exams={examsOf(pick).join(' ')}>
+<li class="video" data-kind="video" data-area={areaOf(pick)} data-item={`${pick.kind}:${pick.id}`} data-subject={pick.subject} data-topic={pick.topic} data-paths={pathsOf(pick).join(' ')} data-exams={examsOf(pick).join(' ')}>
   <VideoCover {pick} {sizes} />
   <div class="text">
     <Heading class="title"><a href={watchPath(pick)} translate="no" lang={pick.language}>{pick.title}</a></Heading>

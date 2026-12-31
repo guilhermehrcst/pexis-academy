@@ -26,10 +26,10 @@ export const pt: Dict = {
   breadcrumb: { label: 'Você está em', home: 'Início' },
   pages: {
     home: {
-      title: 'Paulex Edu: aprenda com direção',
-      description: 'Estude, pratique e organize seu aprendizado em um só lugar: o Notes+, com aulas, desafios e anotações, e cursos conferidos na fonte.',
-      heading: 'Aprenda com direção. Conhecimento sem limites.',
-      lead: 'Escolha um objetivo e encontre cursos e materiais com origem e condições de acesso conferidas.',
+      title: 'Paulex Edu: aprenda sem limites',
+      description: 'Conhecimento para cada etapa da sua jornada: cursos e videoaulas conferidos na fonte e o Notes+, com aulas, desafios e anotações.',
+      heading: 'Aprenda sem limites.',
+      lead: 'Conhecimento para cada etapa da sua jornada.',
     },
     enem: {
       title: 'ENEM | Paulex Edu',
@@ -115,6 +115,12 @@ export const pt: Dict = {
       description: 'Como a Paulex Edu seleciona cursos gratuitos e pagos, verifica fontes e informa condições de acesso.',
       heading: 'Sobre a Paulex Edu',
       lead: 'Uma curadoria de cursos e materiais com acesso informado, verificação na fonte e liberdade de escolha.',
+    },
+    ajuda: {
+      title: 'Ajuda | Paulex Edu',
+      description: 'Respostas para as perguntas mais frequentes sobre a Paulex Edu: gratuidade, contas, cursos de terceiros, material do ENEM e progresso.',
+      heading: 'Ajuda',
+      lead: 'Como a Paulex Edu funciona, em respostas curtas.',
     },
     notFound: {
       title: 'Página não encontrada | Paulex Edu',
@@ -260,40 +266,33 @@ export const pt: Dict = {
   },
   home: {
     hero: {
-      eyebrow: 'Curadoria editorial · Conferido na fonte',
-      headingLead: 'Aprenda com direção.',
-      headingStrong: 'Conhecimento sem limites.',
-      lead: 'Estude, pratique e organize seu aprendizado em um só lugar.',
+      lead: 'Conhecimento para cada etapa da sua jornada.',
       searchLabel: 'Buscar na Paulex Edu',
       searchPlaceholder: 'O que você quer aprender?',
       searchSubmit: 'Buscar',
-      primary: 'Começar a estudar',
-      secondary: 'Explorar cursos',
-    },
-    ecosystem: {
-      heading: 'Todo o seu aprendizado, em um só lugar.',
-      lead: 'O que você planeja vira aula, a aula vira anotação e o que você errou volta para revisar. O Notes+ é gratuito e não pede conta.',
-      open: 'Abrir o Notes+',
+      primary: 'Explorar cursos',
+      secondary: 'Abrir Notes+',
+      pause: 'Pausar a animação',
     },
     closing: { heading: 'O conhecimento transforma.', action: 'Começar a aprender' },
     areas: {
-      eyebrow: 'Explore por área e matéria',
-      heading: 'O que você quer estudar?',
-      lead: 'As matérias como na escola. Cada uma reúne o que estudar e onde praticar.',
+      heading: 'O que você quer aprender?',
+      lead: 'Escolha uma disciplina, ou veja só o que serve para o seu nível.',
+      /** Also in /materias/ (AreaList). */
       subjects: (n) => (n === 1 ? '1 matéria' : `${n} matérias`),
     },
+    levels: { group: 'Escolha um nível', all: 'Todos os níveis' },
     tracks: {
-      eyebrow: 'Trilhas de aprendizagem',
       heading: 'Comece por um caminho pronto.',
       lead: 'Guias e trilhas com as etapas em ordem.',
-      kinds: { guide: 'Guia', track: 'Trilha' },
       titles: { enem: 'Preparação para o ENEM', uerj: 'Preparação para a UERJ' },
       why: {
         enem: 'Entenda a prova, estude por área e pratique com material oficial do INEP.',
         uerj: 'Comece pelas regras oficiais e pratique com questões de provas anteriores.',
       },
+      /** Also in /vestibulares/. */
       steps: (n) => `${n} etapas`,
-      first: 'Primeiros passos',
+      details: 'Detalhes das etapas',
       hints: {
         enem: {
           entenda: 'Conheça o formato e o que cada área avalia.',
@@ -308,11 +307,9 @@ export const pt: Dict = {
           provas: 'Resolva questões de provas anteriores.',
         },
       },
-      more: (n) => (n === 1 ? 'e mais 1 etapa' : `e mais ${n} etapas`),
       links: { enem: 'Abrir o guia do ENEM', uerj: 'Abrir o guia da UERJ', track: 'Abrir a trilha' },
     },
     curation: {
-      eyebrow: 'Compromisso',
       heading: 'Nossos compromissos',
       lead: 'O que a Paulex Edu garante em cada indicação.',
       verified: (date) => `Catálogo verificado em ${date}`,
@@ -335,9 +332,6 @@ export const pt: Dict = {
       ],
     },
     objectives: {
-      eyebrow: 'Escolha seu caminho',
-      heading: 'Aprenda do seu jeito.',
-      lead: 'Seis caminhos, da escola à universidade e à tecnologia.',
       items: {
         'ensino-fundamental': 'Do 1º ao 9º ano, por etapa e por disciplina.',
         'ensino-medio': 'As matérias da escola, organizadas por área, com recursos gratuitos para cada uma.',
@@ -349,21 +343,13 @@ export const pt: Dict = {
       facts: (resources, tracks) =>
         [`${resources} ${resources === 1 ? 'recurso' : 'recursos'}`, tracks && `${tracks} ${tracks === 1 ? 'trilha' : 'trilhas'}`].filter(Boolean).join(' · '),
     },
-    sources: {
-      eyebrow: 'Instituições e fontes',
-      heading: 'Conheça as fontes dos nossos cursos',
-      lead: 'Explore cursos de diferentes instituições e consulte as condições de acesso de cada opção.',
-      pending: {
-        heading: 'Fontes que estamos conferindo',
-        lead: 'Estamos avaliando cursos gratuitos e pagos de empresas de tecnologia. Eles entram no catálogo após a verificação da fonte e das condições de acesso.',
-      },
-      count: (resources, page) => `${resources} ${resources === 1 ? 'curso' : 'cursos'} em ${page}`,
-      countAreas: (resources, areas) => `${resources} ${resources === 1 ? 'curso' : 'cursos'} em ${areas.length > 1 ? `${areas.slice(0, -1).join(', ')} e ${areas.at(-1)}` : areas[0]}`,
-    },
     courses: {
-      eyebrow: 'Cursos em destaque',
-      heading: 'Explore novas possibilidades.',
-      lead: 'Cursos selecionados na fonte, com informações claras sobre as condições de acesso.',
+      heading: 'Cursos e videoaulas.',
+      lead: 'Escolhidos na fonte, com as condições de acesso à vista.',
+      filter: 'Filtrar os destaques',
+      everything: 'Tudo',
+      courses: 'Cursos',
+      videos: 'Videoaulas',
       all: 'Explorar todos os cursos',
       previous: 'Cursos anteriores',
       next: 'Próximos cursos',

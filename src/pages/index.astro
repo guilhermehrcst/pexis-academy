@@ -1,97 +1,78 @@
 ---
-// The Home presents Paulex Edu as a place to learn, with Notes+ at its centre. In order: the promise and the product at work;
-// how its nine tools connect; the six paths; courses, with the search; ready paths; areas; the companies being checked; what
-// Paulex Edu promises; questions; the way in. Courses are listed only in #cursos, a small editorial sample of the published
-// library (src/lib/home-featured.ts), never a copy. Everything is readable without script.
-import { WEAVE, weave } from '../lib/home/weave';
+// The Home presents Paulex Edu as a place to learn, with Notes+ at its centre. In order: the promise and the product at work; courses
+// and lessons, with the search; the six disciplines and the six levels, in one place; three ready routes; and the six colours
+// that come together and go on. What Paulex Edu promises is
+// in /sobre/ and the questions are in /ajuda/, both a link away in the footer. Courses are listed only in #cursos, a small
+// editorial sample of the published library and of the playlists the team chose (src/lib/home-featured.ts), never a copy.
+// Everything is readable without script.
 import Home from '../layouts/Home.astro';
 import Demo from '../components/home/Demo.astro';
-import Ecosystem from '../components/home/Ecosystem.astro';
+import Disciplines from '../components/home/Disciplines.astro';
+import HeroTitle from '../components/home/HeroTitle.astro';
+import Routes from '../components/home/Routes.astro';
 import Icon from '../components/notes/Icon.astro';
-import HomePaths from '../components/HomePaths.astro';
-import HomeAreas from '../components/HomeAreas.astro';
 import HomeCourseFeature from '../components/HomeCourseFeature.astro';
-import OfficialSources from '../components/OfficialSources.astro';
-import FeaturedPaths from '../components/FeaturedPaths.astro';
+import VideoCard from '../components/VideoCard.astro';
 import { courseCards } from '../lib/course-library';
-import { COMMITMENT_DRAWINGS, type CommitmentId } from '../lib/home/drawings';
-import { featuredCourses } from '../lib/home-featured';
+import { featuredCourses, featuredVideos } from '../lib/home-featured';
+import { WEAVE, weave } from '../lib/home/weave';
+import { areaOf } from '../lib/learning-resources';
 import { routes } from '../lib/routes';
-import { VERIFIED_ON, publishedResources } from '../lib/learning-resources';
-import { HOME_BRANDS, homeBrands } from '../lib/home-brands';
-import { publishedTracks } from '../lib/tech-tracks';
-import { formatDate } from '../lib/dates';
+import { AREA_ORDER, AREAS } from '../lib/taxonomy';
 import { pt as t } from '../i18n/pt';
 
 const c = t.pages.home;
 const h = t.home.hero;
-const cur = t.home.curation;
+const k = t.home.courses;
 const cards = courseCards();
-const featured = featuredCourses().map((r) => cards.find((card) => card.resource.id === r.id)!);
-// The row of technology companies, with what the catalogue publishes for each (none today). The heading and the line
-// are the owner's while at least one has a published course; until then they say the courses are being checked,
-// because "the sources of our courses" would name companies none of whose courses is published.
-const brands = homeBrands(HOME_BRANDS, publishedResources, publishedTracks());
-const sourcesCopy = brands.some((brand) => brand.source) ? t.home.sources : t.home.sources.pending;
-const drawings: CommitmentId[] = ['acesso', 'fonte', 'independencia'];
+const courses = featuredCourses().map((r) => cards.find((card) => card.resource.id === r.id)!);
+const videos = featuredVideos();
+// One course, two playlists, and so on: the row opens with both kinds.
+const row = courses.flatMap((card, i) => [{ card }, ...videos.slice(i * 2, i * 2 + 2).map((pick) => ({ pick }))]);
+if (row.length !== courses.length + videos.length) throw new Error('Home: a playlist is left out of the row');
+const areas = AREA_ORDER.filter((id) => courses.some(({ resource }) => areaOf(resource) === id) || videos.some((pick) => areaOf(pick) === id));
 ---
 <Home title={c.title} description={c.description}>
   <div class="hero">
-    <h1><span>{h.headingLead}</span>{' '}<span>{h.headingStrong}</span></h1>
+    <HeroTitle />
     <p class="hero-lead">{h.lead}</p>
     <div class="hero-ways">
-      <a class="nt-btn nt-solid big-btn" href={routes.notes}>{h.primary}</a>
-      <a class="nt-btn nt-accent big-btn" href={routes.courses}>{h.secondary}</a>
+      <a class="nt-btn nt-solid big-btn" href={routes.courses}>{h.primary}</a>
+      <a class="nt-btn big-btn" href={routes.notes}>{h.secondary}</a>
+      <button class="nt-btn nt-quiet nt-square" type="button" data-hero-play aria-label={h.pause} hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path class="is-pause" d="M8.5 6v12M15.5 6v12" /><path class="is-play" d="M8 5.5C11.6 7.6 15.2 9.8 18.6 12C15.2 14.2 11.6 16.4 8 18.5Z" /></svg></button>
     </div>
     <Demo />
   </div>
 
-  <section class="wrap block" id="notes" aria-labelledby="notes-title">
-    <div class="head head-center">
-      <h2 id="notes-title">{t.home.ecosystem.heading}</h2>
-      <p class="lead">{t.home.ecosystem.lead}</p>
-    </div>
-    <Ecosystem />
-    <p class="center"><a class="nt-btn big-btn" href={routes.notes}>{t.home.ecosystem.open}</a></p>
-  </section>
-
-  <section class="wrap block" id="objetivo" aria-labelledby="objetivo-title">
-    <div class="head">
-      <h2 id="objetivo-title">{t.home.objectives.heading}</h2>
-      <p class="lead">{t.home.objectives.lead}</p>
-    </div>
-    <HomePaths />
-  </section>
-
   <section class="wrap block" id="cursos" aria-labelledby="cursos-title">
-    <div class="head">
-      <h2 id="cursos-title">{t.home.courses.heading}</h2>
-      <p class="lead">{t.home.courses.lead}</p>
-    </div>
-    <div class="find">
+    <div class="head head-find">
+      <div>
+        <h2 id="cursos-title">{k.heading}</h2>
+        <p class="lead">{k.lead}</p>
+      </div>
       <form class="search" action={routes.search} method="get" role="search" data-home-search>
         <label class="sr-only" for="home-q">{h.searchLabel}</label>
         <Icon name="search" />
         <input id="home-q" name="q" type="search" placeholder={h.searchPlaceholder} autocomplete="off" enterkeyhint="search">
         <button class="nt-btn nt-solid" type="submit">{h.searchSubmit}</button>
       </form>
+    </div>
+    <div class="row-tools">
+      <div class="chips" role="group" aria-label={k.filter} data-row-filter hidden>
+        <button type="button" aria-pressed="true" data-show="">{k.everything}</button>
+        <button type="button" aria-pressed="false" data-show="kind:course">{k.courses}</button>
+        <button type="button" aria-pressed="false" data-show="kind:video">{k.videos}</button>
+        {areas.map((id) => <button type="button" aria-pressed="false" data-show={`area:${id}`} data-hue={id}>{AREAS[id].label}</button>)}
+      </div>
       <div class="arrows" data-row-arrows hidden>
-        <button class="nt-btn nt-square" type="button" data-row-to="-1" aria-label={t.home.courses.previous}><Icon name="back" /></button>
-        <button class="nt-btn nt-square" type="button" data-row-to="1" aria-label={t.home.courses.next}><Icon name="next" /></button>
+        <button class="nt-btn nt-square" type="button" data-row-to="-1" aria-label={k.previous}><Icon name="back" /></button>
+        <button class="nt-btn nt-square" type="button" data-row-to="1" aria-label={k.next}><Icon name="next" /></button>
       </div>
     </div>
     <ul class="courses" role="list" data-resource-list data-row>
-      {featured.map((card) => <HomeCourseFeature card={card} />)}
+      {row.map((item) => 'card' in item ? <HomeCourseFeature card={item.card} /> : <VideoCard pick={item.pick} sizes="(min-width: 700px) 21rem, 80vw" />)}
     </ul>
-    <p class="after"><a class="nt-btn big-btn" href={routes.courses}>{t.home.courses.all}</a></p>
-  </section>
-
-  <section class="wrap block" id="trilhas" aria-labelledby="trilhas-title">
-    <div class="head">
-      <h2 id="trilhas-title">{t.home.tracks.heading}</h2>
-      <p class="lead">{t.home.tracks.lead}</p>
-    </div>
-    <FeaturedPaths />
+    <p class="after"><a class="nt-btn big-btn" href={routes.courses}>{k.all}</a></p>
   </section>
 
   <section class="wrap block" id="areas" aria-labelledby="areas-title">
@@ -99,49 +80,15 @@ const drawings: CommitmentId[] = ['acesso', 'fonte', 'independencia'];
       <h2 id="areas-title">{t.home.areas.heading}</h2>
       <p class="lead">{t.home.areas.lead}</p>
     </div>
-    <HomeAreas />
+    <Disciplines />
   </section>
 
-  <section class="wrap block" id="fontes" aria-labelledby="fontes-title">
-    <div class="head head-center head-small">
-      <h2 id="fontes-title">{sourcesCopy.heading}</h2>
-      <p class="lead">{sourcesCopy.lead}</p>
-    </div>
-    <OfficialSources brands={brands} />
-  </section>
-
-  <section class="wrap block" id="curadoria" aria-labelledby="curadoria-title">
+  <section class="wrap block" id="trilhas" aria-labelledby="trilhas-title">
     <div class="head">
-      <h2 id="curadoria-title">{cur.heading}</h2>
-      <p class="lead">{cur.lead}</p>
+      <h2 id="trilhas-title">{t.home.tracks.heading}</h2>
+      <p class="lead">{t.home.tracks.lead}</p>
     </div>
-    <ul class="commitments" role="list">
-      {cur.commitments.map((item, i) => (
-        <li>
-          <svg class="drawing" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><path d={COMMITMENT_DRAWINGS[drawings[i]!]} data-ink /></svg>
-          <h3>{item.title}</h3>
-          <p>{item.body}</p>
-        </li>
-      ))}
-    </ul>
-    <div class="proof">
-      <p><time datetime={VERIFIED_ON}>{cur.verified(formatDate(VERIFIED_ON))}</time></p>
-      <p><a href={routes.about}>{cur.more}</a></p>
-    </div>
-  </section>
-
-  <section class="wrap block" id="perguntas" aria-labelledby="perguntas-title">
-    <div class="faq">
-      <h2 id="perguntas-title">{t.home.faq.heading}</h2>
-      <div class="questions">
-        {t.home.faq.items.map((item) => (
-          <details>
-            <summary>{item.q}<Icon name="plus" /></summary>
-            <p>{item.a}</p>
-          </details>
-        ))}
-      </div>
-    </div>
+    <Routes />
   </section>
 
   <section class="wrap closing" id="comecar" aria-labelledby="comecar-title">
@@ -151,6 +98,8 @@ const drawings: CommitmentId[] = ['acesso', 'fonte', 'independencia'];
   </section>
 </Home>
 <script>
+  import '../scripts/home/hero';
   import '../scripts/home/demo';
+  import '../scripts/home/areas';
   import '../scripts/home/page';
 </script>

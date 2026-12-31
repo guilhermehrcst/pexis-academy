@@ -10,7 +10,6 @@
   --paper: var(--background);
   --raised: var(--surface-elevated);
   --ink: var(--text-primary);
-  --ink-soft: var(--text-secondary);
   --muted: var(--text-muted);
   --rule: var(--border);
   --rule-strong: var(--interactive-border);

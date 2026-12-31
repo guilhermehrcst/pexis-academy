@@ -1,0 +1,38 @@
+---
+// The help area: the questions asked most, which used to be on the Home. One place, reached from the header (Recursos) and from the
+// footer of every page. Each answer opens where its question is, without script.
+import Icon from '../../components/notes/Icon.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import Base from '../../layouts/Base.astro';
+import { pt as t } from '../../i18n/pt';
+
+const c = t.pages.ajuda;
+---
+<Base title={c.title} description={c.description}>
+  <PageIntro heading={c.heading} lead={c.lead} />
+  <section class="wrap help" id="perguntas" aria-labelledby="perguntas-title">
+    <h2 id="perguntas-title">{t.home.faq.heading}</h2>
+    <div>
+      {t.home.faq.items.map((item) => (
+        <details>
+          <summary>{item.q}<Icon name="plus" /></summary>
+          <p>{item.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .help { display: grid; gap: var(--space-5); }
+  @media (min-width: 1000px) { .help { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-8); } }
+  h2 { font-size: var(--fs-h2); }
+  details { border-top: 1px solid var(--border); }
+  details:last-child { border-bottom: 1px solid var(--border); }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 64px; padding-block: var(--space-3); font-size: 1.125rem; font-weight: 500; letter-spacing: -0.012em; line-height: 1.35; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 6px; }
+  summary :global(.ico) { flex: none; width: 1.375rem; height: 1.375rem; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; color: var(--text-muted); transition: transform var(--motion-part) var(--ease-out); }
+  [open] summary :global(.ico) { transform: rotate(45deg); }
+  details p { max-width: 62ch; padding-bottom: var(--space-5); color: var(--text-secondary); }
+</style>

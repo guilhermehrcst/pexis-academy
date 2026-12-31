@@ -12,8 +12,8 @@ const REPOSITORY = 'https://github.com/guilhermehrcst/pexis-academy';
 const columns: [string, [string, string][]][] = [
   [f['title.learn'], [[f['link.courses'], routes.courses], [f['link.subjects'], routes.subjectIndex], [f['link.tracks'], `${routes.home}#trilhas`], [f['link.exams'], routes.objective('vestibulares')], [f['link.enem'], routes.objective('enem')]]],
   [f['title.notes'], [[f['link.pages'], routes.pages], [f['link.challenges'], routes.challenges], [f['link.lab'], routes.lab], [f['link.plan'], routes.plan], [f['link.library'], routes.notesLibrary], [f['link.mockExams'], routes.mockExam]]],
-  [f['title.institution'], [[f['link.about'], routes.about], [f['link.method'], `${routes.about}#curadoria`], [f['link.sources'], `${routes.home}#fontes`]]],
-  [f['title.resources'], [[f['link.materials'], routes.materials], [f['link.search'], routes.search], [f['link.faq'], `${routes.home}#perguntas`]]],
+  [f['title.institution'], [[f['link.about'], routes.about], [f['link.commitments'], `${routes.about}#compromissos`], [f['link.method'], `${routes.about}#curadoria`], [f['link.sources'], `${routes.about}#verificacao`]]],
+  [f['title.resources'], [[f['link.materials'], routes.materials], [f['link.search'], routes.search], [f['link.faq'], routes.help]]],
   [f['title.terms'], [[f['link.data'], routes.data], [f['link.licences'], `${routes.about}#licencas`]]],
   [f['title.connect'], [['GitHub', REPOSITORY]]],
 ];
