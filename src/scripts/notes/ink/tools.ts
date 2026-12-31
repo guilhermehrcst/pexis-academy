@@ -1,5 +1,6 @@
 // What the hand is holding. One set of tools for the whole notebook, remembered between visits.
-import { COLORS } from '../../../lib/notes/model.ts';
+import type { Graph } from '../../../lib/notes/schema.ts';
+import { COLOR_NAMES, COLORS } from '../../../lib/notes/model.ts';
 import { isInkColor, type InkTool } from '../../../lib/notes/ink/types.ts';
 import { SHAPES, type Colors, type Shape } from '../../../lib/notes/ink/geometry.ts';
 
@@ -52,7 +53,9 @@ export const fingerWrites = (): boolean => now.finger === 'on' || (now.finger ==
 
 /* ---- Colours, as each theme draws them. */
 export const INKS = ['ink', ...COLORS] as const;
-export const INK_NAMES: Readonly<Record<string, string>> = { ink: 'Tinta', red: 'Vermelho', orange: 'Laranja', yellow: 'Amarelo', green: 'Verde', blue: 'Azul', purple: 'Roxo', grey: 'Cinza' };
+export const INK_NAMES: Readonly<Record<string, string>> = { ink: 'Tinta', ...COLOR_NAMES };
+/** The colours of a graph's curves, in order. Families match (blue, red, green, purple, orange), so "a curva azul" is blue in both. */
+export const linesOf = (graph: Graph): readonly string[] => (graph.tone === 'brand' ? ['royal', 'carmine', 'emerald', 'violet', 'tropical', 'celeste'] : ['blue', 'red', 'green', 'purple', 'orange', 'grey']);
 /** The colours seen from an element: a page may be dark in a light theme. */
 export function palette(el: Element): Colors {
   const style = getComputedStyle(el);

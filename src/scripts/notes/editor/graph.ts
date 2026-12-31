@@ -5,8 +5,8 @@ import { FIRST_GRAPH, isGraph, type Graph } from '../../../lib/notes/schema.ts';
 import { h } from '../../study/app.ts';
 import { setAttr, type MakeBlock } from './blocks.ts';
 import { button } from './pop.ts';
+import { linesOf } from '../ink/tools.ts';
 
-const LINES = ['blue', 'red', 'green', 'purple', 'orange', 'grey'];
 const wrong = (e: string): string => { try { compile(e); return ''; } catch (x) { return x instanceof ExpressionError ? x.message : 'Não foi possível ler.'; } };
 
 export const graphBlock: MakeBlock = (first, view, pos) => {
@@ -16,7 +16,7 @@ export const graphBlock: MakeBlock = (first, view, pos) => {
   const rows = h('div', { class: 'ed-exprs' });
   const read = h('output', { class: 'ed-read' });
   const draw = () => {
-    const colors = { axis: 'var(--text-secondary)', grid: 'var(--border)', text: 'var(--text-secondary)', lines: LINES.map((c) => `var(--pen-${c})`) };
+    const colors = { axis: 'var(--text-secondary)', grid: 'var(--border)', text: 'var(--text-secondary)', lines: linesOf(now).map((c) => `var(--pen-${c})`) };
     const svg = new DOMParser().parseFromString(graphSvg(now, colors, describe(now)), 'image/svg+xml').documentElement;
     plane.replaceChildren(document.importNode(svg, true));
   };
@@ -32,7 +32,7 @@ export const graphBlock: MakeBlock = (first, view, pos) => {
       const why = h('span', { class: 'ed-wrong', role: 'status' }, e ? wrong(e) : '');
       input.addEventListener('input', () => { why.textContent = input.value.trim() ? wrong(input.value) : ''; set({ exprs: now.exprs.map((x, j) => (j === i ? input.value : x)) }, 600); });
       input.addEventListener('keydown', (k) => { if (k.key === 'Enter') { k.preventDefault(); keep(); view.focus(); } });
-      return h('div', { class: 'ed-expr' }, h('label', {}, h('i', { class: 'ink-swatch', style: `--c:var(--pen-${LINES[i]})` }), 'y =', input), now.exprs.length > 1 ? button(`Tirar a função ${i + 1}`, 'close', () => { set({ exprs: now.exprs.filter((_, j) => j !== i) }); fields(); keep(); }) : null, why);
+      return h('div', { class: 'ed-expr' }, h('label', {}, h('i', { class: 'ink-swatch', style: `--c:var(--pen-${linesOf(now)[i]})` }), 'y =', input), now.exprs.length > 1 ? button(`Tirar a função ${i + 1}`, 'close', () => { set({ exprs: now.exprs.filter((_, j) => j !== i) }); fields(); keep(); }) : null, why);
     }));
     add.hidden = now.exprs.length >= 6;
   };

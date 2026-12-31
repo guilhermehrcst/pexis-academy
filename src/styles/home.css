@@ -1,6 +1,6 @@
 /* The Home (src/layouts/Home.astro). Colours, type and the parts of the product come from notes.css; this file lays the page
    out and holds what the demonstration needs to show those parts inside a window of its own. No colour is written here. */
-:root[data-home], :root[data-home][data-theme] { --action: var(--text-primary); --action-hover: var(--text-primary); --page: 75rem; }
+:root[data-home], :root[data-home][data-theme] { --action: var(--text-primary); --page: 75rem; }
 :root[data-home] { scroll-padding-top: 5.5rem; }
 :root[data-home] body { font-size: 1.0625rem; line-height: 1.55; }
 :root[data-home] :is(h1, h2, h3) { font-family: var(--font-ui); }
@@ -53,6 +53,13 @@
 
 /* ---- The demonstration ---------------------------------------------------------------------------- */
 .demo { width: 100%; max-width: 78rem; margin-top: clamp(2.5rem, 1.5rem + 4vw, 5rem); }
+/* The mural is a wall the window stands in front of: the lines of the areas look over its top edge. */
+.demo-wall { --brow: clamp(4.25rem, 11vw, 9rem); --rim: clamp(10px, 2.4vw, 32px); position: relative; padding: var(--brow) var(--rim) var(--rim); border-radius: clamp(26px, 3vw, 40px); overflow: hidden; isolation: isolate; }
+.demo-mural { position: absolute; inset: 0; z-index: -1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.demo-mural > div { background: var(--hue); }
+.demo-mural .traco { width: auto; height: var(--brow); margin-inline: auto; padding-block: 11%; max-width: 100%; box-sizing: border-box; color: var(--hue-on); }
+.demo-flood { position: absolute; inset: 0; transform: scaleX(calc(1 / 6)); transform-origin: left; }
+.demo-mural > .demo-first { position: absolute; inset: 0 auto 0 0; width: calc(100% / 6); background: none; }
 .demo-window.nt { position: relative; height: 45rem; display: flex; flex-direction: column; text-align: left; background: var(--background); border: 1px solid var(--interactive-border); border-radius: 18px; box-shadow: var(--lift); cursor: default; user-select: none; -webkit-user-select: none; }
 .demo-window :is(ul, ol) { list-style: none; padding: 0; }
 .demo-window :is(.nt-item, .nt-btn, .cs-item, .pl-option) { cursor: inherit; pointer-events: none; }
@@ -80,6 +87,7 @@
 .demo-window .ws-week b { font-weight: 600; }
 .ws-week [data-done] { color: var(--text-muted); text-decoration: line-through; }
 .ws-week span { position: relative; justify-self: start; }
+.demo-type [data-mark='royal'] { border-radius: 3px; background: var(--mark-royal); }
 .demo-strike { position: absolute; left: 0; right: 0; top: 0.62em; height: 1.5px; background: var(--text-primary); transform: scaleX(0); transform-origin: left; }
 .demo-window .ws-path li { min-height: 52px; }
 .demo-window .ws-path b { font-family: var(--font-editorial); font-weight: 400; font-size: 1.0625rem; }
@@ -183,7 +191,7 @@
 .eco-tools p { color: var(--text-secondary); }
 .eco-ring, .eco-pause { display: none; }
 .eco-down { position: absolute; left: 0; top: 14px; width: 24px; height: calc(100% - 28px); }
-.eco-down path { stroke: var(--text-primary); stroke-width: 2; }
+.eco-down path { stroke: var(--hue-ink); stroke-width: 2; }
 @media (max-width: 759px) {
   ol.eco-tools[role] { gap: var(--space-4); padding-left: 3rem; }
   .eco-tools a { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; }
@@ -197,7 +205,8 @@
   .eco-down { display: none; }
   .eco-ring { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .eco-line { stroke: var(--border); stroke-width: 2; }
-  .eco-now { stroke: var(--text-primary); stroke-width: 3.5; transition: stroke-dashoffset 900ms var(--ease-standard); }
+  /* The ring follows one subject, Funções, through nine tools: the part being followed has the subject's colour. */
+  .eco-now { stroke: var(--hue-ink); stroke-width: 7; transition: stroke-dashoffset 900ms var(--ease-standard); }
   .eco-tools { position: absolute; inset: 0; display: block; }
   .eco-tools a { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); padding-inline: 1rem 1.15rem; white-space: nowrap; font-size: clamp(0.875rem, 0.6rem + 0.5vw, 1rem); color: var(--text-secondary); background: var(--background); border: 1px solid var(--border); border-radius: 12px; transition: color var(--motion-panel) var(--ease-standard), border-color var(--motion-panel) var(--ease-standard); }
   .eco-tools [data-now] a { color: var(--text-primary); border-color: var(--primary); }
@@ -241,11 +250,13 @@ ul.courses[role] { margin-inline: calc(50% - 50vw); padding: 6px var(--edge); }
 .questions .ico { color: var(--text-muted); transition: transform var(--motion-panel) var(--ease-enter); }
 .questions [open] .ico { transform: rotate(45deg); }
 .questions p { max-width: 60ch; padding-bottom: var(--space-5); color: var(--text-secondary); }
-.closing { display: grid; justify-items: center; gap: clamp(1.75rem, 1.25rem + 2vw, 3rem); padding-block: clamp(7rem, 4rem + 13vw, 16rem) clamp(5rem, 3rem + 9vw, 11rem); text-align: center; }
+.closing { display: grid; justify-items: center; gap: clamp(1.75rem, 1.25rem + 2vw, 3rem); padding-block: clamp(5rem, 3rem + 7vw, 10rem) clamp(5rem, 3rem + 9vw, 11rem); text-align: center; }
+/* Edge to edge, whatever the page's width. */
+.weave { width: 100vw; max-width: none; height: clamp(12rem, 30vw, 27rem); margin-inline: calc(50% - 50vw); fill: none; }
+.weave path { stroke: var(--hue); }
 .closing h2 { font-size: clamp(2.5rem, 1rem + 6.6vw, 6.5rem); font-weight: 600; letter-spacing: -0.055em; line-height: 1; }
 :root[data-home] .site-footer { margin-top: 0; }
-/* Large type only: the terracotta is 3:1 on white. */
-.site-footer .is-footer .edu { color: var(--brand-accent); }
+.site-footer .is-footer .edu { color: var(--pen-royal); }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     /* The window arrives with the scroll, never instead of it. */

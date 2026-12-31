@@ -2,7 +2,7 @@
 // by page, in the measures of the page, so it falls on the same place at any size. Only the pages in sight are drawn.
 import type { Box, Mark } from '../../../lib/notes/ink/types.ts';
 import { union } from '../../../lib/notes/ink/geometry.ts';
-import { newId } from '../../../lib/notes/model.ts';
+import { newId, PALETTE } from '../../../lib/notes/model.ts';
 import { h } from '../../study/app.ts';
 import { icon } from '../dom.ts';
 import type { InkStore, MarkStore } from '../ink/store.ts';
@@ -15,7 +15,7 @@ import { button, pop, type Pop } from './pop.ts';
 import type { PDFDocumentProxy } from './pdfjs.ts';
 
 type Mode = 'read' | 'ink' | 'comment';
-const MARKS = ['yellow', 'green', 'blue', 'red', 'purple'];
+const MARKS = [...PALETTE, 'yellow', 'green', 'blue', 'red', 'purple'];
 const MAX_PIXELS = 10_000_000;
 interface Sheet { n: number; el: HTMLElement; w: number; h: number; drop: (() => void) | null; draw: (() => void) | null }
 

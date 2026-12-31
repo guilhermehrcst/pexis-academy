@@ -8,8 +8,12 @@ export type Paper = (typeof PAPERS)[number];
 /** A sheet follows the theme, or stays light or dark whatever the theme is. */
 export const PAPER_TONES = ['auto', 'light', 'dark'] as const;
 export type PaperTone = (typeof PAPER_TONES)[number];
-/** The colours of text and ink. Names, so each theme draws them its own way. */
-export const COLORS = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'grey'] as const;
+/** The colours of text and ink. Names, so each theme draws them its own way. PALETTE is the brand's (src/styles/tokens.css) and is
+ *  offered first; the other seven came before it. A name is saved with every stroke and letter: none is ever taken out, and
+ *  none changes its colour (tests/palette.test.ts), or what a student already drew would change with it. */
+export const PALETTE = ['royal', 'celeste', 'emerald', 'solar', 'tropical', 'carmine', 'violet'] as const;
+export const COLORS = [...PALETTE, 'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'grey'] as const;
+export const COLOR_NAMES: Readonly<Record<string, string>> = { royal: 'Royal', celeste: 'Celeste', emerald: 'Esmeralda', solar: 'Solar', tropical: 'Tropical', carmine: 'Carmim', violet: 'Violeta', red: 'Vermelho', orange: 'Laranja', yellow: 'Amarelo', green: 'Verde', blue: 'Azul', purple: 'Roxo', grey: 'Cinza' };
 
 /** What a page is about: a lesson, a course, a subject or a challenge of the platform. */
 export const LINK_KINDS = ['lesson', 'course', 'subject', 'challenge'] as const;

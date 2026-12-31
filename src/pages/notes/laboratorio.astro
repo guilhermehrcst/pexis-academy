@@ -11,7 +11,7 @@ import { routes } from '../../lib/routes';
       <ul class="ch-topics" role="list" data-labs>{LESSONS.map((l) => <li><a href={`${routes.lesson(l.id)}#experimente`} data-model={l.id}>{l.title}</a></li>)}</ul>
     </nav>
     <section class="lb-stage" data-stage aria-labelledby="modelo">
-      <div class="lb-stage-head"><div><h2 id="modelo" data-title>Escolha um modelo</h2><p data-about>Cada um pertence a uma aula do curso de Matemática.</p></div><Traco id="funcoes" live shared /></div>
+      <div class="lb-stage-head" data-hue="matematica"><div><h2 id="modelo" data-title>Escolha um modelo</h2><p data-about>Cada um pertence a uma aula do curso de Matemática.</p></div><Traco id="funcoes" live shared /></div>
       <div data-lab></div>
       <p><a href={routes.notesMath} data-lesson-link>Ver as aulas do curso</a></p>
     </section>

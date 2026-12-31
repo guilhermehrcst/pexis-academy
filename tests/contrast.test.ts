@@ -2,19 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { contrast } from '../src/lib/contrast.ts';
+import { token } from './tokens.ts';
 
 // Contrast is measured, not estimated (spec §6.7, R8). WCAG 2.x: 4.5:1 for text, 7:1 for body ink.
 const root = new URL('../', import.meta.url);
 const css = readFileSync(new URL('src/styles/global.css', root), 'utf8');
-const rootBlock = /:root,\s*\.light-island\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
-const darkBlock = /:root\[data-theme='dark'\]\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
-/** A token of the dark theme; one it does not redefine keeps its light value. */
-const dark = (name: string): string => new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, 'i').exec(darkBlock)?.[1] ?? token(name);
-const token = (name: string): string => {
-  const value = new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, 'i').exec(rootBlock)?.[1];
-  assert.ok(value, `--${name} is a hex token`);
-  return value!;
-};
+const dark = (name: string): string => token(name, 'dark');
 
 test('the contrast function matches a known reference', () => {
   assert.ok(Math.abs(contrast('#ffffff', '#0b57d0') - 6.4) < 0.05, String(contrast('#ffffff', '#0b57d0')));
@@ -25,16 +18,17 @@ test('the contrast function matches a known reference', () => {
 const pairs: [string, string, number][] = [
   ['ink', 'paper', 7], ['ink', 'surface', 7], ['ink-soft', 'paper', 7],
   ['muted', 'paper', 4.5], ['muted', 'surface', 4.5],
-  ['action', 'paper', 4.5], ['action', 'surface', 4.5], ['action-hover', 'paper', 4.5],
-  ['on-action', 'action', 4.5], ['on-action', 'action-hover', 4.5],
+  ['action', 'paper', 4.5], ['action', 'surface', 4.5],
+  ['button-primary-text', 'button-primary', 4.5], ['button-primary-text', 'button-primary-hover', 7],
+  ['button-secondary-text', 'button-secondary', 7], ['button-secondary-text', 'button-secondary-hover', 7],
   ['ink', 'raised', 7], ['muted', 'raised', 4.5], ['action', 'raised', 4.5],
-  ['ink', 'tint-brand', 7], ['muted', 'tint-brand', 4.5], ['action', 'tint-brand', 4.5], ['ink-soft', 'tint-brand', 7],
-  // The navy of the identity: the wordmark and headings on white, and text set on the navy.
+  ['ink', 'tint-brand', 7], ['muted', 'tint-brand', 4.5], ['action', 'tint-brand', 4.5], ['ink-soft', 'tint-brand', 4.5],
+  // The wordmark and headings, and text set on their black.
   ['brand', 'paper', 7], ['on-brand', 'brand', 7],
-  // Menus and the course library: panels, chips and avatars on the neutral grounds; the chosen chip on the navy.
+  // Menus and the course library: panels, chips and avatars on the neutral grounds; the chosen chip on black.
   ['ink', 'tint-neutral', 7], ['muted', 'tint-neutral', 4.5], ['brand', 'raised', 7],
   // Right, wrong and warning, on their washes and on the page.
-  ...(['good', 'bad', 'warn'] as const).flatMap((c): [string, string, number][] => [[c, `${c}-wash`, 4.5], [c, 'paper', 4.5], ['ink', `${c}-wash`, 7]]),
+  ...(['success', 'error', 'warning'] as const).flatMap((c): [string, string, number][] => [[c, `${c}-wash`, 4.5], [c, 'paper', 4.5], ['ink', `${c}-wash`, 7]]),
   ['on-photo', 'photo-ground', 7],
 ];
 for (const [fg, bg, min] of pairs) {
@@ -52,10 +46,8 @@ for (const [fg, bg, min] of pairs) {
 }
 
 test('dark: every surface and ink of the light theme is redefined', () => {
-  for (const name of ['paper', 'surface', 'ink', 'ink-soft', 'muted', 'rule', 'rule-strong', 'brand', 'action', 'action-hover', 'on-action', 'on-brand',
-    'raised', 'tint-brand', 'tint-neutral', 'good', 'good-wash', 'bad', 'bad-wash', 'warn', 'warn-wash']) {
-    assert.match(darkBlock, new RegExp(`--${name}:`), name);
-  }
+  for (const name of ['paper', 'surface', 'ink', 'ink-soft', 'muted', 'rule', 'rule-strong', 'brand', 'action', 'on-brand',
+    'raised', 'tint-brand', 'tint-neutral', 'success', 'success-wash', 'error', 'error-wash', 'warning', 'warning-wash']) assert.notEqual(token(name), dark(name), name);
 });
 
 // The header is frosted glass: --paper at the share set in SiteHeader.astro over whatever scrolls beneath.
@@ -66,13 +58,13 @@ test('the glass header keeps its text legible over any backdrop', () => {
   assert.ok(share > 0 && share <= 100, 'the glass mixes --paper with transparency');
   assert.equal(token('paper'), '#ffffff', 'the floor below assumes white paper');
   const floor = `#${Math.floor(255 * share / 100).toString(16).padStart(2, '0').repeat(3)}`;
-  for (const [fg, min] of [['ink', 7], ['ink-soft', 7], ['brand', 7], ['action', 4.5], ['muted', 4.5]] as const) {
+  for (const [fg, min] of [['ink', 7], ['ink-soft', 4.5], ['brand', 7], ['action', 4.5], ['muted', 4.5]] as const) {
     const ratio = contrast(token(fg), floor);
     assert.ok(ratio >= min, `--${fg} on ${floor}: ${ratio.toFixed(2)}:1`);
   }
   // In the dark theme the worst backdrop is pure white.
   const night = `#${[1, 3, 5].map((i) => Math.ceil(Number.parseInt(dark('paper').slice(i, i + 2), 16) * share / 100 + 255 * (100 - share) / 100).toString(16).padStart(2, '0')).join('')}`;
-  for (const [fg, min] of [['ink', 7], ['ink-soft', 7], ['brand', 7], ['action', 4.5], ['muted', 4.5]] as const) {
+  for (const [fg, min] of [['ink', 7], ['ink-soft', 4.5], ['brand', 7], ['action', 4.5], ['muted', 4.5]] as const) {
     const ratio = contrast(dark(fg), night);
     assert.ok(ratio >= min, `dark --${fg} on ${night}: ${ratio.toFixed(2)}:1`);
   }
@@ -85,8 +77,9 @@ test('no hex colour outside :root, but the theme-color meta, which equals --pape
   });
   for (const path of walk('src').filter((p) => /\.(astro|css)$/.test(p))) {
     let text = readFileSync(new URL(path, root), 'utf8');
-    if (path.endsWith('global.css')) text = text.replace(rootBlock, '').replace(darkBlock, '');
-    // Notes+ has a palette of its own, declared in its token blocks and measured in tests/notes/design.test.ts.
+    // Every colour is declared here and measured in tests/palette.test.ts, tests/notes/design.test.ts and above.
+    if (path.endsWith('tokens.css')) continue;
+    // Notes+ keeps the seven pens it had before, in its two blocks, pinned in tests/notes/design.test.ts.
     if (path.endsWith('notes.css')) text = text.replace(/:root(?:\[data-notes\]|\[data-theme='dark'\]\[data-notes\]|\[data-notes\]\[data-theme='dark'\])\s*\{[\s\S]*?\n\}/g, '');
     const theme = /<meta name="theme-color" content="(#[0-9a-f]{6})">/i.exec(text);
     if (theme) {
@@ -97,9 +90,8 @@ test('no hex colour outside :root, but the theme-color meta, which equals --pape
   }
 });
 
-test('one action colour, the primary blue; the navy is the identity; the former wine is gone', () => {
-  assert.equal(token('action'), '#175cd3');
-  assert.equal(token('brand'), '#102a56');
-  assert.notEqual(token('action'), token('brand'));
-  assert.ok(!/#720111|#8c1023|#5a000d/i.test(css), 'the Pexis Academy wine is gone');
+test('one primary action, the royal blue; words are neutral; the former wine and navy are gone', () => {
+  assert.equal(token('button-primary'), '#2455d6');
+  assert.equal(token('brand'), token('text-primary'), 'the name is written in the colour of the text');
+  assert.ok(!/#720111|#8c1023|#5a000d|#102a56|#175cd3/i.test(css), 'the former colours are gone');
 });

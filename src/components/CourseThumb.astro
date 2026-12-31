@@ -2,21 +2,22 @@
 // A course's 16:9 thumbnail (V0.7, the video library). One of the images supplied for the catalogue
 // (curated.image, src/assets/courses) when the record declares one: a photo, or a graphic about as wide as
 // the frame, fills it at its declared focal point; a graphic of another shape (a poster) is shown whole.
-// Otherwise the Paulex Edu standard cover: light paper with a pale blue light, the brand's name small in the
-// navy, the course's track, subject or path, and who offers it, small. A duration the source states sits in the bottom right corner, never
+// Otherwise the Paulex Edu standard cover: the colour of the course's area with the area's line, the brand's name small, the course's track, subject or path, and who offers it, small. A duration the source states sits in the bottom right corner, never
 // one that it does not. Decorative: the title beside it names the course. Local files only.
 import { Image } from 'astro:assets';
 import { resourceImages } from '../lib/resource-images';
-import type { PublishedLearningResource } from '../lib/learning-resources';
+import { pathOf, traco } from '../lib/notes/traco';
+import { areaOf, type PublishedLearningResource } from '../lib/learning-resources';
 import { pt as t } from '../i18n/pt';
 
 interface Props { resource: PublishedLearningResource; label: string; eager?: boolean; priority?: boolean; sizes?: string }
 const { resource: r, label, eager = false, priority = false, sizes = '(min-width: 1440px) 24vw, (min-width: 900px) 32vw, (min-width: 560px) 48vw, 100vw' } = Astro.props;
 const image = r.curated?.image;
 const fill = image ? image.kind === 'photo' || (image.ratio ?? 0) >= 1.6 : false;
+const area = areaOf(r);
 const duration = r.duration ? `${r.duration.value} ${t.resource.units[r.duration.unit]}` : null;
 ---
-<div class:list={['thumb', image ? (fill ? 'is-fill' : 'is-whole') : 'is-cover']} data-thumb={image ? 'image' : 'frame'}>
+<div class:list={['thumb', image ? (fill ? 'is-fill' : 'is-whole') : 'is-cover']} data-thumb={image ? 'image' : 'frame'} data-hue={image ? undefined : area}>
   <div class="art" aria-hidden="true">
     {image ? (
       <Image
@@ -31,6 +32,7 @@ const duration = r.duration ? `${r.duration.value} ${t.resource.units[r.duration
       />
     ) : (
       <>
+        {area && <svg class="line" viewBox="0 0 200 200" focusable="false"><path d={pathOf(traco(area))} /></svg>}
         <span class="plate" translate="no">{t.siteName}</span>
         <span class="label">{label}</span>
         <span class="by" translate="no">{r.provider}</span>
@@ -48,27 +50,28 @@ const duration = r.duration ? `${r.duration.value} ${t.resource.units[r.duration
   .is-whole { background: var(--raised); box-shadow: inset 0 0 0 1px var(--rule); }
   .is-whole .art > :global(img) { object-fit: contain; }
 
-  /* The standard cover: paper with a quiet blue tint, the brand's name, one short line, who offers it. */
+  /* The standard cover: the colour and the line of the area, the brand's name, one short line, who offers it. */
   .is-cover .art {
     display: grid;
     grid-template-rows: auto 1fr auto;
     align-items: end;
     padding: 7cqi 7cqi 6cqi;
-    background: radial-gradient(130% 120% at 100% 0%, var(--tint-brand) 0%, var(--surface) 62%);
-    box-shadow: inset 0 0 0 1px var(--rule);
+    background: var(--hue);
+    color: var(--hue-on);
     border-radius: inherit;
   }
-  .plate { justify-self: start; align-self: start; font-size: clamp(0.6875rem, 3.6cqi, 0.875rem); font-weight: 700; letter-spacing: -0.01em; color: var(--brand); }
+  .line { position: absolute; right: 5cqi; top: 4cqi; width: 34cqi; fill: none; stroke: currentColor; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+  .plate, .label, .by { position: relative; }
+  .plate { justify-self: start; align-self: start; font-size: clamp(0.6875rem, 3.6cqi, 0.875rem); font-weight: 700; letter-spacing: -0.01em; }
   .label {
     max-width: 18ch;
     font-size: clamp(0.9375rem, 5.6cqi, 1.3125rem);
     font-weight: 650;
     line-height: 1.12;
     letter-spacing: -0.01em;
-    color: var(--ink);
     text-wrap: balance;
   }
-  .by { margin-top: 1.5cqi; font-size: clamp(0.6875rem, 3.4cqi, 0.8125rem); font-weight: 500; color: var(--muted); }
+  .by { margin-top: 1.5cqi; font-size: clamp(0.6875rem, 3.4cqi, 0.8125rem); font-weight: 500; }
 
   /* A stated duration, as a time stamp in the corner. */
   .duration {
@@ -77,7 +80,7 @@ const duration = r.duration ? `${r.duration.value} ${t.resource.units[r.duration
     bottom: 8px;
     padding: 1px 5px;
     border-radius: 4px;
-    background: rgb(16 24 40 / 0.86);
+    background: rgb(25 25 25 / 0.86);
     color: var(--on-photo);
     font-size: 0.75rem;
     font-weight: 600;

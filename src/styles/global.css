@@ -1,31 +1,24 @@
 /* Paulex Edu: global tokens and base. Component styles live in their .astro files.
-   White pages, the navy of the institution, one primary blue for every action, hairlines and space.
-   Hex codes live only in :root. Contrast is measured, not estimated (tests/contrast.test.ts). */
+   White pages, black type, hairlines and space. The colours are in tokens.css and only there; the names below are what the
+   catalogue calls them. */
+@import './tokens.css';
 
 :root,
 .light-island {
-  /* The light theme. A .light-island keeps it inside a dark page: the pastel cards and third-party marks are
-     drawn for a light ground.
-     Paper, ink and the institution. --brand is the navy of the Paulex identity (headings of the brand,
-     the wordmark, text set on the coloured path cards); --action is the one blue every action uses, on
-     white and on the light surfaces only: on the pastel grounds it falls under 4.5:1, so text there is navy. */
-  --paper: #ffffff;
-  --surface: #f8fafc;
-  --ink: #182230;
-  --ink-soft: #344054;
-  --muted: #475467;
-  --rule: #e4e7ec;
-  --brand: #102a56;
-  --action: #175cd3;
-  --action-hover: #1849a9;
-  --on-action: #ffffff;
-  /* Text on the navy and on photographs (course covers, the selected chip). */
-  --on-brand: #ffffff;
-  /* Quiet grounds for panels and bands: a pale blue tint and a neutral grey, no heavy shadow. */
-  --raised: #ffffff;
-  --tint-brand: #eff4ff;
-  --tint-neutral: #f2f4f7;
-  --rule-strong: #d0d5dd;
+  /* A .light-island keeps the light theme inside a dark page: third-party marks are drawn for a light ground. The names are
+     declared on it too, or they would keep the values of the page around it. */
+  --paper: var(--background);
+  --raised: var(--surface-elevated);
+  --ink: var(--text-primary);
+  --ink-soft: var(--text-secondary);
+  --muted: var(--text-muted);
+  --rule: var(--border);
+  --rule-strong: var(--interactive-border);
+  --brand: var(--text-primary);
+  --on-brand: var(--background);
+  --action: var(--link);
+  --tint-brand: var(--hover);
+  --tint-neutral: var(--active);
 
   --sans: 'Google Sans Flex Variable', 'Google Sans Flex', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   /* Newsreader (OFL-1.1, self-hosted): the academic voice of the display type. Body text stays sans. */
@@ -54,45 +47,20 @@
   --measure: 66ch;
   --radius: 6px;
   --radius-lg: 14px;
-  --shadow-panel: 0 1px 2px rgb(16 24 40 / 0.05), 0 16px 40px -20px rgb(16 24 40 / 0.22);
+  --shadow-panel: 0 1px 2px rgb(25 25 25 / 0.05), 0 16px 40px -20px rgb(25 25 25 / 0.22);
 
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --t-ui: 180ms;
 
   /* The same in both themes: white type over photographs, on a dark ground if the picture fails. */
-  --on-photo: #ffffff;
-  --photo-ground: #182230;
-
-  /* States of answers and records; Notes+ gives them its own colours. */
-  --good: #067647; --good-wash: #ecfdf3;
-  --bad: #b42318; --bad-wash: #fef3f2;
-  --warn: #93370d; --warn-wash: #fffaeb;
+  --on-photo: var(--color-white);
+  --photo-ground: var(--color-black);
 }
 .light-island { color: var(--ink); }
 
 /* The dark theme. public/theme.js sets data-theme from the choice or the system; without JavaScript the
    page stays light. */
-:root[data-theme='dark'] {
-  --paper: #0f1420;
-  --surface: #151c2b;
-  --ink: #e8ecf4;
-  --ink-soft: #cdd5e3;
-  --muted: #a4afc2;
-  --rule: #273044;
-  --rule-strong: #3a465e;
-  --brand: #c3d3fb;
-  --action: #8ab4f8;
-  --action-hover: #aecbfa;
-  --on-action: #0b1b36;
-  --on-brand: #0f1d3a;
-  --raised: #171f30;
-  --tint-brand: #1b2945;
-  --tint-neutral: #131a28;
-  --good: #75e0a7; --good-wash: #10291f;
-  --bad: #fda29b; --bad-wash: #331a1c;
-  --warn: #fec84b; --warn-wash: #2e2310;
-  --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -20px rgb(0 0 0 / 0.7);
-}
+:root[data-theme='dark'] { --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -20px rgb(0 0 0 / 0.7); }
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }

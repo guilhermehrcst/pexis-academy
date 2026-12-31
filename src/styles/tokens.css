@@ -1,0 +1,100 @@
+/* Every colour of Paulex Edu, for every page: the catalogue, the Home and Notes+ (global.css imports this file). Nothing else
+   declares a colour but the seven pens Notes+ had before (notes.css), which are in drawings already saved.
+   The colours give the way, the type carries the knowledge: words are black (white in the dark theme) and are never coloured
+   to decorate; a colour says which area of knowledge a thing belongs to ([data-hue], at the end), is the one button that
+   matters, or tells a state. Contrast is measured, not estimated: tests/palette.test.ts, tests/contrast.test.ts and
+   tests/notes/design.test.ts. */
+
+/* data-tone: a sheet of paper that stays light, or dark, whatever the theme is. */
+:root, .light-island, :root [data-tone='light'] {
+  --background: #ffffff;
+  --surface: #f7f7f7;
+  --surface-alternative: #fbf8f0;
+  --surface-elevated: #ffffff;
+  --sidebar: #f7f7f7;
+  --text-primary: #191919;
+  --text-secondary: #555555;
+  --text-muted: #666666;
+  --border: #e5e5e5;
+  /* The edge of a control needs 3:1; --border is only for what may go unseen. */
+  --interactive-border: #949494;
+  --hover: #f0f0f0;
+  --active: #eaeaea;
+  --focus-ring: #2455d6;
+  --link: #2455d6;
+  /* A thin line or a small mark that says "this one": the option chosen, the lesson open, today. */
+  --primary: #2455d6;
+
+  --button-primary: #2455d6; --button-primary-hover: #1c44b0; --button-primary-text: #ffffff;
+  --button-secondary: #f4c430; --button-secondary-hover: #e3b21e; --button-secondary-text: #191919;
+
+  --success: #147447; --success-wash: #eaf6ef;
+  --warning: #996000; --warning-wash: #fdf3e2;
+  --error: #b42318; --error-wash: #fdefed;
+  --information: #2455d6;
+
+  /* Seven colours, three tones each beside the colour itself (--brand-*), which fills covers and thick lines in both themes:
+     --pen-* writes and draws on the page, --mark-* is a highlighter under text, --wash-* is the ground of a label. */
+  --pen-royal: #2455d6; --pen-emerald: #0f7547; --pen-solar: #7a6000; --pen-tropical: #a84a12; --pen-carmine: #bf2744; --pen-celeste: #1b6b94; --pen-violet: #6c49c0;
+  --mark-royal: #cfdaf6; --mark-emerald: #c5ecd8; --mark-solar: #fbe596; --mark-tropical: #fddcc6; --mark-carmine: #f7ced7; --mark-celeste: #c2e6f7; --mark-violet: #e0d7f6;
+  --wash-royal: #e9eefb; --wash-emerald: #e5f5ed; --wash-solar: #fdf4d6; --wash-tropical: #fef0e7; --wash-carmine: #fbebee; --wash-celeste: #e4f4fb; --wash-violet: #f1edfa;
+}
+
+:root[data-theme='dark'], :root [data-tone='dark'] {
+  --background: #212121;
+  --surface: #282828;
+  --surface-alternative: #252525;
+  --surface-elevated: #303030;
+  --sidebar: #171717;
+  --text-primary: #f5f5f5;
+  --text-secondary: #c8c8c8;
+  --text-muted: #a3a3a3;
+  --border: #3b3b3b;
+  --interactive-border: #7a7a7a;
+  --hover: #303030;
+  --active: #383838;
+  --focus-ring: #93c5fd;
+  --link: #93c5fd;
+  --primary: #93c5fd;
+
+  --success: #6dd6a0; --success-wash: #20382c;
+  --warning: #f0c674; --warning-wash: #3b3120;
+  --error: #fca5a5; --error-wash: #452a2a;
+  --information: #93c5fd;
+
+  --pen-royal: #94b0fa; --pen-emerald: #55cb98; --pen-solar: #f4c430; --pen-tropical: #f79c69; --pen-carmine: #f28ea2; --pen-celeste: #6fc6f0; --pen-violet: #b8a3ea;
+  --mark-royal: #23407f; --mark-emerald: #1a573d; --mark-solar: #5f4e17; --mark-tropical: #74422a; --mark-carmine: #6e2937; --mark-celeste: #245772; --mark-violet: #49396e;
+  --wash-royal: #242d45; --wash-emerald: #20362c; --wash-solar: #383220; --wash-tropical: #402e25; --wash-carmine: #402529; --wash-celeste: #26373f; --wash-violet: #302a3f;
+}
+
+/* The same in both themes. */
+:root {
+  --brand-blue: #2455d6;
+  --brand-green: #15965d;
+  --brand-yellow: #f4c430;
+  --brand-orange: #f07836;
+  --brand-red: #c92d4b;
+  --brand-sky: #55b9e9;
+  --brand-purple: #7855c9;
+  --color-white: #ffffff;
+  --color-black: #191919;
+
+  --subject-mathematics: var(--brand-blue);
+  --subject-natural-sciences: var(--brand-green);
+  --subject-humanities: var(--brand-yellow);
+  --subject-languages: var(--brand-red);
+  --subject-technology: var(--brand-purple);
+  --subject-foreign-languages: var(--brand-orange);
+}
+
+/* An area of knowledge and its colour: the one place that ties them. data-hue holds an AreaId (src/lib/taxonomy.ts).
+     --hue       the colour itself: covers, bands, thick lines     --hue-on    what is drawn or written over it
+     --hue-ink   its line and its text on the page                 --hue-wash  the ground of a label or of an entry
+   Outside any area they are neutral, so a part can use them without asking whether it has a subject. */
+:root { --hue: var(--surface-alternative); --hue-on: var(--text-primary); --hue-ink: var(--text-primary); --hue-wash: var(--surface); }
+[data-hue='matematica'] { --hue: var(--subject-mathematics); --hue-on: var(--color-white); --hue-ink: var(--pen-royal); --hue-wash: var(--wash-royal); }
+[data-hue='natureza'] { --hue: var(--subject-natural-sciences); --hue-on: var(--color-black); --hue-ink: var(--pen-emerald); --hue-wash: var(--wash-emerald); }
+[data-hue='humanas'] { --hue: var(--subject-humanities); --hue-on: var(--color-black); --hue-ink: var(--pen-solar); --hue-wash: var(--wash-solar); }
+[data-hue='linguagens'] { --hue: var(--subject-languages); --hue-on: var(--color-white); --hue-ink: var(--pen-carmine); --hue-wash: var(--wash-carmine); }
+[data-hue='tecnologia'] { --hue: var(--subject-technology); --hue-on: var(--color-white); --hue-ink: var(--pen-violet); --hue-wash: var(--wash-violet); }
+[data-hue='idiomas'] { --hue: var(--subject-foreign-languages); --hue-on: var(--color-black); --hue-ink: var(--pen-tropical); --hue-wash: var(--wash-tropical); }

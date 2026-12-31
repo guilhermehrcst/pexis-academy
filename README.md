@@ -108,7 +108,7 @@ Its lists (routes, redirects, hosts) are written by hand on purpose: they are an
 
 Light, dark or automatic (the system's), chosen in the footer; hairlines and space instead of heavy shadows.
 
-**Colours.** White pages (`--paper`), the Paulex navy `#102a56` (`--brand`) for the identity and for text on the coloured path cards, and one primary blue `#175cd3` (`--action`) for every link, call to action and highlight on white and light surfaces. The six path tones of the Home are kept. The former wine is retired, and `tests/contrast.test.ts` fails if it returns.
+**Colours.** One file, `src/styles/tokens.css`, for every page: white, black type, and seven colours of which six name an area of knowledge (`data-hue`). See `docs/superpowers/design-system.md`.
 
 **Tokens.** Tokens live once, in `src/styles/global.css` (the light set and the dark override); no hex code appears elsewhere. `.light-island` keeps a light ground inside the dark theme.
 

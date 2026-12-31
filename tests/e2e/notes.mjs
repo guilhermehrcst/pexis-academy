@@ -434,7 +434,7 @@ async function shell() {
     await context.close();
   });
 
-  await scenario('the drawings are lines alone, in the colour of the text, in both themes', async () => {
+  await scenario('the drawings are lines alone, in the ink of their area or of the text, in both themes', async () => {
     for (const colorScheme of ['light', 'dark']) {
       const context = await fresh({ colorScheme });
       const page = await context.newPage();
@@ -442,7 +442,12 @@ async function shell() {
         await page.goto(at(path));
         const odd = await page.evaluate(() => [...document.querySelectorAll('.traco')].filter((svg) => {
           const line = getComputedStyle(svg.firstElementChild);
-          return svg.children.length !== 1 || line.fill !== 'none' || line.stroke !== getComputedStyle(document.body).color || getComputedStyle(svg).backgroundColor !== 'rgba(0, 0, 0, 0)';
+          // On the page, the ink of what is around it; on a cover of the design system, what the cover asks for.
+          const probe = svg.parentElement.appendChild(document.createElement('i'));
+          probe.style.color = svg.closest('.sy-areas') ? 'var(--hue-on)' : 'var(--hue-ink)';
+          const ink = getComputedStyle(probe).color;
+          probe.remove();
+          return svg.children.length !== 1 || line.fill !== 'none' || line.stroke !== ink || getComputedStyle(svg).backgroundColor !== 'rgba(0, 0, 0, 0)';
         }).length);
         assert.equal(odd, 0, `${path} ${colorScheme}`);
         assert.ok(await page.locator('.traco').count() > 0, path);
@@ -599,10 +604,10 @@ async function faults() {
     await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
     assert.equal(await page.locator('[data-theme-set=dark]').getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'), '#212121');
-    // The page itself, not only the sidebar: the catalogue's dark blue must not show through.
+    // The page itself, not only the sidebar: one ground for the frame and for the page.
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(33, 33, 33)');
-    // The Home wears the product's palette; the catalogue keeps its own. The choice is one for all three.
-    for (const [path, ground] of [['/', '#212121'], ['/cursos/', '#0f1420']]) {
+    // One palette and one choice for the Home, the catalogue and the notebook.
+    for (const [path, ground] of [['/', '#212121'], ['/cursos/', '#212121']]) {
       await page.goto(at(path));
       assert.equal(await theme(), 'dark');
       assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'), ground, path);

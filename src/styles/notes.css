@@ -1,38 +1,16 @@
 /* Notes+: the design system. Loaded by the Notes+ shell (src/layouts/Notes.astro) and by the
-   Home (src/layouts/Home.astro), which shows the product with its own classes and shares its colours and type.
-   White and graphite are the interface; greys are its surfaces; terracotta belongs to the laboratory's models and
-   to the + of the name, never to a control. Geist operates, Source Serif 4 teaches, JetBrains Mono is code.
-   Contrast is measured (tests/notes/design.test.ts). Hex codes live only in the two blocks below. */
+   Home (src/layouts/Home.astro), which shows the product with its own classes and shares its type.
+   Its colours are the ones of every page (tokens.css): white and graphite are the workspace and greys its surfaces, so nothing
+   of the frame is coloured; colour is content and names an area of knowledge ([data-hue]). Geist operates, Source Serif 4
+   teaches, JetBrains Mono is code. */
 
-/* data-tone: a sheet of paper that stays light, or dark, whatever the theme is. */
 :root [data-tone='light'],
 :root[data-home],
 :root[data-notes] {
-  --background: #ffffff;
-  --surface: #f7f7f7;
-  --surface-elevated: #ffffff;
-  --sidebar: #f7f7f7;
-  --text-primary: #0d0d0d;
-  --text-secondary: #555555;
-  /* The brief's #737373 is 4.43:1 on the sidebar's grey; this is the lightest round grey that reads on every surface. */
-  --text-muted: #666666;
-  --border: #e5e5e5;
-  --interactive-border: #949494;
-  --hover: #eeeeee;
-  --active: #e8e8e8;
-  --primary: #0d0d0d;
-  --primary-foreground: #ffffff;
-  --brand-accent: #cc785c;
-  --accent-wash: #f8e8e2;
-  --focus-ring: #2563eb;
-  --link: #1d4ed8;
-  --success: #16794a; --success-wash: #eaf6ef;
-  --warning: #935500; --warning-wash: #fdf3e2;
-  --danger: #b42318; --danger-wash: #fdefed;
-  /* What a student writes in, and marks with (editor.css). */
+  /* What a student writes in, and marks with (editor.css), before the palette of tokens.css. Frozen: these are in saved pages and
+     drawings (tests/palette.test.ts). */
   --pen-red: #b3261e; --pen-orange: #9a4a00; --pen-yellow: #7a5b00; --pen-green: #1a6b3c; --pen-blue: #1d4ed8; --pen-purple: #7029b8; --pen-grey: #5f5f5f;
   --mark-red: #fddcd9; --mark-orange: #fde4cc; --mark-yellow: #fbf0a8; --mark-green: #d3f2de; --mark-blue: #d8e6fe; --mark-purple: #ebdcfb; --mark-grey: #e6e6e6;
-  --rule: #d6dbe4;
   --scrim: rgb(13 13 13 / 0.32);
   --lift: 0 1px 2px rgb(13 13 13 / 0.05), 0 12px 32px -12px rgb(13 13 13 / 0.18);
 
@@ -53,53 +31,14 @@
   --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* What the shared base (global.css) and the lesson figures call the same things. Named with the theme too, or the
-   catalogue's dark colours, equally specific, would win by order. */
-:root[data-home], :root[data-home][data-theme],
-:root[data-notes], :root[data-notes][data-theme] {
-  --paper: var(--background);
-  --raised: var(--surface-elevated);
-  --ink: var(--text-primary);
-  --ink-soft: var(--text-secondary);
-  --muted: var(--text-muted);
-  --rule: var(--border);
-  --rule-strong: var(--interactive-border);
-  --brand: var(--text-primary);
-  --action: var(--link);
-  --action-hover: var(--link);
-  --on-action: var(--background);
-  --tint-brand: var(--active);
-  --tint-neutral: var(--active);
-  --sans: var(--font-ui);
-  --serif: var(--font-editorial);
-}
+/* What the shared base (global.css) names otherwise here: the faces, and hovers that stay black. */
+:root[data-home], :root[data-notes] { --sans: var(--font-ui); --serif: var(--font-editorial); }
 
 :root [data-tone='dark'],
 :root[data-home][data-theme='dark'],
 :root[data-notes][data-theme='dark'] {
-  --background: #212121;
-  --surface: #2a2a2a;
-  --surface-elevated: #303030;
-  --sidebar: #171717;
-  --text-primary: #f5f5f5;
-  --text-secondary: #d1d1d1;
-  --text-muted: #a3a3a3;
-  --border: #383838;
-  /* The brief's #787878 is 2.99:1 on the elevated surface; a control's edge needs 3:1. */
-  --interactive-border: #7a7a7a;
-  --hover: #303030;
-  --active: #383838;
-  --primary: #f5f5f5;
-  --primary-foreground: #171717;
-  --accent-wash: #4a342c;
-  --focus-ring: #93c5fd;
-  --link: #93c5fd;
-  --success: #6dd6a0; --success-wash: #20382c;
-  --warning: #f0c674; --warning-wash: #3b3120;
-  --danger: #fca5a5; --danger-wash: #452a2a;
   --pen-red: #ff9d94; --pen-orange: #f7b27a; --pen-yellow: #ecd06b; --pen-green: #7fd9a4; --pen-blue: #93c5fd; --pen-purple: #d0b0f7; --pen-grey: #b4b4b4;
   --mark-red: #64302c; --mark-orange: #5e3c1c; --mark-yellow: #544a14; --mark-green: #1f4d33; --mark-blue: #26436e; --mark-purple: #4b3268; --mark-grey: #4a4a4a;
-  --rule: #454a54;
   --scrim: rgb(0 0 0 / 0.55);
   --lift: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -12px rgb(0 0 0 / 0.6);
 }
@@ -126,8 +65,8 @@
 .nt :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 6px; }
 .ico { width: 1.375rem; height: 1.375rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 
-/* The Traço: a line on the page itself, in the colour of the text around it. */
-.traco { display: block; width: 100%; height: auto; overflow: visible; color: var(--text-primary); }
+/* The Traço: a line on the page itself, in the ink of the area it is about, or of the text when it is about none. */
+.traco { display: block; width: 100%; height: auto; overflow: visible; color: var(--hue-ink); transition: color 600ms var(--ease-standard); }
 .traco-line { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---- Shell ----------------------------------------------------------------------------------------- */
@@ -146,7 +85,7 @@
 .nt-side-top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .nt-mark { display: inline-flex; align-items: baseline; font-family: 'Notes Mark', var(--font-editorial); font-size: 1.5rem; line-height: 1; text-decoration: none; padding: 6px 0.75rem; }
 .nt-mark:hover { color: inherit; }
-.nt-mark b { font-weight: 400; color: var(--brand-accent); }
+.nt-mark b { font-weight: 400; color: var(--pen-royal); }
 .nt-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 12px; font: inherit; font-size: 0.875rem; font-weight: 400; line-height: 1.4; text-align: left; color: var(--text-secondary); background: transparent; border: 0; border-radius: 8px; text-decoration: none; cursor: pointer; transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease; }
 @media (hover: hover) { .nt-item:hover { background: var(--hover); color: var(--text-primary); } }
 .nt-item[aria-current], .nt-item[data-inside] { background: var(--active); color: var(--text-primary); font-weight: 500; }
@@ -235,8 +174,11 @@
 .nt-btn[aria-pressed='true'] { color: var(--text-primary); background: var(--active); border-color: var(--primary); }
 .nt-btn:disabled { color: var(--text-muted); border-style: dashed; cursor: not-allowed; }
 .nt-btn.nt-solid:disabled { color: var(--text-muted); background: transparent; border-color: var(--interactive-border); }
-.nt-solid { color: var(--primary-foreground); background: var(--primary); border-color: var(--primary); }
-.nt-solid:hover { color: var(--primary-foreground); background: color-mix(in srgb, var(--primary) 84%, var(--background)); }
+.nt-solid { color: var(--button-primary-text); background: var(--button-primary); border-color: var(--button-primary); }
+.nt-solid:hover { color: var(--button-primary-text); background: var(--button-primary-hover); border-color: var(--button-primary-hover); }
+/* The second thing worth doing, at most once in a view. */
+.nt-accent { color: var(--button-secondary-text); background: var(--button-secondary); border-color: var(--button-secondary); }
+.nt-accent:hover { color: var(--button-secondary-text); background: var(--button-secondary-hover); border-color: var(--button-secondary-hover); }
 .nt-quiet { border-color: transparent; color: var(--text-secondary); }
 .nt-square { width: 44px; padding: 0; flex: none; }
 .nt-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
@@ -245,14 +187,14 @@
 .nt-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); border: 0; padding: 0; }
 .nt-chip { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding-inline: 1rem; font-size: 0.875rem; font-weight: 500; border: 1px solid var(--interactive-border); border-radius: 999px; cursor: pointer; }
 .nt-chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.nt-chip:has(input:checked) { color: var(--primary-foreground); background: var(--primary); border-color: var(--primary); }
+.nt-chip:has(input:checked) { color: var(--button-primary-text); background: var(--button-primary); border-color: var(--button-primary); }
 .nt-chip:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.nt-toast { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 60; display: flex; align-items: center; gap: var(--space-4); padding: 6px 6px 6px var(--space-4); min-height: 52px; color: var(--primary-foreground); background: var(--primary); border-radius: 14px; translate: -50% 0; }
+.nt-toast { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 60; display: flex; align-items: center; gap: var(--space-4); padding: 6px 6px 6px var(--space-4); min-height: 52px; color: var(--background); background: var(--text-primary); border-radius: 14px; translate: -50% 0; }
 .nt-toast button { min-height: 40px; padding-inline: var(--space-3); font: inherit; font-weight: 600; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 10px; cursor: pointer; }
 
 /* A line of progress drawn as the pen draws: what is done, over what there is. */
 .nt-line { position: relative; height: 4px; border-radius: 4px; background: var(--active); overflow: hidden; }
-.nt-line > i { position: absolute; inset: 0; background: var(--primary); border-radius: inherit; transform-origin: left; }
+.nt-line > i { position: absolute; inset: 0; background: var(--hue-ink); border-radius: inherit; transform-origin: left; }
 
 /* ---- Search ---------------------------------------------------------------------------------------- */
 .nt-find { width: min(40rem, calc(100vw - 24px)); max-height: min(34rem, 80dvh); margin: 12dvh auto auto; padding: 0; color: var(--text-primary); background: var(--surface-elevated); border: 1px solid var(--interactive-border); border-radius: 14px; box-shadow: var(--lift); overflow: hidden; }
@@ -285,11 +227,20 @@
 .ws-week li[data-today] { background: var(--surface); box-shadow: inset 0 2px 0 var(--primary); }
 .ws-week h3 { font-family: var(--font-ui); font-size: 0.875rem; font-weight: 600; letter-spacing: 0; }
 .ws-week a { display: block; overflow-wrap: anywhere; padding: 6px 0; font-size: 0.875rem; line-height: 1.3; text-decoration: none; }
+/* An entry of the week carries the colour of its area, as in a paper planner. */
+.ws-week [data-hue] { padding: 5px 8px; border-left: 3px solid var(--hue); border-radius: 3px 6px 6px 3px; background: var(--hue-wash); }
+.ws-week a[data-hue] + a { margin-top: 4px; }
 .ws-week a[data-done] { color: var(--text-muted); text-decoration: line-through; }
 .ws-notes { list-style: none; padding: 0; display: grid; }
 .ws-notes a { display: grid; gap: 2px; padding-block: var(--space-3); border-top: 1px solid var(--border); text-decoration: none; }
 .ws-notes strong { font-weight: 500; font-size: 1rem; }
 .ws-notes span { color: var(--text-muted); font-size: 0.875rem; }
+/* A page as an object: a notebook has a cloth cover and a spine, anything else is a sheet. The colour is its area's. */
+.ws-notes a:has(.ws-cover) { grid-template-columns: 2.125rem minmax(0, 1fr); column-gap: var(--space-4); align-items: center; }
+.ws-notes a:has(.ws-cover) > :not(.ws-cover) { grid-column: 2; }
+.ws-cover { grid-row: span 2; width: 2.125rem; height: 2.75rem; border-radius: 2px 5px 5px 2px; background: linear-gradient(to right, var(--hue) 5px, var(--hue-wash) 5px); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-primary) 10%, transparent); }
+.ws-cover[data-kind='notebook'] { background: linear-gradient(to right, color-mix(in srgb, var(--color-black) 26%, var(--hue)) 6px, var(--hue) 6px); }
+.ws-cover[data-kind='notebook']::after { content: ''; display: block; margin: 10px 6px 0 12px; height: 8px; border-radius: 1px; background: color-mix(in srgb, var(--background) 86%, transparent); }
 .ws-path { list-style: none; padding: 0; display: grid; }
 .ws-path li { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) 7rem; align-items: center; gap: var(--space-4); padding-block: var(--space-2); border-top: 1px solid var(--border); }
 .ws-path a { min-height: 44px; display: flex; align-items: center; font-family: var(--font-editorial); font-size: 1.0625rem; }
@@ -349,7 +300,7 @@
 .ls-chapters { position: sticky; top: var(--space-5); align-self: start; }
 .ls-chapters ol { list-style: none; padding: 0; display: grid; border-left: 2px solid var(--border); }
 .ls-chapters a { display: flex; align-items: center; min-height: 44px; padding: 6px 0 6px var(--space-4); margin-left: -2px; border-left: 2px solid transparent; font-size: 0.875rem; line-height: 1.35; color: var(--text-muted); text-decoration: none; transition: color var(--motion-normal) var(--ease-standard), border-color var(--motion-normal) var(--ease-standard); }
-.ls-chapters a[aria-current] { color: var(--text-primary); border-left-color: var(--primary); font-weight: 500; }
+.ls-chapters a[aria-current] { color: var(--text-primary); border-left-color: var(--hue-ink); font-weight: 500; }
 .ls-text { display: grid; gap: var(--space-7); }
 .ls-part { position: relative; display: grid; gap: var(--space-4); scroll-margin-top: var(--space-5); }
 .ls-part > header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
@@ -380,7 +331,7 @@
   .ls-chapters { position: static; }
   .ls-chapters ol { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); border-left: 0; }
   .ls-chapters a { padding: 0; margin: 0; border-left: 0; border-bottom: 2px solid transparent; }
-  .ls-chapters a[aria-current] { border-bottom-color: var(--primary); }
+  .ls-chapters a[aria-current] { border-bottom-color: var(--hue-ink); }
 }
 @media (max-width: 1099px) { .ls { --notes: 21rem; } }
 @media (max-width: 899px) {
@@ -414,6 +365,8 @@
 .pl { display: grid; gap: var(--space-5); max-width: 44rem; }
 .pl > :empty { display: none; }
 .pl-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); color: var(--text-muted); font-size: 0.9375rem; }
+/* The area of a question: a small square of its colour before the subject's name. */
+.pl-meta > [data-hue]::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 3px; background: var(--hue); }
 .pl-level { display: inline-flex; align-items: center; gap: 5px; }
 .pl-level i { width: 14px; height: 4px; border-radius: 3px; background: var(--interactive-border); }
 .pl-level i[data-on] { background: var(--primary); }
@@ -430,7 +383,7 @@
 .pl-option:has(:disabled) { cursor: default; }
 .pl-option[data-mark='wrong'] > span { color: var(--text-muted); }
 .pl-ink { position: absolute; left: 3rem; bottom: 9px; width: calc(100% - 4.5rem); max-width: 16rem; height: 9px; overflow: visible; fill: none; stroke: var(--success); stroke-width: 3; stroke-linecap: round; }
-[data-mark='wrong'] .pl-ink { stroke: var(--danger); bottom: calc(50% - 5px); }
+[data-mark='wrong'] .pl-ink { stroke: var(--error); bottom: calc(50% - 5px); }
 @media (prefers-reduced-motion: no-preference) { .pl-ink { animation: ink 420ms var(--ease-standard) both; } @keyframes ink { from { clip-path: inset(-10px 100% -10px 0); } to { clip-path: inset(-10px -10px -10px 0); } } }
 .pl-number { display: grid; gap: var(--space-2); justify-items: start; }
 .pl-number input { width: min(100%, 14rem); min-height: 60px; padding-inline: var(--space-3); font-family: var(--font-editorial); font-size: 1.75rem; color: var(--text-primary); background: transparent; border: 0; border-bottom: 2px solid var(--text-muted); border-radius: 0; }
@@ -439,10 +392,10 @@
 .pl-hints li { padding-left: var(--space-4); border-left: 2px solid var(--interactive-border); font-family: var(--font-editorial); font-size: 1.0625rem; }
 .pl-verdict { display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-radius: var(--radius-lg); font-family: var(--font-editorial); font-size: 1.0625rem; }
 .pl-verdict[data-ok='true'] { background: var(--success-wash); }
-.pl-verdict[data-ok='false'] { background: var(--danger-wash); }
+.pl-verdict[data-ok='false'] { background: var(--error-wash); }
 .pl-verdict strong { font-family: var(--font-ui); font-weight: 600; font-size: 1.0625rem; }
 .pl-verdict[data-ok='true'] strong { color: var(--success); }
-.pl-verdict[data-ok='false'] strong { color: var(--danger); }
+.pl-verdict[data-ok='false'] strong { color: var(--error); }
 .pl-past { font-size: 0.875rem; color: var(--text-muted); }
 .pl-past summary { min-height: 44px; display: inline-flex; align-items: center; cursor: pointer; }
 .pl-past ul { list-style: none; padding: 0; }
@@ -477,22 +430,22 @@
 .lab-stage { display: block; width: 100%; height: auto; background: var(--surface-elevated); border: 1px solid var(--border); border-radius: var(--radius-lg); user-select: none; -webkit-user-select: none; }
 .lab-stage text { font-family: var(--font-ui); font-size: 14px; fill: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .lab-stage .big { font-size: 18px; font-weight: 600; fill: var(--text-primary); }
+/* The models are of Matemática: what is studied is in its blue, what it is compared with in orange, which no eye confuses with it. */
 .lab-stage .grid { stroke: var(--border); stroke-width: 1; fill: none; }
 .lab-stage .axis { stroke: var(--text-muted); stroke-width: 1.5; fill: none; }
 .lab-stage .ink { stroke: var(--text-primary); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.lab-stage .clay { stroke: var(--brand-accent); stroke-width: 3; fill: none; stroke-linecap: round; }
-.lab-stage .olive { stroke: var(--text-muted); stroke-width: 3; fill: none; stroke-linecap: round; }
-.lab-stage .fill-clay { fill: var(--brand-accent); }
-.lab-stage .fill-olive { fill: var(--interactive-border); }
-.lab-stage .fill-sand { fill: var(--active); }
-.lab-stage .wash-clay { fill: var(--accent-wash); stroke: var(--brand-accent); stroke-width: 2; }
-.lab-stage .wash-olive { fill: var(--active); stroke: var(--text-muted); stroke-width: 2; }
+.lab-stage .main { stroke: var(--pen-royal); stroke-width: 3; fill: none; stroke-linecap: round; }
+.lab-stage .other { stroke: var(--pen-tropical); stroke-width: 3; fill: none; stroke-linecap: round; }
+.lab-stage .fill-main { fill: var(--pen-royal); }
+.lab-stage .fill-other { fill: var(--pen-tropical); }
+.lab-stage .wash-main { fill: var(--wash-royal); stroke: var(--pen-royal); stroke-width: 2; }
+.lab-stage .wash-other { fill: var(--wash-tropical); stroke: var(--pen-tropical); stroke-width: 2; }
 .lab-stage .empty { fill: none; stroke: var(--text-muted); stroke-width: 1.5; }
 .lab-handle { cursor: grab; touch-action: none; }
 .lab-handle:active { cursor: grabbing; }
 .lab-handle .hit { fill: transparent; }
-.lab-handle .dot { fill: var(--brand-accent); stroke: var(--surface-elevated); stroke-width: 3; }
-.lab-handle .halo { fill: var(--brand-accent); opacity: 0; transition: opacity var(--motion-fast) var(--ease-standard); }
+.lab-handle .dot { fill: var(--pen-royal); stroke: var(--surface-elevated); stroke-width: 3; }
+.lab-handle .halo { fill: var(--pen-royal); opacity: 0; transition: opacity var(--motion-fast) var(--ease-standard); }
 .lab-handle:is(:hover, :active, :focus-visible) .halo { opacity: 0.35; }
 .nt :is(.lab-handle, .ed-title, .ed-doc, .nt-find input, .pl-number input):focus-visible { outline: none; }
 .lab-handle:focus-visible .dot { stroke: var(--text-primary); }
@@ -503,7 +456,7 @@
 .lab-range input { width: 100%; height: 44px; margin: 0; accent-color: var(--primary); cursor: pointer; }
 .lab-read { min-height: 2.5rem; font-family: var(--font-editorial); font-size: 1.0625rem; }
 .lab .st-list { gap: var(--space-2); }
-.lab-goal { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: 12px; background: var(--surface); font-size: 0.9375rem; }
+.lab-goal { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: 12px; background: var(--wash-celeste); font-size: 0.9375rem; }
 .lab-goal .ico { color: var(--text-muted); }
 .lab-goal[data-done] { background: var(--success-wash); }
 .lab-goal[data-done] .ico { color: var(--success); }
@@ -521,6 +474,12 @@
 }
 
 /* ---- The system, shown ----------------------------------------------------------------------------- */
+.sy-areas { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr)); gap: var(--space-5) var(--space-4); }
+.sy-areas li { display: grid; gap: var(--space-2); align-content: start; }
+.sy-areas div { padding: 18%; border-radius: var(--radius-lg); background: var(--hue); }
+.sy-areas .traco { color: var(--hue-on); }
+.sy-areas span { display: flex; gap: 4px; }
+.sy-areas i { flex: 1; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); }
 .sy-colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: var(--space-4); list-style: none; padding: 0; font-size: 0.875rem; }
 .sy-colors i { display: block; height: 5.5rem; margin-bottom: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius); }
 .sy-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: var(--space-3); padding: 0; list-style: none; }

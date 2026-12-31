@@ -1,5 +1,6 @@
 // The workspace: what to do now first, then the week, then what was written. Only what this browser recorded.
 import { lessonOf, QUESTIONS, TOPIC_LABEL } from '../../content/study/index.ts';
+import { hueOf } from '../../lib/notes/hue.ts';
 import { pageTitle, type Page } from '../../lib/notes/model.ts';
 import { nextChallenge } from '../../lib/notes/sim.ts';
 import type { TracoId } from '../../lib/notes/traco.ts';
@@ -58,7 +59,7 @@ function week(): HTMLElement {
   if (!data.profile) return part('Sua semana', null, h('p', { class: 'nt-muted' }, 'Diga quanto tempo você tem em cada dia e o Notes+ distribui aulas, desafios e revisões.'), h('div', { class: 'nt-row' }, h('a', { class: 'nt-btn', href: url('/notes/comecar/') }, 'Montar minha semana')));
   return part('Sua semana', h('span', { class: 'nt-muted' }, `${studied} de ${goal} min de foco`),
     plan ? h('ol', { class: 'ws-week', role: 'list' }, DAY_NAMES.map((name, day) => h('li', { 'data-today': day === weekday(now) }, h('h3', {}, name, day === weekday(now) ? h('span', { class: 'sr-only' }, ' (hoje)') : null),
-      h('div', {}, plan.tasks.filter((t) => t.day === day).map((t) => h('a', { href: t.kind === 'review' ? url('/notes/revisao/') : t.kind === 'practice' ? `${url('/notes/desafios/')}?assunto=${t.topic}` : lesson(t.topic), 'data-done': t.doneAt !== null }, `${{ lesson: 'Aula', practice: 'Desafios', review: 'Revisão' }[t.kind]}: ${TOPIC_LABEL[t.topic]}`, t.doneAt !== null ? h('span', { class: 'sr-only' }, ' (feito)') : null)))))) : h('p', { class: 'nt-muted' }, 'Ainda não há plano para esta semana.'),
+      h('div', {}, plan.tasks.filter((t) => t.day === day).map((t) => h('a', { href: t.kind === 'review' ? url('/notes/revisao/') : t.kind === 'practice' ? `${url('/notes/desafios/')}?assunto=${t.topic}` : lesson(t.topic), 'data-hue': 'matematica', 'data-done': t.doneAt !== null }, `${{ lesson: 'Aula', practice: 'Desafios', review: 'Revisão' }[t.kind]}: ${TOPIC_LABEL[t.topic]}`, t.doneAt !== null ? h('span', { class: 'sr-only' }, ' (feito)') : null)))))) : h('p', { class: 'nt-muted' }, 'Ainda não há plano para esta semana.'),
     h('p', {}, link('/notes/planejamento/', plan ? 'Ajustar a semana' : 'Montar o plano desta semana')));
 }
 
@@ -84,9 +85,9 @@ function draw(): void {
     h('div', { class: 'ws-cols' },
       part('Um desafio para agora', link('/notes/desafios/', 'Todos os desafios'), challenge),
       part('Anotações', link('/notes/anotacoes/', 'Todas as páginas'), pages.length
-        ? h('ul', { class: 'ws-notes' }, pages.map((n) => h('li', {}, h('a', { href: `${url('/notes/anotacoes/')}#${n.id}` }, h('strong', {}, pageTitle(n)), h('span', {}, n.excerpt.slice(0, 90))))))
+        ? h('ul', { class: 'ws-notes' }, pages.map((n) => h('li', {}, h('a', { href: `${url('/notes/anotacoes/')}#${n.id}`, 'data-hue': hueOf(n) }, h('i', { class: 'ws-cover', 'data-kind': n.kind, 'aria-hidden': 'true' }), h('strong', {}, pageTitle(n)), h('span', {}, n.excerpt.slice(0, 90))))))
         : h('p', { class: 'nt-muted' }, 'O que você escrever nas aulas ou em páginas soltas aparece aqui.'))),
-    ...(progress.length ? [part('Em andamento', link('/notes/cursos/matematica/', 'O curso de Matemática'), h('ul', { class: 'ws-path' }, progress.map((p) => h('li', {},
+    ...(progress.length ? [part('Em andamento', link('/notes/cursos/matematica/', 'O curso de Matemática'), h('ul', { class: 'ws-path', 'data-hue': 'matematica' }, progress.map((p) => h('li', {},
       h('span', { class: 'nt-muted nt-small' }, `${p.correct}/${p.total}`), h('a', { href: lesson(p.topic) }, TOPIC_LABEL[p.topic]),
       h('span', { class: 'nt-line', role: 'meter', 'aria-label': `Questões certas em ${TOPIC_LABEL[p.topic]}`, 'aria-valuemin': '0', 'aria-valuemax': String(p.total), 'aria-valuenow': String(p.correct) }, h('i', { style: `transform:scaleX(${p.correct / p.total})` }))))))] : []),
     ...(kept.length ? [part('Favoritos', null, h('ul', { class: 'ws-notes' }, kept))] : []),

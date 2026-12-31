@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { token } from './tokens.ts';
 
 // The Paulex Edu identity (src/assets/brand/manifest.json). The wordmark is type; the official mascot is the
 // owner's file, never drawn here; the icons are derived from it. Every file is checked against the manifest
@@ -10,7 +11,7 @@ const root = new URL('../', import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root));
 const manifest = JSON.parse(read('src/assets/brand/manifest.json').toString()) as {
   brand: string;
-  navy: string;
+  ink: string;
   primary: string;
   mascot: { status: 'pending' | 'supplied' };
   icons: { provisional: boolean };
@@ -26,10 +27,10 @@ test('every brand file is exactly the one recorded in the manifest', () => {
 });
 
 test('the tokens are the identity recorded in the manifest', () => {
-  const css = read('src/styles/global.css').toString();
   assert.equal(manifest.brand, 'Paulex Edu');
-  assert.equal(/--brand:\s*(#[0-9a-f]{6})/i.exec(css)?.[1]?.toLowerCase(), manifest.navy);
-  assert.equal(/--action:\s*(#[0-9a-f]{6})/i.exec(css)?.[1]?.toLowerCase(), manifest.primary);
+  assert.equal(token('brand'), manifest.ink);
+  assert.equal(token('brand-blue'), manifest.primary);
+  assert.equal(token('button-primary'), manifest.primary);
 });
 
 test('the mascot is never invented: the manifest and the files agree on whether it exists', () => {

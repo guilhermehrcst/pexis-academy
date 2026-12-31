@@ -1,6 +1,6 @@
 ---
 // One featured course on the Home: its photograph when the institution supplied one (only a photograph: a graphic with its own
-// lettering is not a cover), otherwise the line of its area (the Traço), never an invented picture. Then the official title,
+// lettering is not a cover), otherwise a cover in the colour of its area with the area's line (the Traço), never an invented picture. Then the official title,
 // the institution, and one line of facts from the catalogue. No view count, rating or listeners: Paulex Edu has none.
 // One link, the title's, stretched over the card, out to the source in a new tab (the same contract as CourseCard).
 import { Image } from 'astro:assets';
@@ -17,7 +17,7 @@ const { card } = Astro.props;
 const { resource: r } = card;
 const l = t.resource;
 const image = r.curated?.image?.kind === 'photo' ? r.curated.image : undefined;
-const area = r.subject ? SUBJECTS[r.subject].area : 'biblioteca';
+const area = r.subject ? SUBJECTS[r.subject].area : null;
 const facts = [
   card.paths.map((path) => OBJECTIVES[path].label).join(', '),
   l.formats[r.format],
@@ -27,7 +27,7 @@ const facts = [
 ].filter((fact): fact is string => Boolean(fact));
 ---
 <li class="feature" data-resource-id={r.id} data-format={r.format} data-subject={r.subject} data-paths={r.paths.join(' ')} data-access-mode={r.accessMode ?? 'free'}>
-  <div class="media" aria-hidden="true">
+  <div class="media" data-hue={area} aria-hidden="true">
     {image ? (
       <Image
         src={resourceImages[image.id]}
@@ -38,7 +38,7 @@ const facts = [
         decoding="async"
         style={image.position ? `object-position: ${image.position}` : undefined}
       />
-    ) : <Traco id={area} />}
+    ) : <Traco id={area ?? 'biblioteca'} />}
   </div>
   <h3 class="title">
     <a href={r.url} target="_blank" rel="noopener noreferrer"><span translate="no">{r.title}</span><span class="sr-only"> ({l.newTab})</span></a>
@@ -50,9 +50,9 @@ const facts = [
 
 <style>
   .feature { position: relative; display: grid; align-content: start; gap: var(--space-2); }
-  .media { display: grid; place-items: center; aspect-ratio: 4 / 3; margin-bottom: var(--space-3); border-radius: 16px; background: var(--surface); overflow: hidden; }
+  .media { display: grid; place-items: center; aspect-ratio: 4 / 3; margin-bottom: var(--space-3); border-radius: 16px; background: var(--hue); overflow: hidden; }
   .media :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .media :global(.traco) { width: 44%; }
+  .media :global(.traco) { width: 52%; color: var(--hue-on); }
   .title { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
   .title a { text-decoration: none; }
   .title a::after { content: ''; position: absolute; inset: 0; }

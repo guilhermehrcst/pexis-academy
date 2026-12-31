@@ -1,4 +1,4 @@
-// Courses: the drawing beside the list becomes the subject in question, and progress is this browser's.
+// Courses: the drawing beside the list becomes the subject in question, colour included, and progress is this browser's.
 import { QUESTIONS } from '../../content/study/index.ts';
 import { topicProgress } from '../../lib/study/stats.ts';
 import { TOPIC_IDS, type TopicId } from '../../lib/study/types.ts';
@@ -11,7 +11,8 @@ const items = [...document.querySelectorAll<HTMLElement>('[data-shape]')];
 if (svg && items.length) {
   const art = liveTraco(svg);
   const say = document.querySelector<HTMLElement>('[data-shape-text]')!;
-  const go = (el: HTMLElement) => { art.to(el.dataset['shape'] as TracoId); say.textContent = el.dataset['about'] ?? ''; };
+  const frame = svg.closest<HTMLElement>('[data-hue]')!;
+  const go = (el: HTMLElement) => { art.to(el.dataset['shape'] as TracoId); frame.dataset['hue'] = el.closest<HTMLElement>('[data-hue]')!.dataset['hue']; say.textContent = el.dataset['about'] ?? ''; };
   for (const el of items) {
     el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') go(el); });
     el.addEventListener('focus', () => go(el));

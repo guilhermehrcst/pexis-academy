@@ -133,8 +133,8 @@ const aritmetica: Build = (stage) => {
       for (let at = 0; at < end! - 0.01; at += size) { const r = (Math.min(size, end! - at) / end!) * (W - 68) / 2; d += `a${r} ${Math.min(r, 110)} 0 0 ${up} ${2 * r} 0`; }
       return s('path', { d, class: cls });
     };
-    stage.draw(line(20, 180, W - 20, 180, 'axis'), hops(va!, 1, 'clay'), hops(vb!, 0, 'olive'),
-      s('circle', { cx: x(0), cy: 180, r: 5, class: 'fill-olive' }), s('circle', { cx: x(end!), cy: 180, r: 9, class: 'fill-clay' }),
+    stage.draw(line(20, 180, W - 20, 180, 'axis'), hops(va!, 1, 'main'), hops(vb!, 0, 'other'),
+      s('circle', { cx: x(0), cy: 180, r: 5, class: 'fill-other' }), s('circle', { cx: x(end!), cy: 180, r: 9, class: 'fill-main' }),
       text(x(0) - 12, 178, '0'), text(x(end!) + 4, 172, String(Math.round(end!)), { class: 'big' }),
       text(34, 36, `de ${a} em ${a}`, { 'text-anchor': 'start' }), text(34, H - 24, `de ${b} em ${b}`, { 'text-anchor': 'start' }));
   });
@@ -169,8 +169,8 @@ const fracoes: Build = (stage) => {
   }));
   const view = springs([0.5, 1 / 3], SPRINGS.handle, ([a, b]) => {
     const r = addFractions(f[0]!, f[1]!);
-    stage.draw(...bar(26, a!, f[0]!.d, 'fill-clay'), ...bar(104, b!, f[1]!.d, 'fill-olive'),
-      ...bar(222, a! + b!, r.d, 'fill-olive', 2), s('rect', { x: left, y: 222, width: a! * unit, height: 46, class: 'fill-clay' }),
+    stage.draw(...bar(26, a!, f[0]!.d, 'fill-main'), ...bar(104, b!, f[1]!.d, 'fill-other'),
+      ...bar(222, a! + b!, r.d, 'fill-other', 2), s('rect', { x: left, y: 222, width: a! * unit, height: 46, class: 'fill-main' }),
       text(left + unit + 60, 56, `${f[0]!.n}/${f[0]!.d}`, { class: 'big' }), text(left + unit + 60, 134, `${f[1]!.n}/${f[1]!.d}`, { class: 'big' }),
       text(left, 206, `Partes iguais: 1/${r.d}`, { 'text-anchor': 'start' }), text(left + unit, 294, '1 inteiro'), text(left + unit * 2, 294, '2'));
     f.forEach((q, i) => hands[i]!.at(left + (i ? b! : a!) * unit, i ? 127 : 49, q.n, `${q.n} de ${q.d}`));
@@ -206,7 +206,7 @@ const razao: Build = (stage) => {
     const curve = Array.from({ length: 61 }, (_, i) => { const t = lo + ((hi - lo) * i) / 60; return `${i ? 'L' : 'M'}${ox + t * u} ${oy - y(t) * u}`; }).join('');
     const [px, py] = [ox + v! * u, oy - y(v!) * u];
     stage.draw(...[4, 8, 12, 16].flatMap((k) => [line(ox + k * u, oy, ox + k * u, oy - 16 * u, 'grid'), line(ox, oy - k * u, ox + 16 * u, oy - k * u, 'grid'), text(ox + k * u, oy + 22, String(k)), text(ox - 18, oy - k * u + 5, String(k))]),
-      inverse ? s('rect', { x: ox, y: py, width: px - ox, height: oy - py, class: 'wash-olive' }) : s('path', { d: `M${ox} ${oy}H${px}V${py}Z`, class: 'wash-olive' }),
+      inverse ? s('rect', { x: ox, y: py, width: px - ox, height: oy - py, class: 'wash-other' }) : s('path', { d: `M${ox} ${oy}H${px}V${py}Z`, class: 'wash-other' }),
       s('path', { d: `M${ox} ${oy - 16 * u}V${oy}H${ox + 16 * u}`, class: 'axis' }), s('path', { d: curve, class: 'ink' }),
       text(ox + 16 * u + 14, oy + 5, inverse ? 'pessoas' : 'pães', { 'text-anchor': 'start' }), text(ox + 10, 22, inverse ? 'horas para cada uma' : 'preço (R$)', { 'text-anchor': 'start' }));
     hand.at(px, py, x, inverse ? `${n(x)} pessoas, ${n(y(x))} horas cada` : `${n(x)} pães, ${n(y(x))} reais`);
@@ -238,7 +238,7 @@ const porcentagem: Build = (stage) => {
   const view = springs([120, 96], SPRINGS.handle, ([a, b]) => {
     const bars = [100, a!, b!];
     stage.draw(line(20, top(100), W - 20, top(100), 'grid'), line(20, base, W - 20, base, 'axis'),
-      ...bars.map((v, i) => s('rect', { x: xs[i]!, y: top(v), width: 74, height: base - top(v), class: i ? 'wash-clay' : 'fill-olive' })),
+      ...bars.map((v, i) => s('rect', { x: xs[i]!, y: top(v), width: 74, height: base - top(v), class: i ? 'wash-main' : 'fill-other' })),
       ...bars.map((v, i) => text(xs[i]! + 37, base + 26, `R$ ${n(Math.round(v * 100) / 100)}`, { class: 'big' })),
       ...p.map((v, i) => text(xs[i]! + 104.5, base - 14, signed(v))));
     p.forEach((v, i) => hands[i]!.at(xs[i + 1]! + 37, top(bars[i + 1]!), v, signed(v)));
@@ -270,8 +270,8 @@ const equacoes: Build = (stage) => {
     const pan = (cx: number, dy: number, boxes: number, units: number) => {
       const y = 236 + dy;
       const nodes: SVGElement[] = [s('path', { d: `M${cx} ${76 + dy}L${cx - 86} ${y}H${cx + 86}Z`, class: 'grid' }), line(cx - 92, y, cx + 92, y, 'ink')];
-      for (let i = 0; i < boxes; i++) nodes.push(s('rect', { x: cx - 82 + (i % 4) * 41, y: y - 40, width: 36, height: 36, rx: 6, class: 'wash-clay' }), text(cx - 64 + (i % 4) * 41, y - 16, 'x', { class: 'big' }));
-      for (let i = 0; i < units; i++) nodes.push(s('circle', { cx: cx - 70 + (i % 6) * 28, cy: y - (boxes ? 56 : 14) - Math.floor(i / 6) * 27, r: 11, class: 'wash-olive' }));
+      for (let i = 0; i < boxes; i++) nodes.push(s('rect', { x: cx - 82 + (i % 4) * 41, y: y - 40, width: 36, height: 36, rx: 6, class: 'wash-main' }), text(cx - 64 + (i % 4) * 41, y - 16, 'x', { class: 'big' }));
+      for (let i = 0; i < units; i++) nodes.push(s('circle', { cx: cx - 70 + (i % 6) * 28, cy: y - (boxes ? 56 : 14) - Math.floor(i / 6) * 27, r: 11, class: 'wash-other' }));
       return nodes;
     };
     const dy = tilt! * 15;
@@ -314,7 +314,7 @@ const funcoes: Build = (stage) => {
     for (const i of [-6, -4, -2, 2, 4, 6]) grid.push(text(px(i), py(0) + 20, n(i)));
     for (const i of [-4, -2, 2, 4]) grid.push(text(px(0) - 14, py(i) + 5, n(i)));
     stage.draw(...grid, line(0, py(0), W, py(0), 'axis'), line(px(0), 0, px(0), H, 'axis'), s('path', { d: pts, class: 'ink' }),
-      ...parabola(va!, vh!, vk!).roots.map((r) => s('circle', { cx: px(r), cy: py(0), r: 7, class: 'fill-olive' })));
+      ...parabola(va!, vh!, vk!).roots.map((r) => s('circle', { cx: px(r), cy: py(0), r: 7, class: 'fill-other' })));
     hand.at(px(vh!), py(vk!), hx, `x ${n(hx)}, y ${n(k)}`);
   });
   const go = () => {
@@ -343,8 +343,8 @@ const geometria: Build = (stage) => {
   const height = stage.handle({ label: 'Cateto da altura', min: 1, max: 6, drag: (_x, y) => set(a, Math.round((oy - y) / u)), step: (dx, dy) => set(a, b + dx + dy) });
   const view = springs([a, b], SPRINGS.handle, ([va, vb]) => {
     const [A, B] = [va! * u, vb! * u];
-    stage.draw(s('rect', { x: ox, y: oy, width: A, height: A, class: 'wash-olive' }), s('rect', { x: ox - B, y: oy - B, width: B, height: B, class: 'wash-olive' }),
-      s('path', { d: `M${ox + A} ${oy}l${B} ${-A}L${ox + B} ${oy - B - A}L${ox} ${oy - B}Z`, class: 'wash-clay' }),
+    stage.draw(s('rect', { x: ox, y: oy, width: A, height: A, class: 'wash-other' }), s('rect', { x: ox - B, y: oy - B, width: B, height: B, class: 'wash-other' }),
+      s('path', { d: `M${ox + A} ${oy}l${B} ${-A}L${ox + B} ${oy - B - A}L${ox} ${oy - B}Z`, class: 'wash-main' }),
       s('path', { d: `M${ox} ${oy}h${A}L${ox} ${oy - B}ZM${ox + 11} ${oy}v-11h-11`, class: 'ink' }),
       text(ox + A / 2, oy + A / 2 + 6, String(a * a), { class: 'big' }), text(ox - B / 2, oy - B / 2 + 6, String(b * b), { class: 'big' }),
       text(ox + (A + B) / 2, oy - (A + B) / 2 + 6, String(a * a + b * b), { class: 'big' }));
@@ -375,7 +375,7 @@ const probabilidade: Build = (stage) => {
     stage.draw(line(20, H - 50, W - 20, H - 50, 'axis'), ...TWO_DICE.flatMap((ways, i) => {
       const x = 20 + i * step + 4;
       const share = Math.min(0.265, Math.max(0, v[i]!));
-      return [s('rect', { x, y: top(share), width: step - 8, height: H - 50 - top(share), class: i + 2 === bet ? 'fill-clay' : 'fill-olive' }),
+      return [s('rect', { x, y: top(share), width: step - 8, height: H - 50 - top(share), class: i + 2 === bet ? 'fill-main' : 'fill-other' }),
         s('path', { d: `M${x} ${H - 50}V${top(ways / 36)}h${step - 8}V${H - 50}`, class: 'empty' }), text(x + step / 2 - 4, H - 24, String(i + 2), i + 2 === bet ? { class: 'big' } : {})];
     }), text(24, 28, 'contorno: chance calculada', { 'text-anchor': 'start' }));
   });
@@ -404,7 +404,7 @@ const estatistica: Build = (stage) => {
     const [m, d] = [w[5]!, w[6]!];
     stage.draw(...[0, 5, 10, 15, 20].flatMap((k) => [line(x(k), 40, x(k), 262, 'grid'), text(x(k), 284, String(k))]), line(28, 262, W - 28, 262, 'axis'),
       ...v.map((_, i) => line(x(w[i]!), 62 + i * 42, x(w[i]!), 262, 'grid')),
-      line(x(d), 40, x(d), 262, 'ink'), text(x(d), 26, 'mediana'), s('path', { d: `M${x(m)} 264l13 24h-26Z`, class: 'fill-clay' }), line(x(m), 40, x(m), 262, 'clay'), text(clamp(x(m), 40, W - 40), 312, 'média', { class: 'big' }));
+      line(x(d), 40, x(d), 262, 'ink'), text(x(d), 26, 'mediana'), s('path', { d: `M${x(m)} 264l13 24h-26Z`, class: 'fill-main' }), line(x(m), 40, x(m), 262, 'main'), text(clamp(x(m), 40, W - 40), 312, 'média', { class: 'big' }));
     hands.forEach((hand, i) => hand.at(x(w[i]!), 62 + i * 42, v[i]!, String(v[i])));
   });
   const go = () => {

@@ -22,7 +22,7 @@ function change(edit: (plan: Plan) => Plan, focusKey?: string): void {
 function taskRow(task: PlanTask, first: boolean, last: boolean): HTMLElement {
   const name = `${KIND[task.kind]}: ${TOPIC_LABEL[task.topic]}`;
   const move = (by: -1 | 1) => h('button', { class: 'st-btn st-icon', type: 'button', disabled: by === -1 ? first : last, 'data-key': `${by}-${task.id}`, 'aria-label': `${by === -1 ? 'Subir' : 'Descer'} ${name}`, onclick: () => change((p) => moveTask(p, task.id, { by }), `${by}-${task.id}`) }, by === -1 ? '↑' : '↓');
-  return h('li', {},
+  return h('li', { 'data-hue': 'matematica' },
     h('label', { class: 'st-check st-grow' },
       h('input', { type: 'checkbox', checked: task.doneAt !== null, 'data-key': `done-${task.id}`, onchange: (e: Event) => {
         const done = (e.target as HTMLInputElement).checked;

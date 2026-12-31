@@ -80,10 +80,10 @@ ring.addEventListener('change', tick);
 document.addEventListener('visibilitychange', tick);
 new IntersectionObserver(([entry]) => { seen = entry!.isIntersecting; tick(); }, { threshold: 0.3 }).observe(eco);
 
-// One drawing for the six areas: it becomes the one pointed at.
-const big = document.querySelector<SVGSVGElement>('[data-area-art] svg')!;
-const art = liveTraco(big);
-for (const area of all<HTMLElement>('[data-area]')) for (const type of ['pointerenter', 'focusin']) area.addEventListener(type, () => art.to(area.dataset['area'] as TracoId));
+// One drawing for the six areas: it becomes the one pointed at, and its ground takes that area's colour.
+const ground = document.querySelector<HTMLElement>('[data-area-art]')!;
+const art = liveTraco(ground.querySelector('svg')!);
+for (const area of all<HTMLElement>('[data-area]')) for (const type of ['pointerenter', 'focusin']) area.addEventListener(type, () => { art.to(area.dataset['area'] as TracoId); ground.dataset['hue'] = area.dataset['area']; });
 
 // The row of courses scrolls by itself; the arrows are for who has no finger on it.
 const row = document.querySelector<HTMLElement>('[data-row]')!;

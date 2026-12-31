@@ -15,7 +15,7 @@ const areas = AREA_ORDER.map((id) => ({ id, label: AREAS[id].label, subjects: su
 <ul class="areas" role="list">
   {areas.map((area, i) => (
     <li>
-      <div class="area" id={`area-${area.id}`} data-area={area.id}>
+      <div class="area" id={`area-${area.id}`} data-area={area.id} data-hue={area.id}>
         <p class="num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
         {area.subjects.length === 1 ? (
           <Heading class="name"><a href={routes.subject(area.subjects[0]!)}>{area.label} <span aria-hidden="true">→</span></a></Heading>
@@ -40,7 +40,7 @@ const areas = AREA_ORDER.map((id) => ({ id, label: AREAS[id].label, subjects: su
   @media (min-width: 640px) { .areas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 1024px) { .areas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-  .area { padding-block: var(--space-5) var(--space-6); border-top: 1px solid var(--rule-strong); }
+  .area { padding-block: var(--space-5) var(--space-6); border-top: 6px solid var(--hue); }
   .num { font-size: var(--fs-small); font-variant-numeric: tabular-nums; color: var(--muted); }
   .name {
     margin-top: var(--space-2);

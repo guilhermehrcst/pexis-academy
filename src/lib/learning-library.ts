@@ -76,6 +76,11 @@ export const objectiveFacts = (
   return objective === 'tecnologia' ? { resources: count, tracks: publishedTracks().length } : { resources: count };
 };
 
+/** How many of these resources belong to each area, in the reading order of the areas; one that has none is left out. A resource of
+ *  no single subject counts for no area. */
+export const areaShares = (resources: readonly PublishedLearningResource[]): { area: AreaId; count: number }[] =>
+  AREA_ORDER.map((area) => ({ area, count: resources.filter((r) => areaOf(r) === area).length })).filter((share) => share.count > 0);
+
 /** The institutions among these provider names that publish something, each with its published resources
  *  (catalogue order). A provider with nothing published is left out: the Home never shows an empty name. */
 export const institutions = (

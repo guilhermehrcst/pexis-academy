@@ -13,7 +13,7 @@ import { save } from './editor/blocks.ts';
 import type { Editor } from './editor/open.ts';
 import { menu } from './editor/pop.ts';
 import { BLOCK_WIDTH } from './ink/pages.ts';
-import { palette } from './ink/tools.ts';
+import { INKS, linesOf, palette } from './ink/tools.ts';
 import { changed, library, toast } from './store.ts';
 
 /** A surface as it leaves: what it is on, and how much of it. */
@@ -27,7 +27,7 @@ function colorsOf(tone: PaperTone) {
   const of = (name: string) => style.getPropertyValue(name).trim();
   const out = { sheet: of('--background'), rule: of('--rule'), dot: of('--interactive-border'), text: of('--text-primary'), grid: of('--border'), axis: of('--text-secondary'), ink };
   // Read now: the element leaves, and a style that is no longer attached says nothing.
-  for (const c of ['ink', 'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'grey']) { ink(c); ink(c, 'marker'); }
+  for (const c of INKS) { ink(c); ink(c, 'marker'); }
   el.remove();
   return out;
 }
@@ -80,7 +80,7 @@ async function pageHtml(editor: Editor): Promise<string> {
     },
     ink: (surface) => { const d = all.find((x) => x.surface === surface); return d ? drawingSvg(d, ink.get(surface) ?? []) : ''; },
     image: (file, alt, width) => (images.has(file) ? `<img src="${images.get(file)}" alt="${escape(alt)}" style="width:${Number(width)}%">` : `<p>${escape(alt || 'Imagem')}</p>`),
-    graph: (graph) => graphSvg(graph, { axis: c.axis, grid: c.grid, text: c.text, lines: ['blue', 'red', 'green', 'purple', 'orange', 'grey'].map((x) => c.ink(x)) }, describe(graph)),
+    graph: (graph) => graphSvg(graph, { axis: c.axis, grid: c.grid, text: c.text, lines: linesOf(graph).map((x) => c.ink(x)) }, describe(graph)),
     pdf: (surface) => { const said = (marks.get(surface) ?? []).filter((m) => m.text).map((m) => ({ page: Number(/-p(\d+)$/.exec(m.surface)?.[1] ?? 1), text: m.text })).sort((a, b) => a.page - b.page); return said.length ? `<ul>${said.map((m) => `<li>Página ${m.page}: ${escape(m.text)}</li>`).join('')}</ul>` : ''; },
   });
 }

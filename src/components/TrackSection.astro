@@ -2,10 +2,12 @@
 // One section of a guide or a learning track: its title, why it matters, then its content (spec §6.5).
 // In a library (Global Navigation V1), `paths` and `bookPaths` name the paths its resources serve, and those
 // its reading materials serve, so a filtered view can hide a section that holds nothing for its path.
-interface Props { id: string; title: string; why?: string | undefined; track?: string | undefined; featured?: boolean; paths?: readonly string[]; bookPaths?: readonly string[] }
-const { id, title, why, track, featured = false, paths, bookPaths } = Astro.props;
+import type { AreaId } from '../lib/taxonomy';
+
+interface Props { id: string; title: string; why?: string | undefined; track?: string | undefined; featured?: boolean; paths?: readonly string[]; bookPaths?: readonly string[]; area?: AreaId | undefined }
+const { id, title, why, track, featured = false, paths, bookPaths, area } = Astro.props;
 ---
-<section class="track wrap" id={id} aria-labelledby={`${id}-title`} data-track={track} data-featured={featured || undefined} data-group-paths={paths?.join(' ')} data-book-paths={bookPaths?.join(' ')}>
+<section class="track wrap" id={id} aria-labelledby={`${id}-title`} data-track={track} data-featured={featured || undefined} data-group-paths={paths?.join(' ')} data-book-paths={bookPaths?.join(' ')} data-hue={area}>
   <div class="head">
     <h2 id={`${id}-title`}>{title}</h2>
     {why && <p class="why">{why}</p>}
@@ -18,5 +20,7 @@ const { id, title, why, track, featured = false, paths, bookPaths } = Astro.prop
   .track + .track > .head { padding-top: var(--space-6); border-top: 1px solid var(--rule); }
   .head { max-width: var(--measure); margin-bottom: var(--space-5); }
   h2 { font-size: var(--fs-h2); }
+  /* A section about one area opens with a stroke of its colour. */
+  .track[data-hue] h2::before { content: ''; display: block; width: 3.5rem; height: 6px; margin-bottom: var(--space-3); border-radius: 6px; background: var(--hue); }
   .why { margin-top: var(--space-3); color: var(--muted); }
 </style>

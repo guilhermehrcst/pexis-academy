@@ -91,7 +91,7 @@ export function player(root: HTMLElement, question: Question, o: PlayerOptions, 
     again.hidden = solve.hidden = false;
     again.focus({ preventScroll: true });
   } },
-    h('div', { class: 'pl-meta' }, h('span', {}, [o.label?.(question), o.place?.()].filter(Boolean).join(', ')),
+    h('div', { class: 'pl-meta' }, h('span', { 'data-hue': 'matematica' }, [o.label?.(question), o.place?.()].filter(Boolean).join(', ')),
       h('span', { class: 'pl-level' }, DIFFICULTY[question.difficulty], ...[1, 2, 3].map((d) => h('i', { 'data-on': d <= question.difficulty })))),
     h('h3', { class: 'pl-prompt', tabindex: '-1' }, question.prompt),
     field ? h('label', { class: 'pl-number' }, h('span', { class: 'nt-muted' }, `Sua resposta${question.kind === 'number' && question.unit ? ` (${question.unit})` : ''}`), field) : h('fieldset', { class: 'pl-options' }, h('legend', { class: 'sr-only' }, 'Alternativas'), rows),

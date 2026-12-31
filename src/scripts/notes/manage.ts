@@ -1,5 +1,6 @@
 // What can be done with a page from outside it: where it is kept, what it is about, its copies and its end.
 import { TOPIC_LABEL } from '../../content/study/index.ts';
+import { hueOfTag } from '../../lib/notes/hue.ts';
 import { linkOptions } from '../../lib/notes/links.ts';
 import { below, LIMITS, newId, pageTitle, type Folder, type Page } from '../../lib/notes/model.ts';
 import { h } from '../study/app.ts';
@@ -61,7 +62,7 @@ export function askTags(from: HTMLElement, page: Page, known: readonly string[])
   const field = h('input', { type: 'text', placeholder: 'Nova etiqueta', 'aria-label': 'Nova etiqueta', maxlength: String(LIMITS.tag), list: 'ed-known-tags' });
   const store = () => { void patch(page, { tags }); draw(); };
   const add = (name: string) => { const t = name.trim().replace(/^#/, '').replace(/,/g, ' ').trim(); if (!t || tags.length >= LIMITS.tags || tags.some((x) => x.toLowerCase() === t.toLowerCase())) return; tags = [...tags, t]; store(); };
-  const draw = () => box.replaceChildren(...tags.map((t) => h('button', { type: 'button', 'aria-label': `Remover ${t}`, onclick: () => { tags = tags.filter((x) => x !== t); store(); field.focus(); } }, t, icon('close'))));
+  const draw = () => box.replaceChildren(...tags.map((t) => h('button', { type: 'button', 'data-hue': hueOfTag(t), 'aria-label': `Remover ${t}`, onclick: () => { tags = tags.filter((x) => x !== t); store(); field.focus(); } }, t, icon('close'))));
   field.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ',') && !e.isComposing) { e.preventDefault(); add(field.value); field.value = ''; } });
   pop([box, field, h('datalist', { id: 'ed-known-tags' }, known.map((k) => h('option', { value: k })))], { from, label: 'Etiquetas', class: 'ed-ask', onclose: () => { if (field.value.trim()) add(field.value); } });
   draw();

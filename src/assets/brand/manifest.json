@@ -1,7 +1,7 @@
 {
   "brand": "Paulex Edu",
-  "navy": "#102a56",
-  "primary": "#175cd3",
+  "ink": "#191919",
+  "primary": "#2455d6",
   "mascot": {
     "status": "supplied",
     "file": "src/assets/brand/paulex-mascot.png",

@@ -2,11 +2,10 @@
 // this schema: what is not here does not exist, so markup, scripts and outside addresses have no way in.
 import { Schema, type Attrs, type DOMOutputSpec, type MarkSpec, type Node as PMNode, type NodeSpec } from 'prosemirror-model';
 import { tableNodes } from 'prosemirror-tables';
-import { COLORS, isId, PAPER_TONES, PAPERS, SPACING } from './model.ts';
+import { COLOR_NAMES, COLORS, isId, PAPER_TONES, PAPERS, SPACING } from './model.ts';
 
 /** Colours by name: each theme gives them its own legible value (notes.css). */
-export { COLORS };
-export const COLOR_NAMES: Readonly<Record<string, string>> = { red: 'Vermelho', orange: 'Laranja', yellow: 'Amarelo', green: 'Verde', blue: 'Azul', purple: 'Roxo', grey: 'Cinza' };
+export { COLOR_NAMES, COLORS };
 export const TONES = { note: 'Nota', idea: 'Ideia', warn: 'Atenção' } as const;
 export type Tone = keyof typeof TONES;
 
@@ -40,12 +39,13 @@ function thing(name: string, attrs: Attrs, read: (el: HTMLElement) => Attrs | fa
 }
 const idOf = (el: HTMLElement, name: string) => { const v = data(el, name); return isId(v) ? v : null; };
 
-export interface Graph { exprs: string[]; x: [number, number]; y: [number, number] }
+export interface Graph { exprs: string[]; x: [number, number]; y: [number, number]; tone?: 'brand' }
+/** tone: a graph made since the palette of tokens.css has its colours; one without it keeps those it was made with. */
 export function isGraph(v: unknown): v is Graph {
   const range = (r: unknown) => Array.isArray(r) && r.length === 2 && r.every((n) => typeof n === 'number' && Math.abs(n) <= 1e6) && r[1] - r[0] > 1e-6;
-  return typeof v === 'object' && v !== null && 'exprs' in v && Array.isArray(v.exprs) && v.exprs.length <= 6 && v.exprs.every((e) => typeof e === 'string' && e.length <= 200) && 'x' in v && range(v.x) && 'y' in v && range(v.y);
+  return typeof v === 'object' && v !== null && 'exprs' in v && Array.isArray(v.exprs) && v.exprs.length <= 6 && v.exprs.every((e) => typeof e === 'string' && e.length <= 200) && 'x' in v && range(v.x) && 'y' in v && range(v.y) && (!('tone' in v) || v.tone === 'brand');
 }
-export const FIRST_GRAPH: Graph = { exprs: ['x^2 - 2'], x: [-6, 6], y: [-4, 4] };
+export const FIRST_GRAPH: Graph = { exprs: ['x^2 - 2'], x: [-6, 6], y: [-4, 4], tone: 'brand' };
 
 const nodes: Record<string, NodeSpec> = {
   doc: { content: 'block+' },

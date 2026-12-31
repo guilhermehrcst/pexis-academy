@@ -3,8 +3,9 @@
 // their own sections as steps (resolveGuide, the same data as their pages), and the first technology track, with its courses
 // in order (resourcesByIds fails the build on an unknown id). A step is a section or a course that exists today; the line under
 // it says what the section holds (home.tracks.hints) or what the catalogue states of the course. Nothing else is promised.
+import AreaStrip from './AreaStrip.astro';
 import { resolveGuide } from '../lib/exam-guides';
-import { resourcesByIds } from '../lib/learning-library';
+import { filterResources, resourcesByIds } from '../lib/learning-library';
 import { publishedResources } from '../lib/learning-resources';
 import { routes } from '../lib/routes';
 import { publishedTracks } from '../lib/tech-tracks';
@@ -25,6 +26,7 @@ const paths = [
       title: g.enem[section.id as keyof typeof g.enem].title,
       note: f.hints.enem[section.id as keyof typeof f.hints.enem],
     })),
+    of: filterResources(publishedResources, { exams: ['enem'] }),
     href: routes.objective('enem'),
     link: f.links.enem,
   },
@@ -37,6 +39,7 @@ const paths = [
       title: g.uerj[section.id as keyof typeof g.uerj].title,
       note: f.hints.uerj[section.id as keyof typeof f.hints.uerj],
     })),
+    of: filterResources(publishedResources, { exams: ['uerj'] }),
     href: routes.objective('uerj'),
     link: f.links.uerj,
   },
@@ -50,6 +53,7 @@ const paths = [
       by: r.provider,
       note: [r.duration && `${r.duration.value} ${t.resource.units[r.duration.unit]}`, t.resource.languages[r.language]].filter(Boolean).join(', '),
     })),
+    of: resourcesByIds(publishedResources, track.resourceIds),
     href: `${routes.objective('tecnologia')}#${track.id}`,
     link: f.links.track,
   },
@@ -59,6 +63,7 @@ const SHOWN = 3;
 <div class="ready">
   {paths.map((path) => (
     <article data-featured={path.id} aria-labelledby={`trilha-${path.id}`}>
+      <AreaStrip resources={path.of} />
       <h3 id={`trilha-${path.id}`}>{path.title}</h3>
       <p class="why">{path.why}</p>
       <ol role="list">
@@ -81,10 +86,10 @@ const SHOWN = 3;
   /* Three columns share their rows (subgrid): every list starts, and every way in sits, on one line. */
   @media (min-width: 900px) {
     .ready { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(2rem, 4vw, 4rem); }
-    article { grid-row: span 5; grid-template-rows: subgrid; }
+    article { grid-row: span 6; grid-template-rows: subgrid; }
   }
-  article { display: grid; align-content: start; justify-items: start; row-gap: var(--space-3); padding-top: var(--space-5); border-top: 1px solid var(--ink); }
-  h3 { font-size: clamp(1.5rem, 1.3rem + 0.6vw, 1.75rem); font-weight: 600; letter-spacing: -0.025em; line-height: 1.15; }
+  article { display: grid; align-content: start; justify-items: start; row-gap: var(--space-3); }
+  h3 { margin-top: var(--space-3); font-size: clamp(1.5rem, 1.3rem + 0.6vw, 1.75rem); font-weight: 600; letter-spacing: -0.025em; line-height: 1.15; }
   .why { color: var(--ink-soft); line-height: 1.5; }
   ol { width: 100%; align-content: start; display: grid; margin-top: var(--space-3); }
   li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); padding-block: var(--space-3); border-top: 1px solid var(--rule); }
@@ -92,6 +97,6 @@ const SHOWN = 3;
   .name { font-weight: 500; line-height: 1.45; }
   .note { grid-column: 2; color: var(--muted); font-size: 0.9375rem; line-height: 1.5; }
   .more { color: var(--muted); font-size: 0.9375rem; }
-  article > a { margin-top: var(--space-2); grid-row: 5; }
+  article > a { margin-top: var(--space-2); grid-row: 6; }
   @media (max-width: 899px) { article > a { grid-row: auto; } }
 </style>

@@ -1,5 +1,6 @@
 // Anotações: the shelves and the open page. The address keeps which one is open (#id), so back works.
 import { TOPIC_LABEL } from '../../content/study/index.ts';
+import { hueOf, hueOfLink, hueOfTag } from '../../lib/notes/hue.ts';
 import { linkLabel, linkPath } from '../../lib/notes/links.ts';
 import { fold } from '../../lib/notes/find.ts';
 import { newId, pagesIn, pageTitle, tree, type Folder, type Page, type PageKind, type SortBy, type View } from '../../lib/notes/model.ts';
@@ -77,7 +78,7 @@ function row(p: Page, depth = 0, found = ''): HTMLElement {
   const about = p.link ? linkLabel(p.link, TOPIC_LABEL) : null;
   const more = button(`Opções de ${pageTitle(p)}`, 'dots', () => pageMenu(more, p, context()), { class: 'nb-more', 'aria-haspopup': 'menu' });
   const meta = found || [about, p.trashedAt !== null ? `na lixeira desde ${dateTime(p.trashedAt)}` : dateTime(p.updatedAt)].filter(Boolean).join(', ');
-  return h('li', { style: depth ? `--depth:${Math.min(depth, 4)}` : null },
+  return h('li', { 'data-hue': hueOf(p), style: depth ? `--depth:${Math.min(depth, 4)}` : null },
     h('a', { href: `#${p.id}`, 'aria-current': p.id === current?.page.id ? 'page' : null }, icon(KIND[p.kind][1]), h('strong', {}, pageTitle(p)), p.favorite ? h('span', { class: 'nb-star', role: 'img', 'aria-label': 'Favorita' }, icon('star')) : null, h('span', {}, meta)), more);
 }
 function folderRow(f: Folder): HTMLElement {
@@ -166,6 +167,7 @@ function drawAbout(): void {
   const link = known()?.link;
   const name = link ? linkLabel(link, TOPIC_LABEL) : null;
   tied.hidden = !name;
+  if (link) tied.dataset['hue'] = hueOfLink(link) ?? '';
   if (link && name) tied.replaceChildren(h('a', { href: url(linkPath(link)) }, TIES[link.kind] ? `${TIES[link.kind]}: ${name}` : name));
   about.hidden = !aboutOpen || !current;
   aboutButton.setAttribute('aria-pressed', String(!about.hidden));
@@ -185,7 +187,7 @@ function drawAbout(): void {
       ...(label ? line('Ligada a', [h('a', { href: url(linkPath(p.link!)) }, label)]) : []),
       ...(parent ? line('Dentro de', [h('a', { href: `#${parent.id}` }, pageTitle(parent))]) : []),
       ...(children.length ? line('Subpáginas', [h('ul', {}, children.map((c) => h('li', {}, h('a', { href: `#${c.id}` }, pageTitle(c)))))]) : []),
-      ...(p.tags.length ? line('Etiquetas', [p.tags.join(', ')]) : []),
+      ...(p.tags.length ? line('Etiquetas', [h('ul', { class: 'nb-tags', role: 'list' }, p.tags.map((t) => h('li', { 'data-hue': hueOfTag(t) }, t)))]) : []),
       ...line('Criada em', [dateTime(p.createdAt)]), ...line('Mudada em', [dateTime(p.updatedAt)]))] : []));
 }
 

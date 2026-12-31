@@ -8,7 +8,7 @@ import { routes } from '../../../lib/routes';
 ---
 <Notes title="Curso de Matemática | Notes+ | Paulex Edu" here="Matemática" trail={[[routes.notesCourses, 'Cursos']]} description="Curso gratuito de Matemática em quatro módulos: números, álgebra, espaço e forma, dados e chance, com aulas interativas e desafios.">
   <header class="nt-title"><h1>Matemática</h1><p class="nt-lead">{LESSONS.length} aulas e {QUESTIONS.length} desafios. Siga a ordem ou entre por onde precisar.</p></header>
-  <div class="cs">
+  <div class="cs" data-hue="matematica">
     <div>
       {MATH_MODULES.map((m) => (
         <section class="cs-area">
@@ -23,7 +23,7 @@ import { routes } from '../../../lib/routes';
         </section>
       ))}
     </div>
-    <div class="cs-art">
+    <div class="cs-art" data-hue="matematica">
       <Traco id="aritmetica" live shared />
       <p data-shape-text>{lessonOf('aritmetica').summary}</p>
     </div>
