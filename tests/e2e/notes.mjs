@@ -56,7 +56,7 @@ const inTheFrame = /Service Worker is disabled because the context is sandboxed|
 const watch = (context) => context.on('page', (page) => {
   // Without a connection WebKit tells each file that could not come as an error of the page.
   // With service workers blocked, Playwright itself reads navigator.serviceWorker in every frame, the closed ones of PCode too.
-  page.on('pageerror', (e) => { if (connection.up || ENGINE !== 'webkit' || !/Load failed|\.woff2/.test(e.message)) if (!/'serviceWorker' property[\s\S]*sandboxed/.test(e.message)) problems.push(`${page.url()}: ${e.message}`); });
+  page.on('pageerror', (e) => { if (connection.up || ENGINE !== 'webkit' || !/Load failed|\.woff2/.test(e.message)) if (!/'serviceWorker' property[\s\S]*sandboxed|^Service Worker is disabled because the context is sandboxed/.test(e.message)) problems.push(`${page.url()}: ${e.message}`); });
   page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && connection.up && !/registration blocked by Playwright/.test(m.text()) &&
     !inTheFrame.test(m.text()) && !notOurs(m, context) && !(withPlayer.has(context) && /net::ERR_FAILED/.test(m.text()))) problems.push(`${page.url()}: ${m.text()}`); });
   page.on('request', (r) => { if (!r.url().replace(/^blob:/, '').startsWith(origin) && !r.url().startsWith('data:') && !r.url().startsWith('blob:null/') && !isCover(r) && !(withPlayer.has(context) && /^https:\/\/www\.youtube(-nocookie)?\.com\//.test(r.url()))) problems.push(`external request: ${r.url()}`); });

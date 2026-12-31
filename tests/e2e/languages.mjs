@@ -21,7 +21,8 @@ export const languages = ({ scenario, fresh, at }) => {
     async languages() {
       await Promise.all([
         scenario('each language is chosen in the footer, changes the page at once and stays, also in Notes+', async () => {
-          const context = await fresh();
+          // Still: the driver brings an option into view and presses at once, and a page that glides there is somewhere else by then.
+          const context = await fresh({ reducedMotion: 'reduce' });
           const page = await context.newPage();
           await page.goto(at('/'));
           for (const code of [...others, 'pt-BR']) {
