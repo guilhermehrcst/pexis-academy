@@ -11,7 +11,14 @@ burger.addEventListener('click', () => show(!header.hasAttribute('data-open')));
 for (const menu of menus) menu.addEventListener('toggle', () => {
   if (!menu.open) return;
   for (const other of menus) if (other !== menu) other.open = false;
-  if (menu.dataset['menu'] === 'search') { show(false); menu.querySelector('input')!.focus(); }
+  if (menu.dataset['menu'] === 'search') show(false);
+});
+// The field is ready in the same gesture that opens it: `toggle` comes later, and would lose the first letters of who types at once.
+const search = menus.find((menu) => menu.dataset['menu'] === 'search')!;
+search.querySelector('summary')!.addEventListener('click', (e) => {
+  e.preventDefault();
+  search.open = !search.open;
+  if (search.open) search.querySelector('input')!.focus();
 });
 document.addEventListener('click', (e) => { if (!header.contains(e.target as Node)) { show(false); for (const menu of menus) menu.open = false; } });
 /** A link to another place of this same page leaves the page where it is: the menu it came from has to close. */
