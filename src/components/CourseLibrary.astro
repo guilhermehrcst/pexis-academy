@@ -160,6 +160,9 @@ const sizes = '(min-width: 1500px) 20vw, (min-width: 1100px) 26vw, (min-width: 5
 
   .shelves { display: grid; gap: clamp(40px, 5cqi, 64px); padding-top: 14px; }
   .shelf { min-width: 0; }
+  /* Below the first screen nothing is laid out until the first paint. From then on all of it has its real height, so that going back
+     finds the place it left. */
+  .library:not([data-live]) .shelf:nth-of-type(n+5) { content-visibility: auto; contain-intrinsic-size: auto 700px; }
   .shelf-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 20px; margin-bottom: 14px; }
   .shelf-head h2 { font-size: clamp(1.25rem, 1.15rem + 0.4cqi, 1.5rem); letter-spacing: -0.02em; }
   .shelf-why { max-width: 70ch; margin: -8px 0 18px; font-size: 0.9375rem; line-height: 1.5; color: var(--text-muted); }
