@@ -134,6 +134,8 @@
 .demo-controls [aria-current] .demo-bar { opacity: 1; }
 .demo-bar i { display: block; height: 100%; background: currentColor; transform: scaleX(0); transform-origin: left; }
 [dir='rtl'] .demo-bar i { transform-origin: right; }
+/* A long word breaks inside its day, as it does in Notes+. */
+.demo .ws-week li > * { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
 .demo-foot { display: flex; align-items: center; justify-content: center; gap: var(--space-3); min-height: 3.5rem; margin-top: var(--space-3); }
 .demo-foot svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .demo:not([data-paused]) .is-play, .demo[data-paused] .is-pause { display: none; }
