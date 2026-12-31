@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { from, gesture, LEGS, READINGS, SCENES, sceneAt, TOTAL } from '../src/lib/home/demo.ts';
 import { DISCIPLINES } from '../src/lib/home/disciplines.ts';
 import { AREA_ORDER } from '../src/lib/taxonomy.ts';
+import { DB_NAME } from '../src/lib/notes/db.ts';
 import { QUESTIONS } from '../src/content/study/index.ts';
 
 // What moves on the Home: the title, the demonstration of Notes+, the drawings, the row and the lines. It must be true to the product, keep
@@ -54,10 +55,17 @@ test('each discipline has its own drawing, over within the time a drawing has', 
 
 test('nothing of the Home\'s script is stored or sent; it stops out of sight and for reduced motion', () => {
   const files = readdirSync(new URL('../src/scripts/home/', import.meta.url)).map((f) => `src/scripts/home/${f}`);
-  assert.deepEqual(files.map((f) => f.split('/').at(-1)).sort(), ['areas.ts', 'chips.ts', 'demo.ts', 'hero.ts', 'page.ts'], 'every script of the Home is held to this');
+  assert.deepEqual(files.map((f) => f.split('/').at(-1)).sort(), ['areas.ts', 'chips.ts', 'demo.ts', 'hero.ts', 'kept.ts', 'page.ts'], 'every script of the Home is held to this');
   for (const file of files) {
     const code = read(file);
-    assert.doesNotMatch(code, /localStorage|sessionStorage|indexedDB|fetch\(|sendBeacon|document\.cookie|from '.*store/, file);
+    // One of them knows of the library: it asks whether there is one, and what is kept goes through the scripts of the courses, which
+    // it brings only when there is one or when the student presses.
+    const kept = file.endsWith('/kept.ts');
+    assert.doesNotMatch(kept ? code.replace('indexedDB.databases()', '') : code, /localStorage|sessionStorage|indexedDB|fetch\(|sendBeacon|document\.cookie|from '.*store/, file);
+    if (kept) {
+      assert.deepEqual([...code.matchAll(/^import (?!type)[^;]*from '([^']+)'/gm)].map((m) => m[1]), ['./chips.ts'], 'nothing of the library comes with the page');
+      assert.ok(code.includes(`const LIBRARY = '${DB_NAME}'`), 'the library it asks about is the one there is');
+    }
     // Its own question, or the one of the script beside it.
     assert.match(code, /prefers-reduced-motion: reduce|import \{[^}]*\bstill\b[^}]*\} from '\.\/chips\.ts'/, file);
     assert.doesNotMatch(code, /'wheel'|'touchmove'|(?:window|document\.\w+)\.scroll|(?<![.\w])scroll(?:To|By)\(/, `${file} never takes the scroll of the page`);

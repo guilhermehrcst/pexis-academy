@@ -1,0 +1,9 @@
+---
+// Keeps a course or a playlist in the student's library, the one of /cursos/. Hidden until the script is there to answer
+// (src/scripts/home/kept.ts).
+import Icon from '../notes/Icon.astro';
+import h from '../../locales/pt-BR/home.json';
+interface Props { of: string; title: string }
+const { of, title } = Astro.props;
+---
+<button class="nt-btn nt-square save" type="button" data-save={of} aria-pressed="false" aria-label={h['courses.save'].replace('{title}', title)} hidden><Icon name="bookmark" /></button>

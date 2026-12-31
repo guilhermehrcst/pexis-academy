@@ -47,7 +47,8 @@ const withPlayer = new Set();
 /** WebKit does not count as used a module that import() takes. And what Firefox says of the double of the player, of the test tool itself and of a measure that only Chromium has. */
 const notOurs = (m, context) => (ENGINE === 'webkit' && /was preloaded using link preload but not used/.test(m.text())) || ENGINE === 'firefox' && (/scroll-linked positioning effect|downloadable font: download failed .* status=2152398850/.test(m.text()) || /file: "(chrome:\/\/juggler|debugger eval code)/.test(m.text()) || (withPlayer.has(context) && /https:\/\/www\.youtube(-nocookie)?\.com\//.test(m.text())));
 const watch = (context) => context.on('page', (page) => {
-  page.on('pageerror', (e) => problems.push(`${page.url()}: ${e.message}`));
+  // Without a connection WebKit tells each file that could not come as an error of the page.
+  page.on('pageerror', (e) => { if (connection.up || ENGINE !== 'webkit' || !/Load failed|\.woff2/.test(e.message)) problems.push(`${page.url()}: ${e.message}`); });
   page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && connection.up && !/registration blocked by Playwright/.test(m.text()) && !notOurs(m, context) && !(withPlayer.has(context) && /net::ERR_FAILED/.test(m.text()))) problems.push(`${page.url()}: ${m.text()}`); });
   page.on('request', (r) => { if (!r.url().replace(/^blob:/, '').startsWith(origin) && !r.url().startsWith('data:') && !isCover(r) && !(withPlayer.has(context) && /^https:\/\/www\.youtube(-nocookie)?\.com\//.test(r.url()))) problems.push(`external request: ${r.url()}`); });
   page.on('response', (r) => { if (r.status() >= 400) problems.push(`${r.status()} ${r.url()}`); });
@@ -835,7 +836,7 @@ async function sizes() {
         });
         if (over > 0) wide.push(`${width} ${path} +${over}px`);
         // A title wider than its column would run under the drawing beside it without widening the page.
-        const spill = await page.evaluate(() => [...document.querySelectorAll('[data-notes] h1')].filter((h) => h.scrollWidth > h.clientWidth + 1).length);
+        const spill = await page.evaluate(() => [...document.querySelectorAll('[data-notes] h1:not(.sr-only, .sr-only *)')].filter((h) => h.scrollWidth > h.clientWidth + 1).length);
         if (spill) wide.push(`${width} ${path} title out of its column`);
         if (path.startsWith('/notes/') && !(await page.locator('.nt-foot').isVisible())) wide.push(`${width} ${path} no footer`);
       }

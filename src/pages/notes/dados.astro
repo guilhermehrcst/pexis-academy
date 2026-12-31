@@ -1,13 +1,29 @@
 ---
 import Notes from '../../layouts/Notes.astro';
+import w from '../../locales/pt-BR/settings.json';
+import { pt as t } from '../../i18n/pt';
+// What is said of the search is what this build does (src/lib/video/origin.ts).
+const search = __VIDEO_API__ ? w['page.outsideSearchOn'] : w['page.outsideSearch'];
+const away = { target: '_blank', rel: 'noopener noreferrer' };
 ---
 <Notes editorial draws title="Seus dados | Notes+ | Paulex Edu" here="Seus dados" heading="Seus dados" lead="Você decide o que fica." description="O que o Notes+ guarda no seu navegador, o que não coleta e como apagar todo o histórico de estudos quando quiser.">
   <div class="ls-read">
     <p>Não há conta, anúncio, rastreador nem servidor recebendo o que você faz. Objetivo, plano, respostas, sessões e favoritos ficam no armazenamento deste navegador.</p>
-    <p>As videoaulas tocam no player do YouTube, que recebe dados do seu navegador quando você aperta Assistir. As capas dos vídeos também vêm de lá. O andamento e as anotações ficam só aqui.</p>
     <p>Eles não passam para outro aparelho e podem ser perdidos se os dados do navegador forem apagados. Alguns navegadores também os apagam após muito tempo sem visitas. Em computador compartilhado, apague ao terminar.</p>
     <p>No iPad e no iPhone, o Notes+ colocado na tela de início guarda as páginas separadas das que você escreveu no Safari. Escolha um dos dois, ou leve suas páginas de um para o outro com uma cópia.</p>
     <p>Não pedimos nome, e-mail, idade nem qualquer dado pessoal.</p>
+    <h2>{w['page.outside']}</h2>
+    <p>{w['page.outsideLead']}</p>
+    <ul>
+      <li>{w['page.outsideHost']}</li>
+      <li>{w['page.outsideCovers']}</li>
+      <li>{w['page.outsidePlayer']}</li>
+      <li>{w['page.outsideTitles']}</li>
+      <li>{search}</li>
+      <li>{w['page.outsideSites']}</li>
+    </ul>
+    <p>{w['page.young']}</p>
+    <p><a href="https://www.youtube.com/t/terms" {...away}>{w['page.youtubeTerms']}<span class="sr-only"> ({t.resource.newTab})</span></a><br /><a href="https://policies.google.com/privacy" {...away}>{w['page.googlePrivacy']}<span class="sr-only"> ({t.resource.newTab})</span></a></p>
   </div>
   <div class="st" data-records></div>
 </Notes>

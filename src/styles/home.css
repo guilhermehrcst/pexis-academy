@@ -209,6 +209,8 @@ ul.courses[role] { margin-inline: calc(50% - 50vw); padding: 6px var(--edge); }
 .courses::-webkit-scrollbar { display: none; }
 .courses > li { scroll-snap-align: start; }
 .courses > li[hidden] { display: none; }
+.save { position: absolute; z-index: 1; top: 10px; inset-inline-end: 10px; width: 44px; min-height: 44px; border-radius: 50%; color: var(--text-primary); background: var(--surface-elevated); }
+.save[aria-pressed='true'] .ico { fill: currentColor; }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     /* The window arrives with the scroll, never instead of it. */

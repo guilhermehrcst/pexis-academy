@@ -59,7 +59,8 @@ export function remote(origin: string, root: HTMLElement, draw: Draw): void {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const words = field.value.replace(/\s+/g, ' ').trim();
-    if (!words) { field.focus(); return; }
+    // The function answers from two characters on.
+    if (words.length < 2) { field.focus(); return; }
     last = { words, kind: kind.value as FoundKind };
     void ask(null);
   });

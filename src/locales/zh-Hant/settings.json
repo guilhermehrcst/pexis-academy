@@ -40,8 +40,19 @@
  "data.entendoQueIssoNaoPode": "我了解這個動作無法復原，並且已經匯出想保留的頁面。",
  "page.lead": "留下什麼，由你決定。",
  "page.noServer": "沒有帳號，沒有廣告，沒有追蹤器，也沒有伺服器接收你做的事。目標、計畫、答案、學習時段和收藏都存在這個瀏覽器的儲存空間裡。",
- "page.videos": "影音課程在 YouTube 播放器中播放；按下「觀看」後，YouTube 會收到你瀏覽器的資料。影片封面也來自 YouTube。學習進度和筆記只保存在這裡。",
  "page.device": "它們不會移轉到其他裝置；如果清除瀏覽器資料，就可能遺失。有些瀏覽器在很久沒有造訪後也會刪除它們。使用共用電腦時，請在結束後刪除。",
  "page.personal": "我們不會要求提供姓名、電子郵件、年齡或任何個人資料。",
- "page.ipad": "在 iPad 和 iPhone 上，加入主畫面的 Notes+ 與 Safari 中的 Notes+ 會分開儲存頁面。請選擇其中一個使用，或用副本把頁面從一邊帶到另一邊。"
+ "page.ipad": "在 iPad 和 iPhone 上，加入主畫面的 Notes+ 與 Safari 中的 Notes+ 會分開儲存頁面。請選擇其中一個使用，或用副本把頁面從一邊帶到另一邊。",
+ "page.outside": "來自外部的內容",
+ "page.outsideLead": "Paulex Edu 只在以下情況使用其他公司的服務。每家公司都遵循自己的隱私規則。",
+ "page.outsideHost": "託管：頁面由 GitHub Pages 提供，它會收到造訪者的 IP 位址。",
+ "page.outsideCovers": "影片封面：在首頁和課程中，當卡片靠近螢幕時從 YouTube 載入。YouTube 會收到你的 IP 位址和瀏覽器資料，但不會得知你在哪個頁面。",
+ "page.outsidePlayer": "YouTube 播放器：只有在你按下「觀看」時才會載入。此後，YouTube 會收到你瀏覽器的資料，可能在其中儲存資訊，也可能顯示廣告。你的進度和筆記只留在這裡。",
+ "page.outsideTitles": "影片的標題和頻道在此瀏覽器中最多保留 30 天，直到再次從 YouTube 讀取。",
+ "page.outsideSearch": "YouTube 搜尋：本網站尚未接入。開啟搜尋的按鈕會在另一個分頁中開啟 YouTube，並帶上你輸入的內容。",
+ "page.outsideSearchOn": "YouTube 搜尋：你輸入的內容只在送出搜尋時，經由我們的伺服器傳送到 YouTube。",
+ "page.outsideSites": "課程和教材：在提供者的網站上開啟，對方可能要求註冊並收集資料。",
+ "page.young": "如果你未成年，請在觀看影片或在其他網站建立帳號之前，先與家長或監護人溝通。",
+ "page.youtubeTerms": "YouTube 服務條款",
+ "page.googlePrivacy": "Google 隱私權政策"
 }

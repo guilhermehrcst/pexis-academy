@@ -13,7 +13,7 @@ export interface Watchers { ready(tube: Tube): void; state(now: State): void; sp
 
 interface Player {
   playVideo(): void; pauseVideo(): void; seekTo(s: number, ahead: boolean): void; getCurrentTime?(): number; getDuration?(): number; getVideoData?(): { video_id?: string; title?: string; author?: string };
-  getPlaylist?(): string[] | null; playVideoAt(i: number): void; getAvailablePlaybackRates?(): number[]; getPlaybackRate?(): number; setPlaybackRate(r: number): void; getIframe(): HTMLIFrameElement; destroy(): void;
+  getPlaylist?(): string[] | null; getPlaylistIndex?(): number; playVideoAt(i: number): void; getAvailablePlaybackRates?(): number[]; getPlaybackRate?(): number; setPlaybackRate(r: number): void; getIframe(): HTMLIFrameElement; destroy(): void;
 }
 interface YT { Player: new (el: HTMLElement, options: object) => Player }
 declare global { interface Window { YT?: YT; onYouTubeIframeAPIReady?: () => void } }
@@ -62,7 +62,8 @@ export async function openTube(holder: HTMLElement, what: { video: string | null
   const tube: Tube = {
     play: () => player.playVideo(), pause: () => player.pauseVideo(), seek: (s) => player.seekTo(Math.max(0, s), true),
     at: () => player.getCurrentTime?.() ?? 0, duration: () => player.getDuration?.() ?? 0,
-    video: () => player.getVideoData?.().video_id || null,
+    // Turning to another lesson, the player says its place in the list before it says which video it is.
+    video: () => player.getVideoData?.().video_id || player.getPlaylist?.()?.[player.getPlaylistIndex?.() ?? -1] || null,
     said: () => { const d = player.getVideoData?.(); return d?.title ? { title: d.title, author: d.author ?? '' } : null; },
     list: () => player.getPlaylist?.() ?? [], playAt: (i) => player.playVideoAt(i),
     speeds: () => player.getAvailablePlaybackRates?.() ?? [1], speed: () => player.getPlaybackRate?.() ?? 1, setSpeed: (r) => player.setPlaybackRate(r),

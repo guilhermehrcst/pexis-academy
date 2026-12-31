@@ -45,8 +45,19 @@
  "data.entendoQueIssoNaoPode": "Entendo que isso não pode ser desfeito e já exportei as páginas que quero guardar.",
  "page.lead": "Você decide o que fica.",
  "page.noServer": "Não há conta, anúncio, rastreador nem servidor recebendo o que você faz. Objetivo, plano, respostas, sessões e favoritos ficam no armazenamento deste navegador.",
- "page.videos": "As videoaulas tocam no player do YouTube, que recebe dados do seu navegador quando você aperta Assistir. As capas dos vídeos também vêm de lá. O andamento e as anotações ficam só aqui.",
  "page.device": "Eles não passam para outro aparelho e podem ser perdidos se os dados do navegador forem apagados. Alguns navegadores também os apagam após muito tempo sem visitas. Em computador compartilhado, apague ao terminar.",
  "page.personal": "Não pedimos nome, e-mail, idade nem qualquer dado pessoal.",
- "page.ipad": "No iPad e no iPhone, o Notes+ colocado na tela de início guarda as páginas separadas das que você escreveu no Safari. Escolha um dos dois, ou leve suas páginas de um para o outro com uma cópia."
+ "page.ipad": "No iPad e no iPhone, o Notes+ colocado na tela de início guarda as páginas separadas das que você escreveu no Safari. Escolha um dos dois, ou leve suas páginas de um para o outro com uma cópia.",
+ "page.outside": "O que vem de fora",
+ "page.outsideLead": "O Paulex Edu usa serviços de outras empresas só nestes casos. Cada uma segue as próprias regras de privacidade.",
+ "page.outsideHost": "Hospedagem: as páginas são entregues pelo GitHub Pages, que recebe o endereço IP de quem visita.",
+ "page.outsideCovers": "Capas das videoaulas: vêm do YouTube quando os cartões se aproximam da tela, no início e nos cursos. O YouTube recebe seu endereço IP e dados do navegador; a página em que você está não é informada.",
+ "page.outsidePlayer": "Player do YouTube: só carrega quando você aperta Assistir. A partir daí, o YouTube recebe dados do seu navegador, pode guardar informações nele e pode exibir anúncios. O andamento e as anotações ficam só aqui.",
+ "page.outsideTitles": "Título e canal de um vídeo ficam neste navegador por no máximo 30 dias, até serem lidos de novo no YouTube.",
+ "page.outsideSearch": "Busca no YouTube: ainda não está ligada neste site. O botão que abre a pesquisa leva ao YouTube, em outra aba, com o que você digitou.",
+ "page.outsideSearchOn": "Busca no YouTube: o que você digita nela passa por um servidor nosso até o YouTube, só quando você envia a busca.",
+ "page.outsideSites": "Cursos e materiais: abrem no site de quem os oferece, que pode pedir cadastro e coletar dados.",
+ "page.young": "Se você é menor de idade, converse com um responsável antes de assistir aos vídeos ou de criar conta em outros sites.",
+ "page.youtubeTerms": "Termos de Serviço do YouTube",
+ "page.googlePrivacy": "Privacidade do Google"
 }

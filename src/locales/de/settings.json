@@ -45,8 +45,19 @@
  "data.entendoQueIssoNaoPode": "Mir ist klar, dass sich das nicht rückgängig machen lässt, und ich habe die Seiten, die ich behalten will, bereits exportiert.",
  "page.lead": "Du entscheidest, was bleibt.",
  "page.noServer": "Es gibt kein Konto, keine Werbung, keine Tracker und keinen Server, der empfängt, was du machst. Ziel, Plan, Antworten, Fokuszeiten und Favoriten bleiben im Speicher dieses Browsers.",
- "page.videos": "Lernvideos laufen im Player von YouTube, der Daten von deinem Browser erhält, wenn du auf Ansehen drückst. Auch die Vorschaubilder kommen von dort. Dein Fortschritt und deine Notizen bleiben nur hier.",
  "page.device": "Sie gehen nicht auf ein anderes Gerät über und können verloren gehen, wenn die Browserdaten gelöscht werden. Manche Browser löschen sie auch nach langer Zeit ohne Besuch. Lösche sie an einem gemeinsam genutzten Computer, wenn du fertig bist.",
  "page.personal": "Wir fragen weder nach Name, E-Mail-Adresse oder Alter noch nach anderen personenbezogenen Daten.",
- "page.ipad": "Auf iPad und iPhone speichert Notes+ auf dem Home-Bildschirm die Seiten getrennt von denen, die du in Safari geschrieben hast. Entscheide dich für eins von beiden oder nimm deine Seiten mit einer Kopie vom einen zum anderen mit."
+ "page.ipad": "Auf iPad und iPhone speichert Notes+ auf dem Home-Bildschirm die Seiten getrennt von denen, die du in Safari geschrieben hast. Entscheide dich für eins von beiden oder nimm deine Seiten mit einer Kopie vom einen zum anderen mit.",
+ "page.outside": "Was von außen kommt",
+ "page.outsideLead": "Paulex Edu nutzt Dienste anderer Unternehmen nur in diesen Fällen. Für jeden gelten eigene Datenschutzregeln.",
+ "page.outsideHost": "Hosting: Die Seiten werden von GitHub Pages ausgeliefert. Dort kommt die IP-Adresse aller an, die sie besuchen.",
+ "page.outsideCovers": "Vorschaubilder der Videos: Sie kommen von YouTube, sobald sich die Karten dem Bildschirm nähern, auf der Startseite und bei den Kursen. YouTube erhält deine IP-Adresse und Browserdaten; auf welcher Seite du bist, wird nicht mitgeteilt.",
+ "page.outsidePlayer": "YouTube-Player: Er lädt erst, wenn du auf Ansehen drückst. Ab dann erhält YouTube Daten deines Browsers, kann darin Informationen speichern und Werbung zeigen. Dein Fortschritt und deine Notizen bleiben nur hier.",
+ "page.outsideTitles": "Titel und Kanal eines Videos bleiben höchstens 30 Tage in diesem Browser, bis sie bei YouTube neu gelesen werden.",
+ "page.outsideSearch": "YouTube-Suche: Sie ist auf dieser Website noch nicht angeschlossen. Die Schaltfläche für die Suche öffnet YouTube in einem anderen Tab, mit dem, was du eingegeben hast.",
+ "page.outsideSearchOn": "YouTube-Suche: Was du dort eingibst, geht über einen Server von uns an YouTube, erst wenn du die Suche abschickst.",
+ "page.outsideSites": "Kurse und Materialien: Sie öffnen sich auf der Website der Anbieter, die eine Anmeldung verlangen und Daten erheben können.",
+ "page.young": "Wenn du minderjährig bist, sprich mit deinen Eltern oder einer verantwortlichen Person, bevor du die Videos ansiehst oder auf anderen Websites ein Konto anlegst.",
+ "page.youtubeTerms": "Nutzungsbedingungen von YouTube",
+ "page.googlePrivacy": "Datenschutz bei Google"
 }

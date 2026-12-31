@@ -50,8 +50,19 @@
  "data.entendoQueIssoNaoPode": "Entiendo que esto no se puede deshacer y ya exporté las páginas que quiero conservar.",
  "page.lead": "Tú decides qué se queda.",
  "page.noServer": "No hay cuenta, anuncios, rastreadores ni servidor que reciba lo que haces. Objetivo, plan, respuestas, sesiones y favoritos quedan en el almacenamiento de este navegador.",
- "page.videos": "Las videoclases se reproducen en el reproductor de YouTube, que recibe datos de tu navegador cuando pulsas Ver. Las portadas de los videos también vienen de allí. Tu avance y tus notas quedan solo aquí.",
  "page.device": "No pasan a otro dispositivo y pueden perderse si se borran los datos del navegador. Algunos navegadores también los borran después de mucho tiempo sin visitas. En una computadora compartida, bórralos al terminar.",
  "page.personal": "No pedimos nombre, correo electrónico, edad ni ningún dato personal.",
- "page.ipad": "En el iPad y el iPhone, Notes+ agregado a la pantalla de inicio guarda las páginas separadas de las que escribiste en Safari. Elige uno de los dos o lleva tus páginas de uno a otro con una copia."
+ "page.ipad": "En el iPad y el iPhone, Notes+ agregado a la pantalla de inicio guarda las páginas separadas de las que escribiste en Safari. Elige uno de los dos o lleva tus páginas de uno a otro con una copia.",
+ "page.outside": "Lo que viene de fuera",
+ "page.outsideLead": "Paulex Edu usa servicios de otras empresas solo en estos casos. Cada una sigue sus propias reglas de privacidad.",
+ "page.outsideHost": "Alojamiento: las páginas las entrega GitHub Pages, que recibe la dirección IP de quien visita.",
+ "page.outsideCovers": "Portadas de los videos: vienen de YouTube cuando las tarjetas se acercan a la pantalla, en el inicio y en los cursos. YouTube recibe tu dirección IP y datos del navegador; no se le informa en qué página estás.",
+ "page.outsidePlayer": "Reproductor de YouTube: solo se carga cuando pulsas Ver. A partir de ahí, YouTube recibe datos de tu navegador, puede guardar información en él y puede mostrar anuncios. Tu avance y tus notas quedan solo aquí.",
+ "page.outsideTitles": "El título y el canal de un video quedan en este navegador 30 días como máximo, hasta que se vuelven a leer en YouTube.",
+ "page.outsideSearch": "Búsqueda en YouTube: todavía no está conectada en este sitio. El botón que abre la búsqueda te lleva a YouTube, en otra pestaña, con lo que escribiste.",
+ "page.outsideSearchOn": "Búsqueda en YouTube: lo que escribes en ella pasa por un servidor nuestro hasta YouTube, solo cuando envías la búsqueda.",
+ "page.outsideSites": "Cursos y materiales: se abren en el sitio de quien los ofrece, que puede pedir registro y recopilar datos.",
+ "page.young": "Si eres menor de edad, habla con una persona adulta responsable antes de ver los videos o de crear una cuenta en otros sitios.",
+ "page.youtubeTerms": "Condiciones del Servicio de YouTube",
+ "page.googlePrivacy": "Privacidad de Google"
 }

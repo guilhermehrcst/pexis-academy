@@ -49,7 +49,7 @@ const kept = (): string => (list ? `playlist:${list}` : `video:${video}`);
 const listTitle = (): string => { const i = listOf(); return listed?.querySelector('b')?.textContent ?? (i ? nameOf(i) : ''); };
 function title(): string {
   const own = itemOf();
-  return (own && nameOf(own)) || (video && team({ video })?.querySelector('b')?.textContent) || (!lessons.length && listTitle()) || msg('watch.heading');
+  return (own && nameOf(own)) || (video && team({ video })?.querySelector('b')?.textContent) || (!lessons.length && listTitle()) || (lessons.includes(video ?? '') ? msg('watch.lesson', { count: lessons.indexOf(video!) + 1 }) : msg('watch.heading'));
 }
 
 /* ---- Drawing. */

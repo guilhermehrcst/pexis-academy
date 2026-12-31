@@ -6,6 +6,7 @@
 import { Image } from 'astro:assets';
 import CourseAvatar from './CourseAvatar.astro';
 import Traco from './notes/Traco.astro';
+import Save from './home/Save.astro';
 import type { CourseCardData } from '../lib/course-library';
 import { resourceImages } from '../lib/resource-images';
 import { OBJECTIVES, SUBJECTS } from '../lib/taxonomy';
@@ -46,6 +47,7 @@ const facts = [
   <p class="by"><CourseAvatar provider={r.provider} /><span translate="no">{r.provider}</span></p>
   <p class="facts">{facts.join(', ')}</p>
   {r.accessTerms?.trim() && <p class="facts" lang="pt-BR" data-access-terms>{r.accessTerms.trim()}</p>}
+  <Save of={`course:${r.id}`} title={r.title} />
 </li>
 
 <style>

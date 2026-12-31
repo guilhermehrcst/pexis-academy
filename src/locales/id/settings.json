@@ -40,8 +40,19 @@
  "data.entendoQueIssoNaoPode": "Saya paham ini tidak bisa dibatalkan dan sudah mengekspor halaman yang ingin saya simpan.",
  "page.lead": "Kamu yang menentukan apa yang disimpan.",
  "page.noServer": "Tidak ada akun, iklan, pelacak, atau server yang menerima apa yang kamu kerjakan. Tujuan, rencana, jawaban, sesi, dan favorit tersimpan di penyimpanan browser ini.",
- "page.videos": "Video pelajaran diputar di pemutar YouTube, yang menerima data dari browsermu saat kamu menekan Tonton. Sampul video juga berasal dari sana. Kemajuan dan catatanmu hanya tersimpan di sini.",
  "page.device": "Data itu tidak pindah ke perangkat lain dan bisa hilang kalau data browser dihapus. Beberapa browser juga menghapusnya setelah lama tidak dikunjungi. Di komputer bersama, hapus setelah selesai.",
  "page.personal": "Kami tidak meminta nama, email, usia, atau data pribadi apa pun.",
- "page.ipad": "Di iPad dan iPhone, Notes+ yang ditambahkan ke layar utama menyimpan halaman secara terpisah dari yang kamu tulis di Safari. Pilih salah satu, atau pindahkan halamanmu dengan salinan."
+ "page.ipad": "Di iPad dan iPhone, Notes+ yang ditambahkan ke layar utama menyimpan halaman secara terpisah dari yang kamu tulis di Safari. Pilih salah satu, atau pindahkan halamanmu dengan salinan.",
+ "page.outside": "Yang datang dari luar",
+ "page.outsideLead": "Paulex Edu memakai layanan perusahaan lain hanya dalam hal-hal ini. Masing-masing mengikuti aturan privasinya sendiri.",
+ "page.outsideHost": "Hosting: halaman dikirim oleh GitHub Pages, yang menerima alamat IP setiap pengunjung.",
+ "page.outsideCovers": "Sampul video: datang dari YouTube saat kartu mendekati layar, di beranda dan di kursus. YouTube menerima alamat IP dan data browsermu; halaman yang sedang kamu buka tidak diberitahukan.",
+ "page.outsidePlayer": "Pemutar YouTube: hanya dimuat saat kamu menekan Tonton. Sejak itu YouTube menerima data dari browsermu, dapat menyimpan informasi di dalamnya, dan dapat menampilkan iklan. Kemajuan dan catatanmu tetap hanya di sini.",
+ "page.outsideTitles": "Judul dan kanal video disimpan di browser ini paling lama 30 hari, sampai dibaca lagi dari YouTube.",
+ "page.outsideSearch": "Pencarian YouTube: belum tersambung di situs ini. Tombol pencarian membuka YouTube di tab lain, dengan kata yang kamu ketik.",
+ "page.outsideSearchOn": "Pencarian YouTube: yang kamu ketik di sana lewat server kami ke YouTube, hanya saat kamu mengirim pencarian.",
+ "page.outsideSites": "Kursus dan materi: terbuka di situs penyedianya, yang mungkin meminta pendaftaran dan mengumpulkan data.",
+ "page.young": "Jika kamu masih di bawah umur, bicarakan dengan orang tua atau wali sebelum menonton video atau membuat akun di situs lain.",
+ "page.youtubeTerms": "Persyaratan Layanan YouTube",
+ "page.googlePrivacy": "Privasi Google"
 }

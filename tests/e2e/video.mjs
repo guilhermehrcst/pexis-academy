@@ -14,14 +14,14 @@ export const covers = (context) => context.route('https://i.ytimg.com/**', (rout
 
 /** In the page: window.YT, with time that runs as the clock does, times the speed. */
 function double(videos) {
-  const says = window.__tube = { made: [], error: 0, long: 600 };
+  const says = window.__tube = { made: [], error: 0, long: 600, /** How long it takes to say which video it turned to, as the real one does. */ late: 250 };
   window.YT = { Player: class {
     constructor(place, o) {
       const f = document.createElement('iframe');
       const vars = new URLSearchParams(Object.entries(o.playerVars).map(([k, v]) => [k, String(v)]));
       f.src = `${o.host}/embed/${o.videoId ?? 'videoseries'}?${vars}`;
       place.replaceWith(f);
-      Object.assign(this, { f, o, list: o.playerVars.list ? videos : null, id: o.videoId ?? videos[0], from: Number(o.playerVars.start ?? 0), since: 0, rate: 1, state: -1 });
+      Object.assign(this, { f, o, list: o.playerVars.list ? videos : null, id: o.videoId ?? videos[0], from: Number(o.playerVars.start ?? 0), since: 0, rate: 1, state: -1, known: 0 });
       says.made.push(this);
       setTimeout(() => { if (says.error) o.events.onError({ data: says.error }); else o.events.onReady({ target: this }); }, 20);
     }
@@ -29,12 +29,13 @@ function double(videos) {
     getCurrentTime() { return this.from + (this.since ? ((performance.now() - this.since) / 1000) * this.rate : 0); }
     hold() { this.from = this.getCurrentTime(); this.since = 0; }
     getDuration() { return says.long; }
-    getVideoData() { return { video_id: this.id, title: `Aula de ${this.id}`, author: 'Canal de teste' }; }
+    getVideoData() { return performance.now() < this.known ? { video_id: null, title: null, author: null } : { video_id: this.id, title: `Aula de ${this.id}`, author: 'Canal de teste' }; }
     getPlaylist() { return this.list; }
+    getPlaylistIndex() { return this.list ? this.list.indexOf(this.id) : -1; }
     playVideo() { if (!this.since) this.since = performance.now(); this.tell(1); }
     pauseVideo() { this.hold(); this.tell(2); }
     seekTo(s) { const on = this.since; this.from = s; this.since = on && performance.now(); }
-    playVideoAt(i) { this.id = this.list[i]; this.from = 0; this.since = performance.now(); this.tell(3); this.tell(1); }
+    playVideoAt(i) { this.id = this.list[i]; this.known = performance.now() + says.late; this.from = 0; this.since = performance.now(); this.tell(3); this.tell(1); }
     end() { this.from = says.long; this.since = 0; this.tell(0); }
     getAvailablePlaybackRates() { return [0.5, 1, 1.5, 2]; }
     getPlaybackRate() { return this.rate; }
@@ -260,6 +261,26 @@ export const groups = ({ scenario, fresh, at, outside }) => {
         assert.deepEqual(kept.get(`playlist:${LIST}`).videos, VIDEOS);
         // Watching is not studying: nothing of it is in the record of the exercises.
         assert.equal(await page.evaluate(() => localStorage.getItem('paulex.study.v1')), null);
+        await context.close();
+      });
+
+      await scenario('video: a lesson that has not said its name yet is already the one on the page, and the notes are of it', async () => {
+        const { context, page } = await watching();
+        await page.goto(at(`/cursos/assistir/#lista=${LIST}`));
+        await play(page);
+        await page.evaluate(() => { window.__tube.late = 1e9; });
+        await page.locator('[data-lessons-list] button').nth(2).click();
+        await page.waitForURL(`**#v=${VIDEOS[2]}&lista=${LIST}`);
+        await page.locator('h1', { hasText: 'Aula 3' }).waitFor();
+        await page.locator('[data-mark]').first().click();
+        await page.locator('.ed-doc').getByText(/^00:0\d/).waitFor();
+        await noted(page);
+        const pages = await pagesOf(page);
+        assert.equal(pages.length, 1);
+        assert.equal(pages[0].id, `video-${Buffer.from(VIDEOS[2]).toString('hex')}`);
+        // Then the name comes.
+        await page.evaluate(() => { window.__tube.made.at(-1).known = 0; });
+        await page.locator('h1', { hasText: `Aula de ${VIDEOS[2]}` }).waitFor();
         await context.close();
       });
 

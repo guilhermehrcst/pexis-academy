@@ -130,6 +130,7 @@ const EXTERNAL_HOSTS = new Set([...COURSE_HOSTS, ...OFFICIAL_HOSTS]);
 /** YouTube, the one service outside the site. Its links are these addresses, each on its page and nowhere else. */
 const VIDEO_LINKS = {
   '/cursos/': ['https://www.youtube.com/results?search_query=videoaula'],
+  '/notes/dados/': ['https://www.youtube.com/t/terms', 'https://policies.google.com/privacy'],
   '/cursos/assistir/': ['https://www.youtube.com/t/terms', 'https://policies.google.com/privacy', 'https://www.youtube.com/'],
 };
 /** What the team chose, read from its record: the playlists that open here, and the videos whose picture stands for one. */
@@ -285,7 +286,9 @@ function checkScripts(path, document) {
     if (/\b(localStorage|sessionStorage|indexedDB)\b|\bimport\s*\(/.test(code) || NETWORK.test(code)) fail(path, 'the header script reaches for storage, the network or another script');
     if (code.length > 3072) fail(path, `the header script is ${code.length} bytes`);
   }
-  for (const code of scripts) if (NETWORK.test(code) || /\b(sessionStorage|indexedDB)\b/.test(code)) fail(path, 'a script of the catalogue reaches for the network or for storage');
+  // The Home may ask whether this browser has a library, once, and nothing else of it.
+  const asked = (code) => (path === '/' ? code.replace(/\bindexedDB\.databases\(\)/, '') : code);
+  for (const code of scripts.map(asked)) if (NETWORK.test(code) || /\b(sessionStorage|indexedDB)\b/.test(code)) fail(path, 'a script of the catalogue reaches for the network or for storage');
   const others = scripts.length - 2;
   if (others !== (SCRIPT_PAGES.has(path) ? 1 : 0)) fail(path, `expected ${SCRIPT_PAGES.has(path) ? 'one module' : 'no module'} of the page beside the header's and the language's, found ${others}`);
 }

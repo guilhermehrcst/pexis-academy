@@ -12,6 +12,7 @@ import { routes } from '../../lib/routes';
 import { AREA_ORDER, type AreaId } from '../../lib/taxonomy';
 import { publishedTracks } from '../../lib/tech-tracks';
 import { pt as t } from '../../i18n/pt';
+import words from '../../locales/pt-BR/home.json';
 
 const f = t.home.tracks;
 const g = t.guides;
@@ -62,6 +63,7 @@ const y = (i: number) => (i % 2 ? 32 : 12);
               {s.id
                 ? <a class="name" href={s.href} target="_blank" rel="noopener noreferrer"><span translate="no">{s.title}</span><span class="sr-only"> ({t.resource.newTab})</span></a>
                 : <a class="name" href={s.href}>{s.title}<span class="sr-only" translate="no"> ({path.id.toUpperCase()})</span></a>}
+              {s.id && <span class="state"><span data-when="opened" hidden>{words['courses.stopOpened']}</span><span data-when="done" hidden>{words['courses.stopDone']}</span></span>}
               <div class="note"><p>{s.by && <><span translate="no">{s.by}</span>{', '}</>}<span>{s.note}</span></p></div>
             </li>
           ))}
@@ -93,6 +95,8 @@ const y = (i: number) => (i % 2 ? 32 : 12);
   .name { color: var(--text-primary); font-weight: 500; line-height: 1.35; text-decoration: none; text-wrap: balance; }
   .name:hover { text-decoration: underline; text-underline-offset: 0.18em; }
   .name:focus-visible, h3 a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; border-radius: 4px; }
+  .state { display: block; color: var(--text-secondary); font-size: 0.875rem; line-height: 1.45; }
+  [data-state='done'] .n { box-shadow: 0 0 0 5px var(--background), 0 0 0 8px var(--hue); }
   .note { color: var(--text-muted); font-size: 0.9375rem; line-height: 1.45; }
   /* The details open without moving what is read: the row grows, the words fade in. */
   :global(:root[data-theme]) .note { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows var(--motion-part) var(--ease-out), opacity var(--motion-part) var(--ease-out), visibility 0s var(--motion-part); }

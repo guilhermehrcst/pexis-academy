@@ -45,8 +45,19 @@
  "data.entendoQueIssoNaoPode": "Bunun geri alınamayacağını anlıyorum ve saklamak istediğim sayfaları zaten dışa aktardım.",
  "page.lead": "Neyin kalacağına sen karar verirsin.",
  "page.noServer": "Hesap, reklam, izleyici ya da yaptıklarını alan bir sunucu yok. Hedef, plan, cevaplar, seanslar ve favoriler bu tarayıcının depolama alanında kalır.",
- "page.videos": "Video dersler YouTube oynatıcısında açılır; İzle’ye bastığında YouTube tarayıcından veri alır. Video kapakları da oradan gelir. İlerlemen ve notların yalnızca burada kalır.",
  "page.device": "Bunlar başka bir cihaza geçmez ve tarayıcı verileri silinirse kaybolabilir. Bazı tarayıcılar, uzun süre ziyaret edilmediğinde de bunları siler. Ortak kullanılan bir bilgisayardaysan işin bitince sil.",
  "page.personal": "Ad, e-posta, yaş ya da herhangi bir kişisel veri istemiyoruz.",
- "page.ipad": "iPad ve iPhone'da ana ekrana eklenen Notes+, sayfaları Safari'de yazdıklarından ayrı saklar. İkisinden birini seç ya da sayfalarını bir kopyayla birinden diğerine taşı."
+ "page.ipad": "iPad ve iPhone'da ana ekrana eklenen Notes+, sayfaları Safari'de yazdıklarından ayrı saklar. İkisinden birini seç ya da sayfalarını bir kopyayla birinden diğerine taşı.",
+ "page.outside": "Dışarıdan gelenler",
+ "page.outsideLead": "Paulex Edu başka şirketlerin hizmetlerini yalnızca bu durumlarda kullanır. Her biri kendi gizlilik kurallarına uyar.",
+ "page.outsideHost": "Barındırma: sayfalar GitHub Pages tarafından sunulur ve ziyaret edenlerin IP adresini alır.",
+ "page.outsideCovers": "Video kapakları: ana sayfada ve kurslarda, kartlar ekrana yaklaştığında YouTube’dan gelir. YouTube IP adresini ve tarayıcı verilerini alır; hangi sayfada olduğun bildirilmez.",
+ "page.outsidePlayer": "YouTube oynatıcısı: yalnızca İzle’ye bastığında yüklenir. O andan sonra YouTube tarayıcından veri alır, tarayıcında bilgi saklayabilir ve reklam gösterebilir. İlerlemen ve notların yalnızca burada kalır.",
+ "page.outsideTitles": "Bir videonun başlığı ve kanalı, YouTube’dan yeniden okunana kadar bu tarayıcıda en fazla 30 gün kalır.",
+ "page.outsideSearch": "YouTube araması: bu sitede henüz bağlı değil. Aramayı açan düğme, yazdıklarınla birlikte YouTube’u başka bir sekmede açar.",
+ "page.outsideSearchOn": "YouTube araması: oraya yazdıkların, yalnızca aramayı gönderdiğinde bir sunucumuz üzerinden YouTube’a gider.",
+ "page.outsideSites": "Kurslar ve materyaller: onları sunanın sitesinde açılır; o site kayıt isteyebilir ve veri toplayabilir.",
+ "page.young": "Reşit değilsen, videoları izlemeden veya başka sitelerde hesap açmadan önce ebeveyninle ya da velinle konuş.",
+ "page.youtubeTerms": "YouTube Hizmet Şartları",
+ "page.googlePrivacy": "Google Gizlilik"
 }

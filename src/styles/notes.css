@@ -201,6 +201,7 @@
 .nt-chip:has(input:checked) { color: var(--button-primary-text); background: var(--button-primary); border-color: var(--button-primary); }
 .nt-chip:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .nt-toast { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 60; display: flex; align-items: center; gap: var(--space-4); padding-block: 6px; padding-inline: var(--space-4) 6px; min-height: 52px; color: var(--background); background: var(--text-primary); border-radius: 14px; translate: -50% 0; }
+.nt-toast:not(:has(button)) { padding-inline: var(--space-4); }
 .nt-toast button { min-height: 40px; padding-inline: var(--space-3); font: inherit; font-weight: 600; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 10px; cursor: pointer; }
 
 /* A line of progress drawn as the pen draws: what is done, over what there is. */

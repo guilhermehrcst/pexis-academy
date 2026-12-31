@@ -13,6 +13,7 @@ import Routes from '../components/home/Routes.astro';
 import Icon from '../components/notes/Icon.astro';
 import HomeCourseFeature from '../components/HomeCourseFeature.astro';
 import VideoCard from '../components/VideoCard.astro';
+import Save from '../components/home/Save.astro';
 import { courseCards } from '../lib/course-library';
 import { featuredCourses, featuredVideos } from '../lib/home-featured';
 import { WEAVE, weave } from '../lib/home/weave';
@@ -70,7 +71,7 @@ const areas = AREA_ORDER.filter((id) => courses.some(({ resource }) => areaOf(re
       </div>
     </div>
     <ul class="courses" role="list" data-resource-list data-row>
-      {row.map((item) => 'card' in item ? <HomeCourseFeature card={item.card} /> : <VideoCard pick={item.pick} sizes="(min-width: 700px) 21rem, 80vw" />)}
+      {row.map((item) => 'card' in item ? <HomeCourseFeature card={item.card} /> : <VideoCard pick={item.pick} sizes="(min-width: 700px) 21rem, 80vw"><Save of={`${item.pick.kind}:${item.pick.id}`} title={item.pick.title} /></VideoCard>)}
     </ul>
     <p class="after"><a class="nt-btn big-btn" href={routes.courses}>{k.all}</a></p>
   </section>
@@ -102,4 +103,5 @@ const areas = AREA_ORDER.filter((id) => courses.some(({ resource }) => areaOf(re
   import '../scripts/home/demo';
   import '../scripts/home/areas';
   import '../scripts/home/page';
+  import '../scripts/home/kept';
 </script>
