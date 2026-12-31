@@ -70,6 +70,9 @@ try {
     await page.locator('[data-remote-form] input').fill('uma palavra');
     await page.waitForTimeout(400);
     assert.equal(asked.length, 0, 'typing is not asking');
+    await search(' a ', 'video');
+    await page.waitForTimeout(200);
+    assert.equal(asked.length, 0, 'the function refuses one letter, so it is not asked');
     await search('uma palavra', 'video');
     await cards.first().waitFor();
     assert.equal(asked.length, 1);
@@ -96,9 +99,9 @@ try {
   });
 
   await scenario('a new search takes the place of the one under way', [[200, { items: [item(V[0], 'Antiga')] }, {}, 1200], [200, { items: [item(V[1], 'Nova')] }]], async ({ page, search, cards }) => {
-    await search('a', 'video');
+    await search('aa', 'video');
     await page.waitForTimeout(150);
-    await search('b', 'video');
+    await search('bb', 'video');
     await cards.first().waitFor();
     await page.waitForTimeout(1400);
     assert.deepEqual(await cards.locator('.title').allInnerTexts(), ['Nova']);
@@ -111,7 +114,7 @@ try {
     ['an answer that is not one', [200, { ok: true }], /não dá para usar/],
     ['nothing found', [200, { items: [] }], /não encontrou nada/],
   ]) await scenario(`${name}: it is said, and the catalogue stays`, [answer], async ({ page, search, says, cards }) => {
-    await search('x', 'playlist');
+    await search('xx', 'playlist');
     await page.waitForFunction(() => !/^Pesquisando/.test(document.querySelector('.lr-found [role=status]').textContent));
     assert.match(await says.innerText(), text);
     assert.equal(await cards.count(), 0, 'nothing is made up');

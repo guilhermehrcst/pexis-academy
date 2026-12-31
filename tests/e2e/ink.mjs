@@ -306,8 +306,8 @@ export const groups = ({ scenario, fresh, at }) => ({
     const list = await strokes(page);
     near(span(list[1])[0] - span(list[0])[0], 1500, 2, 'further on the same board');
     await page.getByRole('button', { name: 'Ver tudo' }).click();
+    await page.waitForFunction(() => document.querySelector('.ink-zoom output').textContent !== '100%');
     await page.waitForTimeout(100);
-    assert.notEqual(await page.locator('.ink-zoom output').textContent(), '100%');
     assert.ok(await inked(page) > 200);
     await page.reload();
     await page.waitForFunction(() => document.querySelector('.ink canvas')?.width > 0);

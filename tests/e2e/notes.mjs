@@ -709,6 +709,8 @@ async function home() {
     await page.waitForFunction((t) => document.getAnimations().some((a) => a.effect.getComputedTiming().duration === 42500 && Number(a.currentTime) > t + 200), first);
     await page.locator('#comecar').scrollIntoViewIfNeeded();
     await page.waitForFunction(() => !document.querySelector('[data-demo]').hasAttribute('data-playing'));
+    // Styles stop the animation on the next frame, not in the middle of this one.
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
     const stopped = await at0();
     await page.waitForTimeout(250);
     assert.equal(await at0(), stopped, 'out of sight, nothing runs');
@@ -773,7 +775,7 @@ async function home() {
     const id = (await keep.getAttribute('data-save'));
     await keep.click();
     await page.getByText('Salvo na sua biblioteca.').waitFor();
-    assert.equal(await keep.getAttribute('aria-pressed'), 'true');
+    await page.locator('.courses [data-save][aria-pressed=true]').first().waitFor();
     // The course opens on its own site, which no test may depend on.
     const stop = page.locator('[data-stop] a.name').first();
     await context.route(await stop.getAttribute('href'), (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>course</title>' }));
@@ -887,7 +889,10 @@ const groups = { journey, ...notebook({ scenario, fresh, at, problems }), ...han
 const chosen = process.argv.slice(2);
 for (const name of chosen) assert.ok(name in groups, `no group ${name}: ${Object.keys(groups).join(', ')}`);
 const runs = (name) => !chosen.length || chosen.includes(name);
-await Promise.all(Object.keys(groups).filter((name) => !['sizes', 'offline'].includes(name) && runs(name)).map((name) => groups[name]()));
+const together = Object.keys(groups).filter((name) => !['sizes', 'offline'].includes(name) && runs(name));
+// Playwright's Firefox has one mouse for all its pages: the click of one group would land in the drag of another.
+if (ENGINE === 'firefox') for (const name of together) await groups[name]();
+else await Promise.all(together.map((name) => groups[name]()));
 if (runs('sizes')) await sizes();
 // Alone: it takes the site down for everyone.
 if (runs('offline')) await groups.offline();
