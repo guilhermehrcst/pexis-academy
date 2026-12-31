@@ -1,0 +1,16 @@
+/* The covers this site draws (src/components/library/WorkCover.astro): the shelves of the library and the small one of the Home. */
+/* A book has a spine; a paper is a sheet with the colour in its rule. */
+.wk-cover { position: relative; display: block; aspect-ratio: 2 / 3; container-type: inline-size; overflow: hidden; border-radius: 2px 5px 5px 2px; background: var(--hue); color: var(--hue-on); }
+.wk-inside { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 9cqi 8cqi 8cqi 13cqi; overflow: hidden; }
+.wk-cover[data-look='book']::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: 5cqi; background: color-mix(in srgb, var(--color-black) 22%, var(--hue)); }
+.wk-cover b { position: relative; z-index: 1; font-family: var(--serif); font-size: 13.5cqi; font-weight: 450; line-height: 1.02; letter-spacing: -0.02em; overflow-wrap: anywhere; hyphens: auto; }
+.wk-cover[data-size='m'] b { font-size: 10cqi; line-height: 1.08; }
+.wk-cover[data-size='s'] b { font-size: 7.6cqi; line-height: 1.14; letter-spacing: -0.01em; }
+.wk-cover i { position: relative; z-index: 1; font-size: max(6cqi, 0.625rem); font-style: normal; line-height: 1.25; }
+.wk-cover svg { position: absolute; inset-inline-end: -16cqi; bottom: 2cqi; width: 86cqi; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0.32; }
+.wk-cover[data-cut='1'] svg { width: 120cqi; inset-inline-end: -52cqi; bottom: 24cqi; }
+.wk-cover[data-cut='2'] svg { width: 52cqi; inset-inline-end: 9cqi; bottom: 14cqi; stroke-width: 4; }
+.wk-cover[data-cut='3'] svg { width: 150cqi; inset-inline-end: 12cqi; bottom: -44cqi; stroke-width: 2.2; }
+.wk-cover[data-look='sheet'] { color: var(--text-primary); background: var(--surface); border-radius: 3px; }
+.wk-cover[data-look='sheet'] .wk-inside { padding-inline: 9cqi; padding-top: 15cqi; }
+.wk-cover[data-look='sheet']::before { content: ''; position: absolute; inset-inline: 9cqi; top: 8cqi; height: 2.4cqi; background: var(--hue); }

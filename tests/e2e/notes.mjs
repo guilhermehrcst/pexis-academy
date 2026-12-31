@@ -14,6 +14,7 @@ import { groups as handwriting } from './ink.mjs';
 import { groups as outside } from './keeping.mjs';
 import { covers, groups as videos, isCover } from './video.mjs';
 import { groups as pcode } from './code.mjs';
+import { groups as habits } from './habits.mjs';
 import { groups as works } from './library.mjs';
 import { groups as rooms } from './museum.mjs';
 
@@ -75,7 +76,7 @@ let passed = 0;
 const failures = [];
 const scenario = async (name, run) => {
   try { await run(); passed++; console.log(`ok   ${name}`); }
-  catch (error) { failures.push(name); console.log(`FAIL ${name}\n     ${String(error.message).split('\n').slice(0, 8).join('\n     ')}`); }
+  catch (error) { failures.push(name); console.log(`FAIL ${name}\n     ${String(error.message).split('\n').slice(0, 8).join('\n     ')}\n     ${/tests\/e2e\/[\w.]+:\d+/.exec(String(error.stack))?.[0] ?? ''}`); }
 };
 
 /** Answers the question on screen, right or wrong, from the independent key. */
@@ -864,7 +865,7 @@ const sitemap = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
 const paths = [...sitemap.matchAll(/<loc>[^<]*?\/pexis-academy(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
 async function sizes() {
   await scenario(`all ${paths.length} pages fit phone, iPad and desktop, light and dark`, async () => {
-    assert.equal(paths.length, 52);
+    assert.equal(paths.length, 54);
     const wide = [];
     const runs = [[320, 640], [360, 780], [390, 844], [507, 1024], [768, 1024], [820, 1180], [1024, 768], [1180, 820], [1280, 720], [1440, 900]].flatMap(([width, height]) => (width === 390 || width === 1440 ? ['light', 'dark'] : ['light']).map((colorScheme) => ({ width, height, colorScheme })));
     const visit = async ({ width, height, colorScheme }) => {
@@ -892,7 +893,7 @@ async function sizes() {
 
 // Each group has its own browser contexts, so they do not see each other.
 // `npm run e2e -- home faults` runs only those; with no name, all.
-const groups = { ...works({ scenario, fresh, at }), ...rooms({ scenario, fresh, at }), ...pcode({ scenario, fresh, at, problems }), journey, ...notebook({ scenario, fresh, at, problems }), ...handwriting({ scenario, fresh, at }), ...outside({ scenario, fresh, at, connection }), ...languages({ scenario, fresh, at }), ...videos({ scenario, fresh, at, outside: withPlayer }), shell, faults, home, sizes };
+const groups = { ...habits({ scenario, fresh, at }), ...works({ scenario, fresh, at }), ...rooms({ scenario, fresh, at }), ...pcode({ scenario, fresh, at, problems }), journey, ...notebook({ scenario, fresh, at, problems }), ...handwriting({ scenario, fresh, at }), ...outside({ scenario, fresh, at, connection }), ...languages({ scenario, fresh, at }), ...videos({ scenario, fresh, at, outside: withPlayer }), shell, faults, home, sizes };
 const chosen = process.argv.slice(2);
 for (const name of chosen) assert.ok(name in groups, `no group ${name}: ${Object.keys(groups).join(', ')}`);
 const runs = (name) => !chosen.length || chosen.includes(name);

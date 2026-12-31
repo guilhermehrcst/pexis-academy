@@ -231,5 +231,3 @@ export const PASSING: readonly { department: DepartmentId; exhibition: Exhibitio
 export const objectOf = (id: string): MuseumObject => OBJECTS.find((o) => o.id === id)!;
 /** Everything an exhibition was read from, once each, in the order it appears. */
 export const sourcesOf = (e: Exhibition): SourceId[] => [...new Set([...e.sections.flatMap((s) => s.from), ...e.moments.map((m) => m.from), ...(e.measured ?? [])])];
-/** The exhibitions that lead to a work or to a course: src/pages/biblioteca/index.astro shows the way back. */
-export const exhibitionsWith = (id: string): Exhibition[] => EXHIBITIONS.filter((e) => e.works.includes(id) || e.courses.includes(id));

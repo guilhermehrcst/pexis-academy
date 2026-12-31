@@ -55,8 +55,10 @@ const nav: [string, string, IconId][] = [
 ];
 const practice: [string, string, IconId][] = [
   [routes.review, 'Revisão', 'review'],
+  [routes.flashcards, 'Flashcards', 'cards'],
   [routes.mockExam, 'Simulado', 'exam'],
   [routes.focus, 'Sessão de foco', 'focus'],
+  [routes.progress, 'Progresso', 'progress'],
 ];
 const inside = (href: string) => (href === routes.notes ? path === href : path.startsWith(href)) || (href === routes.notesCourses && path.startsWith('/notes/aulas/'));
 const mark = (href: string) => ({ 'aria-current': href === path ? ('page' as const) : undefined, 'data-inside': inside(href) ? '' : undefined });

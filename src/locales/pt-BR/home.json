@@ -88,5 +88,11 @@
  "close.start": "Começar a aprender",
  "levels.group": "Escolha um nível",
  "levels.all": "Todos os níveis",
- "help.lead": "Como a Paulex Edu funciona, em respostas curtas."
+ "help.lead": "Como a Paulex Edu funciona, em respostas curtas.",
+ "library.title": "Uma estante aberta.",
+ "library.lead": "Livros, artigos e documentos para ler na fonte, com autor e licença à vista.",
+ "library.open": "Abrir a Biblioteca",
+ "museum.title": "Um museu para mexer.",
+ "museum.lead": "Seis salas de ciência, tecnologia e história. Em cada uma, um modelo que você controla.",
+ "museum.open": "Visitar o Museu"
 }

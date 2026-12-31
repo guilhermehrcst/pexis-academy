@@ -129,7 +129,7 @@
   .nt-bar:has([data-notes-toggle]) .nt-crumbs li::before { content: none; }
 }
 .nt-crumbs [aria-current] { color: var(--text-primary); }
-.nt-page { width: 100%; max-width: calc(66rem + 2 * var(--gutter)); margin-inline: auto; padding: var(--space-4) var(--gutter) var(--space-8); display: grid; gap: var(--space-7); }
+.nt-page { width: 100%; max-width: calc(66rem + 2 * var(--gutter)); margin-inline: auto; padding: var(--space-4) var(--gutter) var(--space-8); display: grid; align-content: start; gap: var(--space-7); }
 :root[data-drawing] [data-draws], :root[data-drawing] [data-draws] ~ .nt-foot { visibility: hidden; }
 .nt-page > * { min-width: 0; }
 .nt-lead { max-width: 58ch; font-size: 1.0625rem; line-height: 1.6; color: var(--text-secondary); }
@@ -437,6 +437,45 @@
 .lb-grid span:not(.sr-only) { color: var(--text-muted); font-size: 0.875rem; }
 @media (max-width: 699px) { .lb-sheet-body { padding-inline-start: 0; } .lb-sheet summary { grid-template-columns: 3rem minmax(0, 1fr) auto; } }
 
+/* What the student kept, by kind. */
+.lb-mine { display: grid; gap: var(--space-4); }
+.lb-kept { display: grid; gap: var(--space-2); }
+.lb-kept + .lb-kept { margin-top: var(--space-5); }
+.lb-kept h3 { font-family: var(--font-ui); font-size: 1rem; font-weight: 600; letter-spacing: 0; }
+
+/* ---- Flashcards ------------------------------------------------------------------------------------- */
+.fc-write, .fc-form { display: grid; gap: var(--space-4); }
+.fc-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+.st textarea { width: 100%; min-height: 6.5rem; padding: var(--space-3); font: inherit; line-height: 1.45; color: var(--text-primary); background: var(--background); border: 1px solid var(--interactive-border); border-radius: var(--radius); resize: vertical; field-sizing: content; max-height: 24rem; }
+.fc-form > .st-row { align-items: end; }
+.fc-today { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.fc-subjects { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.fc-list { list-style: none; padding: 0; display: grid; }
+.fc-list > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 2px var(--space-4); padding: var(--space-3) 0 var(--space-3) var(--space-4); border-top: 1px solid var(--border); border-inline-start: 4px solid var(--border); padding-inline: var(--space-4) 0; }
+.fc-list > li[data-hue] { border-inline-start-color: var(--hue); }
+.fc-list > li > .fc-form { grid-column: 1 / -1; }
+.fc-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px var(--space-5); }
+.fc-pair p, .fc-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.fc-tools { grid-area: 1 / 2 / span 2; display: flex; }
+.fc-done { font-family: var(--font-editorial); font-size: 1.375rem; }
+.fc-done:focus, .fc-round :focus { outline: none; }
+.fc-round :is(button):focus-visible { outline: 2px solid var(--focus-ring); }
+/* The card of the moment: the question stays, and the answer opens under it. */
+.fc-round { display: grid; grid-template-rows: auto 1fr auto auto; min-height: min(34rem, 68svh); max-width: 46rem; background: var(--surface); border-top: 6px solid var(--hue, var(--text-primary)); border-radius: 4px 4px 14px 14px; }
+.fc-round > * { padding: var(--space-4) clamp(18px, 4cqi, 40px); }
+.fc-round > header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.fc-label { font-size: var(--fs-small); color: var(--text-muted); }
+.fc-front, .fc-back { display: grid; align-content: start; gap: var(--space-2); }
+.fc-front .fc-text { font-family: var(--font-editorial); font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem); line-height: 1.25; letter-spacing: -0.01em; }
+.fc-back { border-top: 1px solid var(--border); }
+.fc-back[hidden] { display: none; }
+.fc-back .fc-text { font-family: var(--font-editorial); font-size: clamp(1.1875rem, 1.1rem + 0.6vw, 1.5rem); line-height: 1.4; }
+.fc-round > footer { display: grid; padding-bottom: var(--space-5); }
+.fc-round > footer .st-row:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; }
+.fc-round > footer .st-btn { min-height: 52px; font-size: 1rem; background-color: var(--background); }
+.fc-round > footer .st-primary { background-color: var(--button-primary); }
+@media (max-width: 599px) { .fc-sides, .fc-pair { grid-template-columns: minmax(0, 1fr); } .fc-today { grid-template-columns: minmax(0, 1fr); } }
+
 /* ---- Laboratory ------------------------------------------------------------------------------------ */
 .lab { display: grid; gap: var(--space-4); }
 .lab-stage { display: block; width: 100%; height: auto; background: var(--surface-elevated); border: 1px solid var(--border); border-radius: var(--radius-lg); user-select: none; -webkit-user-select: none; }
@@ -506,6 +545,8 @@
 .sy-icons { display: flex; flex-wrap: wrap; gap: var(--space-5); padding: 0; list-style: none; }
 .sy-icons .ico { width: 2rem; height: 2rem; }
 
+/* One of its places asked for by name (/notes/?view=…): the start is not shown on the way there. */
+:root[data-notes][data-wait] .nt-main { visibility: hidden; }
 /* The opt-in itself (@view-transition) is inline in the head of Notes.astro. */
 /* ---- Between pages --------------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: no-preference) {

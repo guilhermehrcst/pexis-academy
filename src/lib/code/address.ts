@@ -2,7 +2,7 @@
 // addresses had the same words after a ?, and are still read.
 import { TRAIL, type Part } from '../../content/code/trail.ts';
 import { LANGUAGES, type LanguageId } from './languages.ts';
-import type { Link } from './project.ts';
+import { isOwnPage, type Link } from './project.ts';
 
 export type Ask =
   | { kind: 'none' }
@@ -13,9 +13,8 @@ export type Ask =
   | { kind: 'new'; language: LanguageId | null; link: Link | null };
 
 const ID = /^[\w-]{8,64}$/;
-/** Only a page of this site is a place to go back to. */
 const linkOf = (path: string | null, title: string | null): Link | null =>
-  (path && /^\/(notes|cursos)\/[\w./?=&%#-]*$/.test(path) && !path.includes('//') ? { path, title: (title ?? '').slice(0, 120) } : null);
+  (path && isOwnPage(path) ? { path, title: (title ?? '').slice(0, 120) } : null);
 
 export function readAddress(hash: string, search = ''): Ask {
   const text = hash.replace(/^#/, '');

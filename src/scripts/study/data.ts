@@ -11,6 +11,7 @@ const root = document.querySelector<HTMLElement>('[data-records]')!;
 let message = '';
 let pages = 0;
 let items = 0;
+let cards = 0;
 let projects = 0;
 let used = '';
 let busy = false;
@@ -18,6 +19,7 @@ const megabytes = (n: number) => `${intl.number(n / 1024 ** 2, { maximumFraction
 const count = async () => {
   pages = (await (await library).pages()).length + migration.unreadable;
   items = (await (await library).items()).length;
+  cards = (await (await library).cards()).length;
   projects = await countProjects().catch(() => 0);
   const space = await navigator.storage?.estimate?.().catch(() => null);
   const kept = await navigator.storage?.persisted?.().catch(() => false);
@@ -43,7 +45,7 @@ const bring = (file: File) => work(async () => {
   if (read === 'newer') return msg('data.estaCopiaEDeUma');
   if (read === 'not-a-backup') return msg('data.naoEUmaCopiaDo', { name: file.name });
   const done = await restore(await library, read);
-  const parts = ([['data.brought', done.added], ['data.videos', done.videos], ['data.beside', done.beside], ['data.same', done.same], ['data.leftOut', done.unreadable + read.damaged]] as const).flatMap(([key, count]) => (count ? [msg(key, { count })] : []));
+  const parts = ([['data.brought', done.added], ['data.videos', done.videos], ['data.cardsBrought', done.cards], ['data.beside', done.beside], ['data.same', done.same], ['data.leftOut', done.unreadable + read.damaged]] as const).flatMap(([key, count]) => (count ? [msg(key, { count })] : []));
   const history = typeof read.study === 'object' && read.study !== null && (read.study as { version?: unknown }).version === 1 ? sanitize(read.study as Record<string, unknown>).data : null;
   if (history && practice.checked) parts.push(store.update((d) => { Object.assign(d, history); }) ? msg('data.historicoDeEstudoSubstituidoPelo') : msg('data.oHistoricoDeEstudoNao'));
   changed();
@@ -57,13 +59,13 @@ function render(): void {
   const confirm = h('input', { type: 'checkbox' });
   const erase = h('button', { class: 'st-btn st-danger', type: 'button', disabled: true, onclick: async () => {
     const erased = [store.erase(), await eraseEverything(), await eraseProjects()].every(Boolean);
-    [pages, items, projects] = erased ? [0, 0, 0] : [pages, items, projects];
+    [pages, items, cards, projects] = erased ? [0, 0, 0, 0] : [pages, items, cards, projects];
     message = erased ? msg('data.historicoEAnotacoesApagadosDeste') : msg('data.naoFoiPossivelApagarUse');
     render();
   } }, msg('data.apagarHistoricoEAnotacoes'));
   confirm.addEventListener('change', () => { erase.disabled = !confirm.checked; });
   const counts: [string, number][] = [
-    [msg('data.paginasDeAnotacoes'), pages], [msg('data.cursosEVideos'), items], [msg('data.projetosDeCodigo'), projects],
+    [msg('data.paginasDeAnotacoes'), pages], [msg('data.cursosEVideos'), items], [msg('data.cards'), cards], [msg('data.projetosDeCodigo'), projects],
     [msg('data.respostasAQuestoes'), data.attempts.length], [msg('data.sessoesDeFoco'), data.sessions.length], [msg('data.simuladosEntregues'), data.exams.length],
     [msg('data.aulasAbertas'), Object.keys(data.lessons).length], [msg('data.atividadesNoPlano'), data.plan?.tasks.length ?? 0],
   ];

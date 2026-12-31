@@ -114,5 +114,8 @@
  "said.notPdf": "Este arquivo não é um PDF.",
  "said.tooBig": "O arquivo passa de 100 MB.",
  "said.offline": "Sem conexão, a obra não pôde ser trazida. Tente de novo quando estiver conectado.",
- "said.damaged": "A página desta obra não pôde ser aberta. O arquivo não foi trocado."
+ "said.damaged": "A página desta obra não pôde ser aberta. O arquivo não foi trocado.",
+ "work.ways": "Continue na Paulex Edu",
+ "work.inMuseum": "Sala do Museu",
+ "work.inCode": "Escrever e executar no navegador"
 }

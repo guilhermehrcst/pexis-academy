@@ -91,6 +91,30 @@ export const groups = ({ scenario, fresh, at }) => {
         await context.close();
       });
 
+      await scenario('one path through the environments: a room, a work, the language it teaches, and back', async () => {
+        const context = await fresh({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+        const page = await context.newPage();
+        await page.goto(at('/museu/?exposicao=linguagens'));
+        await page.locator('#linguagens').getByRole('link', { name: 'O tutorial do Python' }).click();
+        await page.waitForURL('**/biblioteca/?obra=tutorial-python');
+        const ways = page.locator('[data-ways]');
+        await ways.waitFor();
+        assert.deepEqual(await ways.getByRole('link').allInnerTexts(), ['Linguagens de programação', 'Abrir o PCode em Python']);
+        await ways.getByRole('link', { name: 'Abrir o PCode em Python' }).click();
+        await page.waitForURL('**/code/#**');
+        const back = page.getByRole('link', { name: /O tutorial do Python/ });
+        await back.waitFor({ timeout: 20000 });
+        await back.click();
+        await page.waitForURL('**/biblioteca/?obra=tutorial-python');
+        await page.locator('[data-ways]').getByRole('link', { name: 'Linguagens de programação' }).click();
+        await page.waitForURL(/\/museu\/\?exposicao=linguagens/);
+        // A work that leads nowhere says nothing.
+        await page.goto(at('/biblioteca/?obra=dom-casmurro'));
+        await page.locator('[data-one]:visible').waitFor();
+        assert.ok(!(await page.locator('[data-ways]').isVisible()));
+        await context.close();
+      });
+
       await scenario('library: a paper with an open licence is read in Notes+, once, with the PDF as it came', async () => {
         const { context, page } = await open('/biblioteca/?obra=deutsch-jozsa');
         await page.locator('[data-do="read"]').click();

@@ -1,0 +1,28 @@
+---
+// Three rooms of the museum, hung as in its plan (src/pages/museu/index.astro). Each opens on the room itself.
+import Cover from '../museum/Cover.astro';
+import { featuredRooms } from '../../lib/home-featured';
+import { queryOf } from '../../lib/museum/state';
+import { routes } from '../../lib/routes';
+import m from '../../locales/pt-BR/museum.json';
+---
+<ul class="rooms" role="list">
+  {featuredRooms().map((e) => <li data-room={e.id}><a href={`${routes.museum}${queryOf({ exhibition: e.id })}#${e.id}`}><Cover show={e} /><span class="tag"><b>{m[`show.${e.id}`]}</b><small>{m[`dept.${e.department}`]}</small></span></a></li>)}
+</ul>
+
+<style>
+  .rooms { --wall: 3px; display: grid; gap: var(--wall); padding: var(--wall); background: var(--text-primary); grid-template: 'a b' clamp(9rem, 15vw, 14rem) 'a c' clamp(9rem, 15vw, 14rem) / minmax(0, 1.6fr) minmax(0, 1fr); }
+  li { position: relative; min-width: 0; background: var(--background); }
+  li:nth-child(1) { grid-area: a; } li:nth-child(2) { grid-area: b; } li:nth-child(3) { grid-area: c; }
+  a { position: absolute; inset: 0; overflow: hidden; color: inherit; text-decoration: none; }
+  a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -6px; }
+  a :global(img) { width: 100%; height: 100%; object-fit: cover; transition: scale 700ms var(--ease-out); }
+  [data-room='sistema-solar'] :global(img) { object-position: 60% 50%; } [data-room='dinossauros'] :global(img) { object-position: 40% 30%; } [data-room='aviacao-brasileira'] :global(img) { object-position: 50% 22%; }
+  .tag { position: absolute; inset-inline-start: 14px; bottom: 14px; max-width: calc(100% - 28px); display: grid; gap: 3px; padding: 9px 14px 10px; background: var(--background); }
+  .tag b { font-family: var(--font-editorial); font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem); font-weight: 480; line-height: 1.12; letter-spacing: -0.015em; }
+  .tag small { font-size: 0.8125rem; color: var(--text-muted); }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) { a:hover :global(img) { scale: 1.035; } }
+  @media (hover: hover) { a:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; } }
+  @media (max-width: 699px) { .rooms { grid-template: 'a a' 13rem 'b c' 11rem / 1fr 1fr; } .tag { inset-inline-start: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 7px 10px; } }
+  @media (prefers-reduced-motion: reduce) { a :global(img) { transition: none; } }
+</style>

@@ -97,8 +97,10 @@ const notesEntries = (): SearchEntry[] => {
     page('biblioteca', 'Biblioteca do Notes+', routes.notesLibrary, ['fichas', 'resumo', 'matematica']),
     page('laboratorio', 'Laboratório', routes.lab, ['matematica', 'graficos', 'simulacoes']),
     page('revisao', 'Revisão', routes.review, ['erros']),
+    page('flashcards', 'Flashcards', routes.flashcards, ['cartões', 'memorizar']),
     page('foco', 'Sessão de foco', routes.focus, ['cronometro']),
     page('simulado', 'Simulado de Matemática', routes.mockExam, ['prova']),
+    page('progresso', 'Progresso', routes.progress, ['histórico', 'desempenho']),
     page('dados', 'Seus dados', routes.data, ['apagar historico', 'privacidade']),
     page('sistema', 'Sistema de design do Notes+', routes.system, ['cores', 'tipografia']),
   ];

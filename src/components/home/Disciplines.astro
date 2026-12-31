@@ -64,7 +64,7 @@ const superior = superiorCopyFor();
   .disciplines { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
   @media (min-width: 620px) { .disciplines { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
   @media (min-width: 960px) { .disciplines { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
-  .discipline { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0 var(--space-3); min-height: clamp(9rem, 17vw, 14.5rem); padding: clamp(16px, 1.7vw, 24px); border-radius: 22px; color: var(--hue-on); background: var(--hue); overflow: hidden; }
+  .discipline { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0 var(--space-3); min-height: clamp(8rem, 12vw, 11rem); padding: clamp(16px, 1.7vw, 24px); border-radius: 22px; color: var(--hue-on); background: var(--hue); overflow: hidden; }
   .discipline[hidden] { display: none; }
   .say { grid-area: 1 / 1; min-width: 0; display: grid; gap: 4px; }
   svg { grid-area: 1 / 2; align-self: center; width: clamp(5.5rem, 10vw, 9rem); overflow: visible; fill: none; stroke: currentColor; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }

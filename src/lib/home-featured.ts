@@ -8,6 +8,9 @@ import { publishedResources, type PublishedLearningResource } from './learning-r
 import { libraryOf } from './libraries.ts';
 import type { PathId } from './taxonomy.ts';
 import { pickOf, type Pick } from './video/team.ts';
+import { WORKS, type Work } from './library/works.ts';
+import { EXHIBITIONS, type Exhibition } from './museum/exhibitions.ts';
+import type { ExhibitionId } from './museum/state.ts';
 
 /** The order of the six path cards on the Home ("Aprenda do seu jeito."): the order of the header's line
  *  (Fundamental, Médio, Pré-Militar, Vestibular, Superior, Tecnologia), so the page and the navigation read
@@ -35,6 +38,12 @@ export const featuredVideos = (): Pick[] => {
   if (new Set<string>(FEATURED_VIDEO_IDS).size !== FEATURED_VIDEO_IDS.length) throw new Error('home-featured: a playlist is listed twice');
   return FEATURED_VIDEO_IDS.map((id) => { const p = pickOf(id); if (!p) throw new Error(`home-featured: ${id} is not a playlist the team chose`); return p; });
 };
+
+/** Six books of the library, one for each area of knowledge, and three rooms of the museum. */
+export const FEATURED_WORK_IDS = ['calculus-made-easy', 'dom-casmurro', 'origem-das-especies', 'lei-aurea', 'my-airships', 'dicionario-candido-de-figueiredo'] as const;
+export const FEATURED_ROOM_IDS = ['sistema-solar', 'dinossauros', 'aviacao-brasileira'] as const satisfies readonly ExhibitionId[];
+export const featuredWorks = (): Work[] => FEATURED_WORK_IDS.map((id) => { const w = WORKS.find((x) => x.id === id); if (!w) throw new Error(`home-featured: ${id} is not in the library`); return w; });
+export const featuredRooms = (): Exhibition[] => FEATURED_ROOM_IDS.map((id) => EXHIBITIONS.find((e) => e.id === id)!);
 
 export const homeCourseProblems = (
   ids: readonly string[],

@@ -126,7 +126,7 @@ test('the Home is six things in one order, and what left it has a place of its o
   for (const file of ['HeroDemo', 'LearningPath', 'ProductWindow', 'HomePaths', 'HomeAreas', 'OfficialSources', 'home/Ecosystem']) assert.ok(!existsSync(new URL(`../src/components/${file}.astro`, import.meta.url)), file);
   const page = read('src/pages/index.astro');
   const order = [...page.matchAll(/<section class="[^"]*\bblock\b[^"]*" id="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(order, ['cursos', 'areas', 'trilhas']);
+  assert.deepEqual(order, ['cursos', 'biblioteca', 'museu', 'areas', 'trilhas']);
   assert.match(page, /<section class="wrap closing" id="comecar"/, 'and the closing after them, kept by the owner');
   // The questions are in the help area and the commitments in the institutional one, both reached from every footer.
   assert.match(read('src/pages/ajuda/index.astro'), /t\.home\.faq\.items\.map/);

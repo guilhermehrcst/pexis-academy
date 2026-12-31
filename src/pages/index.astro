@@ -1,6 +1,6 @@
 ---
 // The Home presents Paulex Edu as a place to learn, with Notes+ at its centre. In order: the promise and the product at work; courses
-// and lessons, with the search; the six disciplines and the six levels, in one place; three ready routes; and the six colours
+// and lessons, with the search; six books of the library and three rooms of the museum; the six disciplines and the six levels, in one place; three ready routes; and the six colours
 // that come together and go on. What Paulex Edu promises is
 // in /sobre/ and the questions are in /ajuda/, both a link away in the footer. Courses are listed only in #cursos, a small
 // editorial sample of the published library and of the playlists the team chose (src/lib/home-featured.ts), never a copy.
@@ -9,7 +9,9 @@ import Home from '../layouts/Home.astro';
 import Demo from '../components/home/Demo.astro';
 import Disciplines from '../components/home/Disciplines.astro';
 import HeroTitle from '../components/home/HeroTitle.astro';
+import Rooms from '../components/home/Rooms.astro';
 import Routes from '../components/home/Routes.astro';
+import Shelf from '../components/home/Shelf.astro';
 import Icon from '../components/notes/Icon.astro';
 import HomeCourseFeature from '../components/HomeCourseFeature.astro';
 import VideoCard from '../components/VideoCard.astro';
@@ -21,6 +23,7 @@ import { areaOf } from '../lib/learning-resources';
 import { routes } from '../lib/routes';
 import { AREA_ORDER, AREAS } from '../lib/taxonomy';
 import { pt as t } from '../i18n/pt';
+import w from '../locales/pt-BR/home.json';
 
 const c = t.pages.home;
 const h = t.home.hero;
@@ -74,6 +77,28 @@ const areas = AREA_ORDER.filter((id) => courses.some(({ resource }) => areaOf(re
       {row.map((item) => 'card' in item ? <HomeCourseFeature card={item.card} /> : <VideoCard pick={item.pick} sizes="(min-width: 700px) 21rem, 80vw"><Save of={`${item.pick.kind}:${item.pick.id}`} title={item.pick.title} /></VideoCard>)}
     </ul>
     <p class="after"><a class="nt-btn big-btn" href={routes.courses}>{k.all}</a></p>
+  </section>
+
+  <section class="wrap block" id="biblioteca" aria-labelledby="biblioteca-title">
+    <div class="head head-way">
+      <div>
+        <h2 id="biblioteca-title">{w['library.title']}</h2>
+        <p class="lead">{w['library.lead']}</p>
+      </div>
+      <a class="nt-btn big-btn" href={routes.library}>{w['library.open']}</a>
+    </div>
+    <Shelf />
+  </section>
+
+  <section class="wrap block" id="museu" aria-labelledby="museu-title">
+    <div class="head head-way">
+      <div>
+        <h2 id="museu-title">{w['museum.title']}</h2>
+        <p class="lead">{w['museum.lead']}</p>
+      </div>
+      <a class="nt-btn big-btn" href={routes.museum}>{w['museum.open']}</a>
+    </div>
+    <Rooms />
   </section>
 
   <section class="wrap block" id="areas" aria-labelledby="areas-title">

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { statSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { DEPARTMENTS, EXHIBITIONS, exhibitionsWith, OBJECTS, objectOf, PASSING, SOURCES, sourcesOf } from '../../src/lib/museum/exhibitions.ts';
+import { DEPARTMENTS, EXHIBITIONS, OBJECTS, objectOf, PASSING, SOURCES, sourcesOf } from '../../src/lib/museum/exhibitions.ts';
 import { EXHIBITIONS as IDS, queryOf, readState } from '../../src/lib/museum/state.ts';
 import { WORKS } from '../../src/lib/library/works.ts';
 import { publishedResources } from '../../src/lib/learning-resources.ts';
@@ -43,7 +43,7 @@ test('every object has its label whole, and its picture is a file of the size it
 });
 test('a room leads to works of the library and to courses that exist', () => {
   for (const e of EXHIBITIONS) {
-    for (const id of e.works) { assert.ok(WORKS.some((w) => w.id === id), `${e.id} → ${id}`); assert.ok(exhibitionsWith(id).some((x) => x.id === e.id)); }
+    for (const id of e.works) assert.ok(WORKS.some((w) => w.id === id), `${e.id} → ${id}`);
     for (const id of e.courses) assert.ok(publishedResources.some((r) => r.id === id), `${e.id} → ${id}`);
   }
 });

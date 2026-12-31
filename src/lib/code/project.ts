@@ -24,8 +24,9 @@ export interface Project {
   /** Counts the times it was kept: a page that has an older one does not write over a newer one. */
   rev: number;
 }
-/** Where a project comes from: a page of this site, by its path. */
+/** Where a project comes from: a page of this site, by its path. Only such a page is a place to go back to. */
 export interface Link { path: string; title: string }
+export const isOwnPage = (path: string): boolean => /^\/(notes|cursos|biblioteca|museu)\/[\w./?=&%#-]*$/.test(path) && !path.includes('//');
 
 export const LIMITS = { file: 512 * 1024, project: 5 * 1024 * 1024, files: 200, depth: 8, name: 80, path: 240, title: 80, input: 100_000 } as const;
 export type Bad = 'empty' | 'long' | 'characters' | 'dots' | 'reserved' | 'deep' | 'taken' | 'big' | 'full' | 'many' | 'kind';
@@ -171,7 +172,7 @@ export function mend(raw: unknown): Project | null {
   p.input = typeof r.input === 'string' ? r.input.slice(0, LIMITS.input) : '';
   p.settings = { seconds: [5, 10, 30, 60].includes(r.settings?.seconds ?? 0) ? r.settings!.seconds : 10, keepDb: r.settings?.keepDb === true };
   p.task = typeof r.task === 'string' ? r.task : null;
-  p.link = typeof r.link?.path === 'string' && /^\/(notes|cursos)\//.test(r.link.path) && typeof r.link.title === 'string' ? { path: r.link.path, title: r.link.title } : null;
+  p.link = typeof r.link?.path === 'string' && isOwnPage(r.link.path) && typeof r.link.title === 'string' ? { path: r.link.path, title: r.link.title } : null;
   p.db = r.db instanceof ArrayBuffer ? r.db : null;
   return p;
 }

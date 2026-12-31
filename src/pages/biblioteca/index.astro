@@ -10,13 +10,19 @@ import WorkCard from '../../components/library/WorkCard.astro';
 import WorkSuggestions from '../../components/library/WorkSuggestions.astro';
 import { CATEGORIES, FORMATS, HUE_OF, shelfOf, SOURCES, WORKS, type CategoryId, type SourceId } from '../../lib/library/works';
 import { queryOf, type State } from '../../lib/library/state';
+import { CODE_OF } from '../../lib/library/ways';
+import { LANGUAGES } from '../../lib/code/languages';
+import { EXHIBITIONS } from '../../lib/museum/exhibitions';
+import { queryOf as inMuseum } from '../../lib/museum/state';
 import { AREA_ICON } from '../../lib/global-nav';
 import { pathOf, traco } from '../../lib/notes/traco';
 import { routes } from '../../lib/routes';
 import { AREA_ORDER, OBJECTIVES, PATH_ORDER } from '../../lib/taxonomy';
 import { pt as t } from '../../i18n/pt';
 import b from '../../locales/pt-BR/library.json';
+import m from '../../locales/pt-BR/museum.json';
 import type { IconId } from '../../lib/notes/icons';
+import '../../styles/covers.css';
 import '../../styles/library.css';
 
 const to = (s: Partial<State>) => `${routes.library}${queryOf(s)}`;
@@ -100,6 +106,13 @@ const here = WORKS.filter((w) => w.file);
         </div>
         <dl class="wk-facts" data-one-facts></dl>
       </div>
+      <section class="wk-shelf" data-ways hidden>
+        <div class="wk-shelf-head"><h3>{b['work.ways']}</h3></div>
+        <ul class="wk-ways" role="list">
+          {EXHIBITIONS.filter((e) => e.works.length).map((e) => <li data-for={e.works.join(' ')}><a class="wk-link" href={`${routes.museum}${inMuseum({ exhibition: e.id })}#${e.id}`}><Icon name="column" /><span>{m[`show.${e.id}`]}</span></a><small>{b['work.inMuseum']}</small></li>)}
+          {LANGUAGES.map((l) => ({ l, ids: Object.keys(CODE_OF).filter((id) => CODE_OF[id] === l.id) })).filter(({ ids }) => ids.length).map(({ l, ids }) => <li data-for={ids.join(' ')}><a class="wk-link" href={`${routes.code}#linguagem=${l.id}`} data-code={l.id}><Icon name="code" /><span>{m['programs.open'].replace('{title}', l.name)}</span></a><small>{b['work.inCode']}</small></li>)}
+        </ul>
+      </section>
       <section class="wk-shelf" data-related><div class="wk-shelf-head"><h3>{b['work.related']}</h3></div><ul class="wk-cards" role="list"></ul></section>
     </article>
 

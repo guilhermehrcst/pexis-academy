@@ -177,6 +177,9 @@
 .block h2 { max-width: 22ch; font-size: clamp(2rem, 1.4rem + 2.5vw, 3.375rem); font-weight: 600; letter-spacing: -0.045em; line-height: 1.04; text-wrap: balance; }
 .lead { max-width: 52ch; color: var(--text-secondary); font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem); line-height: 1.5; }
 .head-find > div { display: grid; gap: var(--space-3); }
+.head-way > div { display: grid; gap: var(--space-3); }
+.head-way > a { justify-self: start; }
+@media (min-width: 900px) { .head-way { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-7); } }
 @media (min-width: 900px) { .head-find { grid-template-columns: minmax(0, 1fr) minmax(0, 25rem); align-items: end; gap: var(--space-7); } }
 .after { margin-top: var(--space-5); }
 

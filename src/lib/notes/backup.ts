@@ -5,12 +5,13 @@ import { isBody, isFolder, isId, isPage, LIMITS, pageTitle, references, renamed,
 import { isMark, isStroke, type Mark, type Stroke } from './ink/types.ts';
 import type { Library, Tx } from './db.ts';
 import { isItem, keyOfItem, together, type Item } from '../video/items.ts';
+import { isCard, keyOfCard, mergedCard, type Card } from './cards.ts';
 import { msg } from '../../i18n/words/editor.ts';
 
 export const FORMAT = 'paulex-notes-backup';
 /** Above this a browser may not read the file back as one text: it is not made, rather than made useless. */
 export const MAX_BYTES = 350 * 1024 * 1024;
-export interface Everything { pages: Page[]; bodies: Body[]; folders: Folder[]; strokes: Stroke[]; marks: Mark[]; files: FileRecord[]; videos: Item[] }
+export interface Everything { pages: Page[]; bodies: Body[]; folders: Folder[]; strokes: Stroke[]; marks: Mark[]; files: FileRecord[]; videos: Item[]; cards: Card[] }
 
 export function toBase64(bytes: Uint8Array): string {
   let out = '';
@@ -31,12 +32,12 @@ export function only(all: Everything, ids: readonly string[]): Everything {
   const surfaces = new Set(used.flatMap((u) => u.surfaces));
   const files = new Set(used.flatMap((u) => u.files));
   const shown = (r: { surface: string }) => surfaces.has(r.surface) || surfaces.has(r.surface.replace(/-p\d+$/, ''));
-  return { pages: all.pages.filter((p) => keep.has(p.id)), bodies, folders: [], strokes: all.strokes.filter(shown), marks: all.marks.filter(shown), files: all.files.filter((f) => files.has(f.id)), videos: [] };
+  return { pages: all.pages.filter((p) => keep.has(p.id)), bodies, folders: [], strokes: all.strokes.filter(shown), marks: all.marks.filter(shown), files: all.files.filter((f) => files.has(f.id)), videos: [], cards: [] };
 }
 /** In parts, for a Blob: the whole is never one string while it is made. `study` is the record of the exercises. */
 export function* backup(all: Everything, study: unknown = null, at = new Date()): Generator<string> {
   yield `{"format":"${FORMAT}","version":1,"madeAt":${JSON.stringify(at.toISOString())},"study":${JSON.stringify(study ?? null)}`;
-  for (const name of ['folders', 'pages', 'bodies', 'marks', 'videos'] as const) yield `,\n"${name}":${JSON.stringify(all[name])}`;
+  for (const name of ['folders', 'pages', 'bodies', 'marks', 'videos', 'cards'] as const) yield `,\n"${name}":${JSON.stringify(all[name])}`;
   yield ',\n"strokes":[';
   for (const [i, s] of all.strokes.entries()) yield `${i ? ',\n' : ''}${JSON.stringify({ ...s, points: toBase64(new Uint8Array(s.points.buffer, s.points.byteOffset, s.points.byteLength)) })}`;
   yield '],\n"files":[';
@@ -64,14 +65,16 @@ export function readBackup(text: string): Read | 'not-a-backup' | 'newer' {
     return [...seen.values()];
   }
   const same = (r: Rec) => r;
-  // Copies made before there were videos have no such list, and are whole.
+  // Copies made before there were videos, or cards, have no such list, and are whole.
   const videos = Array.isArray(v['videos']) ? v['videos'].filter(isItem) : [];
   if (v['videos'] !== undefined) damaged += Array.isArray(v['videos']) ? v['videos'].length - videos.length : 1;
+  const cards = Array.isArray(v['cards']) ? v['cards'].filter(isCard) : [];
+  if (v['cards'] !== undefined) damaged += Array.isArray(v['cards']) ? v['cards'].length - cards.length : 1;
   const all: Everything = {
     folders: list('folders', same, isFolder), pages: list('pages', same, isPage), bodies: list('bodies', same, isBody), marks: list('marks', same, isMark),
     strokes: list('strokes', (r) => ({ ...r, points: new Float32Array(fromBase64(String(r['points'])).buffer) }), isStroke),
     files: list('files', (r) => ({ ...r, data: fromBase64(String(r['data'])).buffer }), isFile),
-    videos,
+    videos, cards,
   };
   const bodies = new Set(all.bodies.map((b) => b.id));
   const whole = all.pages.filter((p) => bodies.has(p.id));
@@ -86,10 +89,10 @@ export function digest(text: string): string {
   for (let i = 0; i < text.length; i++) { const c = text.charCodeAt(i); a = Math.imul(a ^ c, 0x01000193); b = Math.imul(b ^ c, 0x5bd1e995) ^ (b >>> 13); }
   return `${(a >>> 0).toString(36)}${(b >>> 0).toString(36)}`;
 }
-export interface Restored { added: number; same: number; beside: number; unreadable: number; /** Videos and playlists that were not here, or say more now. */ videos: number }
+export interface Restored { added: number; same: number; beside: number; unreadable: number; /** Videos and playlists that were not here, or say more now. */ videos: number; /** The same, of the flashcards. */ cards: number }
 /** Puts it in, all in one transaction. The same backup twice changes nothing the second time. */
 export async function restore(lib: Library, { all }: Read, now = Date.now()): Promise<Restored> {
-  const out: Restored = { added: 0, same: 0, beside: 0, unreadable: 0, videos: 0 };
+  const out: Restored = { added: 0, same: 0, beside: 0, unreadable: 0, videos: 0, cards: 0 };
   const { checked, toText } = await import('./convert.ts');
   const bodies = new Map(all.bodies.map((b) => [b.id, b.content]));
   const by = <T extends { surface: string }>(list: readonly T[]) => { const m = new Map<string, T[]>(); for (const r of list) { const base = r.surface.replace(/-p\d+$/, ''); const at = m.get(base); if (at) at.push(r); else m.set(base, [r]); } return m; };
@@ -152,6 +155,12 @@ export async function restore(lib: Library, { all }: Read, now = Date.now()): Pr
       const there = (await tx.get<{ value: unknown }>('prefs', key))?.value;
       const next = isItem(there) ? together(there, v) : v;
       if (JSON.stringify(there) !== JSON.stringify(next)) { tx.put('prefs', { key, value: next }); out.videos++; }
+    }
+    for (const c of all.cards) {
+      const key = keyOfCard(c.id);
+      const there = (await tx.get<{ value: unknown }>('prefs', key))?.value;
+      const next = isCard(there) ? mergedCard(there, c) : c;
+      if (JSON.stringify(there) !== JSON.stringify(next)) { tx.put('prefs', { key, value: next }); out.cards++; }
     }
     // A page inside one that did not come, or inside itself, stands on its own.
     const pages = new Map((await tx.all<Page>('pages')).map((p) => [p.id, p]));

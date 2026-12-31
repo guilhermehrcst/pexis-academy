@@ -9,6 +9,8 @@ import { library, onChange, toast } from '../notes/store.ts';
 import { change, readItems, share, toNotes } from '../learn/kept.ts';
 import { openMenu } from '../learn/menu.ts';
 import { frame, onSearch, setWords } from '../learn/shell.ts';
+import { practiceAddress } from '../../lib/code/practice.ts';
+import type { LanguageId } from '../../lib/code/languages.ts';
 import { msg } from '../../i18n/words/library.ts';
 import { intl } from '../../i18n/core.ts';
 import { LICENCE_URL } from '../../lib/library/licences.ts';
@@ -171,6 +173,11 @@ function drawOne(e: Entry, rest: State): void {
     h('div', {}, h('dt', {}, msg('work.licence')), h('dd', {}, msg(`licence.${licence}`), address ? h('div', { class: 'wk-terms' }, h('a', { href: address, target: '_blank', rel: 'noopener noreferrer' }, msg('work.licenceRead'))) : null)),
     row(msg('work.checked'), day(d['checked']!)),
   );
+  const ways = $('[data-ways]');
+  for (const li of ways.querySelectorAll<HTMLElement>('[data-for]')) li.hidden = !li.dataset['for']!.split(' ').includes(e.el.dataset['work']!);
+  ways.hidden = !ways.querySelector('li:not([hidden])');
+  // The project that is made there knows the way back to this work.
+  for (const a of ways.querySelectorAll<HTMLAnchorElement>('li:not([hidden]) [data-code]')) a.href = url(practiceAddress(a.dataset['code'] as LanguageId, { path: `${BASE}${queryOf({ work: d['work']! })}`, title: title.textContent }));
   const near = entries.filter((x) => x !== e && x.facets.categories[0] === e.facets.categories[0]);
   const at = entries.indexOf(e);
   const related = [...near].sort((a, b) => ((entries.indexOf(a) - at + entries.length) % entries.length) - ((entries.indexOf(b) - at + entries.length) % entries.length)).slice(0, 6);

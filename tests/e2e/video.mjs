@@ -91,9 +91,15 @@ export const groups = ({ scenario, fresh, at, outside }) => {
         await back('explore', '');
         assert.equal(await page.locator('[data-course-library]').getAttribute('data-mode'), 'explore');
         assert.equal(await page.evaluate(() => window.same), true);
-        // The same address opened alone says the same.
+        // The same address opened alone says the same, and never shows the whole for a moment.
+        await page.addInitScript(() => {
+          window.least = Infinity;
+          new MutationObserver(() => { if (document.querySelector('[data-course-library][data-live]')) window.least = Math.min(window.least, document.querySelectorAll('[data-shelves] li[data-kind][hidden]').length); })
+            .observe(document, { subtree: true, attributeFilter: ['hidden', 'data-live'] });
+        });
         await page.goto(at('/cursos/?nivel=medio&disciplina=matematica'));
         assert.equal(await visible(page), both);
+        assert.ok(await page.evaluate(() => window.least > 0 && window.least < Infinity), 'what was put away came back while the page was opening');
         // The addresses shared before still find what they asked for.
         await page.goto(at('/cursos/?caminho=ensino-medio&tema=matematica'));
         assert.equal(await visible(page), both);

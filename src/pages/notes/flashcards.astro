@@ -1,0 +1,21 @@
+---
+// Flashcards: written by the student, answered by the student. The rule of when each returns is the one of the review, and is said here.
+import Notes from '../../layouts/Notes.astro';
+import { REVIEW_INTERVALS } from '../../lib/study/review';
+import { SUBJECT_ORDER, SUBJECTS } from '../../lib/taxonomy';
+import n from '../../locales/pt-BR/notes.json';
+---
+<Notes editorial draws title="Flashcards | Notes+ | Paulex Edu" here="Flashcards" heading="Flashcards" lead={n['cards.lead']} description={n['cards.description']}>
+  <div class="st" data-cards></div>
+  <select data-subjects hidden aria-label={n['cards.subject']}>{SUBJECT_ORDER.map((id) => <option value={id} data-area={SUBJECTS[id].area}>{SUBJECTS[id].label}</option>)}</select>
+  <section class="st-section">
+    <h2>{n['cards.rules']}</h2>
+    <div class="ls-read">
+      <p>Um cartão novo aparece no mesmo dia. Se você errar, ele volta em {REVIEW_INTERVALS[0]} dia. A cada dia em que acerta, o intervalo cresce: {REVIEW_INTERVALS.slice(1).join(', ')} dias.</p>
+      <p>{n['cards.rulesOrder']}</p>
+    </div>
+  </section>
+</Notes>
+<script>
+  import '../../scripts/notes/flashcards';
+</script>

@@ -17,11 +17,11 @@ const CANONICAL = [
   '/notes/aulas/aritmetica/', '/notes/aulas/fracoes/', '/notes/aulas/razao-proporcao/', '/notes/aulas/porcentagem/', '/notes/aulas/equacoes/',
   '/notes/aulas/funcoes/', '/notes/aulas/geometria/', '/notes/aulas/probabilidade/', '/notes/aulas/estatistica/',
   '/notes/desafios/', '/notes/anotacoes/', '/notes/planejamento/', '/notes/biblioteca/', '/notes/laboratorio/', '/notes/revisao/',
-  '/notes/foco/', '/notes/simulado/', '/notes/dados/', '/notes/sistema/',
+  '/notes/flashcards/', '/notes/foco/', '/notes/simulado/', '/notes/progresso/', '/notes/dados/', '/notes/sistema/',
   '/buscar/', '/sobre/', '/ajuda/',
 ];
 
-test('the 52 canonical routes, exactly and in a stable order', () => {
+test('the 54 canonical routes, exactly and in a stable order', () => {
   assert.deepEqual(canonicalPaths(), CANONICAL);
   assert.deepEqual(canonicalPaths(), canonicalPaths());
 });

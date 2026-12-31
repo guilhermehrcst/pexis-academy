@@ -35,12 +35,12 @@ test('everything comes back in an empty browser, byte by byte; twice changes not
   assert.equal(file.damaged, 0);
   assert.deepEqual(file.study, { version: 1 });
   const { lib } = fresh();
-  assert.deepEqual(await restore(lib, file), { added: 2, same: 0, beside: 0, unreadable: 0, videos: 0 });
+  assert.deepEqual(await restore(lib, file), { added: 2, same: 0, beside: 0, unreadable: 0, videos: 0, cards: 0 });
   const [a, b] = [await from.everything(), await lib.everything()];
   for (const k of ['bodies', 'folders', 'strokes', 'marks', 'files'] as const) assert.deepEqual(b[k], a[k], k);
   assert.equal((await lib.page('duas'))!.parent, 'uma');
   assert.match((await lib.texts()).find((t) => t.id === 'uma')!.text, /vertice/);
-  assert.deepEqual(await restore(lib, file), { added: 0, same: 2, beside: 0, unreadable: 0, videos: 0 });
+  assert.deepEqual(await restore(lib, file), { added: 0, same: 2, beside: 0, unreadable: 0, videos: 0, cards: 0 });
 });
 
 test('a page that changed since keeps both versions, each with its own handwriting', async () => {
@@ -48,7 +48,7 @@ test('a page that changed since keeps both versions, each with its own handwriti
   const file = read(await written(lib));
   // Only the ink changed: the words of the page are the same.
   await lib.change('strokes', [stroke('mao')], []);
-  assert.deepEqual(await restore(lib, file), { added: 0, same: 1, beside: 1, unreadable: 0, videos: 0 });
+  assert.deepEqual(await restore(lib, file), { added: 0, same: 1, beside: 1, unreadable: 0, videos: 0, cards: 0 });
   assert.equal((await lib.strokes('mao')).length, 2);
   const copy = (await lib.pages()).find((p) => p.title === 'Parábolas (da cópia)')!;
   const opened = await lib.open(copy.id);

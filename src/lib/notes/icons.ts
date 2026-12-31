@@ -17,6 +17,11 @@ const SET = {
   side: 'M9 11Q31 9 51 11Q55 12 55 17L55 48Q55 53 50 53L13 54Q8 54 8 48L8 17Q8 12 9 11ZM23 11L23 53M42 23L33 32L42 41',
   back: 'M54 32Q37 29 9 32M25 16Q16 24 9 32Q16 40 25 48',
 } as const;
+/** Places the set did not have, drawn here on the same grid, in the same hand. */
+const OURS = {
+  cards: 'M20 10Q37 7 53 9Q57 9 57 14L56 38Q56 43 51 43L48 43M10 21Q27 19 43 21Q48 21 48 26L47 50Q47 55 42 55L11 55Q6 55 6 50L6 26Q6 21 10 21ZM15 32Q26 30 37 32M15 42Q22 41 28 42',
+  progress: 'M9 9Q8 32 10 54Q33 56 56 54M20 45Q19 39 20 33M32 45Q31 33 32 22M44 45Q43 30 44 13',
+} as const;
 
 /** The small signs of the editor and the controls, on a 24 grid. */
 const SIGNS = {
@@ -101,11 +106,11 @@ const SIGNS = {
   after: 'M7 6.2c3 1.8 6 3.7 8.8 5.8-2.8 2.1-5.8 4-8.8 5.8-.1-3.9-.1-7.7 0-11.6M17.7 6c.1 4 .1 8 0 12',
 } as const;
 
-export const ICONS = { ...SET, ...SIGNS } as const;
+export const ICONS = { ...SET, ...OURS, ...SIGNS } as const;
 export type IconId = keyof typeof ICONS;
 
 /** Signs that point along the line of reading: they turn around where it runs from right to left (global.css). */
 const TURNS: ReadonlySet<string> = new Set<IconId>(['back', 'next', 'side', 'undo', 'redo', 'fold', 'list', 'task', 'quote', 'comment', 'before', 'after', 'outside', 'aside']);
 
 /** The attributes of an icon's path in a 24 box. 4.4 on the 64 grid is the 1.65 of the others. */
-export const pen = (name: IconId): Record<string, string> => ({ d: ICONS[name], ...(name in SET && { transform: 'scale(0.375)', 'stroke-width': '4.4' }), ...(TURNS.has(name) && { 'data-turns': '' }) });
+export const pen = (name: IconId): Record<string, string> => ({ d: ICONS[name], ...((name in SET || name in OURS) && { transform: 'scale(0.375)', 'stroke-width': '4.4' }), ...(TURNS.has(name) && { 'data-turns': '' }) });

@@ -39,8 +39,8 @@ const CANONICAL = [
 const LESSON_PAGES = ['aritmetica', 'fracoes', 'razao-proporcao', 'porcentagem', 'equacoes', 'funcoes', 'geometria', 'probabilidade', 'estatistica']
   .map((id) => `/notes/aulas/${id}/`);
 const NOTES_PAGES = ['/notes/', '/notes/comecar/', '/notes/cursos/', '/notes/cursos/matematica/', ...LESSON_PAGES, '/notes/desafios/',
-  '/notes/anotacoes/', '/notes/planejamento/', '/notes/biblioteca/', '/notes/laboratorio/', '/notes/revisao/', '/notes/foco/',
-  '/notes/simulado/', '/notes/dados/', '/notes/sistema/'];
+  '/notes/anotacoes/', '/notes/planejamento/', '/notes/biblioteca/', '/notes/laboratorio/', '/notes/revisao/', '/notes/flashcards/', '/notes/foco/',
+  '/notes/simulado/', '/notes/progresso/', '/notes/dados/', '/notes/sistema/'];
 /** PCode: one page, with its own shell (src/pages/code/index.astro). */
 const CODE_PAGE = '/code/';
 CANONICAL.push(...NOTES_PAGES, CODE_PAGE);
@@ -50,7 +50,7 @@ const LEARN_PAGES = ['/cursos/', '/cursos/assistir/', '/biblioteca/'];
 
 /** The sidebar of Notes+, on each of its pages, in order. */
 const NOTES_NAV = ['/notes/', '/notes/cursos/', '/notes/desafios/', '/notes/anotacoes/', '/cursos/?tipo=videoaula', '/notes/planejamento/', '/notes/biblioteca/', '/notes/laboratorio/'];
-const NOTES_PRACTICE = ['/notes/revisao/', '/notes/simulado/', '/notes/foco/'];
+const NOTES_PRACTICE = ['/notes/revisao/', '/notes/flashcards/', '/notes/simulado/', '/notes/foco/', '/notes/progresso/'];
 const NOTES_TABS = NOTES_NAV.slice(0, 4);
 
 /** The six paths, in the approved order (V0.3), and the paths still in preparation: built and linked, but
@@ -140,7 +140,7 @@ const coversOf = (tag) => [/\ssrc="([^"]*)"/.exec(tag)?.[1] ?? '', ...(/\ssrcset
 /** Where a page of a video starts: the address after the # is a playlist of the team, not an element of the page. */
 const opensHere = (href) => { const m = /^\/cursos\/assistir\/#lista=([\w-]+)$/.exec(href); return m !== null && TEAM_LISTS.has(m[1]); };
 /** Where the PCode starts a project: the same, with one of its languages. */
-const startsHere = (href) => /^\/code\/#linguagem=(python|lua|javascript|typescript|html|css|sql)$/.test(href);
+const startsHere = (href) => /^\/code\/#linguagem=(python|lua|javascript|typescript|web|sql)$/.test(href);
 
 /** Pages that may run JavaScript of their own, beside the header's and the language's (which every page of the catalogue
  *  carries). Every other page is complete, static HTML (spec §7). */
@@ -496,7 +496,7 @@ const ICON_FILES = ['/favicon.svg', '/favicon-32.png', '/icon-192.png', '/apple-
 function checkChoices(path, html) {
   const themes = [...html.matchAll(/<button\b[^>]*\sdata-theme-set="([^"]+)"/g)].map((m) => m[1]);
   if (themes.join() !== 'auto,light,dark') fail(path, `the theme is the system's, light or dark: ${themes}`);
-  if (!/<div\b[^>]*\sdata-themes[^>]*\shidden[\s>]/.test(html) || !/<div\b[^>]*\sdata-lang[^>]*\shidden[\s>]/.test(html)) fail(path, 'the theme and the language wait for their scripts');
+  if (!/<div\b[^>]*\sdata-theme-pill[^>]*\shidden[\s>]/.test(html) || !/<div\b[^>]*\sdata-lang[^>]*\shidden[\s>]/.test(html)) fail(path, 'the theme and the language wait for their scripts');
   const codes = attrs(html, /<li\b[^>]*\srole="option"[^>]*\sdata-code="([^"]+)"/g);
   if (codes.join() !== 'pt-BR,en,es,zh-Hans,zh-Hant,hi,ar,fr,de,it,ja,ko,ru,id,tr') fail(path, `the fifteen languages: ${codes}`);
 }
@@ -739,6 +739,15 @@ function checkHome(path, html, resources) {
       if (/<progress\b|role="progressbar"|aria-valuenow/.test(body)) fail(path, `#trilhas ${id} shows a progress nobody made`);
     }
   }
+  // A small shelf and a few rooms, each the page of a work or of a room that exists, and the way to the whole.
+  const shelf = hrefsIn(sectionOf(html, /<section\b[^>]*\sid="biblioteca"/) ?? '');
+  const library = readFileSync(fileFor('/biblioteca/'), 'utf8');
+  if (shelf[0] !== '/biblioteca/' || shelf.length < 4 || shelf.length > 9 || new Set(shelf).size !== shelf.length) fail(path, `#biblioteca shows ${shelf.length - 1} works (3 to 8), after the way to all`);
+  for (const href of shelf.slice(1)) { const id = /^\/biblioteca\/\?obra=([a-z0-9-]+)$/.exec(href)?.[1]; if (!id || !library.includes(`data-work="${id}"`)) fail(path, `#biblioteca: ${href} is not a work of the library`); }
+  const rooms = hrefsIn(sectionOf(html, /<section\b[^>]*\sid="museu"/) ?? '');
+  const museum = readFileSync(fileFor('/museu/'), 'utf8');
+  if (rooms[0] !== '/museu/' || rooms.length !== 4) fail(path, `#museu shows ${rooms.length - 1} rooms (3), after the way to all`);
+  for (const href of rooms.slice(1)) { const [, id, hash] = /^\/museu\/\?exposicao=([a-z-]+)#([a-z-]+)$/.exec(href) ?? []; if (!id || id !== hash || !museum.includes(`id="${id}"`)) fail(path, `#museu: ${href} is not a room`); }
   const areas = sectionOf(html, /<section\b[^>]*\sid="areas"/);
   if (!areas) fail(path, 'section#areas missing');
   else checkHomeAreaCards(path, areas);
@@ -755,7 +764,7 @@ function checkHome(path, html, resources) {
 
   // The order is fixed and closed: no section joins without a written reason (Home V1).
   const sections = attrs(main, /<section\b[^>]*\sid="([^"]+)"/g);
-  if (JSON.stringify(sections) !== JSON.stringify(['cursos', 'areas', 'trilhas', 'comecar'])) fail(path, `Home sections ${sections.join(',')}`);
+  if (JSON.stringify(sections) !== JSON.stringify(['cursos', 'biblioteca', 'museu', 'areas', 'trilhas', 'comecar'])) fail(path, `Home sections ${sections.join(',')}`);
   if (main.search(/<h1[\s>]/) > main.search(/<section\b/)) fail(path, 'the hero (with the h1) comes first');
   if ((main.match(/<section\b/g) ?? []).length !== sections.length) fail(path, 'every Home section has an id');
 }
