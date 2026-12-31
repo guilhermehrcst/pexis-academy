@@ -3,6 +3,7 @@
  "data.persisted": "브라우저가 공간이 부족하다는 이유로 지우지 않겠다고 약속했어요.",
  "data.notPersisted": "공간이 부족하면 브라우저가 지울 수도 있어요.",
  "data.brought_other": "{count}페이지 가져옴",
+ "data.videos_other": "강좌 또는 동영상 {count}개를 가져왔습니다",
  "data.beside_other": "{count}페이지는 여기 있는 페이지 옆에 사본으로 추가",
  "data.same_other": "{count}페이지는 이미 같은 내용",
  "data.leftOut_other": "기록 {count}개는 읽을 수 없어 제외",
@@ -19,6 +20,7 @@
  "data.naoFoiPossivelApagarUse": "지우지 못했어요. 브라우저의 사이트 데이터 삭제 기능을 이용해 주세요.",
  "data.apagarHistoricoEAnotacoes": "기록과 노트 지우기",
  "data.paginasDeAnotacoes": "노트 페이지",
+ "data.cursosEVideos": "강좌와 동영상",
  "data.respostasAQuestoes": "문제 답안",
  "data.sessoesDeFoco": "집중 세션",
  "data.simuladosEntregues": "제출한 모의고사",
@@ -38,6 +40,7 @@
  "data.entendoQueIssoNaoPode": "되돌릴 수 없다는 점을 이해했고, 보관할 페이지는 이미 내보냈어요.",
  "page.lead": "무엇을 남길지는 내가 정해요.",
  "page.noServer": "계정도, 광고도, 추적기도, 내 활동을 받는 서버도 없어요. 목표, 계획, 답안, 세션, 즐겨찾기는 이 브라우저의 저장 공간에 보관돼요.",
+ "page.videos": "동영상 강의는 YouTube 플레이어에서 재생되며, 시청을 누르면 YouTube가 브라우저의 데이터를 받습니다. 동영상 표지도 YouTube에서 옵니다. 진행 상황과 노트는 여기에만 남습니다.",
  "page.device": "다른 기기로 옮겨지지 않고, 브라우저 데이터를 지우면 사라질 수 있어요. 오랫동안 방문하지 않으면 지우는 브라우저도 있어요. 함께 쓰는 컴퓨터라면 끝난 뒤에 지우세요.",
  "page.personal": "이름, 이메일, 나이를 비롯해 어떤 개인정보도 묻지 않아요.",
  "page.ipad": "iPad와 iPhone에서는 홈 화면에 추가한 Notes+의 페이지가 Safari에서 쓴 페이지와 따로 저장돼요. 둘 중 하나만 쓰거나, 사본으로 페이지를 옮기세요."

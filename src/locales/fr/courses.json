@@ -25,8 +25,6 @@
  "search.tracks": "Parcours de technologie",
  "search.track": "Parcours de technologie",
  "catalogue.lead": "Des cours et des parcours pour différents objectifs. Consulte le mode d’accès et les conditions chez le fournisseur.",
- "catalogue.title": "Catalogue de cours",
- "catalogue.filter": "Filtrer par voie",
  "catalogue.all": "Tout",
  "catalogue.of": "Cours : {path}",
  "catalogue.view_one": "{path} : {count} cours",

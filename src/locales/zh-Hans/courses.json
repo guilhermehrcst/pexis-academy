@@ -23,8 +23,6 @@
  "search.tracks": "科技学习路线",
  "search.track": "科技学习路线",
  "catalogue.lead": "适合不同目标的课程和学习路线。请在提供方网站查看获取方式和条件。",
- "catalogue.title": "课程目录",
- "catalogue.filter": "按路径筛选",
  "catalogue.all": "全部",
  "catalogue.of": "课程：{path}",
  "catalogue.view_other": "{path}：{count} 门课程",

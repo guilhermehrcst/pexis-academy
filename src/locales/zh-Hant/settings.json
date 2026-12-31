@@ -3,6 +3,7 @@
  "data.persisted": "瀏覽器已承諾不會因空間不足而刪除這些資料。",
  "data.notPersisted": "如果空間不足，瀏覽器仍可能刪除這些資料。",
  "data.brought_other": "已帶回 {count} 個頁面",
+ "data.videos_other": "已匯入 {count} 個課程或影片",
  "data.beside_other": "{count} 個以副本形式放在這裡原有頁面的旁邊",
  "data.same_other": "{count} 個與這裡的完全相同",
  "data.leftOut_other": "{count} 筆紀錄無法讀取，未包含在內",
@@ -19,6 +20,7 @@
  "data.naoFoiPossivelApagarUse": "無法刪除。請使用瀏覽器中清除網站資料的選項。",
  "data.apagarHistoricoEAnotacoes": "刪除學習紀錄與筆記",
  "data.paginasDeAnotacoes": "筆記頁面",
+ "data.cursosEVideos": "課程和影片",
  "data.respostasAQuestoes": "作答紀錄",
  "data.sessoesDeFoco": "專注時段",
  "data.simuladosEntregues": "已交卷的模擬考",
@@ -38,6 +40,7 @@
  "data.entendoQueIssoNaoPode": "我了解這個動作無法復原，並且已經匯出想保留的頁面。",
  "page.lead": "留下什麼，由你決定。",
  "page.noServer": "沒有帳號，沒有廣告，沒有追蹤器，也沒有伺服器接收你做的事。目標、計畫、答案、學習時段和收藏都存在這個瀏覽器的儲存空間裡。",
+ "page.videos": "影音課程在 YouTube 播放器中播放；按下「觀看」後，YouTube 會收到你瀏覽器的資料。影片封面也來自 YouTube。學習進度和筆記只保存在這裡。",
  "page.device": "它們不會移轉到其他裝置；如果清除瀏覽器資料，就可能遺失。有些瀏覽器在很久沒有造訪後也會刪除它們。使用共用電腦時，請在結束後刪除。",
  "page.personal": "我們不會要求提供姓名、電子郵件、年齡或任何個人資料。",
  "page.ipad": "在 iPad 和 iPhone 上，加入主畫面的 Notes+ 與 Safari 中的 Notes+ 會分開儲存頁面。請選擇其中一個使用，或用副本把頁面從一邊帶到另一邊。"

@@ -26,8 +26,6 @@
  "search.tracks": "Маршруты по технологиям",
  "search.track": "Маршрут по технологиям",
  "catalogue.lead": "Курсы и маршруты для разных целей. Тип доступа и условия смотрите у провайдера.",
- "catalogue.title": "Каталог курсов",
- "catalogue.filter": "Фильтр по направлению",
  "catalogue.all": "Все",
  "catalogue.of": "Курсы: {path}",
  "catalogue.view_one": "{path}: {count} курс",

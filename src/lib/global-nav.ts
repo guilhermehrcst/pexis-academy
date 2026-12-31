@@ -134,7 +134,7 @@ export interface Place {
 export interface HeaderMenu { id: 'courses' | 'subjects' | 'tracks' | 'resources'; label: string; places: Place[]; all?: { label: string; href: string } }
 
 const PATH_ICON: Readonly<Record<PathId, IconId>> = { 'ensino-fundamental': 'pencil', 'ensino-medio': 'courses', 'pre-militar': 'shield', vestibulares: 'exam', 'ensino-superior': 'cap', tecnologia: 'code' };
-const AREA_ICON: Readonly<Record<AreaId, IconId>> = { matematica: 'sigma', natureza: 'leaf', linguagens: 'text', humanas: 'column', idiomas: 'comment', tecnologia: 'code' };
+export const AREA_ICON: Readonly<Record<AreaId, IconId>> = { matematica: 'sigma', natureza: 'leaf', linguagens: 'text', humanas: 'column', idiomas: 'comment', tecnologia: 'code' };
 const TRACK_ICON: Readonly<Partial<Record<TechTrackId, IconId>>> = { 'ciencia-da-computacao': 'graph', 'desenvolvimento-web': 'globe', python: 'file', 'inteligencia-artificial': 'hint', dados: 'data', 'seguranca-e-privacidade': 'shield' };
 const KIND = { cursos: texts['header.kindCourses'], livros: texts['header.kindBooks'], provas: texts['header.kindExams'] } as const;
 

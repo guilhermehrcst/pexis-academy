@@ -28,8 +28,6 @@
  "search.tracks": "مسارات التقنية",
  "search.track": "مسار تقني",
  "catalogue.lead": "دورات ومسارات لأهداف مختلفة. راجع نوع الوصول والشروط لدى مقدّم المحتوى.",
- "catalogue.title": "فهرس الدورات",
- "catalogue.filter": "تصفية حسب الوجهة",
  "catalogue.all": "الكل",
  "catalogue.of": "دورات: {path}",
  "catalogue.view_zero": "{path}: لا دورات",

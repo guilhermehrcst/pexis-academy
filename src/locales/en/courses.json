@@ -24,8 +24,6 @@
  "search.tracks": "Technology tracks",
  "search.track": "Technology track",
  "catalogue.lead": "Courses and tracks for different goals. Check the type of access and the conditions with the provider.",
- "catalogue.title": "Course catalogue",
- "catalogue.filter": "Filter by path",
  "catalogue.all": "All",
  "catalogue.of": "Courses: {path}",
  "catalogue.view_one": "{path}: {count} course",

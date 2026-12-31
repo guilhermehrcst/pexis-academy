@@ -23,8 +23,6 @@
  "search.tracks": "기술 학습 트랙",
  "search.track": "기술 학습 트랙",
  "catalogue.lead": "다양한 목표에 맞는 강좌와 학습 트랙이에요. 이용 방식과 조건은 제공처에서 확인하세요.",
- "catalogue.title": "강좌 카탈로그",
- "catalogue.filter": "과정별 필터",
  "catalogue.all": "전체",
  "catalogue.of": "{path} 강좌",
  "catalogue.view_other": "{path}: 강좌 {count}개",

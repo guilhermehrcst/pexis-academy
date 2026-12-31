@@ -9,12 +9,20 @@ import CourseAvatar from './CourseAvatar.astro';
 import type { CourseCardData } from '../lib/course-library';
 import { presentationOf } from '../lib/course-presentations';
 import { routes } from '../lib/routes';
+import { attributesOf, facetsOf } from '../lib/learn/catalogue';
 import { OBJECTIVES } from '../lib/taxonomy';
 import { pt as t } from '../i18n/pt';
 import { priceDisplay } from '../lib/resource-display';
 
-interface Props { card: CourseCardData; headingLevel?: 2 | 3; eager?: boolean }
-const { card, headingLevel = 3, eager = false } = Astro.props;
+interface Props {
+  card: CourseCardData;
+  headingLevel?: 2 | 3;
+  eager?: boolean;
+  /** The second time the same course is on a page: it says which one it repeats, and is not counted. */
+  copy?: boolean;
+  sizes?: string;
+}
+const { card, headingLevel = 3, eager = false, copy = false, sizes } = Astro.props;
 const { resource: r } = card;
 const Heading = `h${headingLevel}` as 'h2' | 'h3';
 const l = t.resource;
@@ -26,8 +34,8 @@ const facts = [
   r.language === 'pt' ? null : l.languages[r.language],
 ].filter((fact): fact is string => Boolean(fact));
 ---
-<li class="course" data-resource-id={r.id} data-format={r.format} data-subject={r.subject} data-paths={r.paths.join(' ')} data-access-mode={r.accessMode ?? 'free'}>
-  <CourseThumb resource={r} label={card.thumbLabel} eager={eager} />
+<li class="course" data-resource-id={copy ? undefined : r.id} data-copy-of={copy ? `course:${r.id}` : undefined} data-item={copy ? undefined : `course:${r.id}`} data-source={r.url} data-format={r.format} data-subject={r.subject} data-access-mode={r.accessMode ?? 'free'} {...(copy ? {} : attributesOf(facetsOf(r)))}>
+  <CourseThumb resource={r} label={card.thumbLabel} eager={eager} {...(sizes ? { sizes } : {})} />
   <div class="details">
     <CourseAvatar provider={r.provider} />
     <div class="text">
@@ -42,6 +50,7 @@ const facts = [
       <p class="facts">{facts.join(' · ')}</p>
       {r.accessTerms?.trim() && <p class="facts" lang="pt-BR" data-access-terms>{r.accessTerms.trim()}</p>}
     </div>
+    <slot />
   </div>
 </li>
 

@@ -24,8 +24,6 @@
  "search.tracks": "टेक्नोलॉजी ट्रैक",
  "search.track": "टेक्नोलॉजी ट्रैक",
  "catalogue.lead": "अलग-अलग लक्ष्यों के लिए कोर्स और ट्रैक। एक्सेस का प्रकार और शर्तें प्रोवाइडर के यहाँ देखें।",
- "catalogue.title": "कोर्स कैटलॉग",
- "catalogue.filter": "रास्ते के हिसाब से फ़िल्टर करें",
  "catalogue.all": "सभी",
  "catalogue.of": "कोर्स: {path}",
  "catalogue.view_one": "{path}: {count} कोर्स",

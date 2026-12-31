@@ -23,8 +23,6 @@
  "search.tracks": "テクノロジーの学習パス",
  "search.track": "テクノロジーの学習パス",
  "catalogue.lead": "さまざまな目標に合わせたコースと学習パス。利用形態と条件は、提供元で確認してください。",
- "catalogue.title": "コースカタログ",
- "catalogue.filter": "目的で絞り込む",
  "catalogue.all": "すべて",
  "catalogue.of": "{path}のコース",
  "catalogue.view_other": "{path}：{count}コース",

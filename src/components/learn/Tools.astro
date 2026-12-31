@@ -1,0 +1,55 @@
+---
+// In Videoaulas: a video or a playlist brought by its address, which needs no connection to be read, and the search of YouTube, which
+// needs the function of docs/videos.md. Without it the page says so, and never shows results of its own invention.
+import Icon from '../notes/Icon.astro';
+import { pt as t } from '../../i18n/pt';
+import l from '../../locales/pt-BR/learn.json';
+const connected = Boolean(__VIDEO_API__);
+const away = { target: '_blank', rel: 'noopener noreferrer' };
+---
+<div class="tools" data-tools hidden>
+  <form class="box" data-add novalidate>
+    <h2>{l['add.title']}</h2>
+    <p>{l['add.why']}</p>
+    <div class="row">
+      <input class="field" type="url" inputmode="url" name="address" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="2000" required aria-label={l['add.label']} placeholder={l['add.label']} aria-describedby="endereco-errado">
+      <button class="nt-btn nt-solid" type="submit">{l['add.open']}</button>
+    </div>
+    <p class="wrong" id="endereco-errado" role="alert" data-text={l['add.wrong']}></p>
+  </form>
+  <section class="box" aria-labelledby="pesquisar-youtube" data-remote={connected ? 'on' : 'off'}>
+    <h2 id="pesquisar-youtube">{l['remote.title']}</h2>
+    {connected ? (
+      <>
+        <p>{l['remote.note']}</p>
+        <form class="row" data-remote-form role="search" aria-label={l['remote.label']}>
+          <input class="field" type="search" name="words" autocomplete="off" maxlength="100" required aria-label={l['remote.label']} placeholder={l['header.find']}>
+          <select class="field kind" name="kind" aria-label={l['remote.kind']}>
+            <option value="playlist">{l['remote.playlists']}</option><option value="video">{l['remote.videos']}</option><option value="channel">{l['remote.channels']}</option>
+          </select>
+          <button class="nt-btn nt-solid" type="submit">{l['remote.go']}</button>
+        </form>
+        <p class="nt-small nt-muted"><a href="https://www.youtube.com/t/terms" {...away}>{l['terms.youtube']}<span class="sr-only"> ({t.resource.newTab})</span></a> · <a href="https://policies.google.com/privacy" {...away}>{l['terms.google']}<span class="sr-only"> ({t.resource.newTab})</span></a></p>
+      </>
+    ) : (
+      <>
+        <p>{l['remote.off']}</p>
+        <p class="row"><a class="nt-btn" href="https://www.youtube.com/results?search_query=videoaula" {...away} data-outside-search>{l['remote.open']}<Icon name="outside" /><span class="sr-only"> ({t.resource.newTab})</span></a></p>
+      </>
+    )}
+  </section>
+</div>
+
+<style>
+  .tools { display: grid; gap: 16px; margin-bottom: 32px; }
+  @container (min-width: 800px) { .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .box { display: grid; align-content: start; gap: 8px; padding: 20px; border-radius: 14px; background: var(--surface); }
+  .box h2 { font-size: 1.0625rem; letter-spacing: -0.01em; }
+  .box p { max-width: 58ch; font-size: 0.9375rem; line-height: 1.5; color: var(--text-secondary); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .field { flex: 1 1 12rem; min-width: 0; min-height: 44px; padding-inline: 12px; font: inherit; font-size: 1rem; color: var(--text-primary); background: var(--background); border: 1px solid var(--interactive-border); border-radius: 8px; }
+  .kind { flex: 0 1 8.5rem; }
+  .field:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -1px; }
+  .box .wrong { color: var(--error); }
+  .wrong:empty { display: none; }
+</style>

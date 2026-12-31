@@ -24,7 +24,8 @@ const later = [...found].filter(isLater).sort().map((a) => `../_astro/${a}`);
 if (later.length !== 4) throw new Error(`offline: expected the four parts of PDF.js, found ${later.join(', ')}`);
 const core = [...found].filter((a) => !isLater(a)).sort().map((a) => `../_astro/${a}`);
 const words = {};
-for (const a of assets.filter(isWords).sort()) { const [, language] = /^words-(.+?)-(?:common|home|footer|courses|notes|editor|settings)\./.exec(a); (words[language] ??= []).push(`../_astro/${a}`); }
+// The courses (words-…-learn) are not among the pages kept.
+for (const a of assets.filter((a) => isWords(a) && !/-learn\./.test(a)).sort()) { const [, language] = /^words-(.+?)-(?:common|home|footer|courses|notes|editor|settings)\./.exec(a); (words[language] ??= []).push(`../_astro/${a}`); }
 const at = pages.sort().map((p) => `./${p.slice('notes/'.length)}`.replace(/^\.\/$/, './') + (p === 'notes' ? '' : '/'));
 // Files without a name of their content are pages too: asked for anew with each version.
 const always = [...at, ...own.map((f) => `../${f}`), './manifest.webmanifest'];

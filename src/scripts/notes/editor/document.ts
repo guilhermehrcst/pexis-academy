@@ -41,6 +41,8 @@ export interface DocumentHost {
   files(files: File[]): void;
   copySurface(from: string, to: string): void;
   openLink(href: string): void;
+  /** A plain tap on a link: true when it was answered. */
+  tap(href: string): boolean;
 }
 export interface DocumentEditor {
   view: EditorView;
@@ -48,8 +50,8 @@ export interface DocumentEditor {
   blank(): boolean;
   insert(nodes: PMNode[]): void;
   append(kind: 'h2' | 'paragraph', text: string): void;
-  /** Finished blocks, at the end of the page. */
-  add(nodes: DocNode[]): void;
+  /** Finished blocks, at the end of the page. `write`: the writing goes on from there. */
+  add(nodes: DocNode[], write?: boolean): void;
   replace(doc: DocNode): void;
   rename(surfaces: Map<string, string>): void;
   openInsert(from: HTMLElement): void;
@@ -468,7 +470,7 @@ export function createDocument(root: HTMLElement, first: DocNode, host: Document
       const a = (e.target as Element).closest?.('a[href]');
       if (!a) return false;
       if (e.metaKey || e.ctrlKey || !view.editable) { host.openLink(a.getAttribute('href')!); return true; }
-      return false;
+      return host.tap(a.getAttribute('href')!);
     },
     handlePaste(_v, e) {
       const files = [...(e.clipboardData?.files ?? [])];
@@ -533,12 +535,13 @@ export function createDocument(root: HTMLElement, first: DocNode, host: Document
     json: () => view.state.doc.toJSON() as DocNode,
     blank() { let some = false; view.state.doc.descendants((n) => { if (n.isText || (n.isAtom && n.type.name !== 'hard_break')) some = true; return !some; }); return !some; },
     insert(nodes) { view.dispatch(closeHistory(cmd.insert(view.state, nodes))); view.focus(); },
-    add(nodes) {
+    add(nodes, write = false) {
       const { doc } = view.state;
       const last = doc.lastChild!;
       const end = doc.content.size;
       const made = Fragment.fromArray(nodes.map((n) => schema.nodeFromJSON(n)));
       view.dispatch(closeHistory(last.type.name === 'paragraph' && !last.content.size ? view.state.tr.replaceWith(end - last.nodeSize, end, made) : view.state.tr.insert(end, made)));
+      if (write) { view.dispatch(view.state.tr.setSelection(TextSelection.atEnd(view.state.doc))); view.focus(); }
       (view.dom.lastElementChild as HTMLElement | null)?.scrollIntoView({ block: 'nearest' });
     },
     append(kind, text) {

@@ -1,0 +1,7 @@
+---
+// What a student can do with a card, behind three dots (src/scripts/learn/menu.ts). Hidden until the script is there to answer.
+import Icon from '../notes/Icon.astro';
+import l from '../../locales/pt-BR/learn.json';
+interface Props { title: string }
+---
+<button class="nt-btn nt-quiet nt-square lc-more" type="button" data-card-menu aria-haspopup="menu" aria-expanded="false" aria-label={l['card.menu'].replace('{title}', Astro.props.title)} hidden><Icon name="dots" /></button>

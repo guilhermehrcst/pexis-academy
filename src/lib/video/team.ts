@@ -31,14 +31,10 @@ export interface Pick {
 }
 export const officialUrl = (p: Pick): string => addressOf(p.kind === 'playlist' ? { list: p.id } : { video: p.id });
 export const channelUrl = (p: Pick): string => `https://www.youtube.com/${p.handle}`;
+export { COVER, coverUrl } from './covers.ts';
 export const goodId = (p: Pick): boolean => (p.kind === 'playlist' ? isListId : isVideoId)(p.id) && isVideoId(p.cover);
 /** Where it opens here: the page with the player and the notes. */
 export const watchPath = (p: Pick): string => `/cursos/assistir/${hashOf(p.kind === 'playlist' ? { list: p.id } : { video: p.id })}`;
-
-/** The picture its author gave it, from YouTube's own server, which is asked for it only when the card comes near the screen. Behind it
- *  there is always the drawn cover, so nothing is missing where the picture does not come. */
-export const COVER = { small: 'mqdefault', large: 'hq720' } as const;
-export const coverUrl = (video: string, size: keyof typeof COVER = 'small'): string => `https://i.ytimg.com/vi/${video}/${COVER[size]}.jpg`;
 
 export const pathsOf = (p: Pick): PathId[] => [
   ...(p.level === 'school' || p.level === 'exam' ? ['ensino-medio' as const] : []), ...(p.level === 'exam' ? ['vestibulares' as const] : []),

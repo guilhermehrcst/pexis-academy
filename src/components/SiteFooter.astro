@@ -8,6 +8,9 @@ import LangPicker from './LangPicker.astro';
 import { routes } from '../lib/routes';
 import f from '../locales/pt-BR/footer.json';
 
+/** The appearance and the language: left out where the page keeps them elsewhere (src/layouts/Learn.astro). */
+interface Props { choices?: boolean }
+const { choices = true } = Astro.props;
 const REPOSITORY = 'https://github.com/guilhermehrcst/pexis-academy';
 const columns: [string, [string, string][]][] = [
   [f['title.learn'], [[f['link.courses'], routes.courses], [f['link.subjects'], routes.subjectIndex], [f['link.tracks'], `${routes.home}#trilhas`], [f['link.exams'], routes.objective('vestibulares')], [f['link.enem'], routes.objective('enem')]]],
@@ -30,7 +33,7 @@ const columns: [string, [string, string][]][] = [
     </div>
     <div class="base">
       <p class="own"><NeuralMark /><span>© <span data-year>{new Date().getFullYear()}</span> <span translate="no">Paulex Edu</span></span><span class="motto">{f.motto}</span></p>
-      <div class="choices"><ThemePill class="themes" /><LangPicker /></div>
+      {choices && <div class="choices"><ThemePill class="themes" /><LangPicker /></div>}
     </div>
   </div>
 </footer>

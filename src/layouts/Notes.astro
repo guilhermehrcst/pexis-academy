@@ -18,6 +18,7 @@ import ThemePill from '../components/ThemePill.astro';
 import InPortuguese from '../components/InPortuguese.astro';
 import LangPicker from '../components/LangPicker.astro';
 import { routes } from '../lib/routes';
+import { queryOf } from '../lib/learn/state';
 import { pt as t } from '../i18n/pt';
 import type { IconId } from '../lib/notes/icons';
 
@@ -47,6 +48,7 @@ const nav: [string, string, IconId][] = [
   [routes.notesCourses, 'Cursos', 'courses'],
   [routes.challenges, 'Desafios', 'challenge'],
   [routes.pages, 'Anotações', 'notes'],
+  [`${routes.courses}${queryOf({ place: 'videoaulas' })}`, 'Videoaulas', 'video'],
   [routes.plan, 'Planejamento', 'plan'],
   [routes.notesLibrary, 'Biblioteca', 'library'],
   [routes.lab, 'Laboratório', 'lab'],
