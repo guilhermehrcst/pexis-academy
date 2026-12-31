@@ -1,28 +1,21 @@
 ---
-// /cursos/ (V0.7): the course library laid out like a video platform, in the Academy's own identity: the
-// wine header, a row of path chips, the grid of thumbnails, and, below 1024px, the bottom navigation. The
-// page's title and breadcrumb stay for assistive tech and search engines, hidden from sight. There is one
-// theme, the institutional one: no dark mode, no switch.
-import Base from '../../layouts/Base.astro';
+// /cursos/: the area of the courses, in its own shell (src/layouts/Learn.astro). The page's title and what it is about are said to
+// assistive technology and to search engines, and not drawn: what is seen first is what can be studied.
+import Learn from '../../layouts/Learn.astro';
 import CourseLibrary from '../../components/CourseLibrary.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
 import { routes } from '../../lib/routes';
 import { pt as t } from '../../i18n/pt';
+import l from '../../locales/pt-BR/learn.json';
 
 const c = t.pages.cursos;
 ---
-<Base title={c.title} description={c.description} wide>
-  <div class="sr-only">
-    <nav aria-label={t.breadcrumb.label} data-breadcrumb>
-      <ol role="list"><li><a href={routes.home}>{t.breadcrumb.home}</a></li><li aria-current="page">{c.heading}</li></ol>
-    </nav>
-    <h1>{c.heading}</h1>
-    <p>{c.lead}</p>
-  </div>
+<Learn title={c.title} description={c.description} here={c.heading}>
+  <div class="sr-only"><h1 data-page-title>{c.heading}</h1><p>{c.lead}</p></div>
+  <noscript><p class="lh-note">{l['shelf.noscript']} <a href={routes.subjectIndex}>{l['nav.subjects']}</a> · <a href={routes.search}>{t.pages.buscar.heading}</a></p></noscript>
   <CourseLibrary />
-</Base>
-
-<style>
-  /* One side margin for the header bar, the chips and the grid: they align on the same edge. */
-  :global(html[data-wide]) { --library-side: 12px; }
-  @media (min-width: 1280px) { :global(html[data-wide]) { --library-side: 24px; } }
-</style>
+  <SiteFooter slot="footer" choices={false} />
+</Learn>
+<script>
+  import '../../scripts/learn/discover';
+</script>

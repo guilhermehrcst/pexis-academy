@@ -25,8 +25,6 @@
  "search.tracks": "Rutas de tecnología",
  "search.track": "Ruta de tecnología",
  "catalogue.lead": "Cursos y rutas para distintos objetivos. Consulta la modalidad de acceso y las condiciones en el proveedor.",
- "catalogue.title": "Catálogo de cursos",
- "catalogue.filter": "Filtrar por camino",
  "catalogue.all": "Todo",
  "catalogue.of": "Cursos: {path}",
  "catalogue.view_one": "{path}: {count} curso",

@@ -82,8 +82,6 @@ export interface Dict {
   /** The video library's bottom navigation (V0.7). */
   /** /cursos/ (V0.6): the course grid and a course's own page. */
   courseLibrary: {
-    catalogue: string;
-    filterLegend: string;
     all: string;
     empty: string;
     emptyPath: (path: string) => string;

@@ -3,6 +3,7 @@
  "data.persisted": "ブラウザは、容量不足を理由に削除しないと約束しています。",
  "data.notPersisted": "容量が足りなくなると、ブラウザが削除する可能性があります。",
  "data.brought_other": "{count}ページを取り込み",
+ "data.videos_other": "{count}件のコースまたは動画を取り込みました",
  "data.beside_other": "{count}ページは、ここにあるページの横にコピーとして追加",
  "data.same_other": "{count}ページはすでに同じ内容",
  "data.leftOut_other": "{count}件の記録は読み取れず除外",
@@ -19,6 +20,7 @@
  "data.naoFoiPossivelApagarUse": "削除できませんでした。ブラウザの「サイトデータを消去」機能をお使いください。",
  "data.apagarHistoricoEAnotacoes": "履歴とノートを削除",
  "data.paginasDeAnotacoes": "ノートのページ",
+ "data.cursosEVideos": "コースと動画",
  "data.respostasAQuestoes": "問題への解答",
  "data.sessoesDeFoco": "集中セッション",
  "data.simuladosEntregues": "提出した模擬試験",
@@ -38,6 +40,7 @@
  "data.entendoQueIssoNaoPode": "元に戻せないことを理解しました。残したいページはすでに書き出しました。",
  "page.lead": "何を残すかは、あなたが決めます。",
  "page.noServer": "アカウントも、広告も、トラッカーも、あなたの操作を受け取るサーバーもありません。目標、計画、解答、セッション、お気に入りは、このブラウザのストレージに保存されます。",
+ "page.videos": "動画レッスンは YouTube のプレーヤーで再生されます。「見る」を押すと、YouTube がブラウザのデータを受け取ります。動画のサムネイルも YouTube から届きます。進み具合とノートはここだけに残ります。",
  "page.device": "別の端末には引き継がれず、ブラウザのデータを消去すると失われることがあります。長い間アクセスがないと削除するブラウザもあります。共用のパソコンでは、終わったら削除してください。",
  "page.personal": "名前、メールアドレス、年齢など、個人情報は一切たずねません。",
  "page.ipad": "iPadとiPhoneでは、ホーム画面に追加したNotes+のページは、Safariで書いたページとは別に保存されます。どちらか一方を使うか、コピーを使ってページを移してください。"

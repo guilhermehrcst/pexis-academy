@@ -23,8 +23,6 @@
  "search.tracks": "Alur belajar teknologi",
  "search.track": "Alur belajar teknologi",
  "catalogue.lead": "Kursus dan alur belajar untuk berbagai tujuan. Cek jenis akses dan syaratnya di situs penyedia.",
- "catalogue.title": "Katalog kursus",
- "catalogue.filter": "Filter menurut jalur",
  "catalogue.all": "Semua",
  "catalogue.of": "Kursus {path}",
  "catalogue.view_other": "{path}: {count} kursus",

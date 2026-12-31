@@ -4,6 +4,7 @@
 // About 70 entries live inline in /buscar/; past ~500, move the index to a JSON file built at build time
 // and loaded on demand.
 import { areaOf, publishedResources } from './learning-resources.ts';
+import { queryOf } from './learn/state.ts';
 import { routes } from './routes.ts';
 import { TOPIC_IDS } from './study/types.ts';
 import { TOPIC_LABEL } from '../content/study/index.ts';
@@ -94,6 +95,7 @@ const notesEntries = (): SearchEntry[] => {
 export const buildSearchIndex = (): SearchEntry[] => [
   ...notesEntries(),
   entry('biblioteca', 'cursos', 'Cursos', routes.courses, 'Biblioteca', ['cursos gratuitos', 'cursos pagos', 'assinatura', 'trilhas', 'playlists', 'videoaulas', 'aulas']),
+  entry('biblioteca', 'videoaulas', 'Videoaulas', `${routes.courses}${queryOf({ place: 'videoaulas' })}`, 'Biblioteca', ['videos', 'youtube', 'playlists', 'assistir']),
   entry('biblioteca', 'materiais', 'Materiais', routes.materials, 'Biblioteca', ['exercicios', 'simulados', 'provas anteriores', 'referencia']),
   ...PATH_ORDER.map((id) => entry('objetivo', id, OBJECTIVES[id].label, routes.objective(id), PREPARING_PATHS.includes(id) ? 'Caminho em preparação' : 'Caminho')),
   ...EXAM_ORDER.map((id) => entry('objetivo', id, OBJECTIVES[id].label, routes.objective(id), OBJECTIVES[EXAM_PARENT[id]].label, ['vestibular', 'prova'])),

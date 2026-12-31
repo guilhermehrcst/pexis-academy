@@ -1,0 +1,46 @@
+---
+// A trail of technology of the site itself (/tecnologia/): how many courses it puts in order, and what for.
+import CardMenu from './CardMenu.astro';
+import { attributesOf, facetsOfTrack } from '../../lib/learn/catalogue';
+import { pathOf, traco } from '../../lib/notes/traco';
+import { routes } from '../../lib/routes';
+import type { TechTrack } from '../../lib/tech-tracks';
+import c from '../../locales/pt-BR/common.json';
+
+interface Props { track: TechTrack }
+const { track } = Astro.props;
+const n = track.resourceIds.length;
+const steps = c[n === 1 ? 'count.steps_one' : 'count.steps_other'].replace('{count}', String(n));
+---
+<li class="trail" data-item={`trail:${track.id}`} {...attributesOf(facetsOfTrack(track))}>
+  <div class="cover" data-hue="tecnologia" aria-hidden="true">
+    <svg class="line" viewBox="0 0 200 200" focusable="false"><path d={pathOf(traco('tecnologia'))} /></svg>
+    <ol>{track.resourceIds.map(() => <li></li>)}</ol>
+  </div>
+  <div class="details">
+    <div class="text">
+      <h3 class="title"><a href={`${routes.objective('tecnologia')}#${track.id}`}>{track.label}</a></h3>
+      <p class="facts">{steps}</p>
+      <p class="why">{track.why}</p>
+    </div>
+    <CardMenu title={track.label} />
+  </div>
+</li>
+
+<style>
+  .trail { position: relative; display: grid; align-content: start; gap: 10px; }
+  .cover { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: 10px; background: var(--hue-wash); color: var(--hue-ink); }
+  .line { width: 34%; fill: none; stroke: currentColor; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+  /* As many marks as there are courses in it, in a row. */
+  .cover ol { position: absolute; inset: auto 14px 12px; display: flex; gap: 5px; padding: 0; list-style: none; }
+  .cover li { flex: 0 1 28px; height: 4px; border-radius: 4px; background: currentColor; }
+  .details { display: flex; align-items: flex-start; gap: 10px; }
+  .text { display: grid; flex: 1; min-width: 0; gap: 2px; }
+  .title { font-size: 0.9375rem; font-weight: 600; line-height: 1.33; letter-spacing: 0; }
+  .title a { color: inherit; text-decoration: none; }
+  .title a::after { content: ''; position: absolute; inset: -5px; border-radius: 13px; }
+  .title a:focus-visible { outline: none; }
+  .trail:has(.title a:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 5px; border-radius: 13px; }
+  .facts, .why { font-size: 0.8125rem; line-height: 1.45; color: var(--text-muted); }
+  .why { color: var(--text-secondary); }
+</style>

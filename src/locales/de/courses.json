@@ -24,8 +24,6 @@
  "search.tracks": "Lernpfade Technologie",
  "search.track": "Lernpfad Technologie",
  "catalogue.lead": "Kurse und Lernpfade für verschiedene Ziele. Informiere dich beim Anbieter über Zugangsart und Bedingungen.",
- "catalogue.title": "Kurskatalog",
- "catalogue.filter": "Nach Weg filtern",
  "catalogue.all": "Alle",
  "catalogue.of": "Kurse: {path}",
  "catalogue.view_one": "{path}: {count} Kurs",

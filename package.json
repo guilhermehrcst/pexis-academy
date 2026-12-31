@@ -11,7 +11,8 @@
     "preview": "astro preview",
     "check": "astro check",
     "test": "node --experimental-strip-types --test \"tests/**/*.test.{ts,mjs}\"",
-    "e2e": "node tests/e2e/notes.mjs"
+    "e2e": "node tests/e2e/notes.mjs",
+    "e2e:search": "node tests/e2e/search.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "6.0.1",

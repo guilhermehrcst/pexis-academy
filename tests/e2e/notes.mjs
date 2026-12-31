@@ -12,6 +12,7 @@ import { languages } from './languages.mjs';
 import { newPage, old, pagesOf, saved, groups as notebook } from './editor.mjs';
 import { groups as handwriting } from './ink.mjs';
 import { groups as outside } from './keeping.mjs';
+import { covers, groups as videos, isCover } from './video.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const DIST = fileURLToPath(new URL('../../dist/', import.meta.url));
@@ -39,10 +40,12 @@ const at = (path) => `${origin}${BASE}${path}`;
 const browser = await chromium.launch({ env: { ...process.env, LANG: 'C.UTF-8' } });
 /** Every problem any page of any scenario reports. */
 const problems = [];
+/** Where YouTube is part of the page (video.mjs). Everywhere else a request to another site is a problem, except the pictures of the covers. */
+const withPlayer = new Set();
 const watch = (context) => context.on('page', (page) => {
   page.on('pageerror', (e) => problems.push(`${page.url()}: ${e.message}`));
-  page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && connection.up && !/registration blocked by Playwright/.test(m.text())) problems.push(`${page.url()}: ${m.text()}`); });
-  page.on('request', (r) => { if (!r.url().replace(/^blob:/, '').startsWith(origin) && !r.url().startsWith('data:')) problems.push(`external request: ${r.url()}`); });
+  page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && connection.up && !/registration blocked by Playwright/.test(m.text()) && !(withPlayer.has(context) && /net::ERR_FAILED/.test(m.text()))) problems.push(`${page.url()}: ${m.text()}`); });
+  page.on('request', (r) => { if (!r.url().replace(/^blob:/, '').startsWith(origin) && !r.url().startsWith('data:') && !isCover(r) && !(withPlayer.has(context) && /^https:\/\/www\.youtube(-nocookie)?\.com\//.test(r.url()))) problems.push(`external request: ${r.url()}`); });
   page.on('response', (r) => { if (r.status() >= 400) problems.push(`${r.status()} ${r.url()}`); });
 });
 const fresh = async (options = {}) => {
@@ -50,6 +53,7 @@ const fresh = async (options = {}) => {
   // What does not come in this time will not come: a failure is known soon.
   context.setDefaultTimeout(8000);
   watch(context);
+  await covers(context);
   return context;
 };
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('paulex.study.v1') ?? 'null'));
@@ -830,7 +834,7 @@ async function sizes() {
 
 // Each group has its own browser contexts, so they do not see each other.
 // `npm run e2e -- home faults` runs only those; with no name, all.
-const groups = { journey, ...notebook({ scenario, fresh, at, problems }), ...handwriting({ scenario, fresh, at }), ...outside({ scenario, fresh, at, connection }), ...languages({ scenario, fresh, at }), shell, faults, home, sizes };
+const groups = { journey, ...notebook({ scenario, fresh, at, problems }), ...handwriting({ scenario, fresh, at }), ...outside({ scenario, fresh, at, connection }), ...languages({ scenario, fresh, at }), ...videos({ scenario, fresh, at, outside: withPlayer }), shell, faults, home, sizes };
 const chosen = process.argv.slice(2);
 for (const name of chosen) assert.ok(name in groups, `no group ${name}: ${Object.keys(groups).join(', ')}`);
 const runs = (name) => !chosen.length || chosen.includes(name);

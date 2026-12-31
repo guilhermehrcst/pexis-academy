@@ -2,12 +2,15 @@
 import { defineConfig } from 'astro/config';
 import { quiet } from './scripts/vite-quiet.mjs';
 import { LEGACY_REDIRECTS } from './src/lib/routes.ts';
+import { videoOrigin } from './src/lib/video/origin.ts';
 
 /** The texts of a language are told apart from the rest by their names: scripts/offline.mjs keeps them only for who reads it.
  *  @type {import('vite').Plugin} */
 const named = {
   name: 'paulex-words',
-  outputOptions: (options) => ({ ...options, chunkFileNames: (chunk) => {
+  // The texts of a part in Portuguese are asked for when their file runs, so each stays in one of its own: merged with code that other
+  // pages use, they would bring the language of a part those pages do not show.
+  outputOptions: (options) => ({ ...options, codeSplitting: { groups: [{ test: /\/src\/i18n\/(?:core|format|languages)\.ts/, name: 'language', priority: 1 }, { test: /\/src\/(?:i18n\/words\/|locales\/pt-BR\/)/, name: (id) => `part-${/([\w-]+)\.(?:ts|json)/.exec(id)?.[1]}` }] }, chunkFileNames: (chunk) => {
     const of = /\/src\/locales\/([^/]+)\/([^/]+)\.json/.exec(chunk.facadeModuleId ?? '');
     if (of) return `_astro/words-${of[1]}-${of[2]}.[hash].js`;
     return typeof options.chunkFileNames === 'function' ? options.chunkFileNames(chunk) : options.chunkFileNames ?? '_astro/[name].[hash].js';
@@ -28,6 +31,8 @@ export default defineConfig({
   redirects: { ...LEGACY_REDIRECTS },
   vite: {
     plugins: [quiet(), named],
+    // The search of videos, when there is one: with nothing said here, its client is not in the site (docs/videos.md).
+    define: { __VIDEO_API__: JSON.stringify(videoOrigin(process.env.PUBLIC_VIDEO_API)) },
     worker: { format: 'es', plugins: () => [quiet()] },
     // What a script loads later is found from the script itself, so it is right under any base path.
     experimental: { renderBuiltUrl: (_file, { hostType }) => (hostType === 'js' ? { relative: true } : undefined) },

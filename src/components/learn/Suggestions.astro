@@ -1,0 +1,27 @@
+---
+// What the search of the courses suggests while typing: the catalogue itself, from the page and not from a server. Kept in a template,
+// so that it is not read as part of the page. An entry goes to a place of this site: a course that lives elsewhere is shown here first,
+// with its conditions.
+import { facetsOf, facetsOfPick, facetsOfTrack, sources, trails, turns } from '../../lib/learn/catalogue';
+import { queryOf } from '../../lib/learn/state';
+import { courseCards } from '../../lib/course-library';
+import { publishedResources } from '../../lib/learning-resources';
+import { normalize } from '../../lib/search-normalize';
+import { routes } from '../../lib/routes';
+import { AREAS, AREA_ORDER } from '../../lib/taxonomy';
+import { watchPath } from '../../lib/video/team';
+import l from '../../locales/pt-BR/learn.json';
+
+const known = new Set(publishedResources.map((r) => r.id));
+interface Entry { go: string; text: string; what: string; by?: string; words: string; name: boolean; more?: Record<string, string | null> }
+const list: Entry[] = [
+  ...AREA_ORDER.map((a) => ({ go: `${routes.courses}${queryOf({ theme: a })}`, text: AREAS[a].label, what: l['nav.subjects'], words: normalize(AREAS[a].label), name: false })),
+  ...courseCards().filter((c) => known.has(c.resource.id)).map(({ resource: r }) => ({ go: `${routes.courses}${queryOf({ words: r.title.slice(0, 100) })}`, text: r.title, what: l['nav.courses'], by: r.provider, words: facetsOf(r).words, name: true })),
+  ...turns().map((p) => ({ go: watchPath(p), text: p.title, what: l['nav.videos'], by: p.channel, words: facetsOfPick(p).words, name: true, more: { 'data-cover': p.cover } })),
+  ...trails().map((t) => ({ go: `${routes.objective('tecnologia')}#${t.id}`, text: t.label, what: l['nav.trails'], words: facetsOfTrack(t).words, name: false })),
+  ...sources().map((s) => ({ go: `${routes.courses}${queryOf({ source: s.id })}`, text: s.name, what: l['nav.sources'], words: normalize(s.name), name: true })),
+];
+---
+<template data-suggest>
+  {list.map((e) => <li role="option" data-go={e.go} data-words={e.words} {...e.more}><b translate={e.name ? 'no' : undefined}>{e.text}</b><small><span>{e.what}</span>{e.by && <> · <span translate="no" data-by>{e.by}</span></>}</small></li>)}
+</template>

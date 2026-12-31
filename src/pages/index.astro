@@ -60,8 +60,8 @@ const areas = AREA_ORDER.filter((id) => courses.some(({ resource }) => areaOf(re
     <div class="row-tools">
       <div class="chips" role="group" aria-label={k.filter} data-row-filter hidden>
         <button type="button" aria-pressed="true" data-show="">{k.everything}</button>
-        <button type="button" aria-pressed="false" data-show="kind:course">{k.courses}</button>
-        <button type="button" aria-pressed="false" data-show="kind:video">{k.videos}</button>
+        <button type="button" aria-pressed="false" data-show="kind:cursos">{k.courses}</button>
+        <button type="button" aria-pressed="false" data-show="kind:videoaulas">{k.videos}</button>
         {areas.map((id) => <button type="button" aria-pressed="false" data-show={`area:${id}`} data-hue={id}>{AREAS[id].label}</button>)}
       </div>
       <div class="arrows" data-row-arrows hidden>

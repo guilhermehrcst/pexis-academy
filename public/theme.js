@@ -26,6 +26,9 @@
   // The page is built in pt-BR: another language is put in place before it is seen (src/i18n/core.ts), or soon given up.
   if (language !== 'pt-BR') { root.setAttribute('data-words', ''); setTimeout(function () { root.removeAttribute('data-words'); }, 3000); }
 
+  // A page of the courses asked for with a filter is seen filtered, not whole and then less (src/scripts/learn/discover.ts).
+  if (root.hasAttribute('data-learn') && (location.search || location.hash)) { root.setAttribute('data-wait', ''); setTimeout(function () { root.removeAttribute('data-wait'); }, 3000); }
+
   // ---- Theme.
   var KEY = 'paulex.theme';
   var dark = window.matchMedia('(prefers-color-scheme: dark)');

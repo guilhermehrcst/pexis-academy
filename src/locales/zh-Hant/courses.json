@@ -23,8 +23,6 @@
  "search.tracks": "科技學習路徑",
  "search.track": "科技學習路徑",
  "catalogue.lead": "適合不同目標的課程與學習路徑。請在提供者網站查看使用方式與條件。",
- "catalogue.title": "課程目錄",
- "catalogue.filter": "依路徑篩選",
  "catalogue.all": "全部",
  "catalogue.of": "課程：{path}",
  "catalogue.view_other": "{path}：{count} 門課程",

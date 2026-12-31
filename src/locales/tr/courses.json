@@ -24,8 +24,6 @@
  "search.tracks": "Teknoloji rotaları",
  "search.track": "Teknoloji rotası",
  "catalogue.lead": "Farklı hedefler için kurslar ve rotalar. Erişim türünü ve koşulları sağlayıcıdan kontrol et.",
- "catalogue.title": "Kurs kataloğu",
- "catalogue.filter": "Yola göre filtrele",
  "catalogue.all": "Tümü",
  "catalogue.of": "Kurslar: {path}",
  "catalogue.view_one": "{path}: {count} kurs",

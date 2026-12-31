@@ -2,6 +2,8 @@
 import { schema } from '../../../lib/notes/schema.ts';
 import { emptyContent, isId, LIMITS, newId, newPage, pageTitle, renamed, type Content, type Page, type PageKind, type PageLink } from '../../../lib/notes/model.ts';
 import { fold } from '../../../lib/notes/find.ts';
+import { hashOf } from '../../../lib/video/address.ts';
+import { momentOf } from '../../../lib/video/markers.ts';
 import { h, url } from '../../study/app.ts';
 import { icon } from '../dom.ts';
 import { library, onChange, toast } from '../store.ts';
@@ -26,6 +28,9 @@ export interface OpenOptions {
   /** Undo and redo became possible or impossible. */
   history?(timeline: Timeline): void;
   readonly?: boolean;
+  /** Takes a plain tap on a link of the page, when it has something better to do with it than to edit it: beside a video, a
+   *  moment moves the player. */
+  tap?(href: string): boolean;
 }
 export interface Editor {
   readonly page: Page;
@@ -62,6 +67,12 @@ export async function addFiles(editor: DocumentEditor, page: () => string, files
     const N = schema.nodes;
     editor.insert([IMAGES.includes(file.type) ? N['image']!.create({ file: id }) : pdf ? N['pdf']!.create({ file: id, name, surface: newId() }) : N['attachment']!.create({ file: id, name })]);
   }
+}
+
+/** A moment of a video opens here, beside its notes; any other address in a new tab. */
+function openOutside(href: string): void {
+  const at = momentOf(href);
+  if (at) location.assign(`${url('/cursos/assistir/')}${hashOf(at)}`); else window.open(href, '_blank', 'noopener,noreferrer');
 }
 
 /** Finds a page to link to, or makes one under this. */
@@ -121,7 +132,8 @@ export function openEditor(root: HTMLElement, first: { page: Page; content: Cont
       timeline, changed: shared.changed,
       copySurface: (from, to) => void store.copy(from, to).then(() => marks.reload()).catch(() => toast(msg('open.aCopiaDaEscritaA'))),
       files: (files) => void addFiles(doc!, () => keep.page.id, files),
-      openLink: (href) => { if (href.startsWith('#')) options.navigate(href.slice(1)); else window.open(href, '_blank', 'noopener,noreferrer'); },
+      openLink: (href) => { if (href.startsWith('#')) options.navigate(href.slice(1)); else if (!options.tap?.(href)) openOutside(href); },
+      tap: (href) => options.tap?.(href) ?? false,
       blocks: { page: pageBlock(options.navigate), ink: inkBlock(store, hand), graph: graphBlock, pdf: pdfBlock(store, marks, hand) },
       choices: (e): Choice[] => [
         { id: 'caneta', label: msg('open.escritaAMao'), about: msg('open.umaAreaPautadaQueCresce'), words: 'caneta escrever manuscrito mao lapis tinta', icon: 'pen', run: () => e.insert([inkNode('write')]) },

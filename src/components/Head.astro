@@ -3,8 +3,15 @@
 // (Notes.astro) share it, so neither can drift on privacy (the Content-Security-Policy), theme or metadata.
 import { pt as t } from '../i18n/pt';
 
-interface Props { title: string; description: string; noindex?: boolean }
-const { title, description, noindex = false } = Astro.props;
+interface Props {
+  title: string; description: string; noindex?: boolean;
+  /** Only the page that plays videos: the player of YouTube may be framed. */
+  player?: boolean;
+  /** The origin of the search of videos, when there is one (src/lib/video/origin.ts). */
+  api?: string;
+}
+const { title, description, noindex = false, player = false, api = '' } = Astro.props;
+const policy = [`connect-src ${api || "'none'"}`, "object-src 'none'", "base-uri 'self'", "form-action 'self'", ...(player ? ['frame-src https://www.youtube-nocookie.com https://www.youtube.com'] : [])].join('; ');
 const site = Astro.site ?? new URL('https://guilhermehrcst.github.io');
 const canonical = new URL(Astro.url.pathname, site).href;
 ---
@@ -15,7 +22,7 @@ const canonical = new URL(Astro.url.pathname, site).href;
 {noindex ? <meta name="robots" content="noindex"> : <link rel="canonical" href={canonical}>}
 <meta name="theme-color" content="#ffffff">
 <!-- Nothing is sent anywhere: the built site may not open a connection (dev needs one for reloading). -->
-{import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">}
+{import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={policy}>}
 <script is:inline src="/theme.js"></script>
 <meta property="og:type" content="website">
 <meta property="og:title" content={title}>

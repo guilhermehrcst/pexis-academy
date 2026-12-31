@@ -211,8 +211,6 @@ export const pt: Dict = {
   },
   explore: { paths: 'Caminhos', areas: 'Áreas e matérias' },
   courseLibrary: {
-    catalogue: 'Catálogo de cursos',
-    filterLegend: 'Filtrar por caminho',
     all: 'Tudo',
     empty: 'Ainda não há cursos publicados. Os primeiros chegam assim que forem verificados na fonte.',
     emptyPath: (path) => `Ainda não há cursos de ${path} publicados. Eles entram aqui assim que forem verificados na fonte.`,

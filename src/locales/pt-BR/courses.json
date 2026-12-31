@@ -24,8 +24,6 @@
  "search.tracks": "Trilhas de tecnologia",
  "search.track": "Trilha de Tecnologia",
  "catalogue.lead": "Cursos e trilhas para diferentes objetivos. Consulte a modalidade de acesso e as condições no provedor.",
- "catalogue.title": "Catálogo de cursos",
- "catalogue.filter": "Filtrar por caminho",
  "catalogue.all": "Tudo",
  "catalogue.of": "Cursos de {path}",
  "catalogue.view_one": "{path}: {count} curso",

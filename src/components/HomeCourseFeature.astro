@@ -26,7 +26,7 @@ const facts = [
   r.language === 'pt' ? null : l.languages[r.language],
 ].filter((fact): fact is string => Boolean(fact));
 ---
-<li class="feature" data-kind="course" data-area={area} data-resource-id={r.id} data-format={r.format} data-subject={r.subject} data-paths={r.paths.join(' ')} data-access-mode={r.accessMode ?? 'free'}>
+<li class="feature" data-kind="cursos" data-area={area} data-resource-id={r.id} data-format={r.format} data-subject={r.subject} data-paths={r.paths.join(' ')} data-access-mode={r.accessMode ?? 'free'}>
   <div class="media" data-hue={area} aria-hidden="true">
     {image ? (
       <Image

@@ -32,7 +32,7 @@ const index = buildSearchIndex();
 const count = (kind: string) => index.filter((e) => e.kind === kind).length;
 
 test('one entry per library, objective, area, subject, published track and published resource', () => {
-  assert.deepEqual(index.filter((e) => e.kind === 'biblioteca').map((e) => e.url), ['/cursos/', '/materiais/']);
+  assert.deepEqual(index.filter((e) => e.kind === 'biblioteca').map((e) => e.url), ['/cursos/', '/cursos/?ver=videoaulas', '/materiais/']);
   // Six paths and the two exams inside Vestibular.
   assert.equal(count('objetivo'), 8);
   assert.equal(count('area'), 6);
@@ -42,12 +42,13 @@ test('one entry per library, objective, area, subject, published track and publi
   // Notes+: every one of its pages, once.
   const notesPages = canonicalPaths().filter((p) => p.startsWith('/notes/'));
   assert.deepEqual(index.filter((e) => e.kind === 'notes').map((e) => e.url).sort(), [...notesPages].sort());
-  assert.equal(index.length, 2 + 8 + 6 + 13 + 8 + notesPages.length + publishedResources.length);
+  assert.equal(index.length, 3 + 8 + 6 + 13 + 8 + notesPages.length + publishedResources.length);
 });
 
 test('every entry leads to a page of the site, never outside', () => {
   for (const entry of index) {
-    const [path] = entry.url.split('#');
+    const [path, place] = entry.url.split('#')[0]!.split('?');
+    if (place !== undefined) assert.equal(entry.url, '/cursos/?ver=videoaulas', 'the one place with an address of its own inside a page');
     // A page of the site: canonical, or a path in preparation (built and linked, but noindex).
     assert.ok([...canonicalPaths(), ...preparingPaths()].includes(path!), `${entry.id}: ${entry.url}`);
   }

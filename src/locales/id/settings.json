@@ -3,6 +3,7 @@
  "data.persisted": "Browser berkomitmen untuk tidak menghapusnya karena kekurangan ruang.",
  "data.notPersisted": "Browser masih bisa menghapusnya kalau ruang tidak cukup.",
  "data.brought_other": "{count} halaman dipulihkan",
+ "data.videos_other": "{count} kursus atau video dibawa masuk",
  "data.beside_other": "{count} masuk sebagai salinan di samping yang sudah ada di sini",
  "data.same_other": "{count} sudah sama",
  "data.leftOut_other": "{count} catatan data tidak bisa dibaca dan dilewati",
@@ -19,6 +20,7 @@
  "data.naoFoiPossivelApagarUse": "Tidak bisa dihapus. Gunakan opsi hapus data situs di browser.",
  "data.apagarHistoricoEAnotacoes": "Hapus riwayat dan catatan",
  "data.paginasDeAnotacoes": "Halaman catatan",
+ "data.cursosEVideos": "Kursus dan video",
  "data.respostasAQuestoes": "Jawaban soal",
  "data.sessoesDeFoco": "Sesi fokus",
  "data.simuladosEntregues": "Tryout yang dikumpulkan",
@@ -38,6 +40,7 @@
  "data.entendoQueIssoNaoPode": "Saya paham ini tidak bisa dibatalkan dan sudah mengekspor halaman yang ingin saya simpan.",
  "page.lead": "Kamu yang menentukan apa yang disimpan.",
  "page.noServer": "Tidak ada akun, iklan, pelacak, atau server yang menerima apa yang kamu kerjakan. Tujuan, rencana, jawaban, sesi, dan favorit tersimpan di penyimpanan browser ini.",
+ "page.videos": "Video pelajaran diputar di pemutar YouTube, yang menerima data dari browsermu saat kamu menekan Tonton. Sampul video juga berasal dari sana. Kemajuan dan catatanmu hanya tersimpan di sini.",
  "page.device": "Data itu tidak pindah ke perangkat lain dan bisa hilang kalau data browser dihapus. Beberapa browser juga menghapusnya setelah lama tidak dikunjungi. Di komputer bersama, hapus setelah selesai.",
  "page.personal": "Kami tidak meminta nama, email, usia, atau data pribadi apa pun.",
  "page.ipad": "Di iPad dan iPhone, Notes+ yang ditambahkan ke layar utama menyimpan halaman secara terpisah dari yang kamu tulis di Safari. Pilih salah satu, atau pindahkan halamanmu dengan salinan."
