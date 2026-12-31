@@ -76,7 +76,7 @@ const here = WORKS.filter((w) => w.file);
     </form>
 
     <header class="wk-answer" data-answer hidden>
-      <h2 tabindex="-1" data-answer-title></h2>
+      <h2 aria-level="1" tabindex="-1" data-answer-title></h2>
       <p><span role="status" data-answer-count></span> <a class="wk-link" href={routes.library} data-clear>{b['found.clear']}</a></p>
       <p class="wk-quiet" data-answer-why hidden></p>
     </header>
@@ -88,7 +88,7 @@ const here = WORKS.filter((w) => w.file);
       <div class="wk-sheet">
         <div class="wk-face" data-one-cover></div>
         <div class="wk-about">
-          <h2 id="obra-titulo" tabindex="-1" translate="no" data-one-title></h2>
+          <h2 id="obra-titulo" aria-level="1" tabindex="-1" translate="no" data-one-title></h2>
           <p class="wk-by" translate="no" data-one-by></p>
           <p class="wk-note" lang="pt-BR" data-one-note></p>
           <div class="wk-do">
@@ -107,18 +107,18 @@ const here = WORKS.filter((w) => w.file);
         <dl class="wk-facts" data-one-facts></dl>
       </div>
       <section class="wk-shelf" data-ways hidden>
-        <div class="wk-shelf-head"><h3>{b['work.ways']}</h3></div>
+        <div class="wk-shelf-head"><h3 aria-level="2">{b['work.ways']}</h3></div>
         <ul class="wk-ways" role="list">
           {EXHIBITIONS.filter((e) => e.works.length).map((e) => <li data-for={e.works.join(' ')}><a class="wk-link" href={`${routes.museum}${inMuseum({ exhibition: e.id })}#${e.id}`}><Icon name="column" /><span>{m[`show.${e.id}`]}</span></a><small>{b['work.inMuseum']}</small></li>)}
           {LANGUAGES.map((l) => ({ l, ids: Object.keys(CODE_OF).filter((id) => CODE_OF[id] === l.id) })).filter(({ ids }) => ids.length).map(({ l, ids }) => <li data-for={ids.join(' ')}><a class="wk-link" href={`${routes.code}#linguagem=${l.id}`} data-code={l.id}><Icon name="code" /><span>{m['programs.open'].replace('{title}', l.name)}</span></a><small>{b['work.inCode']}</small></li>)}
         </ul>
       </section>
-      <section class="wk-shelf" data-related><div class="wk-shelf-head"><h3>{b['work.related']}</h3></div><ul class="wk-cards" role="list"></ul></section>
+      <section class="wk-shelf" data-related><div class="wk-shelf-head"><h3 aria-level="2">{b['work.related']}</h3></div><ul class="wk-cards" role="list"></ul></section>
     </article>
 
     <div class="wk-shelves" data-shelves>
+      <section class="wk-shelf" data-shelf="here"><div class="wk-shelf-head"><h2>{b['shelf.here']}</h2></div><p class="wk-quiet">{b['shelf.hereWhy']}</p><ul class="wk-cards" role="list">{here.map((work) => <WorkCard {work} copy />)}</ul></section>
       <section class="wk-shelf" data-shelf="reading" hidden><div class="wk-shelf-head"><h2>{b['shelf.reading']}</h2></div><ul class="wk-cards" role="list"></ul></section>
-      <section class="wk-shelf" data-shelf="here" hidden data-ids={here.map((w) => w.id).join(' ')}><div class="wk-shelf-head"><h2>{b['shelf.here']}</h2></div><p class="wk-quiet">{b['shelf.hereWhy']}</p><ul class="wk-cards" role="list"></ul></section>
       {shelves.map((s) => (
         <section class="wk-shelf" data-shelf={s.id} aria-labelledby={`prateleira-${s.id}`}>
           <div class="wk-shelf-head"><h2 id={`prateleira-${s.id}`}>{s.name}</h2><a class="wk-link" href={s.all} aria-label={b['shelf.all'].replace('{name}', s.name)}>{b['shelf.all'].replace('{name}', s.name)}</a></div>

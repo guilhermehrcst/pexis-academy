@@ -70,7 +70,7 @@ const mine: Row[] = [
 ];
 const AREA_ROW: readonly AreaId[] = ['matematica', 'linguagens', 'natureza', 'humanas', 'tecnologia', 'idiomas'];
 const subjects: Row[] = AREA_ROW.map((area) => [to({ theme: area }), AREAS[area].label, AREA_ICON[area], l['chip.onlyIn'].replace('{theme}', AREAS[area].label)]);
-const rows = (list: Row[]): Place[] => list.map(([href, label, icon, name]) => ({ href, label, icon, name }));
+const rows = (list: Row[]): Place[] => list.map(([href, label, icon, name]) => ({ href, label, icon, ...(name && { name }) }));
 const shown: Group[] = groups ?? [
   { label: l['nav.main'], places: rows(main), quiet: true }, { label: l['nav.mine'], places: rows(mine) }, { label: l['nav.subjects'], places: rows(subjects) },
   { label: l['nav.sources'], places: sources().map((s) => ({ href: to({ source: s.id }), label: s.name, by: s.name })) },

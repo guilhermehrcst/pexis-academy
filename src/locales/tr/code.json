@@ -384,5 +384,7 @@
   "notes.done": "Tamamlandığını kaydet",
   "notes.doneTitle": "Tamamlanan alıştırma: {title}",
   "drop": "İçe aktarmak için bırak",
-  "offline": "Bağlantı yok. {language} burada zaten çalışıyor; diğer çalışma zamanlarının önceden indirilmesi gerekir."
+  "offline": "Bağlantı yok. {language} burada zaten çalışıyor; diğer çalışma zamanlarının önceden indirilmesi gerekir.",
+  "place.library": "Kütüphane",
+  "place.museum": "Müze"
 }

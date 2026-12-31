@@ -38,7 +38,9 @@ function draw(): void {
   root.querySelector<HTMLElement>('[data-gone]')!.hidden = !!room || !new URLSearchParams(location.search).has('exposicao');
   if (room) {
     const title = room.querySelector<HTMLElement>('[data-room-title]')!;
-    title.setAttribute('aria-level', '1');
+    // The title of the museum is away with the hall: what is open is the first heading, and the others follow it.
+    for (const el of room.querySelectorAll('h2, h3, h4')) el.setAttribute('aria-level', String(Number(el.tagName[1]) - 1));
+    object?.querySelector('h4')!.setAttribute('aria-level', '1');
     const back = room.querySelector<HTMLAnchorElement>('[data-back]')!;
     back.href = url(BASE + queryOf(object ? { exhibition: state.exhibition } : {}));
     back.querySelector('[data-back-label]')!.textContent = msg(object ? 'object.back' : 'room.back');

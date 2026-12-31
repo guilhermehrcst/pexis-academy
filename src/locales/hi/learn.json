@@ -25,7 +25,6 @@
  "header.openHere": "यह वीडियो यहीं खोलें",
  "header.findAll": "कोर्स और वीडियो पाठ में “{words}” खोजें",
  "chip.filter": "कैटलॉग फ़िल्टर करें",
- "chip.enem": "ENEM के लिए कोर्स और वीडियो पाठ",
  "chip.programming": "प्रोग्रामिंग",
  "chip.ai": "आर्टिफ़िशियल इंटेलिजेंस",
  "chip.science": "विज्ञान",
@@ -183,5 +182,18 @@
  "error.identity": "YouTube ने इस पेज पर प्लेयर खोलना स्वीकार नहीं किया।",
  "error.late": "YouTube के प्लेयर ने जवाब नहीं दिया। वजह कनेक्शन हो सकता है, या ब्राउज़र या नेटवर्क की रोक।",
  "error.retry": "फिर कोशिश करें",
- "error.skip": "अगले पर जाएँ"
+ "error.skip": "अगले पर जाएँ",
+ "nav.playlists": "प्लेलिस्ट",
+ "chip.exam": "{exam} के लिए कोर्स और वीडियो पाठ",
+ "filter.open": "फ़िल्टर",
+ "filter.theme": "विषय",
+ "filter.areas": "क्षेत्र",
+ "filter.source": "संस्थान",
+ "filter.language": "भाषा",
+ "filter.any": "कोई भी",
+ "filter.pt": "पुर्तगाली",
+ "filter.en": "अंग्रेज़ी",
+ "filter.es": "स्पेनिश",
+ "found.guide": "गाइड देखें: {name}",
+ "header.findWorks": "लाइब्रेरी के संग्रह में “{words}” खोजें"
 }

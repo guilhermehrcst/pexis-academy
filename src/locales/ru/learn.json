@@ -25,7 +25,6 @@
  "header.openHere": "Открыть это видео здесь",
  "header.findAll": "Искать «{words}» в курсах и видеоуроках",
  "chip.filter": "Фильтр каталога",
- "chip.enem": "Курсы и видеоуроки для ENEM",
  "chip.programming": "Программирование",
  "chip.ai": "Искусственный интеллект",
  "chip.science": "Естественные науки",
@@ -193,5 +192,18 @@
  "error.identity": "YouTube не разрешил открыть плеер на этой странице.",
  "error.late": "Плеер YouTube не ответил. Причина может быть в соединении или в блокировке браузером либо сетью.",
  "error.retry": "Ещё раз",
- "error.skip": "К следующему"
+ "error.skip": "К следующему",
+ "nav.playlists": "Плейлисты",
+ "chip.exam": "Курсы и видеоуроки для подготовки: {exam}",
+ "filter.open": "Фильтры",
+ "filter.theme": "Предмет",
+ "filter.areas": "Области",
+ "filter.source": "Учреждение",
+ "filter.language": "Язык",
+ "filter.any": "Не важно",
+ "filter.pt": "Португальский",
+ "filter.en": "Английский",
+ "filter.es": "Испанский",
+ "found.guide": "Открыть гид: {name}",
+ "header.findWorks": "Искать «{words}» в Библиотеке"
 }

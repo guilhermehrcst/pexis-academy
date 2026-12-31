@@ -16,7 +16,7 @@ const of = (...formats: string[]) => publishedResources.filter((r) => formats.in
 <Notes editorial title="Biblioteca | Notes+ | Paulex Edu" here="Biblioteca" heading="Biblioteca" lead={n['library.lead']} description="Biblioteca do Notes+: fichas de resumo de Matemática, listas de exercícios, provas anteriores e trilhas de instituições conferidas na fonte.">
   <section class="ws-part" aria-labelledby="guardado">
     <h2 id="guardado">{n['kept.title']}</h2>
-    <div class="lb-mine" data-kept><div class="nt-row"><a class="nt-btn" href={routes.library}>{n['kept.goWorks']}</a><a class="nt-btn" href={routes.courses}>{n['kept.goCourses']}</a></div></div>
+    <div class="lb-mine" data-kept><p class="nt-muted lb-soon">{n['kept.none']}</p><div class="nt-row"><a class="nt-btn" href={routes.library}>{n['kept.goWorks']}</a><a class="nt-btn" href={routes.courses}>{n['kept.goCourses']}</a></div></div>
     {WORKS.map((w) => <template data-kept-of={w.key} data-title={w.title} data-by={w.by.split(';')[0]} />)}
     {of('course', 'practice', 'simulator', 'past-exam', 'track').map((r) => <template data-kept-of={`course:${r.id}`} data-title={r.title} data-by={r.provider} data-href={r.url} />)}
   </section>

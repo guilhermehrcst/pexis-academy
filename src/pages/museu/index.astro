@@ -21,7 +21,7 @@ const inside = (d: (typeof DEPARTMENTS)[number]) => [...EXHIBITIONS.filter((e) =
       <noscript><p class="mu-gone">{m['page.noscript']}</p></noscript>
       <nav aria-label={m['plan.label']}>
         <ul class="mu-plan" role="list">
-          {EXHIBITIONS.map((e, i) => <li data-at={e.id} data-kind={e.model}><a href={to(e.id)}><Cover show={e} eager={i < 2} /><span class="mu-tag"><b>{m[`show.${e.id}`]}</b><small>{m[`dept.${e.department}`]}</small></span></a></li>)}
+          {EXHIBITIONS.map((e, i) => <li data-at={e.id} data-kind={e.model}><a href={to(e.id)}><Cover show={e} eager={i === 0} /><span class="mu-tag"><b>{m[`show.${e.id}`]}</b><small>{m[`dept.${e.department}`]}</small></span></a></li>)}
           {closed.map((d) => <li data-at={d} data-closed><span class="mu-tag"><b>{m[`dept.${d}`]}</b><small>{m['plan.soon']}</small></span></li>)}
         </ul>
       </nav>

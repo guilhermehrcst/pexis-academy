@@ -376,5 +376,7 @@
   "notes.done": "記錄完成",
   "notes.doneTitle": "已完成的練習：{title}",
   "drop": "放開即可匯入",
-  "offline": "沒有網路連線。{language} 已可在這裡使用；其他執行環境需要事先下載。"
+  "offline": "沒有網路連線。{language} 已可在這裡使用；其他執行環境需要事先下載。",
+  "place.library": "圖書館",
+  "place.museum": "博物館"
 }

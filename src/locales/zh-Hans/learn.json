@@ -25,7 +25,6 @@
  "header.openHere": "在这里打开这个视频",
  "header.findAll": "在课程和视频课中搜索“{words}”",
  "chip.filter": "筛选目录",
- "chip.enem": "ENEM 相关课程和视频课",
  "chip.programming": "编程",
  "chip.ai": "人工智能",
  "chip.science": "科学",
@@ -178,5 +177,18 @@
  "error.identity": "YouTube 不接受在此页面打开播放器。",
  "error.late": "YouTube 播放器没有响应。可能是连接问题，或被浏览器或网络屏蔽。",
  "error.retry": "再试一次",
- "error.skip": "跳到下一课"
+ "error.skip": "跳到下一课",
+ "nav.playlists": "播放列表",
+ "chip.exam": "{exam} 的课程和视频课",
+ "filter.open": "筛选",
+ "filter.theme": "学科",
+ "filter.areas": "领域",
+ "filter.source": "机构",
+ "filter.language": "语言",
+ "filter.any": "不限",
+ "filter.pt": "葡萄牙语",
+ "filter.en": "英语",
+ "filter.es": "西班牙语",
+ "found.guide": "查看指南：{name}",
+ "header.findWorks": "在资料库馆藏中搜索“{words}”"
 }

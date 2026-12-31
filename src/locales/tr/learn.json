@@ -25,7 +25,6 @@
  "header.openHere": "Bu videoyu burada aç",
  "header.findAll": "Kurslarda ve video derslerde “{words}” ara",
  "chip.filter": "Kataloğu süz",
- "chip.enem": "ENEM için kurslar ve video dersler",
  "chip.programming": "Programlama",
  "chip.ai": "Yapay Zekâ",
  "chip.science": "Fen bilimleri",
@@ -183,5 +182,18 @@
  "error.identity": "YouTube bu sayfada oynatıcının açılmasını kabul etmedi.",
  "error.late": "YouTube oynatıcısı yanıt vermedi. Bağlantıdan ya da tarayıcının veya ağın engelinden olabilir.",
  "error.retry": "Tekrar dene",
- "error.skip": "Sonrakine geç"
+ "error.skip": "Sonrakine geç",
+ "nav.playlists": "Oynatma listeleri",
+ "chip.exam": "{exam} için kurslar ve video dersler",
+ "filter.open": "Süzgeçler",
+ "filter.theme": "Ders",
+ "filter.areas": "Alanlar",
+ "filter.source": "Kurum",
+ "filter.language": "Dil",
+ "filter.any": "Fark etmez",
+ "filter.pt": "Portekizce",
+ "filter.en": "İngilizce",
+ "filter.es": "İspanyolca",
+ "found.guide": "Rehbere bak: {name}",
+ "header.findWorks": "Koleksiyonda “{words}” ara"
 }

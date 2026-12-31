@@ -392,5 +392,7 @@
   "notes.done": "Registrar finalización",
   "notes.doneTitle": "Ejercicio completado: {title}",
   "drop": "Suelta para importar",
-  "offline": "Sin conexión. {language} ya funciona aquí; otros runtimes se deben descargar antes."
+  "offline": "Sin conexión. {language} ya funciona aquí; otros runtimes se deben descargar antes.",
+  "place.library": "Biblioteca",
+  "place.museum": "Museo"
 }

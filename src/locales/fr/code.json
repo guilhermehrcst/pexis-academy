@@ -392,5 +392,7 @@
   "notes.done": "Noter la réussite",
   "notes.doneTitle": "Exercice terminé : {title}",
   "drop": "Dépose pour importer",
-  "offline": "Hors connexion. {language} fonctionne déjà ici ; les autres environnements d’exécution doivent d’abord être téléchargés."
+  "offline": "Hors connexion. {language} fonctionne déjà ici ; les autres environnements d’exécution doivent d’abord être téléchargés.",
+  "place.library": "Bibliothèque",
+  "place.museum": "Musée"
 }

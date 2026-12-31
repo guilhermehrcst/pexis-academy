@@ -77,6 +77,7 @@
  "faq.accountBody": "Tidak di Paulex Edu. Beberapa penyedia mungkin mewajibkan pendaftaran, langganan, atau pembayaran; syarat itu harus tercantum pada materinya.",
  "faq.whose": "Apakah kursusnya milik Paulex?",
  "faq.whoseBody": "Kursus di katalog bukan milik kami: Paulex Edu menata kursus dan materi dari pihak lain serta mencantumkan sumber aslinya. Pelajaran Matematika di Notes+ adalah proyek percontohan kami sendiri. Pendaftaran dan pembayaran, jika ada, dilakukan di situs pihak yang menawarkan kursus.",
+ "tracks.enem": "Persiapan ENEM",
  "faq.enem": "Apakah ada materi resmi untuk ENEM?",
  "faq.enemBody": "Ya. Panduan ENEM mengarah ke soal ujian dan kunci jawaban terbitan INEP, serta ke Matrizes de Referência, dokumen yang menjelaskan apa yang diuji di tiap bidang.",
  "faq.how": "Bagaimana materi dipilih?",
@@ -87,5 +88,11 @@
  "close.start": "Mulai belajar",
  "levels.group": "Pilih jenjang",
  "levels.all": "Semua jenjang",
- "help.lead": "Cara kerja Paulex Edu, dalam jawaban singkat."
+ "help.lead": "Cara kerja Paulex Edu, dalam jawaban singkat.",
+ "library.title": "Rak buku yang terbuka.",
+ "library.lead": "Buku, artikel, dan dokumen untuk dibaca langsung di sumbernya, dengan penulis dan lisensi yang jelas.",
+ "library.open": "Buka Perpustakaan",
+ "museum.title": "Museum yang bisa kamu utak-atik.",
+ "museum.lead": "Enam ruang tentang sains, teknologi, dan sejarah. Di tiap ruang ada satu model yang kamu kendalikan.",
+ "museum.open": "Kunjungi Museum"
 }

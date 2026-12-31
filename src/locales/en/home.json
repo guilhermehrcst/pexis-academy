@@ -77,6 +77,7 @@
  "faq.accountBody": "Not on Paulex Edu. Some providers may require sign-up, a subscription or payment; those conditions should be stated in the resource.",
  "faq.whose": "Are the courses made by Paulex?",
  "faq.whoseBody": "The courses in the catalogue are not: Paulex Edu organises third-party courses and materials and names the original source. The Maths lessons in Notes+ are a pilot of our own. Enrolment and any payment happen on the site of whoever offers the course.",
+ "tracks.enem": "ENEM prep",
  "faq.enem": "Is there official material for the ENEM?",
  "faq.enemBody": "Yes. The ENEM guide takes you to the exams and answer keys published by INEP and to the Reference Matrices, which describe what each area assesses.",
  "faq.how": "How are the resources chosen?",
@@ -87,5 +88,11 @@
  "close.start": "Start learning",
  "levels.group": "Choose a level",
  "levels.all": "All levels",
- "help.lead": "How Paulex Edu works, in short answers."
+ "help.lead": "How Paulex Edu works, in short answers.",
+ "library.title": "An open shelf.",
+ "library.lead": "Books, articles and documents to read at the source, with the author and licence in plain sight.",
+ "library.open": "Open the Library",
+ "museum.title": "A museum you can play with.",
+ "museum.lead": "Six rooms of science, technology and history. In each one, a model that you control.",
+ "museum.open": "Visit the Museum"
 }

@@ -439,6 +439,8 @@
 
 /* What the student kept, by kind. */
 .lb-mine { display: grid; gap: var(--space-4); }
+/* Holds the place until it is known whether it is true. */
+.lb-soon { visibility: hidden; }
 .lb-kept { display: grid; gap: var(--space-2); }
 .lb-kept + .lb-kept { margin-top: var(--space-5); }
 .lb-kept h3 { font-family: var(--font-ui); font-size: 1rem; font-weight: 600; letter-spacing: 0; }

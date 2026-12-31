@@ -25,7 +25,6 @@
  "header.openHere": "Abrir este video aquí",
  "header.findAll": "Buscar “{words}” en los cursos y videoclases",
  "chip.filter": "Filtrar el catálogo",
- "chip.enem": "Cursos y videoclases para el ENEM",
  "chip.programming": "Programación",
  "chip.ai": "Inteligencia Artificial",
  "chip.science": "Ciencias",
@@ -188,5 +187,18 @@
  "error.identity": "YouTube no aceptó abrir el reproductor en esta página.",
  "error.late": "El reproductor de YouTube no respondió. Puede ser la conexión, o un bloqueo del navegador o de la red.",
  "error.retry": "Intentar de nuevo",
- "error.skip": "Pasar a la siguiente"
+ "error.skip": "Pasar a la siguiente",
+ "nav.playlists": "Listas de reproducción",
+ "chip.exam": "Cursos y videoclases para {exam}",
+ "filter.open": "Filtros",
+ "filter.theme": "Materia",
+ "filter.areas": "Áreas",
+ "filter.source": "Institución",
+ "filter.language": "Idioma",
+ "filter.any": "Cualquiera",
+ "filter.pt": "Portugués",
+ "filter.en": "Inglés",
+ "filter.es": "Español",
+ "found.guide": "Ver la guía: {name}",
+ "header.findWorks": "Buscar “{words}” en la colección de la Biblioteca"
 }

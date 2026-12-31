@@ -25,7 +25,6 @@
  "header.openHere": "Dieses Video hier öffnen",
  "header.findAll": "„{words}“ in Kursen und Lernvideos suchen",
  "chip.filter": "Katalog filtern",
- "chip.enem": "Kurse und Lernvideos für den ENEM",
  "chip.programming": "Programmieren",
  "chip.ai": "Künstliche Intelligenz",
  "chip.science": "Naturwissenschaften",
@@ -183,5 +182,18 @@
  "error.identity": "YouTube hat den Player auf dieser Seite nicht zugelassen.",
  "error.late": "Der YouTube-Player hat nicht geantwortet. Es kann an der Verbindung liegen oder an einer Sperre des Browsers oder des Netzes.",
  "error.retry": "Noch einmal versuchen",
- "error.skip": "Zur nächsten springen"
+ "error.skip": "Zur nächsten springen",
+ "nav.playlists": "Playlists",
+ "chip.exam": "Kurse und Lernvideos für {exam}",
+ "filter.open": "Filter",
+ "filter.theme": "Fach",
+ "filter.areas": "Bereiche",
+ "filter.source": "Institution",
+ "filter.language": "Sprache",
+ "filter.any": "Beliebig",
+ "filter.pt": "Portugiesisch",
+ "filter.en": "Englisch",
+ "filter.es": "Spanisch",
+ "found.guide": "Leitfaden ansehen: {name}",
+ "header.findWorks": "„{words}“ in der Sammlung suchen"
 }

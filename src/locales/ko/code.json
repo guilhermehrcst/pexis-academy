@@ -376,5 +376,7 @@
   "notes.done": "완료 기록하기",
   "notes.doneTitle": "완료한 연습 문제: {title}",
   "drop": "놓아서 가져오기",
-  "offline": "연결이 없어요. {language} 런타임은 이미 여기서 작동해요. 다른 런타임은 미리 다운로드해야 해요."
+  "offline": "연결이 없어요. {language} 런타임은 이미 여기서 작동해요. 다른 런타임은 미리 다운로드해야 해요.",
+  "place.library": "라이브러리",
+  "place.museum": "박물관"
 }

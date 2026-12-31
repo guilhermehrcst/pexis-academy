@@ -41,7 +41,7 @@
  "courses.filter": "篩選精選內容",
  "courses.videos": "影音課程",
  "courses.playlist": "播放清單",
- "courses.save": "儲存到資料庫：{title}",
+ "courses.save": "儲存到圖書館：{title}",
  "courses.stopDone": "已完成",
  "courses.stopOpened": "你開啟過",
  "ready.title": "從現成的路徑開始。",
@@ -77,6 +77,7 @@
  "faq.accountBody": "在 Paulex Edu 不需要。有些提供者可能要求註冊、訂閱或付費；這些條件應會在該資源中註明。",
  "faq.whose": "這些課程是 Paulex 的嗎？",
  "faq.whoseBody": "目錄中的課程不是：Paulex Edu 整理第三方的課程與資料，並標明原始來源。Notes+ 的數學課是我們自己的試辦內容。報名以及可能產生的付款，都在課程提供者的網站上進行。",
+ "tracks.enem": "ENEM 備考",
  "faq.enem": "有 ENEM 的官方資料嗎？",
  "faq.enemBody": "有。ENEM 指南會帶你找到 INEP 公布的試題與答案，以及說明各領域評量內容的《參考矩陣》（Matrizes de Referência）。",
  "faq.how": "資源是怎麼挑選的？",
@@ -87,5 +88,11 @@
  "close.start": "開始學習",
  "levels.group": "選擇階段",
  "levels.all": "所有階段",
- "help.lead": "用簡短的回答說明 Paulex Edu 如何運作。"
+ "help.lead": "用簡短的回答說明 Paulex Edu 如何運作。",
+ "library.title": "一座敞開的書架。",
+ "library.lead": "書籍、論文與文獻，可在來源處直接閱讀，作者與授權一目了然。",
+ "library.open": "開啟圖書館",
+ "museum.title": "一座可以動手的博物館。",
+ "museum.lead": "六個展廳，介紹科學、科技與歷史。每個展廳都有一個由你操控的模型。",
+ "museum.open": "參觀博物館"
 }

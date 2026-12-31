@@ -25,7 +25,6 @@
  "header.openHere": "Open this video here",
  "header.findAll": "Search “{words}” in courses and video lessons",
  "chip.filter": "Filter the catalogue",
- "chip.enem": "Courses and video lessons for ENEM",
  "chip.programming": "Programming",
  "chip.ai": "Artificial Intelligence",
  "chip.science": "Sciences",
@@ -183,5 +182,18 @@
  "error.identity": "YouTube didn’t accept opening the player on this page.",
  "error.late": "The YouTube player didn’t answer. It may be the connection, or something blocked by the browser or the network.",
  "error.retry": "Try again",
- "error.skip": "Skip to the next one"
+ "error.skip": "Skip to the next one",
+ "nav.playlists": "Playlists",
+ "chip.exam": "Courses and video lessons for {exam}",
+ "filter.open": "Filters",
+ "filter.theme": "Subject",
+ "filter.areas": "Areas",
+ "filter.source": "Institution",
+ "filter.language": "Language",
+ "filter.any": "Any",
+ "filter.pt": "Portuguese",
+ "filter.en": "English",
+ "filter.es": "Spanish",
+ "found.guide": "See the guide: {name}",
+ "header.findWorks": "Search “{words}” in the Library collection"
 }

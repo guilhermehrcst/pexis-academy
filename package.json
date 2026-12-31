@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "node scripts/runtimes.mjs && astro dev",
-    "build": "node scripts/runtimes.mjs && astro build && node scripts/offline.mjs && node scripts/verify-dist.mjs && node --experimental-strip-types --no-warnings scripts/verify-i18n.mjs && node scripts/rebase-dist.mjs && node scripts/verify-project-base.mjs",
+    "build": "node scripts/runtimes.mjs && astro build && node scripts/preload.mjs && node scripts/offline.mjs && node scripts/verify-dist.mjs && node --experimental-strip-types --no-warnings scripts/verify-i18n.mjs && node scripts/rebase-dist.mjs && node scripts/verify-project-base.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "test": "node --experimental-strip-types --test \"tests/**/*.test.{ts,mjs}\"",

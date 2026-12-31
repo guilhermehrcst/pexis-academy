@@ -25,7 +25,6 @@
  "header.openHere": "Apri qui questo video",
  "header.findAll": "Cerca “{words}” nei corsi e nelle videolezioni",
  "chip.filter": "Filtra il catalogo",
- "chip.enem": "Corsi e videolezioni per l’ENEM",
  "chip.programming": "Programmazione",
  "chip.ai": "Intelligenza artificiale",
  "chip.science": "Scienze",
@@ -188,5 +187,18 @@
  "error.identity": "YouTube non ha accettato di aprire il player in questa pagina.",
  "error.late": "Il player di YouTube non ha risposto. Può essere la connessione, oppure un blocco del browser o della rete.",
  "error.retry": "Riprova",
- "error.skip": "Passa alla successiva"
+ "error.skip": "Passa alla successiva",
+ "nav.playlists": "Playlist",
+ "chip.exam": "Corsi e videolezioni per {exam}",
+ "filter.open": "Filtri",
+ "filter.theme": "Materia",
+ "filter.areas": "Aree",
+ "filter.source": "Istituzione",
+ "filter.language": "Lingua",
+ "filter.any": "Qualsiasi",
+ "filter.pt": "Portoghese",
+ "filter.en": "Inglese",
+ "filter.es": "Spagnolo",
+ "found.guide": "Vedi la guida: {name}",
+ "header.findWorks": "Cerca “{words}” nella raccolta della Biblioteca"
 }

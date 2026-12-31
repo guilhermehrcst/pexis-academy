@@ -104,6 +104,8 @@ function draw(): void {
   found.hidden = mode !== 'found';
   // Given back in the order of the page.
   for (const e of entries) if (mode !== 'found' || e.el.parentElement !== found) e.home.append(e.el);
+  // In an answer the titles come right after the title of the page; on a shelf, after the one of the shelf.
+  for (const e of entries) e.el.querySelector('.title')!.setAttribute('aria-level', e.el.parentElement === found ? '2' : '3');
   const none = $('[data-none]');
   const gone = mode === 'one' && !open;
   none.hidden = !(gone || (mode === 'found' && !count && !(state.kept && kept === 'soon')));
@@ -112,11 +114,9 @@ function draw(): void {
   $('[data-none-why]').hidden = gone || !!plain;
   if (mode === 'explore') {
     const read = latest([...items.values()].filter((i) => i.openedAt)).flatMap((i) => byKey.get(`${i.kind}:${i.id}`) ?? []).slice(0, 8);
-    for (const [id, cards] of [['reading', read], ['here', list($('[data-shelf="here"]'), 'ids').flatMap((x) => byId.get(x) ?? [])]] as const) {
-      const shelf = $(`[data-shelf="${id}"]`);
-      shelf.hidden = !cards.length;
-      shelf.querySelector('ul')!.replaceChildren(...cards.map(copyOf));
-    }
+    const shelf = $('[data-shelf="reading"]');
+    shelf.hidden = !read.length;
+    shelf.querySelector('ul')!.replaceChildren(...read.map(copyOf));
   }
   if (open) drawOne(open, rest);
   for (const n of FINE) pick(n).value = state[n] ?? '';

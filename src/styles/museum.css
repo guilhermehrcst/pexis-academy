@@ -14,6 +14,8 @@
 .mu h4 { font-size: 1.0625rem; font-weight: 600; line-height: 1.3; letter-spacing: -0.005em; }
 .mu .ico { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 :root[data-museum][data-wait] .mu { visibility: hidden; }
+/* A room asked for by its address: the pictures of the hall do not come before its own. */
+:root[data-museum][data-wait] .mu-plan img { display: none; }
 
 .mu-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding-inline: 16px; font: inherit; font-size: 0.9375rem; font-weight: 550; line-height: 1.2; color: var(--text-primary); background: transparent; border: 1px solid var(--interactive-border); border-radius: 6px; cursor: pointer; transition: background-color var(--motion-feedback) ease-out, scale var(--motion-feedback) ease-out; }
 .mu-btn:active { scale: 0.98; }

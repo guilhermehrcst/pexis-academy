@@ -25,7 +25,6 @@
  "header.openHere": "افتح هذا الفيديو هنا",
  "header.findAll": "ابحث عن «{words}» في الدورات والدروس المصوّرة",
  "chip.filter": "تصفية الكتالوج",
- "chip.enem": "دورات ودروس مصوّرة لامتحان ENEM",
  "chip.programming": "البرمجة",
  "chip.ai": "الذكاء الاصطناعي",
  "chip.science": "العلوم",
@@ -203,5 +202,18 @@
  "error.identity": "لم يقبل YouTube فتح المشغّل في هذه الصفحة.",
  "error.late": "لم يستجب مشغّل YouTube. قد يكون السبب الاتصال، أو حظرًا من المتصفح أو الشبكة.",
  "error.retry": "حاول مرة أخرى",
- "error.skip": "انتقل إلى التالي"
+ "error.skip": "انتقل إلى التالي",
+ "nav.playlists": "قوائم التشغيل",
+ "chip.exam": "دورات ودروس مصوّرة للاستعداد: {exam}",
+ "filter.open": "عوامل التصفية",
+ "filter.theme": "المادة",
+ "filter.areas": "المجالات",
+ "filter.source": "المؤسسة",
+ "filter.language": "اللغة",
+ "filter.any": "الكل",
+ "filter.pt": "البرتغالية",
+ "filter.en": "الإنجليزية",
+ "filter.es": "الإسبانية",
+ "found.guide": "عرض الدليل: {name}",
+ "header.findWorks": "ابحث عن «{words}» في المكتبة"
 }

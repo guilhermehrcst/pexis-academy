@@ -116,3 +116,5 @@
 .wk-ways small { display: block; padding-inline-start: 24px; font-size: 0.8125rem; color: var(--text-muted); }
 @media print { .wk-bar, .wk-do, .wk-marks { display: none; } }
 @media (forced-colors: active) { .wk-cover { border: 1px solid; } .wk-chip[aria-current] span { border-color: Highlight; } }
+/* Reading here needs the script. */
+:root:not([data-theme]) [data-shelf='here'] { display: none; }

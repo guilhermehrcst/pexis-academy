@@ -6,7 +6,7 @@ import { library, onChange } from './store.ts';
 import { msg } from '../../i18n/words/notes.ts';
 
 const root = document.querySelector<HTMLElement>('[data-kept]')!;
-const ways = root.firstElementChild!;
+const ways = root.lastElementChild!;
 const known = new Map([...document.querySelectorAll<HTMLTemplateElement>('template[data-kept-of]')].map((t) => [t.dataset['keptOf']!, t.dataset]));
 
 function row(item: Item): HTMLElement | null {

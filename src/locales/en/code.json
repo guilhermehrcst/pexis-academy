@@ -384,5 +384,7 @@
   "notes.done": "Record completion",
   "notes.doneTitle": "Exercise completed: {title}",
   "drop": "Drop to import",
-  "offline": "No connection. {language} already works here; other runtimes need to be downloaded first."
+  "offline": "No connection. {language} already works here; other runtimes need to be downloaded first.",
+  "place.library": "Library",
+  "place.museum": "Museum"
 }

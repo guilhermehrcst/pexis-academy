@@ -376,5 +376,7 @@
   "notes.done": "记录完成",
   "notes.doneTitle": "已完成的练习：{title}",
   "drop": "松开即可导入",
-  "offline": "没有网络连接。{language} 已可在这里使用；其他运行环境需要事先下载。"
+  "offline": "没有网络连接。{language} 已可在这里使用；其他运行环境需要事先下载。",
+  "place.library": "资料库",
+  "place.museum": "博物馆"
 }

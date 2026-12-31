@@ -77,6 +77,7 @@
  "faq.accountBody": "Non su Paulex Edu. Alcuni fornitori possono richiedere una registrazione, un abbonamento o un pagamento; queste condizioni devono essere indicate nella risorsa.",
  "faq.whose": "I corsi sono di Paulex?",
  "faq.whoseBody": "Quelli del catalogo no: Paulex Edu organizza corsi e materiali di terzi e indica la fonte originale. Le lezioni di matematica di Notes+ sono un progetto pilota nostro. L’iscrizione e l’eventuale pagamento avvengono sul sito di chi offre il corso.",
+ "tracks.enem": "Preparazione all’ENEM",
  "faq.enem": "C’è materiale ufficiale per l’ENEM?",
  "faq.enemBody": "Sì. La guida all’ENEM porta alle prove e alle soluzioni pubblicate dall’INEP e ai quadri di riferimento (Matrizes de Referência), che descrivono che cosa valuta ogni area.",
  "faq.how": "Come vengono scelte le risorse?",
@@ -87,5 +88,11 @@
  "close.start": "Inizia a imparare",
  "levels.group": "Scegli un livello",
  "levels.all": "Tutti i livelli",
- "help.lead": "Come funziona Paulex Edu, in risposte brevi."
+ "help.lead": "Come funziona Paulex Edu, in risposte brevi.",
+ "library.title": "Uno scaffale aperto.",
+ "library.lead": "Libri, articoli e documenti da leggere alla fonte, con autore e licenza in vista.",
+ "library.open": "Apri la Biblioteca",
+ "museum.title": "Un museo da toccare.",
+ "museum.lead": "Sei sale di scienza, tecnologia e storia. In ognuna, un modello che controlli tu.",
+ "museum.open": "Visita il Museo"
 }

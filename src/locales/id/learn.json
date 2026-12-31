@@ -25,7 +25,6 @@
  "header.openHere": "Buka video ini di sini",
  "header.findAll": "Cari “{words}” di kursus dan video pelajaran",
  "chip.filter": "Saring katalog",
- "chip.enem": "Kursus dan video pelajaran untuk ENEM",
  "chip.programming": "Pemrograman",
  "chip.ai": "Kecerdasan Buatan",
  "chip.science": "Sains",
@@ -178,5 +177,18 @@
  "error.identity": "YouTube tidak menerima pembukaan pemutar di halaman ini.",
  "error.late": "Pemutar YouTube tidak menjawab. Mungkin karena koneksi, atau diblokir oleh browser atau jaringan.",
  "error.retry": "Coba lagi",
- "error.skip": "Lewati ke berikutnya"
+ "error.skip": "Lewati ke berikutnya",
+ "nav.playlists": "Playlist",
+ "chip.exam": "Kursus dan video pelajaran untuk {exam}",
+ "filter.open": "Saringan",
+ "filter.theme": "Mata pelajaran",
+ "filter.areas": "Bidang",
+ "filter.source": "Institusi",
+ "filter.language": "Bahasa",
+ "filter.any": "Semua",
+ "filter.pt": "Bahasa Portugis",
+ "filter.en": "Bahasa Inggris",
+ "filter.es": "Bahasa Spanyol",
+ "found.guide": "Lihat panduan: {name}",
+ "header.findWorks": "Cari “{words}” di koleksi Perpustakaan"
 }

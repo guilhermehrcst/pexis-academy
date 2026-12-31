@@ -25,7 +25,6 @@
  "header.openHere": "この動画をここで開く",
  "header.findAll": "コースと動画レッスンで「{words}」を検索",
  "chip.filter": "カタログを絞り込む",
- "chip.enem": "ENEM のコースと動画レッスン",
  "chip.programming": "プログラミング",
  "chip.ai": "人工知能",
  "chip.science": "理科",
@@ -178,5 +177,18 @@
  "error.identity": "YouTube がこのページでプレーヤーを開くことを受け付けませんでした。",
  "error.late": "YouTube のプレーヤーから応答がありません。接続の問題か、ブラウザやネットワークによるブロックかもしれません。",
  "error.retry": "もう一度",
- "error.skip": "次へ進む"
+ "error.skip": "次へ進む",
+ "nav.playlists": "再生リスト",
+ "chip.exam": "{exam} 対策のコースと動画レッスン",
+ "filter.open": "絞り込み",
+ "filter.theme": "科目",
+ "filter.areas": "分野",
+ "filter.source": "教育機関",
+ "filter.language": "言語",
+ "filter.any": "指定なし",
+ "filter.pt": "ポルトガル語",
+ "filter.en": "英語",
+ "filter.es": "スペイン語",
+ "found.guide": "ガイドを見る：{name}",
+ "header.findWorks": "ライブラリの蔵書で「{words}」を検索"
 }

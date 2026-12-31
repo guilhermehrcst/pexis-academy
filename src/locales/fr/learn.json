@@ -25,7 +25,6 @@
  "header.openHere": "Ouvrir cette vidéo ici",
  "header.findAll": "Rechercher « {words} » dans les cours et les vidéos",
  "chip.filter": "Filtrer le catalogue",
- "chip.enem": "Cours et vidéos pour l’ENEM",
  "chip.programming": "Programmation",
  "chip.ai": "Intelligence artificielle",
  "chip.science": "Sciences",
@@ -188,5 +187,18 @@
  "error.identity": "YouTube n’a pas accepté d’ouvrir le lecteur sur cette page.",
  "error.late": "Le lecteur YouTube n’a pas répondu. C’est peut-être la connexion, ou un blocage du navigateur ou du réseau.",
  "error.retry": "Réessayer",
- "error.skip": "Passer à la suivante"
+ "error.skip": "Passer à la suivante",
+ "nav.playlists": "Playlists",
+ "chip.exam": "Cours et vidéos : {exam}",
+ "filter.open": "Filtres",
+ "filter.theme": "Matière",
+ "filter.areas": "Domaines",
+ "filter.source": "Établissement",
+ "filter.language": "Langue",
+ "filter.any": "Peu importe",
+ "filter.pt": "Portugais",
+ "filter.en": "Anglais",
+ "filter.es": "Espagnol",
+ "found.guide": "Voir le guide : {name}",
+ "header.findWorks": "Rechercher « {words} » dans la collection"
 }

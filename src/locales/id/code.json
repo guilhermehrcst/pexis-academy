@@ -376,5 +376,7 @@
   "notes.done": "Catat penyelesaian",
   "notes.doneTitle": "Latihan selesai: {title}",
   "drop": "Lepaskan untuk mengimpor",
-  "offline": "Tidak ada koneksi. {language} sudah bisa dipakai di sini; runtime lain harus diunduh dulu."
+  "offline": "Tidak ada koneksi. {language} sudah bisa dipakai di sini; runtime lain harus diunduh dulu.",
+  "place.library": "Perpustakaan",
+  "place.museum": "Museum"
 }

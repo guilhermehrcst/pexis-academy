@@ -77,6 +77,7 @@
  "faq.accountBody": "在 Paulex Edu 不需要。有些提供方可能要求注册、订阅或付费；这些条件应当在资源中注明。",
  "faq.whose": "这些课程是 Paulex 的吗？",
  "faq.whoseBody": "目录中的课程不是：Paulex Edu 整理第三方的课程和资料，并标明原始来源。Notes+ 的数学课是我们自己的试点。报名以及可能产生的付款，都在课程提供方的网站上进行。",
+ "tracks.enem": "ENEM 备考",
  "faq.enem": "有 ENEM 的官方资料吗？",
  "faq.enemBody": "有。ENEM 指南会带你找到 INEP 发布的试卷和答案，以及说明各领域考查内容的《参考矩阵》（Matrizes de Referência）。",
  "faq.how": "资源是怎样挑选的？",
@@ -87,5 +88,11 @@
  "close.start": "开始学习",
  "levels.group": "选择阶段",
  "levels.all": "所有阶段",
- "help.lead": "用简短的回答说明 Paulex Edu 如何运作。"
+ "help.lead": "用简短的回答说明 Paulex Edu 如何运作。",
+ "library.title": "一座敞开的书架。",
+ "library.lead": "书籍、论文和文献，可在来源处直接阅读，作者和许可一目了然。",
+ "library.open": "打开资料库",
+ "museum.title": "一座可以动手的博物馆。",
+ "museum.lead": "六个展厅，讲述科学、技术和历史。每个展厅都有一个由你操控的模型。",
+ "museum.open": "参观博物馆"
 }

@@ -384,5 +384,7 @@
   "notes.done": "Abschluss notieren",
   "notes.doneTitle": "Übung abgeschlossen: {title}",
   "drop": "Zum Importieren loslassen",
-  "offline": "Keine Verbindung. {language} funktioniert hier schon; andere Laufzeitumgebungen müssen vorher heruntergeladen werden."
+  "offline": "Keine Verbindung. {language} funktioniert hier schon; andere Laufzeitumgebungen müssen vorher heruntergeladen werden.",
+  "place.library": "Bibliothek",
+  "place.museum": "Museum"
 }

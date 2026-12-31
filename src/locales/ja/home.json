@@ -77,6 +77,7 @@
  "faq.accountBody": "Paulex Eduでは不要です。提供元によっては、登録、定額プランの契約、支払いが必要な場合があります。その条件は、各教材に記載されることになっています。",
  "faq.whose": "コースはPaulexのものですか？",
  "faq.whoseBody": "カタログのコースは違います。Paulex Eduは第三者のコースや教材を整理し、元の提供元を示しています。Notes+の数学のレッスンは、自社の試験版です。受講登録と、支払いがある場合の手続きは、コースを提供する側のサイトで行います。",
+ "tracks.enem": "ENEM対策",
  "faq.enem": "ENEMの公式教材はありますか？",
  "faq.enemBody": "はい。ENEMガイドから、INEPが公開している試験問題と正答、そして各分野で何が評価されるかを説明した出題基準（Matrizes de Referência）に進めます。",
  "faq.how": "教材はどのように選んでいますか？",
@@ -87,5 +88,11 @@
  "close.start": "学び始める",
  "levels.group": "レベルを選ぶ",
  "levels.all": "すべてのレベル",
- "help.lead": "Paulex Eduのしくみを、短い答えで。"
+ "help.lead": "Paulex Eduのしくみを、短い答えで。",
+ "library.title": "開かれた本棚。",
+ "library.lead": "提供元で読める書籍、論文、文書。著者とライセンスもひと目でわかります。",
+ "library.open": "ライブラリを開く",
+ "museum.title": "触って動かせるミュージアム。",
+ "museum.lead": "科学、技術、歴史の6つの展示室。どの部屋にも、自分で動かせるモデルがあります。",
+ "museum.open": "ミュージアムを見る"
 }

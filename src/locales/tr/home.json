@@ -77,6 +77,7 @@
  "faq.accountBody": "Paulex Edu'da gerekmiyor. Bazı sağlayıcılar kayıt, abonelik ya da ödeme isteyebilir; bu koşulların kaynakta belirtilmiş olması gerekir.",
  "faq.whose": "Kurslar Paulex'e mi ait?",
  "faq.whoseBody": "Katalogdaki kurslar değil: Paulex Edu, üçüncü taraflara ait kurs ve materyalleri düzenler ve orijinal kaynağı gösterir. Notes+'taki Matematik dersleri ise kendi pilot çalışmamızdır. Kayıt ve varsa ödeme, kursu sunanın sitesinde yapılır.",
+ "tracks.enem": "ENEM'e hazırlık",
  "faq.enem": "ENEM için resmî materyal var mı?",
  "faq.enemBody": "Evet. ENEM rehberi seni INEP'in yayımladığı sınavlara ve cevap anahtarlarına, ayrıca her alanda neyin ölçüldüğünü açıklayan Referans Matrislerine götürür.",
  "faq.how": "Kaynaklar nasıl seçiliyor?",
@@ -87,5 +88,11 @@
  "close.start": "Öğrenmeye başla",
  "levels.group": "Bir düzey seç",
  "levels.all": "Tüm düzeyler",
- "help.lead": "Paulex Edu nasıl çalışır, kısa yanıtlarla."
+ "help.lead": "Paulex Edu nasıl çalışır, kısa yanıtlarla.",
+ "library.title": "Herkese açık bir raf.",
+ "library.lead": "Kaynağında okuyabileceğin kitaplar, makaleler ve belgeler; yazarı ve lisansı açıkça belirtilmiş.",
+ "library.open": "Kütüphaneyi aç",
+ "museum.title": "Dokunabileceğin bir müze.",
+ "museum.lead": "Bilim, teknoloji ve tarih üzerine altı salon. Her birinde senin yönettiğin bir model var.",
+ "museum.open": "Müzeyi gez"
 }

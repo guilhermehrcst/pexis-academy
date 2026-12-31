@@ -630,7 +630,12 @@ function checkCourseLibrary(path, html, resources) {
 /** The library: each work once, with who made it, its terms and the way to its source; a copy is kept here only where the licence says so. */
 function checkWorks(path, html) {
   const works = [...html.matchAll(/<li\b[^>]*\sdata-work="([^"]+)"[^>]*>([\s\S]*?)<\/li>/g)];
-  if (works.length < 90 || new Set(works.map((m) => m[1])).size !== works.length) fail(path, `each work once (${works.length})`);
+  // What can be read here is also on a shelf of its own, first of all.
+  const copies = works.filter((m) => /\sdata-copy-of="/.test(m[0]));
+  const once = works.filter((m) => !copies.includes(m));
+  if (once.length < 90 || new Set(once.map((m) => m[1])).size !== once.length) fail(path, `each work once (${once.length})`);
+  const here = once.filter((m) => /^<li\b[^>]*\sdata-file="/.test(m[0])).map((m) => m[1]).sort().join();
+  if (!here || copies.map((m) => m[1]).sort().join() !== here) fail(path, 'the shelf of what is read here has the works kept here, and no other');
   for (const [, id, body] of works) if (!/translate="no"/.test(body) || !/\shref="(https:\/\/|\/biblioteca\/\?obra=)/.test(body)) fail(path, `work ${id} has its own title and a way to it`);
 }
 
