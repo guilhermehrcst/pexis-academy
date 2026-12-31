@@ -8,9 +8,7 @@ import { videoOrigin } from './src/lib/video/origin.ts';
  *  @type {import('vite').Plugin} */
 const named = {
   name: 'paulex-words',
-  // The texts of a part in Portuguese are asked for when their file runs, so each stays in one of its own: merged with code that other
-  // pages use, they would bring the language of a part those pages do not show.
-  outputOptions: (options) => ({ ...options, codeSplitting: { groups: [{ test: /\/src\/i18n\/(?:core|format|languages)\.ts/, name: 'language', priority: 1 }, { test: /\/src\/(?:i18n\/words\/|locales\/pt-BR\/)/, name: (id) => `part-${/([\w-]+)\.(?:ts|json)/.exec(id)?.[1]}` }] }, chunkFileNames: (chunk) => {
+  outputOptions: (options) => ({ ...options, chunkFileNames: (chunk) => {
     const of = /\/src\/locales\/([^/]+)\/([^/]+)\.json/.exec(chunk.facadeModuleId ?? '');
     if (of) return `_astro/words-${of[1]}-${of[2]}.[hash].js`;
     return typeof options.chunkFileNames === 'function' ? options.chunkFileNames(chunk) : options.chunkFileNames ?? '_astro/[name].[hash].js';
