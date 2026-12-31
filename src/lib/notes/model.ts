@@ -1,6 +1,6 @@
 // What a page of the student's notebook is. Pure: nothing here knows the browser.
 import { TOPIC_IDS } from '../study/types.ts';
-import { msg } from '../../i18n/words/editor.ts';
+import { msg } from '../../i18n/words/notes.ts';
 import { intl } from '../../i18n/core.ts';
 
 export const KINDS = ['document', 'notebook', 'board'] as const;

@@ -5,7 +5,7 @@ import { isFolder, isId, isPage, LIMITS, newId, newPage, pageTitle, references, 
 import { NOTE_PREFIX, readNote, type NoteStorage } from './notes.ts';
 import { isStroke, type Mark, type Stroke } from './ink/types.ts';
 import { isItem, isItemKey, keyOfItem, type Item } from '../video/items.ts';
-import { msg } from '../../i18n/words/editor.ts';
+import { msg } from '../../i18n/words/notes.ts';
 import { intl } from '../../i18n/core.ts';
 
 export const DB_NAME = 'paulex-notes';

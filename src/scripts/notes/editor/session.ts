@@ -3,6 +3,7 @@ import { LIMITS, pageTitle, type Content, type Page } from '../../../lib/notes/m
 import type { Stroke } from '../../../lib/notes/ink/types.ts';
 import { changed, journal, keepStored, library, onChange, toast } from '../store.ts';
 import { msg } from '../../../i18n/words/editor.ts';
+import { msg as own } from '../../../i18n/words/notes.ts';
 
 export type Status = 'new' | 'saving' | 'saved' | 'failed' | 'temporary';
 export const STATUS_TEXT: Readonly<Record<Status, string>> = {
@@ -56,7 +57,7 @@ export function session(initial: Page, writer: Writer, status: (s: Status) => vo
       if (done.result === 'conflict') {
         // Another tab saved (or removed) this page meanwhile. Both versions stay: this one becomes a copy.
         try {
-          const copy = await lib.saveAsCopy(page, content, { title: msg('session.copia', { title: pageTitle(page) }).slice(0, LIMITS.title), link: null });
+          const copy = await lib.saveAsCopy(page, content, { title: own('session.copia', { title: pageTitle(page) }).slice(0, LIMITS.title), link: null });
           writer.rename(copy.surfaces);
           journal.clear(sent.id);
           done = { result: 'saved', page: copy.page };

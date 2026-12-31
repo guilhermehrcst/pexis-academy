@@ -14,7 +14,9 @@ import { groups as handwriting } from './ink.mjs';
 import { groups as outside } from './keeping.mjs';
 import { covers, groups as videos, isCover } from './video.mjs';
 
-const { chromium } = createRequire(import.meta.url)('playwright');
+// BROWSER=firefox or webkit runs the same scenarios there.
+const ENGINE = process.env.BROWSER ?? 'chromium';
+const engine = createRequire(import.meta.url)('playwright')[ENGINE];
 const DIST = fileURLToPath(new URL('../../dist/', import.meta.url));
 const BASE = '/pexis-academy';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.xml': 'application/xml', '.json': 'application/json', '.ico': 'image/x-icon' };
@@ -37,7 +39,7 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 const at = (path) => `${origin}${BASE}${path}`;
 
 // Without a UTF-8 locale Chromium renames an accented download.
-const browser = await chromium.launch({ env: { ...process.env, LANG: 'C.UTF-8' } });
+const browser = await engine.launch({ env: { ...process.env, LANG: 'C.UTF-8' } });
 /** Every problem any page of any scenario reports. */
 const problems = [];
 /** Where YouTube is part of the page (video.mjs). Everywhere else a request to another site is a problem, except the pictures of the covers. */
@@ -88,7 +90,7 @@ const tabTo = async (page, selector) => {
 async function journey() {
   const profileDir = mkdtempSync(join(tmpdir(), 'paulex-e2e-'));
   const open = async () => {
-    const context = await chromium.launchPersistentContext(profileDir, { locale: 'pt-BR', viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+    const context = await engine.launchPersistentContext(profileDir, { locale: 'pt-BR', viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
     watch(context);
     const page = await context.newPage();
     await page.clock.install({ time: new Date(2027, 0, 4, 10, 0) }); // a Monday

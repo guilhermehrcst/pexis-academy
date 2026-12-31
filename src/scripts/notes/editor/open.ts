@@ -20,6 +20,7 @@ import { pop } from './pop.ts';
 import { session, type Session, type Status } from './session.ts';
 import { Timeline } from './timeline.ts';
 import { msg } from '../../../i18n/words/editor.ts';
+import { msg as own } from '../../../i18n/words/notes.ts';
 
 export interface OpenOptions {
   status(s: Status): void;
@@ -90,7 +91,7 @@ async function askPage(editor: DocumentEditor, here: () => Page): Promise<void> 
         const title = field.value.trim().slice(0, LIMITS.title);
         const made = newPage({ title, parent: here().id, folder: here().folder });
         const saved = await lib.save(made, emptyContent('document'));
-        if (saved.result === 'saved') { link(saved.page.id, title || msg('open.semTitulo')); toast(msg('open.subpaginaCriada')); } else toast(msg('open.naoFoiPossivelCriarA'));
+        if (saved.result === 'saved') { link(saved.page.id, title || own('open.semTitulo')); toast(msg('open.subpaginaCriada')); } else toast(msg('open.naoFoiPossivelCriarA'));
       } }, icon('plus'), h('span', {}, field.value.trim() ? msg('open.criar', { n: field.value.trim() }) : msg('open.criarSubpagina'))));
   };
   const p = pop([field, list], { label: msg('open.ligarAUmaPagina'), class: 'ed-list', box: () => { const c = editor.view.coordsAtPos(editor.view.state.selection.from); return new DOMRect(c.left, c.top, 1, c.bottom - c.top); } });
@@ -113,7 +114,7 @@ const pageBlock = (navigate: (id: string) => void): MakeBlock => (node) => {
 
 export function openEditor(root: HTMLElement, first: { page: Page; content: Content }, options: OpenOptions): Editor {
   const timeline: Timeline = new Timeline(() => options.history?.(timeline));
-  const title = h('textarea', { class: 'ed-title', rows: '1', 'aria-label': msg('open.tituloDaPagina'), placeholder: msg('open.semTitulo'), maxlength: String(LIMITS.title), enterkeyhint: 'next' });
+  const title = h('textarea', { class: 'ed-title', rows: '1', 'aria-label': msg('open.tituloDaPagina'), placeholder: own('open.semTitulo'), maxlength: String(LIMITS.title), enterkeyhint: 'next' });
   const fit = () => { if (!CSS.supports('field-sizing', 'content')) { title.style.height = 'auto'; title.style.height = `${title.scrollHeight}px`; } };
   const body = h('div', { class: 'ed-body' });
   title.value = first.page.title;
