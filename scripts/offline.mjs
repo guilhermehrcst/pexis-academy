@@ -25,6 +25,11 @@ if (later.length !== 4) throw new Error(`offline: expected the four parts of PDF
 const core = [...found].filter((a) => !isLater(a)).sort().map((a) => `../_astro/${a}`);
 const words = {};
 for (const a of assets.filter(isWords).sort()) { const [, language] = /^words-(.+?)-(?:common|home|footer|courses|notes|editor|settings)\./.exec(a); (words[language] ??= []).push(`../_astro/${a}`); }
+// The sheet that names the faces of a script goes with the texts of its language; the faces themselves, as a page uses them.
+const FACES = { arabic: 'ar', devanagari: 'hi', jp: 'ja', kr: 'ko', sc: 'zh-Hans', tc: 'zh-Hant' };
+const sheets = assets.filter((a) => a.endsWith('.css') && isFace(a)).sort();
+for (const a of sheets) words[FACES[/noto-sans-([a-z]+)-/.exec(readFileSync(join(dist, '_astro', a), 'utf8'))[1]]].push(`../_astro/${a}`);
+if (sheets.length !== 6) throw new Error(`offline: expected the sheets of six scripts, found ${sheets.join(', ')}`);
 const at = pages.sort().map((p) => `./${p.slice('notes/'.length)}`.replace(/^\.\/$/, './') + (p === 'notes' ? '' : '/'));
 // Files without a name of their content are pages too: asked for anew with each version.
 const always = [...at, ...own.map((f) => `../${f}`), './manifest.webmanifest'];

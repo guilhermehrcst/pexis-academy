@@ -6,6 +6,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync as readFile, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { gzipSync } from 'node:zlib';
 /** What a reader gets: a page without the keys src/middleware.ts leaves beside its texts (scripts/verify-i18n.mjs reads those). */
 const readFileSync = (file, encoding) => {
   const text = readFile(file, encoding);
@@ -322,6 +323,21 @@ function checkHead(path, html) {
   if (/og:image/.test(html)) fail(path, 'no og:image in V0.1');
   seenTitles.push([path, title]);
   seenDescriptions.push([path, description]);
+}
+/** What a page waits for before it paints: its stylesheets, as they travel. The faces of another script are never among them (they
+ *  come with their language, src/i18n/files.ts); 186 KB of them once held back the first word of every page. */
+const SHEETS_KB = 40;
+const sheetWeight = new Map();
+function checkSheets(path, html) {
+  let total = 0;
+  for (const [, href] of html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)) {
+    const css = readFileSync(join(DIST, href), 'utf8');
+    if (/@font-face[^}]*noto-sans-/.test(css)) fail(path, `${href} holds back the page with the faces of another script`);
+    if (!sheetWeight.has(href)) sheetWeight.set(href, gzipSync(css).length);
+    total += sheetWeight.get(href);
+  }
+  if (!total) fail(path, 'no stylesheet');
+  if (total > SHEETS_KB * 1024) fail(path, `stylesheets weigh ${Math.round(total / 1024)} KB, over ${SHEETS_KB} KB`);
 }
 const seenTitles = [];
 const seenDescriptions = [];
@@ -913,6 +929,7 @@ for (const path of CANONICAL) {
   checkLinks(path, html);
   checkScripts(path, html);
   checkAccessibility(path, html);
+  checkSheets(path, html);
 }
 
 /* An active path page never says it is in preparation (V0.4 Gate B, P2): its state and its page agree. */
@@ -948,6 +965,7 @@ for (const path of PREPARING) {
   checkLinks(path, html);
   checkScripts(path, html);
   checkAccessibility(path, html);
+  checkSheets(path, html);
 }
 
 /* In-page navigation (V0.4 M3): a long path page opens with a nav[data-section-nav] that leads, in order,
