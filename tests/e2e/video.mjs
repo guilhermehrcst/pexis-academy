@@ -81,9 +81,13 @@ export const groups = ({ scenario, fresh, at, outside }) => {
         // Chosen again, it is let go.
         await page.locator('[data-filter]', { hasText: 'Ensino Médio' }).click();
         assert.ok(!page.url().includes('caminho'));
-        await page.goBack();
+        // Going back is told to the page a moment after the address changes: each step waits for what it says.
+        const back = async (mode, title) => { await page.goBack(); await page.waitForFunction(([mode, title]) => document.querySelector('[data-course-library]').dataset.mode === mode && (!title || document.querySelector('[data-answer-title]').innerText === title), [mode, title]); };
+        const answers = await page.locator('[data-course-library]').getAttribute('data-mode');
+        await back(answers, 'Ensino Médio · Matemática');
         assert.equal(await visible(page), both);
-        await page.goBack(); await page.goBack();
+        await back(answers, 'Ensino Médio');
+        await back('explore', '');
         assert.equal(await page.locator('[data-course-library]').getAttribute('data-mode'), 'explore');
         assert.equal(await page.evaluate(() => window.same), true);
         // The same address opened alone says the same.
@@ -145,7 +149,9 @@ export const groups = ({ scenario, fresh, at, outside }) => {
       });
 
       await scenario('courses: the menu keeps, prefers, separates and takes to Notes+; it all survives a reload and can be undone', async () => {
-        const { context, page } = await watching({ permissions: ['clipboard-read', 'clipboard-write'] });
+        const { context, page } = await watching();
+        // Only Chromium lets a test read what was copied: what is written is noted on its way.
+        await page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text) => { window.__copied = text; } } }); });
         await page.goto(at('/cursos/?ver=cursos'));
         const card = page.locator('[data-shelf=cursos] li[data-item]:visible').first();
         const title = (await card.locator('.title').innerText()).trim();
@@ -172,7 +178,7 @@ export const groups = ({ scenario, fresh, at, outside }) => {
         await page.getByText('Esta página já existe no Notes+.').waitFor();
         assert.equal((await pagesOf(page)).length, 1);
         await pick('Compartilhar', kept);
-        assert.match(await page.evaluate(() => navigator.clipboard.readText()), /^https:\/\//);
+        assert.match(await page.waitForFunction(() => window.__copied).then((v) => v.jsonValue()), /^https:\/\//);
         await pick('Salvo na biblioteca', kept);
         await page.getByText('Sua biblioteca está vazia.').waitFor();
         await context.close();

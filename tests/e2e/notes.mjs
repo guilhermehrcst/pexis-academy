@@ -44,9 +44,11 @@ const browser = await engine.launch({ env: { ...process.env, LANG: 'C.UTF-8' } }
 const problems = [];
 /** Where YouTube is part of the page (video.mjs). Everywhere else a request to another site is a problem, except the pictures of the covers. */
 const withPlayer = new Set();
+/** WebKit does not count as used a module that import() takes. And what Firefox says of the double of the player, of the test tool itself and of a measure that only Chromium has. */
+const notOurs = (m, context) => (ENGINE === 'webkit' && /was preloaded using link preload but not used/.test(m.text())) || ENGINE === 'firefox' && (/scroll-linked positioning effect|downloadable font: download failed .* status=2152398850/.test(m.text()) || /file: "(chrome:\/\/juggler|debugger eval code)/.test(m.text()) || (withPlayer.has(context) && /https:\/\/www\.youtube(-nocookie)?\.com\//.test(m.text())));
 const watch = (context) => context.on('page', (page) => {
   page.on('pageerror', (e) => problems.push(`${page.url()}: ${e.message}`));
-  page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && connection.up && !/registration blocked by Playwright/.test(m.text()) && !(withPlayer.has(context) && /net::ERR_FAILED/.test(m.text()))) problems.push(`${page.url()}: ${m.text()}`); });
+  page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && connection.up && !/registration blocked by Playwright/.test(m.text()) && !notOurs(m, context) && !(withPlayer.has(context) && /net::ERR_FAILED/.test(m.text()))) problems.push(`${page.url()}: ${m.text()}`); });
   page.on('request', (r) => { if (!r.url().replace(/^blob:/, '').startsWith(origin) && !r.url().startsWith('data:') && !isCover(r) && !(withPlayer.has(context) && /^https:\/\/www\.youtube(-nocookie)?\.com\//.test(r.url()))) problems.push(`external request: ${r.url()}`); });
   page.on('response', (r) => { if (r.status() >= 400) problems.push(`${r.status()} ${r.url()}`); });
 });
@@ -385,9 +387,11 @@ async function shell() {
       else assert.deepEqual([seen.mark, seen.themes], [true, true], name);
       if (height === 560) {
         assert.equal(seen.overflows, true, name);
-        const at = await page.evaluate(() => document.querySelector('.nt-main').scrollTop);
+        // At rest: a browser may take a while to scroll what the wheel asked for.
+        const at = await page.evaluate(async () => { const main = document.querySelector('.nt-main'); for (let last = -1; last !== main.scrollTop;) { last = main.scrollTop; await new Promise((done) => setTimeout(done, 200)); } return main.scrollTop; });
         await page.locator('.nt-side-scroll').hover();
-        await page.mouse.wheel(0, 2000);
+        // Firefox gives one screen at most to each turn of the wheel.
+        for (let i = 0; i < 4; i++) { await page.mouse.wheel(0, 500); await page.waitForTimeout(100); }
         await page.waitForFunction(() => { const l = document.querySelector('.nt-side-scroll'); return l.scrollTop + l.clientHeight >= l.scrollHeight - 2; });
         assert.equal(await page.evaluate(() => document.querySelector('.nt-main').scrollTop), at, name);
         assert.deepEqual(await parts(), before, name);
@@ -434,8 +438,16 @@ async function shell() {
     await page.locator('.ls-chapters li:last-child a[aria-current=location], .ls-chapters a[aria-current=location]:last-child').waitFor();
     await page.goBack();
     await near(y);
-    const pages = (await page.pdf({ format: 'A4' })).toString('latin1').match(/\/Type\s*\/Page\b/g).length;
-    assert.ok(pages >= 3, `${pages} printed`);
+    if (ENGINE === 'chromium') {
+      const pages = (await page.pdf({ format: 'A4' })).toString('latin1').match(/\/Type\s*\/Page\b/g).length;
+      assert.ok(pages >= 3, `${pages} printed`);
+    } else {
+      // Only Chromium prints to a file. What the paper gets is the page unrolled: nothing of the lesson stays inside a box that scrolls.
+      await page.emulateMedia({ media: 'print' });
+      const [inside, seen] = await page.locator('.nt-main').evaluate((el) => [el.scrollHeight, el.clientHeight]);
+      assert.ok(seen > 3000 && inside - seen < 4, `${seen} of ${inside} on paper`);
+      await page.emulateMedia({ media: null });
+    }
     await page.goto(at('/notes/aulas/geometria/#experimente'));
     await page.waitForFunction(() => Math.abs(document.getElementById('experimente').getBoundingClientRect().top) < 60);
     await context.close();

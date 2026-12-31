@@ -24,7 +24,9 @@ export function frame({ within, names }: FrameOptions): Frame {
   // The place in the page belongs to its entry in the history: back, forward and reload return to it.
   const place = (): number | undefined => (history.state as { y?: number } | null)?.y;
   const back = () => { const y = place(); if (y !== undefined) main.scrollTo({ top: y, behavior: 'instant' }); };
-  const keep = () => { if (place() !== main.scrollTop) history.replaceState({ ...(history.state as object | null), y: main.scrollTop }, ''); };
+  const keep = () => { if (place() !== main.scrollTop || !ours()) history.replaceState({ ...(history.state as object | null), y: main.scrollTop, of: location.pathname }, ''); };
+  /** Going back, Safari already shows the entry it goes to while this page is leaving: what is written then would be written there. */
+  const ours = () => (history.state as { of?: string } | null)?.of === location.pathname;
   history.scrollRestoration = 'manual';
   document.addEventListener('DOMContentLoaded', back);
   // Safari brings a page back from memory with its frame at the top, and says so with a scroll: this comes first.
@@ -32,7 +34,7 @@ export function frame({ within, names }: FrameOptions): Frame {
   let idle = 0;
   main.addEventListener('scroll', () => { clearTimeout(idle); if (document.readyState === 'complete') idle = window.setTimeout(keep, 150); }, { passive: true });
   addEventListener('popstate', back);
-  addEventListener('pagehide', keep);
+  addEventListener('pagehide', () => { if (ours()) keep(); });
   // With nothing focused, the keys that scroll a window scroll the page.
   document.addEventListener('keydown', (e) => {
     if (e.defaultPrevented || e.target !== document.body || e.ctrlKey || e.metaKey || e.altKey || main.inert) return;

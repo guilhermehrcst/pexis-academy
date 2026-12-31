@@ -184,7 +184,7 @@ const sizes = '(min-width: 1500px) 20vw, (min-width: 1100px) 26vw, (min-width: 5
     .subject a:hover .subject-mark path { stroke-dasharray: 1; animation: subject-drawn var(--motion-drawing) var(--ease-draw); }
     @keyframes subject-drawn { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   }
-  .subject-name { font-size: 1rem; font-weight: 600; line-height: 1.25; hyphens: auto; }
+  .subject-name { font-size: 1rem; font-weight: 600; line-height: 1.25; hyphens: auto; overflow-wrap: anywhere; min-width: 0; }
   .interest { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; }
   .interest[aria-pressed='true'] { border-color: transparent; }
   .interest[aria-pressed='true'] :global(.ico) { fill: currentColor; }

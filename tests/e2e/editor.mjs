@@ -29,7 +29,7 @@ export async function newPage(page, at, title = 'Página') {
   await page.keyboard.type(title);
   await page.keyboard.press('Enter');
 }
-const paste = (page, data) => page.evaluate((data) => { const d = new DataTransfer(); for (const [type, value] of Object.entries(data)) d.setData(type, value); document.querySelector('.ed-doc').dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); }, data);
+const paste = (page, data) => page.evaluate((data) => { const d = new DataTransfer(); for (const [type, value] of Object.entries(data)) d.setData(type, value); const e = new ClipboardEvent('paste', { bubbles: true, cancelable: true }); Object.defineProperty(e, 'clipboardData', { value: d }); document.querySelector('.ed-doc').dispatchEvent(e); }, data);
 const shown = (page) => page.locator('.ed-doc').evaluate((el) => [...el.children].map((c) => c.tagName.toLowerCase()));
 
 // Three groups that share nothing, so they run side by side.

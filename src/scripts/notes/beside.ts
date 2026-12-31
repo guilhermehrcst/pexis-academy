@@ -109,6 +109,8 @@ export function beside({ root, subject, waiting, more }: BesideOptions): Beside 
 
   /* The sheet on a phone or a narrow tablet: pulled down by its grip, it follows and leaves. */
   const grip = panel.querySelector<HTMLElement>('[data-grip]')!;
+  // Pulled, these uncover what was under them where the pull began: Safari would go on to drag the link that is there.
+  for (const pulled of [grip, split]) pulled.addEventListener('mousedown', (e) => { e.preventDefault(); pulled.focus({ preventScroll: true }); });
   grip.addEventListener('pointerdown', (down) => {
     grip.setPointerCapture(down.pointerId);
     const height = panel.offsetHeight;

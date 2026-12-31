@@ -12,7 +12,10 @@ const exported = async (page, item) => {
   return { name: d.suggestedFilename(), data: await read(d) };
 };
 const drawn = async (page) => {
-  const box = await page.locator('.ink').first().boundingBox();
+  // The page goes on scrolling to the new block for a moment.
+  const ink = page.locator('.ink').first();
+  let box = await ink.boundingBox();
+  for (let last = null; last !== box.y;) { last = box.y; await page.waitForTimeout(150); box = await ink.boundingBox(); }
   await page.mouse.move(box.x + 60, box.y + 60);
   await page.mouse.down();
   await page.mouse.move(box.x + 260, box.y + 120, { steps: 12 });
@@ -60,7 +63,8 @@ export const groups = ({ scenario, fresh, at, connection }) => ({
       await page.waitForFunction(() => window.printed?.includes('O ponto'));
       await page.emulateMedia({ media: 'print' });
       assert.deepEqual(await page.evaluate(() => [...document.body.children].filter((e) => e.checkVisibility()).map((e) => e.className)), ['nb-print']);
-      assert.ok((await page.pdf({ format: 'A4' })).length > 5000);
+      if (page.context().browser().browserType().name() === 'chromium') assert.ok((await page.pdf({ format: 'A4' })).length > 5000);
+      else assert.ok(await page.locator('.nb-print').evaluate((el) => el.offsetHeight > 200 && el.shadowRoot.textContent.includes('O ponto')));
       await page.emulateMedia({ media: 'screen' });
       await page.evaluate(() => dispatchEvent(new Event('afterprint')));
       await page.locator('.nb-print').waitFor({ state: 'detached' });

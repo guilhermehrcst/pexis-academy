@@ -1,6 +1,7 @@
 // Writing by hand, end to end. The pen here is the browser's own Pointer Events, made by the test: it proves what the
 // page does with them. It does not prove how an iPad with an Apple Pencil feels; docs/notes-ipad.md is for that.
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 import { newPage, pagesOf, saved, storeOf } from './editor.mjs';
 
 /** A pointer drawn through points given in fractions of the surface; `end` may be cancelled by the system. */
@@ -25,6 +26,12 @@ async function choose(page, file) {
   await page.evaluate(() => 0);
   await page.keyboard.press('Enter');
   await chosen;
+}
+/** The page as a PDF file. Only Chromium makes one: for the others it makes the file they are to open. */
+async function printed(page) {
+  if (page.context().browser().browserType().name() === 'chromium') return page.pdf({ format: 'A4' });
+  const maker = await createRequire(import.meta.url)('playwright').chromium.launch();
+  try { const copy = await maker.newPage(); await copy.setContent(await page.content()); return await copy.pdf({ format: 'A4' }); } finally { await maker.close(); }
 }
 async function withInk(page, at) {
   await newPage(page, at, 'Tinta');
@@ -359,7 +366,7 @@ export const groups = ({ scenario, fresh, at }) => ({
     const context = await fresh();
     const maker = await context.newPage();
     await maker.setContent(`<style>p{font:20px Arial}section{break-after:page}</style>${[1, 2, 3, 4, 5, 6].map((n) => `<section><h1>Capítulo ${n}</h1><p>A soma dos ângulos internos de um triângulo.</p></section>`).join('')}`);
-    const file = await maker.pdf({ format: 'A4' });
+    const file = await printed(maker);
     await maker.close();
     const page = await context.newPage();
     await newPage(page, at, 'Apostila');
