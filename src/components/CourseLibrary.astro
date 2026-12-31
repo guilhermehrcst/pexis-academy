@@ -39,7 +39,7 @@ const sizes = '(min-width: 1500px) 20vw, (min-width: 1100px) 26vw, (min-width: 5
 {cards.length === 0 ? (
   <p class="none" data-library-empty>{c.empty}</p>
 ) : (
-  <section class="library" aria-labelledby="catalogo-title" data-course-library>
+  <div class="library" data-course-library>
     <nav class="filters" aria-label={l['chip.filter']} data-course-filters>
       <ul role="list">
         <li><a class="chip" href={routes.courses} data-filter="tudo"><span>{c.all}</span></a></li>
@@ -128,7 +128,7 @@ const sizes = '(min-width: 1500px) 20vw, (min-width: 1100px) 26vw, (min-width: 5
       </section>
     </div>
     <p class="beyond" data-beyond hidden><a class="nt-btn" href={routes.search} data-beyond-link data-text={l['found.site']}>{l['found.site']}</a></p>
-  </section>
+  </div>
 )}
 
 <style>

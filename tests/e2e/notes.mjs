@@ -761,6 +761,40 @@ async function home() {
     await context.close();
   });
 
+  await scenario('Home: a course is kept in one press, a route says what was opened, and who only visits leaves nothing', async () => {
+    const context = await fresh({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    await page.goto(at('/'));
+    const keep = page.locator('.courses [data-save]').first();
+    await keep.waitFor();
+    const stores = () => page.evaluate(async () => (await indexedDB.databases()).map((d) => d.name));
+    assert.deepEqual(await stores(), []);
+    assert.equal(await page.locator('[data-stop] [data-when]:visible').count(), 0);
+    const id = (await keep.getAttribute('data-save'));
+    await keep.click();
+    await page.getByText('Salvo na sua biblioteca.').waitFor();
+    assert.equal(await keep.getAttribute('aria-pressed'), 'true');
+    // The course opens on its own site, which no test may depend on.
+    const stop = page.locator('[data-stop] a.name').first();
+    await context.route(await stop.getAttribute('href'), (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>course</title>' }));
+    const [away] = await Promise.all([context.waitForEvent('page'), stop.click()]);
+    await away.close();
+    await page.locator('[data-stop] [data-when=opened]:visible').first().waitFor();
+    await page.reload();
+    await page.locator('.courses [data-save][aria-pressed=true]').waitFor();
+    assert.equal(await page.locator('.courses [data-save][aria-pressed=true]').getAttribute('data-save'), id);
+    await page.locator('[data-stop] [data-when=opened]:visible').first().waitFor();
+    // Opened is not finished.
+    assert.equal(await page.locator('[data-stop] [data-when=done]:visible').count(), 0);
+    await page.goto(at('/cursos/?ver=biblioteca'));
+    await page.locator('[data-fill=mine] .title').first().waitFor();
+    assert.equal(await page.locator('[data-fill=mine] .title').count(), 1);
+    await page.goto(at('/'));
+    await page.locator('.courses [data-save][aria-pressed=true]').click();
+    await page.waitForFunction(() => !document.querySelector('.courses [data-save][aria-pressed=true]'));
+    await context.close();
+  });
+
   await scenario('Home: the row filters and scrolls by its buttons; a level leaves its disciplines; a route opens', async () => {
     const context = await fresh({ viewport: { width: 1024, height: 768 }, reducedMotion: 'reduce' });
     const page = await context.newPage();

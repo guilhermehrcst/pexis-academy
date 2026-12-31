@@ -19,6 +19,7 @@ Design and plan: `docs/superpowers/specs/2026-10-11-pexis-academy-v01-design.md`
 | `/tecnologia/` | Technology: objective, area and its tracks |
 | `/materias/` | All areas and subjects ("Explorar") |
 | `/materias/{matematica,portugues,redacao,fisica,quimica,biologia,historia,geografia,filosofia,sociologia,ingles,espanhol}/` | Subjects |
+| `/cursos/`, `/cursos/assistir/` | Courses and videos: the catalogue with the student's library, and the player of YouTube with the notebook beside it ([docs/videos.md](docs/videos.md)) |
 | `/buscar/` | Search: a full directory, filtered in the browser by text and by five facets (path, subject, institution, language, format); a resource result opens its page at the resource (`#recurso-<id>`) |
 | `/sobre/` | Commitments, curation rules, verification, independence |
 | `/ajuda/` | Frequently asked questions |
