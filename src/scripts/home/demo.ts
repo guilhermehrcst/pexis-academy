@@ -3,6 +3,7 @@
 // compositor; nothing here draws frame by frame. It stands still off screen, in a hidden tab, when paused, and for whoever asks
 // for less motion, who opens the scenes one by one. It reads and writes no storage.
 import { gesture, px, py, READINGS, SCENES, sceneAt, STAGE, TOTAL } from '../../lib/home/demo.ts';
+import { msg } from '../../i18n/words/home.ts';
 
 type Frame = Keyframe & { at: number };
 const MOVE = 'cubic-bezier(0.4, 0, 0.1, 1)';
@@ -61,6 +62,10 @@ function build(): void {
     for (const [a, b] of spans) list.push({ opacity: 0.66, at: Math.max(0, a! - 1) }, { opacity: 1, at: a! }, { opacity: 1, at: b! }, ...(b! < TOTAL ? [{ opacity: 0.66, at: b! + 1 }] : []));
     track(tab, list);
   }
+
+  // The wall: the blue of Matemática grows from its own place when its course is opened, and goes back when it is left.
+  const [mine, all] = [{ transform: `scaleX(${1 / 6})` }, { transform: 'none' }];
+  track(part('flood'), [...change(3500, 1100, mine, all, MOVE), ...change(25200, 900, all, mine, MOVE)]);
 
   // The line on the first page draws itself, once.
   const pen = part('sketch').querySelector<SVGPathElement>('path')!;
@@ -176,7 +181,7 @@ function run(): void {
 }
 function want(on: boolean): void {
   wanted = on;
-  button.setAttribute('aria-label', on ? 'Pausar a demonstração' : 'Reproduzir a demonstração');
+  button.setAttribute('aria-label', on ? msg('demo.pausarADemonstracao') : msg('demo.reproduzirADemonstracao'));
   root.toggleAttribute('data-paused', !on);
   run();
 }

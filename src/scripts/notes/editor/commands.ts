@@ -3,6 +3,7 @@ import { Fragment, type Node as PMNode, type NodeType } from 'prosemirror-model'
 import { NodeSelection, Selection, TextSelection, type Command, type EditorState, type Transaction } from 'prosemirror-state';
 import { newId } from '../../../lib/notes/model.ts';
 import { schema, type Tone } from '../../../lib/notes/schema.ts';
+import { msg } from '../../../i18n/words/editor.ts';
 
 const N = schema.nodes as Record<string, NodeType>;
 export const para = (content?: Fragment | PMNode): PMNode => N['paragraph']!.create(null, content);
@@ -78,7 +79,7 @@ export const selectBlock: Command = (state, dispatch) => {
 };
 
 export type Kind = 'paragraph' | 'h1' | 'h2' | 'h3' | 'bullet_list' | 'ordered_list' | 'task_list' | 'blockquote' | 'callout' | 'details' | 'code_block';
-export const KIND_NAMES: Readonly<Record<Kind, string>> = { paragraph: 'Texto', h1: 'Título', h2: 'Subtítulo', h3: 'Título menor', bullet_list: 'Lista', ordered_list: 'Lista numerada', task_list: 'Lista de tarefas', blockquote: 'Citação', callout: 'Destaque', details: 'Seção recolhível', code_block: 'Código' };
+export const KIND_NAMES: Readonly<Record<Kind, string>> = { paragraph: msg('commands.texto'), h1: msg('commands.titulo'), h2: msg('commands.subtitulo'), h3: msg('commands.tituloMenor'), bullet_list: msg('commands.lista'), ordered_list: msg('commands.listaNumerada'), task_list: msg('commands.listaDeTarefas'), blockquote: msg('commands.citacao'), callout: msg('commands.destaque'), details: msg('commands.secaoRecolhivel'), code_block: msg('commands.codigo') };
 export function kindOf(node: PMNode): Kind | null {
   const name = node.type.name === 'heading' ? `h${node.attrs['level']}` : node.type.name;
   return name in KIND_NAMES ? name as Kind : null;

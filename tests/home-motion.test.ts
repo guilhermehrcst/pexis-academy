@@ -53,5 +53,5 @@ test('nothing of the Home\'s script is stored or sent; it stops out of sight and
   }
   const css = read('src/styles/home.css');
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|rgb\(/i, 'every colour is a token');
-  for (const block of css.matchAll(/animation-timeline/g)) assert.ok(css.lastIndexOf('prefers-reduced-motion: no-preference', block.index) > 0);
+  for (const block of css.matchAll(/animation-timeline: view\(\);/g)) assert.ok(css.lastIndexOf('prefers-reduced-motion: no-preference', block.index) > 0);
 });

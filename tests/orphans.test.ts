@@ -42,9 +42,11 @@ test('the contracts for later notebook tools stay contracts: types alone, used b
 });
 
 test('every global token is read somewhere', () => {
-  const css = read('src/styles/global.css');
-  const rootBlock = /:root\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
-  const tokens = [...rootBlock.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]!);
+  const css = read('src/styles/global.css') + read('src/styles/tokens.css') + read('src/styles/notes.css');
+  const tokens = new Set([...css.matchAll(/^\s*(?:--[a-z0-9-]+:[^;]+;\s*)+/gm)].flatMap((m) => [...m[0].matchAll(/(--[a-z0-9-]+)\s*:/g)].map((t) => t[1]!)));
+  // These are read by a name put together from the name of a colour.
+  for (const token of tokens) if (/^--(pen|mark)-/.test(token)) tokens.delete(token);
+  assert.ok(tokens.size > 60);
   const everything = sources.map(read).join('\n');
   for (const token of tokens) assert.ok(everything.includes(`var(${token})`), `unused token ${token}`);
 });

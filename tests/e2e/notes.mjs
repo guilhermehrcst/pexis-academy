@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { languages } from './languages.mjs';
 import { newPage, old, pagesOf, saved, groups as notebook } from './editor.mjs';
 import { groups as handwriting } from './ink.mjs';
 import { groups as outside } from './keeping.mjs';
@@ -434,7 +435,7 @@ async function shell() {
     await context.close();
   });
 
-  await scenario('the drawings are lines alone, in the colour of the text, in both themes', async () => {
+  await scenario('the drawings are lines alone, in the ink of their area or of the text, in both themes', async () => {
     for (const colorScheme of ['light', 'dark']) {
       const context = await fresh({ colorScheme });
       const page = await context.newPage();
@@ -442,7 +443,12 @@ async function shell() {
         await page.goto(at(path));
         const odd = await page.evaluate(() => [...document.querySelectorAll('.traco')].filter((svg) => {
           const line = getComputedStyle(svg.firstElementChild);
-          return svg.children.length !== 1 || line.fill !== 'none' || line.stroke !== getComputedStyle(document.body).color || getComputedStyle(svg).backgroundColor !== 'rgba(0, 0, 0, 0)';
+          // On the page, the ink of what is around it; on a cover of the design system, what the cover asks for.
+          const probe = svg.parentElement.appendChild(document.createElement('i'));
+          probe.style.color = svg.closest('.sy-areas') ? 'var(--hue-on)' : 'var(--hue-ink)';
+          const ink = getComputedStyle(probe).color;
+          probe.remove();
+          return svg.children.length !== 1 || line.fill !== 'none' || line.stroke !== ink || getComputedStyle(svg).backgroundColor !== 'rgba(0, 0, 0, 0)';
         }).length);
         assert.equal(odd, 0, `${path} ${colorScheme}`);
         assert.ok(await page.locator('.traco').count() > 0, path);
@@ -599,10 +605,10 @@ async function faults() {
     await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
     assert.equal(await page.locator('[data-theme-set=dark]').getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'), '#212121');
-    // The page itself, not only the sidebar: the catalogue's dark blue must not show through.
+    // The page itself, not only the sidebar: one ground for the frame and for the page.
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(33, 33, 33)');
-    // The Home wears the product's palette; the catalogue keeps its own. The choice is one for all three.
-    for (const [path, ground] of [['/', '#212121'], ['/cursos/', '#0f1420']]) {
+    // One palette and one choice for the Home, the catalogue and the notebook.
+    for (const [path, ground] of [['/', '#212121'], ['/cursos/', '#212121']]) {
       await page.goto(at(path));
       assert.equal(await theme(), 'dark');
       assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'), ground, path);
@@ -712,7 +718,7 @@ async function home() {
     await context.close();
   });
 
-  await scenario('Home: the ring follows who points, the row scrolls by its buttons, the menu closes by Escape', async () => {
+  await scenario('Home: the ring follows who points, the row scrolls by its buttons', async () => {
     const context = await fresh({ viewport: { width: 1024, height: 768 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
     await page.goto(at('/'));
@@ -723,12 +729,6 @@ async function home() {
     await next.click();
     await page.waitForFunction(() => document.querySelector('[data-row]').scrollLeft > 50);
     await page.waitForFunction(() => document.querySelector('[data-row-to="-1"]').getAttribute('aria-disabled') === 'false');
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.locator('[data-home-menu] summary').click();
-    await page.locator('[data-home-menu] a').first().waitFor();
-    await page.keyboard.press('Escape');
-    assert.equal(await page.evaluate(() => document.querySelector('[data-home-menu]').open), false);
-    assert.ok(await page.evaluate(() => document.activeElement.matches('[data-home-menu] summary')));
     await context.close();
   });
 
@@ -739,10 +739,10 @@ async function home() {
     assert.ok(!(await page.locator('[data-demo-controls]').isVisible()));
     assert.ok(await page.locator('.demo-view[data-view=inicio] .demo-h1').isVisible());
     assert.equal(await page.locator('#notes [data-eco-tool] p').count(), 9);
-    await page.locator('[data-home-menu] summary').click();
-    assert.ok(await page.locator('[data-home-menu] a[href$="/materias/"]').isVisible());
-    await page.locator('[data-home-menu] summary').click();
-    await page.locator('#home-q').fill('python');
+    // The navigation is part of the page.
+    await page.locator('.edu-header details[data-menu=subjects] summary').click();
+    assert.ok(await page.locator('.edu-header details[data-menu=subjects] a[href$="/materias/fisica/"]').isVisible());
+    await page.locator('.edu-header input[name=q]').first().fill('python');
     await page.keyboard.press('Enter');
     await page.waitForURL('**/buscar/?q=python');
     await context.close();
@@ -782,7 +782,7 @@ async function sizes() {
 
 // Each group has its own browser contexts, so they do not see each other.
 // `npm run e2e -- home faults` runs only those; with no name, all.
-const groups = { journey, ...notebook({ scenario, fresh, at, problems }), ...handwriting({ scenario, fresh, at }), ...outside({ scenario, fresh, at, connection }), shell, faults, home, sizes };
+const groups = { journey, ...notebook({ scenario, fresh, at, problems }), ...handwriting({ scenario, fresh, at }), ...outside({ scenario, fresh, at, connection }), ...languages({ scenario, fresh, at }), shell, faults, home, sizes };
 const chosen = process.argv.slice(2);
 for (const name of chosen) assert.ok(name in groups, `no group ${name}: ${Object.keys(groups).join(', ')}`);
 const runs = (name) => !chosen.length || chosen.includes(name);

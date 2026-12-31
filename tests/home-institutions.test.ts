@@ -77,7 +77,7 @@ test('nothing around a mark and nothing on it: no card, border, shadow, rounded 
   assert.doesNotMatch(style, /border|box-shadow|radius|background|filter\s*:|opacity|mix-blend-mode|grayscale|sepia|saturate|brightness\(|contrast\(|mask|::before|::after|transform:\s*translateY|scale\(/i);
   // A hover is a colour on the count and the arrow's two pixels; it makes no box and moves no mark.
   assert.match(style, /\.marks a:hover \.count \{ color: var\(--action\); \}/);
-  assert.match(style, /\.marks a:hover \.go \{ transform: translateX\(2px\); \}/);
+  assert.match(style, /\.marks a:hover \.go \{ transform: translateX\(calc\(2px \* var\(--way, 1\)\)\); \}/);
   assert.doesNotMatch(style, /\.marks a:hover \{/);
 });
 

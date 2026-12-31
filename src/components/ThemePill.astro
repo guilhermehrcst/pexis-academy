@@ -1,0 +1,10 @@
+---
+// The appearance: what the system says, light or dark. public/theme.js owns the choice, answers these buttons wherever they are
+// and shows them; whoever uses the group gives it its look.
+import Icon from './notes/Icon.astro';
+import f from '../locales/pt-BR/footer.json';
+const themes = [['auto', f['theme.system'], 'monitor'], ['light', f['theme.light'], 'sun'], ['dark', f['theme.dark'], 'moon']] as const;
+---
+<div class={Astro.props.class} role="group" aria-label={f['theme.label']} data-themes hidden>
+  {themes.map(([id, label, icon]) => <button type="button" data-theme-set={id} aria-pressed="false" aria-label={label} title={label}><Icon name={icon} /></button>)}
+</div>

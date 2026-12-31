@@ -1,6 +1,8 @@
 // A graph of functions as SVG. Pure, so that the page, the file exported from it and the tests draw the same one.
 import { compile } from './expression.ts';
 import type { Graph } from './schema.ts';
+import { msg } from '../../i18n/words/editor.ts';
+import { intl } from '../../i18n/core.ts';
 
 export const GRAPH = { width: 640, height: 400 } as const;
 export interface GraphColors { axis: string; grid: string; text: string; lines: readonly string[] }
@@ -11,7 +13,7 @@ export function step(span: number, count: number): number {
   const m = rough / ten;
   return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * ten;
 }
-const label = (n: number, by: number): string => { const v = Math.abs(n) < by / 1e6 ? 0 : n; return Math.abs(v) >= 1e5 || by < 1e-4 ? v.toExponential(1).replace('.', ',') : v.toLocaleString('pt-BR', { maximumFractionDigits: Math.max(0, -Math.floor(Math.log10(by) + 1e-9)), useGrouping: false }).replace('-', '−'); };
+const label = (n: number, by: number): string => { const v = Math.abs(n) < by / 1e6 ? 0 : n; return Math.abs(v) >= 1e5 || by < 1e-4 ? v.toExponential(1).replace('.', intl.decimal) : intl.number(v, { maximumFractionDigits: Math.max(0, -Math.floor(Math.log10(by) + 1e-9)), useGrouping: false }).replace('-', '−'); };
 const nice = (n: number): string => String(Math.round(n * 100) / 100);
 
 /** Follows the steepest half down to nothing: a curve closes, a jump stays as tall as it was. */
@@ -60,4 +62,4 @@ export function graphSvg(graph: Graph, colors: GraphColors, title: string): stri
   const axes = `${y0 <= 0 && y1 >= 0 ? `M0 ${nice(py(0))}H${w}` : ''}${x0 <= 0 && x1 >= 0 ? `M${nice(px(0))} 0V${h}` : ''}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img"><title>${title.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!)}</title><path d="${grid.join('')}" stroke="${colors.grid}" fill="none"/><path d="${axes}" stroke="${colors.axis}" stroke-width="1.5" fill="none"/>${lines.join('')}<g fill="${colors.text}" font-size="12" font-family="Geist Variable, system-ui, sans-serif">${names.join('')}</g></svg>`;
 }
-export const describe = (graph: Graph): string => `Gráfico de ${graph.exprs.filter((e) => e.trim()).map((e) => `y = ${e}`).join(', ') || 'nenhuma função'}; x de ${label(graph.x[0], 0.01)} a ${label(graph.x[1], 0.01)}`;
+export const describe = (graph: Graph): string => msg('graph.describe', { functions: graph.exprs.filter((e) => e.trim()).map((e) => `y = ${e}`).join(', ') || msg('graph.none'), from: label(graph.x[0], 0.01), to: label(graph.x[1], 0.01) });

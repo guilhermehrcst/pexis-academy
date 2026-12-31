@@ -17,6 +17,7 @@ import { pdfBlock } from './pdf.ts';
 import { pop } from './pop.ts';
 import { session, type Session, type Status } from './session.ts';
 import { Timeline } from './timeline.ts';
+import { msg } from '../../../i18n/words/editor.ts';
 
 export interface OpenOptions {
   status(s: Status): void;
@@ -50,14 +51,14 @@ const IMAGES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/avi
 export async function addFiles(editor: DocumentEditor, page: () => string, files: File[]): Promise<void> {
   const lib = await library;
   for (const file of files) {
-    if (file.size > LIMITS.file) { toast(`“${file.name}” tem mais de 100 MB e não cabe em uma página.`); continue; }
+    if (file.size > LIMITS.file) { toast(msg('open.temMaisDe100Mb', { name: file.name })); continue; }
     const id = newId();
     const name = file.name.slice(0, 200) || 'arquivo';
     const pdf = file.type === 'application/pdf' || /\.pdf$/i.test(name);
     try {
       const data = await file.arrayBuffer();
       await lib.putFile({ id, page: page(), name, type: pdf ? 'application/pdf' : file.type, size: file.size, data, createdAt: Date.now() });
-    } catch { toast(`Não foi possível guardar “${name}”. Pode faltar espaço neste navegador.`); return; }
+    } catch { toast(msg('open.naoFoiPossivelGuardarPode', { name })); return; }
     const N = schema.nodes;
     editor.insert([IMAGES.includes(file.type) ? N['image']!.create({ file: id }) : pdf ? N['pdf']!.create({ file: id, name, surface: newId() }) : N['attachment']!.create({ file: id, name })]);
   }
@@ -68,7 +69,7 @@ async function askPage(editor: DocumentEditor, here: () => Page): Promise<void> 
   const lib = await library;
   const all = (await lib.pages()).filter((p) => p.id !== here().id && p.trashedAt === null);
   const link = (id: string, title: string) => { p.close(); editor.view.dispatch(editor.view.state.tr.replaceSelectionWith(schema.nodes['page']!.create({ page: id, title: title.slice(0, 200) })).insertText(' ')); editor.view.focus(); };
-  const field = h('input', { type: 'search', placeholder: 'Nome da página', 'aria-label': 'Procurar página' });
+  const field = h('input', { type: 'search', placeholder: msg('open.nomeDaPagina'), 'aria-label': msg('open.procurarPagina') });
   const list = h('div', { class: 'ed-list-in' });
   const draw = () => {
     const q = fold(field.value.trim());
@@ -78,10 +79,10 @@ async function askPage(editor: DocumentEditor, here: () => Page): Promise<void> 
         const title = field.value.trim().slice(0, LIMITS.title);
         const made = newPage({ title, parent: here().id, folder: here().folder });
         const saved = await lib.save(made, emptyContent('document'));
-        if (saved.result === 'saved') { link(saved.page.id, title || 'Sem título'); toast('Subpágina criada.'); } else toast('Não foi possível criar a página.');
-      } }, icon('plus'), h('span', {}, field.value.trim() ? `Criar “${field.value.trim()}”` : 'Criar subpágina')));
+        if (saved.result === 'saved') { link(saved.page.id, title || msg('open.semTitulo')); toast(msg('open.subpaginaCriada')); } else toast(msg('open.naoFoiPossivelCriarA'));
+      } }, icon('plus'), h('span', {}, field.value.trim() ? msg('open.criar', { n: field.value.trim() }) : msg('open.criarSubpagina'))));
   };
-  const p = pop([field, list], { label: 'Ligar a uma página', class: 'ed-list', box: () => { const c = editor.view.coordsAtPos(editor.view.state.selection.from); return new DOMRect(c.left, c.top, 1, c.bottom - c.top); } });
+  const p = pop([field, list], { label: msg('open.ligarAUmaPagina'), class: 'ed-list', box: () => { const c = editor.view.coordsAtPos(editor.view.state.selection.from); return new DOMRect(c.left, c.top, 1, c.bottom - c.top); } });
   field.addEventListener('input', draw);
   field.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); list.querySelector('button')?.click(); } });
   draw();
@@ -90,7 +91,7 @@ async function askPage(editor: DocumentEditor, here: () => Page): Promise<void> 
 }
 const pageBlock = (navigate: (id: string) => void): MakeBlock => (node) => {
   const id = node.attrs['page'] as string;
-  const name = h('span', {}, node.attrs['title'] || 'Página');
+  const name = h('span', {}, node.attrs['title'] || msg('open.pagina'));
   const dom = h('a', { class: 'ed-pagelink', href: `${url('/notes/anotacoes/')}#${id}`, contenteditable: 'false' }, icon('notes'), name);
   const load = () => void library.then((lib) => lib.page(id)).then((p) => { dom.toggleAttribute('data-missing', !p || p.trashedAt !== null); if (p) name.textContent = pageTitle(p); }).catch(() => {});
   load();
@@ -101,7 +102,7 @@ const pageBlock = (navigate: (id: string) => void): MakeBlock => (node) => {
 
 export function openEditor(root: HTMLElement, first: { page: Page; content: Content }, options: OpenOptions): Editor {
   const timeline: Timeline = new Timeline(() => options.history?.(timeline));
-  const title = h('textarea', { class: 'ed-title', rows: '1', 'aria-label': 'Título da página', placeholder: 'Sem título', maxlength: String(LIMITS.title), enterkeyhint: 'next' });
+  const title = h('textarea', { class: 'ed-title', rows: '1', 'aria-label': msg('open.tituloDaPagina'), placeholder: msg('open.semTitulo'), maxlength: String(LIMITS.title), enterkeyhint: 'next' });
   const fit = () => { if (!CSS.supports('field-sizing', 'content')) { title.style.height = 'auto'; title.style.height = `${title.scrollHeight}px`; } };
   const body = h('div', { class: 'ed-body' });
   title.value = first.page.title;
@@ -118,18 +119,18 @@ export function openEditor(root: HTMLElement, first: { page: Page; content: Cont
   if (first.content.kind === 'document') {
     doc = createDocument(body, first.content.doc, {
       timeline, changed: shared.changed,
-      copySurface: (from, to) => void store.copy(from, to).then(() => marks.reload()).catch(() => toast('A cópia da escrita à mão não pôde ser guardada.')),
+      copySurface: (from, to) => void store.copy(from, to).then(() => marks.reload()).catch(() => toast(msg('open.aCopiaDaEscritaA'))),
       files: (files) => void addFiles(doc!, () => keep.page.id, files),
       openLink: (href) => { if (href.startsWith('#')) options.navigate(href.slice(1)); else window.open(href, '_blank', 'noopener,noreferrer'); },
       blocks: { page: pageBlock(options.navigate), ink: inkBlock(store, hand), graph: graphBlock, pdf: pdfBlock(store, marks, hand) },
       choices: (e): Choice[] => [
-        { id: 'caneta', label: 'Escrita à mão', about: 'Uma área pautada que cresce', words: 'caneta escrever manuscrito mao lapis tinta', icon: 'pen', run: () => e.insert([inkNode('write')]) },
-        { id: 'desenho', label: 'Desenho', about: 'Uma área para esboços e formas', words: 'desenho rabisco esboco formas diagrama', icon: 'shapes', run: () => e.insert([inkNode('draw')]) },
-        { id: 'grafico', label: 'Gráfico', about: 'De uma ou mais funções de x', words: 'grafico funcao plano cartesiano eixos parabola curva', icon: 'graph', run: () => e.insert([schema.nodes['graph']!.create()]) },
-        { id: 'imagem', label: 'Imagem', about: 'Do aparelho ou da câmera', words: 'imagem foto figura camera', icon: 'image', run: () => void pick(IMAGES.join()).then((f) => addFiles(e, () => keep.page.id, f)) },
-        { id: 'pdf', label: 'PDF', about: 'Para ler, destacar e escrever por cima', words: 'pdf livro apostila lista documento', icon: 'file', run: () => void pick('application/pdf,.pdf').then((f) => addFiles(e, () => keep.page.id, f)) },
-        { id: 'arquivo', label: 'Arquivo', about: 'Guardado com a página', words: 'arquivo anexo documento', icon: 'file', run: () => void pick('').then((f) => addFiles(e, () => keep.page.id, f)) },
-        { id: 'pagina', label: 'Página', about: 'Ligar a outra ou criar subpágina', words: 'pagina link subpagina ligar', icon: 'notes', run: () => void askPage(e, () => keep.page) },
+        { id: 'caneta', label: msg('open.escritaAMao'), about: msg('open.umaAreaPautadaQueCresce'), words: 'caneta escrever manuscrito mao lapis tinta', icon: 'pen', run: () => e.insert([inkNode('write')]) },
+        { id: 'desenho', label: msg('open.desenho'), about: msg('open.umaAreaParaEsbocosE'), words: 'desenho rabisco esboco formas diagrama', icon: 'shapes', run: () => e.insert([inkNode('draw')]) },
+        { id: 'grafico', label: msg('open.grafico'), about: msg('open.deUmaOuMaisFuncoes'), words: 'grafico funcao plano cartesiano eixos parabola curva', icon: 'graph', run: () => e.insert([schema.nodes['graph']!.create()]) },
+        { id: 'imagem', label: msg('open.imagem'), about: msg('open.doAparelhoOuDaCamera'), words: 'imagem foto figura camera', icon: 'image', run: () => void pick(IMAGES.join()).then((f) => addFiles(e, () => keep.page.id, f)) },
+        { id: 'pdf', label: 'PDF', about: msg('open.paraLerDestacarEEscrever'), words: 'pdf livro apostila lista documento', icon: 'file', run: () => void pick('application/pdf,.pdf').then((f) => addFiles(e, () => keep.page.id, f)) },
+        { id: 'arquivo', label: msg('open.arquivo'), about: msg('open.guardadoComAPagina'), words: 'arquivo anexo documento', icon: 'file', run: () => void pick('').then((f) => addFiles(e, () => keep.page.id, f)) },
+        { id: 'pagina', label: msg('open.pagina'), about: msg('open.ligarAOutraOuCriar'), words: 'pagina link subpagina ligar', icon: 'notes', run: () => void askPage(e, () => keep.page) },
       ],
     });
   }

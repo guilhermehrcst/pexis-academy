@@ -122,8 +122,20 @@ export const groups = ({ scenario, fresh, at, connection }) => ({
       await page.goto(at('/notes/'));
       await page.evaluate(() => navigator.serviceWorker.ready);
       await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 15000 });
+      // A language is kept from its first use.
+      await page.evaluate(() => localStorage.setItem('paulex.lang', 'ja'));
+      await page.goto(at('/notes/'));
+      await page.waitForFunction(() => document.documentElement.lang === 'ja' && !document.documentElement.hasAttribute('data-words'));
+      await page.waitForFunction(async () => { for (const key of await caches.keys()) for (const r of await (await caches.open(key)).keys()) if (/words-ja-settings/.test(r.url)) return true; return false; });
+      await page.evaluate(() => localStorage.setItem('paulex.lang', 'pt-BR'));
       connection.up = false;
       try {
+        await page.evaluate(() => { localStorage.setItem('paulex.lang', 'ja'); localStorage.setItem('paulex.theme', 'dark'); });
+        await page.goto(at('/notes/dados/'));
+        assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
+        await page.waitForFunction(() => !document.documentElement.hasAttribute('data-words'));
+        assert.match(await page.locator('h1').textContent(), /[\u3040-\u9fff]/);
+        await page.evaluate(() => localStorage.setItem('paulex.lang', 'pt-BR'));
         await newPage(page, at, 'No ônibus');
         await page.keyboard.type('Escrito sem internet. $x^2$ ');
         await saved(page);

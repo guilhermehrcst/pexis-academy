@@ -10,7 +10,6 @@ import sansLatin from '@fontsource-variable/google-sans-flex/files/google-sans-f
 import serifLatin from '@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2?url';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import AreaNav from '../components/AreaNav.astro';
 import Head from '../components/Head.astro';
 import { pt as t } from '../i18n/pt';
 
@@ -34,7 +33,6 @@ const { title, description, noindex = false, wide = false } = Astro.props;
 </head>
 <body>
   <a class="skip" href="#main">{t.skip}</a>
-  <AreaNav />
   <SiteHeader />
   <main id="main">
     <slot />

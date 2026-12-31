@@ -3,6 +3,7 @@
 // how its nine tools connect; the six paths; courses, with the search; ready paths; areas; the companies being checked; what
 // Paulex Edu promises; questions; the way in. Courses are listed only in #cursos, a small editorial sample of the published
 // library (src/lib/home-featured.ts), never a copy. Everything is readable without script.
+import { WEAVE, weave } from '../lib/home/weave';
 import Home from '../layouts/Home.astro';
 import Demo from '../components/home/Demo.astro';
 import Ecosystem from '../components/home/Ecosystem.astro';
@@ -40,7 +41,7 @@ const drawings: CommitmentId[] = ['acesso', 'fonte', 'independencia'];
     <p class="hero-lead">{h.lead}</p>
     <div class="hero-ways">
       <a class="nt-btn nt-solid big-btn" href={routes.notes}>{h.primary}</a>
-      <a class="nt-btn big-btn" href={routes.courses}>{h.secondary}</a>
+      <a class="nt-btn nt-accent big-btn" href={routes.courses}>{h.secondary}</a>
     </div>
     <Demo />
   </div>
@@ -144,6 +145,7 @@ const drawings: CommitmentId[] = ['acesso', 'fonte', 'independencia'];
   </section>
 
   <section class="wrap closing" id="comecar" aria-labelledby="comecar-title">
+    <svg class="weave" viewBox={`0 0 ${WEAVE.width} ${WEAVE.height}`} preserveAspectRatio="xMidYMid slice" stroke-width={WEAVE.stroke} aria-hidden="true" focusable="false">{weave().map(({ area, d }) => <path data-hue={area} d={d} data-ink />)}</svg>
     <h2 id="comecar-title">{t.home.closing.heading}</h2>
     <a class="nt-btn nt-solid big-btn" href={routes.notes}>{t.home.closing.action}</a>
   </section>

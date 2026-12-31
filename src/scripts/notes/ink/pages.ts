@@ -10,6 +10,7 @@ import type { Timeline } from '../editor/timeline.ts';
 import { askLook, inkBar } from './bar.ts';
 import { fresh, type InkStore } from './store.ts';
 import { InkView, type Gesture, type InkOptions, type Look } from './view.ts';
+import { msg } from '../../../i18n/words/editor.ts';
 
 /** The width of a block of handwriting, in units, whatever its width on screen: it turns with the tablet and stays. */
 export const BLOCK_WIDTH = 800;
@@ -54,12 +55,12 @@ export const inkBlock = (store: InkStore, hand: Hand): MakeBlock => (first, view
   const setLook = (l: Look) => { const p = pos(); if (p !== undefined) view.dispatch(view.state.tr.setNodeMarkup(p, null, { ...node.attrs, ...l })); };
   const resize = (height: number, quiet = false) => { const p = pos(); const to = Math.round(Math.max(80, Math.min(6000, height))); if (p !== undefined && to !== node.attrs['height']) view.dispatch(view.state.tr.setNodeAttribute(p, 'height', to).setMeta('addToHistory', !quiet)); };
   const ink = new InkView({
-    store, surface: node.attrs['surface'], label: node.attrs['use'] === 'draw' ? 'Desenho' : 'Escrita à mão', look: look(), size: { width: BLOCK_WIDTH, height: node.attrs['height'] }, ...hand.options(),
+    store, surface: node.attrs['surface'], label: node.attrs['use'] === 'draw' ? msg('open.desenho') : msg('open.escritaAMao'), look: look(), size: { width: BLOCK_WIDTH, height: node.attrs['height'] }, ...hand.options(),
     gesture: (g) => frameOf(dom).scrollBy(0, -g.dy),
     // Writing never reaches the bottom: the paper goes on.
     wrote: (box) => { if (node.attrs['use'] === 'write' && box[3] > node.attrs['height'] - 48) resize(Math.max(box[3] + 160, node.attrs['height'] + 128), true); },
   });
-  const grip = h('button', { type: 'button', class: 'ed-inkgrip', 'aria-label': 'Altura da área: arraste, ou use as setas' });
+  const grip = h('button', { type: 'button', class: 'ed-inkgrip', 'aria-label': msg('pages.alturaDaAreaArrasteOu') });
   const dom = h('div', { class: 'ed-ink', 'data-use': node.attrs['use'] }, ink.el, grip);
   const show = () => { ink.el.style.aspectRatio = `${BLOCK_WIDTH} / ${node.attrs['height']}`; ink.setSize({ width: BLOCK_WIDTH, height: node.attrs['height'] }); };
   grip.addEventListener('pointerdown', (e) => {
@@ -91,16 +92,16 @@ export function notebook(first: Sheet[], store: InkStore, hand: Hand, timeline: 
   let zoom = 1;
   const views = new Map<string, { row: HTMLElement; view: InkView; name: HTMLElement }>();
   const list = h('div', { class: 'book-sheets' });
-  const shown = h('output', { 'aria-label': 'Ampliação' });
+  const shown = h('output', { 'aria-label': msg('pdf.ampliacao') });
   const el = h('div', { class: 'book' }, list,
-    h('button', { type: 'button', class: 'nt-btn nt-quiet book-add', onclick: () => insert(sheets.length) }, icon('plus'), 'Adicionar folha'));
-  const zooms = h('div', { class: 'ink-zoom', role: 'group', 'aria-label': 'Ampliação' }, button('Diminuir', 'minus', () => rescale(1 / 1.25)), shown, button('Ampliar', 'plus', () => rescale(1.25)));
+    h('button', { type: 'button', class: 'nt-btn nt-quiet book-add', onclick: () => insert(sheets.length) }, icon('plus'), msg('pages.adicionarFolha')));
+  const zooms = h('div', { class: 'ink-zoom', role: 'group', 'aria-label': msg('pdf.ampliacao') }, button(msg('pdf.diminuir'), 'minus', () => rescale(1 / 1.25)), shown, button(msg('pdf.ampliar'), 'plus', () => rescale(1.25)));
   el.append(zooms);
 
   /** A step that can be undone, like any stroke. */
   const change = (next: Sheet[]) => { const was = sheets; const set = (to: Sheet[]) => { sheets = to; draw(); changed(); }; set(next); timeline.record({ undo: () => set(was), redo: () => set(next) }); };
   const insert = (at: number) => {
-    if (sheets.length >= LIMITS.sheets) { toast(`Um caderno tem até ${LIMITS.sheets} folhas.`); return; }
+    if (sheets.length >= LIMITS.sheets) { toast(msg('pages.umCadernoTemAteFolhas', { sheets: LIMITS.sheets })); return; }
     const like = sheets[Math.max(0, at - 1)]!;
     const made = newSheet({ paper: like.paper, spacing: like.spacing, tone: like.tone, width: like.width, height: like.height });
     store.start(made.surface);
@@ -121,22 +122,22 @@ export function notebook(first: Sheet[], store: InkStore, hand: Hand, timeline: 
   const look = (surface: string) => (from: HTMLElement) => {
     const at = () => sheets.find((s) => s.surface === surface)!;
     askLook(from, () => at(), (l) => change(sheets.map((s) => (s.surface === surface ? { ...s, ...l } : s))), [
-      h('button', { type: 'button', class: 'nt-btn nt-quiet', onclick: () => { const { paper, spacing, tone } = at(); change(sheets.map((s) => ({ ...s, paper, spacing, tone }))); toast('Papel usado em todas as folhas.'); } }, 'Usar em todas as folhas')]);
+      h('button', { type: 'button', class: 'nt-btn nt-quiet', onclick: () => { const { paper, spacing, tone } = at(); change(sheets.map((s) => ({ ...s, paper, spacing, tone }))); toast(msg('pages.papelUsadoEmTodasAs')); } }, msg('pages.usarEmTodasAsFolhas'))]);
   };
   function make(s: Sheet) {
-    const view = new InkView({ store, surface: s.surface, label: 'Folha', look: s, size: s, always: true, ...hand.options(), gesture: pinch });
+    const view = new InkView({ store, surface: s.surface, label: msg('pages.folha'), look: s, size: s, always: true, ...hand.options(), gesture: pinch });
     const name = h('span', {});
-    const more: HTMLButtonElement = button('Opções da folha', 'dots', () => {
+    const more: HTMLButtonElement = button(msg('pages.opcoesDaFolha'), 'dots', () => {
       const i = sheets.findIndex((x) => x.surface === s.surface);
       const swap = (j: number) => { const next = [...sheets]; [next[i], next[j]] = [next[j]!, next[i]!]; change(next); };
       menu([
-        { label: 'Papel…', icon: 'table', run: () => look(s.surface)(more) },
-        { label: 'Folha nova depois desta', icon: 'plus', run: () => insert(i + 1) },
-        { label: 'Duplicar', icon: 'copy', run: () => void copy(i) },
-        { label: 'Mover para cima', icon: 'up', disabled: i === 0, run: () => swap(i - 1) },
-        { label: 'Mover para baixo', icon: 'down', disabled: i === sheets.length - 1, run: () => swap(i + 1) },
-        { label: 'Apagar folha', icon: 'trash', danger: true, line: true, disabled: sheets.length === 1, run: () => { change(sheets.filter((x) => x.surface !== s.surface)); toast('Folha apagada.', { label: 'Desfazer', run: () => timeline.undo() }); } },
-      ], { from: more, label: 'Folha' });
+        { label: msg('pages.papel'), icon: 'table', run: () => look(s.surface)(more) },
+        { label: msg('pages.folhaNovaDepoisDesta'), icon: 'plus', run: () => insert(i + 1) },
+        { label: msg('document.duplicar'), icon: 'copy', run: () => void copy(i) },
+        { label: msg('document.moverParaCima'), icon: 'up', disabled: i === 0, run: () => swap(i - 1) },
+        { label: msg('document.moverParaBaixo'), icon: 'down', disabled: i === sheets.length - 1, run: () => swap(i + 1) },
+        { label: msg('pages.apagarFolha'), icon: 'trash', danger: true, line: true, disabled: sheets.length === 1, run: () => { change(sheets.filter((x) => x.surface !== s.surface)); toast(msg('pages.folhaApagada'), { label: msg('document.desfazer'), run: () => timeline.undo() }); } },
+      ], { from: more, label: msg('pages.folha') });
     }, { 'aria-haspopup': 'menu' });
     const row = h('section', { class: 'book-sheet' }, h('header', {}, name, more), view.el);
     hand.add(view, look(s.surface));
@@ -149,9 +150,9 @@ export function notebook(first: Sheet[], store: InkStore, hand: Hand, timeline: 
       if (!v) { v = make(s); views.set(s.surface, v); }
       v.view.setLook(s);
       v.view.el.style.aspectRatio = `${s.width} / ${s.height}`;
-      v.name.textContent = `Folha ${i + 1} de ${sheets.length}`;
-      v.row.setAttribute('aria-label', `Folha ${i + 1} de ${sheets.length}`);
-      v.view.el.setAttribute('aria-label', `Folha ${i + 1}: escrita à mão`);
+      v.name.textContent = msg('pages.folhaDe', { n: i + 1, count: sheets.length });
+      v.row.setAttribute('aria-label', msg('pages.folhaDe', { n: i + 1, count: sheets.length }));
+      v.view.el.setAttribute('aria-label', msg('pages.folhaEscritaAMao', { n: i + 1 }));
       if (list.children[i] !== v.row) list.insertBefore(v.row, list.children[i] ?? null);
     });
     show();
@@ -188,12 +189,12 @@ export function notebook(first: Sheet[], store: InkStore, hand: Hand, timeline: 
 export function board(first: Extract<Content, { kind: 'board' }>, store: InkStore, hand: Hand, timeline: Timeline, changed: () => void): Surfaces {
   let now = first;
   let view!: InkView;
-  const shown = h('output', { 'aria-label': 'Ampliação' });
-  const zooms = h('div', { class: 'ink-zoom', role: 'group', 'aria-label': 'Ampliação' }, button('Diminuir', 'minus', () => view.zoom(1 / 1.25)), shown, button('Ampliar', 'plus', () => view.zoom(1.25)), button('Ver tudo', 'full', () => view.whole()));
+  const shown = h('output', { 'aria-label': msg('pdf.ampliacao') });
+  const zooms = h('div', { class: 'ink-zoom', role: 'group', 'aria-label': msg('pdf.ampliacao') }, button(msg('pdf.diminuir'), 'minus', () => view.zoom(1 / 1.25)), shown, button(msg('pdf.ampliar'), 'plus', () => view.zoom(1.25)), button(msg('pages.verTudo'), 'full', () => view.whole()));
   const el = h('div', { class: 'board' }, zooms);
   const set = (next: typeof now) => { now = next; view.setLook(now); changed(); };
   const make = () => {
-    view = new InkView({ store, surface: now.surface, label: 'Quadro livre', look: now, always: true, ...hand.options(), camera: () => { shown.textContent = `${Math.round(view.camera.z * 100)}%`; } });
+    view = new InkView({ store, surface: now.surface, label: msg('pages.quadroLivre'), look: now, always: true, ...hand.options(), camera: () => { shown.textContent = `${Math.round(view.camera.z * 100)}%`; } });
     hand.add(view, (from) => askLook(from, () => now, (l) => { const was = now; const next = { ...now, ...l }; set(next); timeline.record({ undo: () => set(was), redo: () => set(next) }); }));
     shown.textContent = '100%';
     el.prepend(view.el);

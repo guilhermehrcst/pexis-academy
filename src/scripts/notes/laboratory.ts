@@ -7,6 +7,7 @@ import { LABS, lab } from './labs.ts';
 import { appear } from './motion.ts';
 import { takeToNotes } from './take.ts';
 import { liveTraco } from './traco.ts';
+import { msg } from '../../i18n/words/notes.ts';
 
 const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-labs] a')];
 const stage = document.querySelector<HTMLElement>('[data-stage]')!;
@@ -19,7 +20,7 @@ function show(first = false): void {
   title.textContent = LABS[id].title;
   about.textContent = LABS[id].about;
   back.href = url(`/notes/aulas/${id}/`);
-  back.textContent = `Aula: ${TOPIC_LABEL[id]}`;
+  back.textContent = msg('laboratory.aula', { topic: TOPIC_LABEL[id] });
   art.to(id);
   lab(holder, id, (taken) => void takeToNotes(id, taken));
   if (!first) appear(holder);

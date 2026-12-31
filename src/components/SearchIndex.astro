@@ -44,7 +44,7 @@ const groups = kinds.map((kind) => ({ kind, label: t.search.groups[kind], entrie
     </details>
     <p><button type="button" class="clear" hidden data-filter-clear>{f.clear}</button></p>
   </form>
-  <p class="status" aria-live="polite" data-search-status data-one={t.search.results(1)} data-many={t.search.results(0).replace('0', '{n}')}></p>
+  <p class="status" aria-live="polite" data-search-status></p>
   <p class="empty" hidden data-search-empty>{t.search.empty} <a href={routes.subjectIndex}>{t.search.groups.area}</a></p>
   <p class="empty" hidden data-search-empty-filtered>{f.emptyFiltered} <button type="button" class="clear" data-filter-clear>{f.clear}</button></p>
 
@@ -114,10 +114,10 @@ const groups = kinds.map((kind) => ({ kind, label: t.search.groups[kind], entrie
     font-size: var(--fs-small);
   }
   .facet-summary::-webkit-details-marker { display: none; }
-  .facet-summary::after { content: ''; display: block; flex: none; width: 0.5rem; height: 0.5rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px); margin: 0 var(--space-1); }
+  .facet-summary::after { content: ''; display: block; flex: none; width: 0.5rem; height: 0.5rem; border-inline-end: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px); margin: 0 var(--space-1); }
   .facet[open] > .facet-summary::after { transform: rotate(-135deg) translateY(-1px); }
   .facet-summary:hover, .facet[data-has-selection='true'] > .facet-summary { color: var(--action); }
-  .facet-count { margin-left: auto; min-width: 1.3rem; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .facet-count { margin-inline-start: auto; min-width: 1.3rem; font-variant-numeric: tabular-nums; font-weight: 600; }
   .facet-summary:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
   fieldset { min-width: 0; margin: 0; padding: 0 0 var(--space-3); border: 0; }
   fieldset ul { display: grid; grid-template-columns: minmax(0, 1fr); }

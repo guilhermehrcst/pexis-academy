@@ -14,13 +14,15 @@
 .st-list { list-style: none; padding: 0; display: grid; }
 .st-list > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding-block: var(--space-3); border-bottom: 1px solid var(--border); }
 .st-list > li:last-child { border-bottom: 0; }
+.st-list > li[data-hue] { position: relative; padding-inline-start: var(--space-4); }
+.st-list > li[data-hue]::before { content: ''; position: absolute; inset-inline-start: 0; top: var(--space-3); bottom: var(--space-3); width: 4px; border-radius: 4px; background: var(--hue); }
 .st-grow { flex: 1 1 14rem; min-width: 0; }
 
 .st-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 44px; padding-inline: var(--space-4); font: inherit; font-size: 0.875rem; font-weight: 500; color: var(--text-primary); background: transparent; border: 1px solid var(--interactive-border); border-radius: 10px; text-decoration: none; cursor: pointer; }
 .st-btn:hover { background: var(--hover); color: var(--text-primary); }
-.st-primary { color: var(--primary-foreground); background: var(--primary); border-color: var(--primary); }
-.st-primary:hover { color: var(--primary-foreground); background: color-mix(in srgb, var(--primary) 84%, var(--background)); }
-.st-danger { color: var(--danger); }
+.st-primary { color: var(--button-primary-text); background: var(--button-primary); border-color: var(--button-primary); }
+.st-primary:hover { color: var(--button-primary-text); background: var(--button-primary-hover); }
+.st-danger { color: var(--error); }
 .st-btn[aria-pressed='true'] { background: var(--active); border-color: var(--primary); }
 .st-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .st-icon { min-width: 44px; padding-inline: var(--space-2); }
@@ -40,14 +42,14 @@
 .st-meter > i { display: block; height: 100%; background: var(--primary); border-radius: inherit; }
 .st-tag { font-size: 0.75rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: var(--active); color: var(--text-secondary); white-space: nowrap; }
 .st-tag.good { background: var(--success-wash); color: var(--success); }
-.st-tag.bad { background: var(--danger-wash); color: var(--danger); }
+.st-tag.bad { background: var(--error-wash); color: var(--error); }
 
 .st-notice { padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: var(--warning-wash); color: var(--warning); }
 .st-feedback { display: grid; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius); }
 .st-feedback.good { background: var(--success-wash); }
-.st-feedback.bad { background: var(--danger-wash); }
+.st-feedback.bad { background: var(--error-wash); }
 .st-feedback strong.verdict { color: var(--success); }
-.st-feedback.bad strong.verdict { color: var(--danger); }
+.st-feedback.bad strong.verdict { color: var(--error); }
 
 
 .st-timer { font-size: clamp(3.5rem, 2rem + 12vw, 8rem); font-family: var(--font-ui); font-weight: 500; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; line-height: 1; text-align: center; }
@@ -55,7 +57,7 @@
 .st-numbers { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .st-numbers button { position: relative; min-width: 44px; height: 44px; font: inherit; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-primary); background: var(--background); border: 1px solid var(--interactive-border); border-radius: var(--radius); cursor: pointer; }
 .st-numbers button.answered { background: var(--active); border-color: var(--primary); }
-.st-numbers button.marked::after { content: '★'; position: absolute; top: -6px; right: -2px; font-size: 0.75rem; color: var(--warning); }
+.st-numbers button.marked::after { content: '★'; position: absolute; top: -6px; inset-inline-end: -2px; font-size: 0.75rem; color: var(--warning); }
 .st-numbers button[aria-current='true'] { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 /* The distraction-free session: while a timer is on screen, only the timer. */

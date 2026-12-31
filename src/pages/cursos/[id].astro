@@ -4,6 +4,7 @@
 // verified facts, the summary read at the source, the modules only as the source lists them, one action
 // to the source, and related courses from the catalogue (same paths). A video is a link to YouTube,
 // never an embed: the page makes no request to a third party. No presentation, no page.
+import InPortuguese from '../../components/InPortuguese.astro';
 import Base from '../../layouts/Base.astro';
 import PageIntro from '../../components/PageIntro.astro';
 import CourseThumb from '../../components/CourseThumb.astro';
@@ -12,6 +13,7 @@ import ExternalLinkIcon from '../../components/icons/radix/ExternalLinkIcon.astr
 import { courseCards } from '../../lib/course-library';
 import { COURSE_PRESENTATIONS, isYouTube, type CoursePresentation } from '../../lib/course-presentations';
 import { resourceDisplayFacts } from '../../lib/resource-display';
+import { areaOf } from '../../lib/learning-resources';
 import { routes } from '../../lib/routes';
 import { OBJECTIVES } from '../../lib/taxonomy';
 import { formatDate } from '../../lib/dates';
@@ -38,7 +40,7 @@ const related = courseCards().filter((other) => other.resource.id !== r.id && ot
 const description = p.summary.length > 157 ? `${p.summary.slice(0, 156).replace(/\s+\S*$/, '')}…` : p.summary;
 ---
 <Base title={`${r.title} | Paulex Edu`} description={description}>
-  <PageIntro eyebrow={card.paths.map((path) => OBJECTIVES[path].label).join(' · ')} heading={r.title} lead={`${c.provider} ${r.provider}`} crumbs={[{ label: t.pages.cursos.heading, href: routes.courses }]} />
+  <PageIntro area={areaOf(r)} eyebrow={card.paths.map((path) => OBJECTIVES[path].label).join(' · ')} heading={r.title} lead={`${c.provider} ${r.provider}`} crumbs={[{ label: t.pages.cursos.heading, href: routes.courses }]} />
   <article class="wrap course-page" data-course-page={r.id}>
     <div class="media"><CourseThumb resource={r} label={card.thumbLabel} eager sizes="(min-width: 1100px) 680px, 92vw" /></div>
     <div class="side">
@@ -51,11 +53,12 @@ const description = p.summary.length > 157 ? `${p.summary.slice(0, 156).replace(
     </div>
     <section class="summary" aria-labelledby="resumo-title">
       <h2 id="resumo-title">{c.summary}</h2>
-      <p>{p.summary}</p>
+      <InPortuguese />
+      <p lang="pt-BR">{p.summary}</p>
       {p.modules && (
         <>
           <h3>{c.modules}</h3>
-          <ol class="modules">{p.modules.map((m) => <li>{m}</li>)}</ol>
+          <ol class="modules" lang="pt-BR">{p.modules.map((m) => <li>{m}</li>)}</ol>
         </>
       )}
     </section>
@@ -81,12 +84,12 @@ const description = p.summary.length > 157 ? `${p.summary.slice(0, 156).replace(
   .action {
     display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
     min-height: 48px; padding-inline: var(--space-5); border-radius: var(--radius);
-    background: var(--action); color: var(--on-action); font-weight: 600; text-decoration: none;
+    background: var(--button-primary); color: var(--button-primary-text); font-weight: 600; text-decoration: none;
   }
-  .action:hover { background: var(--action-hover); color: var(--on-action); }
+  .action:hover { background: var(--button-primary-hover); color: var(--button-primary-text); }
   .summary { display: grid; gap: var(--space-3); max-width: var(--measure); }
   .summary h3 { margin-top: var(--space-3); font-size: var(--fs-body); font-weight: 600; }
-  .modules { display: grid; gap: var(--space-2); padding-left: 1.4em; list-style: decimal; }
+  .modules { display: grid; gap: var(--space-2); padding-inline-start: 1.4em; list-style: decimal; }
   .related { display: grid; gap: var(--space-5); padding-block: var(--space-6) var(--space-8); border-top: 1px solid var(--rule); }
   .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6) var(--space-5); }
   @media (min-width: 600px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -2,11 +2,12 @@
 import { LIMITS, pageTitle, type Content, type Page } from '../../../lib/notes/model.ts';
 import type { Stroke } from '../../../lib/notes/ink/types.ts';
 import { changed, journal, keepStored, library, onChange, toast } from '../store.ts';
+import { msg } from '../../../i18n/words/editor.ts';
 
 export type Status = 'new' | 'saving' | 'saved' | 'failed' | 'temporary';
 export const STATUS_TEXT: Readonly<Record<Status, string>> = {
-  new: 'Nova página', saving: 'Salvando…', saved: 'Salvo neste navegador', failed: 'Não foi possível salvar. Exporte a página para não perdê-la.',
-  temporary: 'Este navegador não guarda dados: a página some ao fechar. Exporte para mantê-la.',
+  new: msg('session.novaPagina'), saving: msg('session.salvando'), saved: msg('session.salvoNesteNavegador'), failed: msg('session.naoFoiPossivelSalvarExporte'),
+  temporary: msg('session.esteNavegadorNaoGuardaDados'),
 };
 export interface Writer {
   /** The content as it is on screen now. */
@@ -55,11 +56,11 @@ export function session(initial: Page, writer: Writer, status: (s: Status) => vo
       if (done.result === 'conflict') {
         // Another tab saved (or removed) this page meanwhile. Both versions stay: this one becomes a copy.
         try {
-          const copy = await lib.saveAsCopy(page, content, { title: `${pageTitle(page)} (cópia)`.slice(0, LIMITS.title), link: null });
+          const copy = await lib.saveAsCopy(page, content, { title: msg('session.copia', { title: pageTitle(page) }).slice(0, LIMITS.title), link: null });
           writer.rename(copy.surfaces);
           journal.clear(sent.id);
           done = { result: 'saved', page: copy.page };
-          toast('Esta página mudou em outra aba. A sua versão foi salva como cópia.');
+          toast(msg('session.estaPaginaMudouEmOutra'));
         } catch { done = { result: 'failed', reason: 'copy' }; }
       }
       if (done.result !== 'saved') {

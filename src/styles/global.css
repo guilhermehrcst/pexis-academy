@@ -1,33 +1,25 @@
 /* Paulex Edu: global tokens and base. Component styles live in their .astro files.
-   White pages, the navy of the institution, one primary blue for every action, hairlines and space.
-   Hex codes live only in :root. Contrast is measured, not estimated (tests/contrast.test.ts). */
+   White pages, black type, hairlines and space. The colours are in tokens.css and only there; the names below are what the
+   catalogue calls them. */
+@import './tokens.css';
 
 :root,
 .light-island {
-  /* The light theme. A .light-island keeps it inside a dark page: the pastel cards and third-party marks are
-     drawn for a light ground.
-     Paper, ink and the institution. --brand is the navy of the Paulex identity (headings of the brand,
-     the wordmark, text set on the coloured path cards); --action is the one blue every action uses, on
-     white and on the light surfaces only: on the pastel grounds it falls under 4.5:1, so text there is navy. */
-  --paper: #ffffff;
-  --surface: #f8fafc;
-  --ink: #182230;
-  --ink-soft: #344054;
-  --muted: #475467;
-  --rule: #e4e7ec;
-  --brand: #102a56;
-  --action: #175cd3;
-  --action-hover: #1849a9;
-  --on-action: #ffffff;
-  /* Text on the navy and on photographs (course covers, the selected chip). */
-  --on-brand: #ffffff;
-  /* Quiet grounds for panels and bands: a pale blue tint and a neutral grey, no heavy shadow. */
-  --raised: #ffffff;
-  --tint-brand: #eff4ff;
-  --tint-neutral: #f2f4f7;
-  --rule-strong: #d0d5dd;
+  /* A .light-island keeps the light theme inside a dark page: third-party marks are drawn for a light ground. The names are
+     declared on it too, or they would keep the values of the page around it. */
+  --paper: var(--background);
+  --raised: var(--surface-elevated);
+  --ink: var(--text-primary);
+  --ink-soft: var(--text-secondary);
+  --muted: var(--text-muted);
+  --rule: var(--border);
+  --rule-strong: var(--interactive-border);
+  --brand: var(--text-primary);
+  --on-brand: var(--background);
+  --action: var(--link);
+  --tint-neutral: var(--active);
 
-  --sans: 'Google Sans Flex Variable', 'Google Sans Flex', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --sans: 'Google Sans Flex Variable', 'Google Sans Flex', var(--script, sans-serif), 'Helvetica Neue', Helvetica, Arial, sans-serif;
   /* Newsreader (OFL-1.1, self-hosted): the academic voice of the display type. Body text stays sans. */
   --serif: 'Newsreader Variable', 'Newsreader', Georgia, 'Times New Roman', serif;
 
@@ -54,45 +46,20 @@
   --measure: 66ch;
   --radius: 6px;
   --radius-lg: 14px;
-  --shadow-panel: 0 1px 2px rgb(16 24 40 / 0.05), 0 16px 40px -20px rgb(16 24 40 / 0.22);
+  --shadow-panel: 0 1px 2px rgb(25 25 25 / 0.05), 0 16px 40px -20px rgb(25 25 25 / 0.22);
 
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --t-ui: 180ms;
 
   /* The same in both themes: white type over photographs, on a dark ground if the picture fails. */
-  --on-photo: #ffffff;
-  --photo-ground: #182230;
-
-  /* States of answers and records; Notes+ gives them its own colours. */
-  --good: #067647; --good-wash: #ecfdf3;
-  --bad: #b42318; --bad-wash: #fef3f2;
-  --warn: #93370d; --warn-wash: #fffaeb;
+  --on-photo: var(--color-white);
+  --photo-ground: var(--color-black);
 }
 .light-island { color: var(--ink); }
 
 /* The dark theme. public/theme.js sets data-theme from the choice or the system; without JavaScript the
    page stays light. */
-:root[data-theme='dark'] {
-  --paper: #0f1420;
-  --surface: #151c2b;
-  --ink: #e8ecf4;
-  --ink-soft: #cdd5e3;
-  --muted: #a4afc2;
-  --rule: #273044;
-  --rule-strong: #3a465e;
-  --brand: #c3d3fb;
-  --action: #8ab4f8;
-  --action-hover: #aecbfa;
-  --on-action: #0b1b36;
-  --on-brand: #0f1d3a;
-  --raised: #171f30;
-  --tint-brand: #1b2945;
-  --tint-neutral: #131a28;
-  --good: #75e0a7; --good-wash: #10291f;
-  --bad: #fda29b; --bad-wash: #331a1c;
-  --warn: #fec84b; --warn-wash: #2e2310;
-  --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -20px rgb(0 0 0 / 0.7);
-}
+:root[data-theme='dark'] { --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -20px rgb(0 0 0 / 0.7); }
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
@@ -101,7 +68,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   color-scheme: light;
-  /* The header is sticky and one row at every width (65px, measured; V0.3): an anchored target lands below it. */
+  /* The header is sticky and one row of 69px at every width: an anchored target lands below it. */
   scroll-padding-top: calc(4.5rem + var(--space-5));
 }
 html[data-theme='dark'] { color-scheme: dark; }
@@ -137,8 +104,30 @@ a:hover { color: var(--action); }
 
 /* Hidden always wins over a component's display rule (tests/hidden-state.test.mjs). */
 [hidden] { display: none !important; }
+/* Until the page is in the language asked for (public/theme.js, src/i18n/core.ts). */
+html[data-words] body { visibility: hidden; }
 
 :focus-visible { outline: 2px solid var(--action); outline-offset: 3px; border-radius: 2px; }
+
+/* An arrow points along the line of reading. */
+[dir='rtl'] { --way: -1; }
+[dir='rtl'] path[data-turns] { transform-box: view-box; transform-origin: 0 0; translate: 100% 0; scale: -1 1; }
+
+/* The face of a script the site's own faces do not have: loaded with the language (src/i18n/files.ts), after the site's own. */
+[data-face='ar'] { --script: 'Noto Sans Arabic Variable'; }
+[data-face='hi'] { --script: 'Noto Sans Devanagari Variable'; }
+[data-face='ja'] { --script: 'Noto Sans JP Variable'; }
+/* A line breaks between phrases, not inside a word. */
+[data-face='ja'] :is(h1, h2, h3, button, .btn) { word-break: auto-phrase; }
+[data-face='ko'] { --script: 'Noto Sans KR Variable'; word-break: keep-all; overflow-wrap: break-word; }
+[data-face='zh-Hans'] { --script: 'Noto Sans SC Variable'; }
+[data-face='zh-Hant'] { --script: 'Noto Sans TC Variable'; }
+/* Joined scripts break when their letters are pulled together. */
+:is(html:lang(ar), html:lang(hi)) :not([translate='no'], [translate='no'] *) { letter-spacing: 0 !important; }
+/* Read from right to left, these keep their own direction: what is in Portuguese, names, formulas, code and drawings. */
+[dir='rtl'] :is([lang='pt-BR'], [translate='no'], math, code, pre, kbd, svg, canvas) { direction: ltr; unicode-bidi: isolate; }
+/* A name or a title still stands on the side the page reads from; a text in Portuguese, on its own. */
+[dir='rtl'] :is([translate='no'], :is(h1, h2, h3, h4, a, b, strong, span, li)[lang='pt-BR']) { text-align: end; }
 
 .sr-only {
   position: absolute !important;
@@ -152,7 +141,7 @@ a:hover { color: var(--action); }
 
 .skip {
   position: absolute;
-  left: var(--gutter);
+  inset-inline-start: var(--gutter);
   top: var(--space-3);
   z-index: 100;
   padding: var(--space-2) var(--space-4);

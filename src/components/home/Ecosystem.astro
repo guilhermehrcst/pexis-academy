@@ -6,7 +6,7 @@ import Icon from '../notes/Icon.astro';
 import { BOARD, ring, TOOLS } from '../../lib/home/ecosystem';
 const { d, stops } = ring();
 ---
-<div class="eco" data-eco>
+<div class="eco" data-eco data-hue="matematica">
   <svg class="eco-ring" viewBox={`0 0 ${BOARD.width} ${BOARD.height}`} aria-hidden="true" focusable="false">
     <path class="eco-line" d={d} data-ink />
     <path class="eco-now" d={d} data-eco-now />

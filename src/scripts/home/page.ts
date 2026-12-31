@@ -3,6 +3,8 @@
 // everything is in its place, still. Nothing is stored and nothing is sent.
 import type { TracoId } from '../../lib/notes/traco.ts';
 import { liveTraco } from '../notes/traco.ts';
+import { way } from '../../i18n/core.ts';
+import { msg } from '../../i18n/words/home.ts';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const all = <T extends Element>(selector: string) => [...document.querySelectorAll<T>(selector)];
@@ -60,7 +62,7 @@ function tick(): void {
 function want(on: boolean): void {
   wanted = on;
   eco.toggleAttribute('data-paused', !on);
-  pause.setAttribute('aria-label', on ? 'Pausar a animação' : 'Reproduzir a animação');
+  pause.setAttribute('aria-label', on ? msg('page.pausarAAnimacao') : msg('page.reproduzirAAnimacao'));
   tick();
 }
 tools.forEach((tool, i) => {
@@ -80,10 +82,10 @@ ring.addEventListener('change', tick);
 document.addEventListener('visibilitychange', tick);
 new IntersectionObserver(([entry]) => { seen = entry!.isIntersecting; tick(); }, { threshold: 0.3 }).observe(eco);
 
-// One drawing for the six areas: it becomes the one pointed at.
-const big = document.querySelector<SVGSVGElement>('[data-area-art] svg')!;
-const art = liveTraco(big);
-for (const area of all<HTMLElement>('[data-area]')) for (const type of ['pointerenter', 'focusin']) area.addEventListener(type, () => art.to(area.dataset['area'] as TracoId));
+// One drawing for the six areas: it becomes the one pointed at, and its ground takes that area's colour.
+const ground = document.querySelector<HTMLElement>('[data-area-art]')!;
+const art = liveTraco(ground.querySelector('svg')!);
+for (const area of all<HTMLElement>('[data-area]')) for (const type of ['pointerenter', 'focusin']) area.addEventListener(type, () => { art.to(area.dataset['area'] as TracoId); ground.dataset['hue'] = area.dataset['area']; });
 
 // The row of courses scrolls by itself; the arrows are for who has no finger on it.
 const row = document.querySelector<HTMLElement>('[data-row]')!;
@@ -93,16 +95,9 @@ function ends(): void {
   const room = row.scrollWidth - row.clientWidth;
   arrows.hidden = room < 8;
   // aria-disabled, not disabled: a button that goes out while it is focused would drop the focus.
-  back.setAttribute('aria-disabled', String(row.scrollLeft < 8));
-  next.setAttribute('aria-disabled', String(row.scrollLeft > room - 8));
+  back.setAttribute('aria-disabled', String(Math.abs(row.scrollLeft) < 8));
+  next.setAttribute('aria-disabled', String(Math.abs(row.scrollLeft) > room - 8));
 }
-for (const b of [back, next]) b.addEventListener('click', () => row.scrollBy({ left: Number(b.dataset['rowTo']) * (row.firstElementChild!.getBoundingClientRect().width + 20), behavior: still.matches ? 'auto' : 'smooth' }));
+for (const b of [back, next]) b.addEventListener('click', () => row.scrollBy({ left: way * Number(b.dataset['rowTo']) * (row.firstElementChild!.getBoundingClientRect().width + 20), behavior: still.matches ? 'auto' : 'smooth' }));
 row.addEventListener('scroll', ends, { passive: true });
 new ResizeObserver(ends).observe(row);
-
-// The narrow menu closes when it is answered, left, or escaped.
-const menu = document.querySelector<HTMLDetailsElement>('[data-home-menu]')!;
-menu.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) menu.open = false; });
-menu.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')!.focus(); } });
-document.addEventListener('pointerdown', (e) => { if (!menu.contains(e.target as Node)) menu.open = false; });
-menu.addEventListener('focusout', (e) => { if (e.relatedTarget && !menu.contains(e.relatedTarget as Node)) menu.open = false; });

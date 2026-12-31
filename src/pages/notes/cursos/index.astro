@@ -21,7 +21,7 @@ const mixed = courses.filter((r) => areaOf(r) === null);
   <header class="nt-title"><h1>Cursos</h1><p class="nt-lead">Um curso feito aqui, com aulas para manipular, e cursos de outras instituições, conferidos na fonte.</p></header>
   <div class="cs">
     <div>
-      <section class="cs-area" aria-labelledby="curso-proprio">
+      <section class="cs-area" data-hue="matematica" aria-labelledby="curso-proprio">
         <h2 id="curso-proprio">Feito no Notes+</h2>
         <a class="cs-item" href={routes.notesMath} data-shape="matematica" data-about={ABOUT.matematica}>
           <strong>Matemática</strong>
@@ -30,14 +30,14 @@ const mixed = courses.filter((r) => areaOf(r) === null);
         </a>
       </section>
       {areas.map(({ id, list }) => (
-        <section class="cs-area" aria-labelledby={`area-${id}`} data-shape={id} data-about={ABOUT[id]}>
+        <section class="cs-area" aria-labelledby={`area-${id}`} data-hue={id} data-shape={id} data-about={ABOUT[id]}>
           <header><Traco id={id} /><h2 id={`area-${id}`}>{AREAS[id].label}</h2></header>
           <Outside resources={list} />
         </section>
       ))}
       {mixed.length > 0 && <section class="cs-area" aria-labelledby="area-varias"><h2 id="area-varias">Várias matérias</h2><Outside resources={mixed} /></section>}
     </div>
-    <div class="cs-art">
+    <div class="cs-art" data-hue="matematica">
       <Traco id="matematica" live shared />
       <p data-shape-text>{ABOUT.matematica}</p>
     </div>

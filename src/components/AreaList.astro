@@ -15,7 +15,7 @@ const areas = AREA_ORDER.map((id) => ({ id, label: AREAS[id].label, subjects: su
 <ul class="areas" role="list">
   {areas.map((area, i) => (
     <li>
-      <div class="area" id={`area-${area.id}`} data-area={area.id}>
+      <div class="area" id={`area-${area.id}`} data-area={area.id} data-hue={area.id}>
         <p class="num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
         {area.subjects.length === 1 ? (
           <Heading class="name"><a href={routes.subject(area.subjects[0]!)}>{area.label} <span aria-hidden="true">→</span></a></Heading>
@@ -40,7 +40,7 @@ const areas = AREA_ORDER.map((id) => ({ id, label: AREAS[id].label, subjects: su
   @media (min-width: 640px) { .areas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 1024px) { .areas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-  .area { padding-block: var(--space-5) var(--space-6); border-top: 1px solid var(--rule-strong); }
+  .area { padding-block: var(--space-5) var(--space-6); border-top: 6px solid var(--hue); }
   .num { font-size: var(--fs-small); font-variant-numeric: tabular-nums; color: var(--muted); }
   .name {
     margin-top: var(--space-2);
@@ -52,7 +52,7 @@ const areas = AREA_ORDER.map((id) => ({ id, label: AREAS[id].label, subjects: su
   }
   .name a { display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px; text-decoration: none; color: var(--ink); }
   .name a span { font-family: var(--sans); font-size: 0.75em; color: var(--muted); transition: transform var(--t-ui) var(--ease), color var(--t-ui); }
-  .name a:hover span { color: var(--action); transform: translateX(3px); }
+  .name a:hover span { color: var(--action); transform: translateX(calc(3px * var(--way, 1))); }
   .meta { margin-top: var(--space-1); font-size: var(--fs-small); color: var(--muted); }
 
   .subjects { margin-top: var(--space-4); border-top: 1px solid var(--rule); }
@@ -69,5 +69,5 @@ const areas = AREA_ORDER.map((id) => ({ id, label: AREAS[id].label, subjects: su
   }
   .subjects a span { color: var(--rule-strong); transition: transform var(--t-ui) var(--ease), color var(--t-ui); }
   .subjects a:hover { color: var(--action); }
-  .subjects a:hover span { color: var(--action); transform: translateX(3px); }
+  .subjects a:hover span { color: var(--action); transform: translateX(calc(3px * var(--way, 1))); }
 </style>

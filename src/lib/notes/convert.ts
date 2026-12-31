@@ -4,6 +4,7 @@ import { DOMParser, type Mark, type Node as PMNode } from 'prosemirror-model';
 import { isGraph, readDoc, safeHref, schema, syntaxOf, TONES, type Graph, type Tone } from './schema.ts';
 import { newId, type DocNode } from './model.ts';
 import type { Note } from './notes.ts';
+import { msg } from '../../i18n/words/editor.ts';
 
 const block = (type: string, attrs: Record<string, unknown> = {}, content?: DocNode[]): DocNode => ({ type, attrs: { id: newId(), ...attrs }, ...(content ? { content } : {}) });
 const words = (text: string): DocNode[] => text.split('\n').flatMap((line, i) => [...(i ? [{ type: 'hard_break' }] : []), ...(line ? [{ type: 'text', text: line }] : [])]);
@@ -70,7 +71,7 @@ function inlineMd(node: PMNode): string {
       const text = child.text!;
       if (child.marks.some((m) => m.type.name === 'code')) { const f = fence(text).slice(text.includes('`') ? 0 : 2); out += `${f}${text.startsWith('`') || text.endsWith('`') ? ` ${text} ` : text}${f}`; } else out += escape(text);
     } else if (child.type.name === 'math') out += `$${child.attrs['tex']}$`;
-    else if (child.type.name === 'page') out += escape(String(child.attrs['title'] || 'Página'));
+    else if (child.type.name === 'page') out += escape(String(child.attrs['title'] || msg('convert.pagina')));
     else if (child.type.name === 'hard_break') out += '  \n';
   });
   close(0);
@@ -95,9 +96,9 @@ export function toMarkdown(doc: PMNode, title = ''): string {
       case 'code_block': { const f = fence(n.textContent); return `${f}${a['lang']}\n${n.textContent}\n${f}`; }
       case 'divider': return '---';
       case 'math_block': return a['syntax'] === 'latex' ? `$$\n${a['tex']}\n$$` : `$$ ${a['tex']} $$`;
-      case 'image': return `*[Imagem${a['alt'] ? `: ${escape(a['alt'])}` : ''}]*`;
-      case 'attachment': case 'pdf': return `*[Arquivo: ${escape(a['name'])}]*`;
-      case 'ink': return a['use'] === 'draw' ? '*[Desenho]*' : '*[Escrita à mão]*';
+      case 'image': return `*[${msg('open.imagem')}${a['alt'] ? `: ${escape(a['alt'])}` : ''}]*`;
+      case 'attachment': case 'pdf': return `*[${msg('open.arquivo')}: ${escape(a['name'])}]*`;
+      case 'ink': return a['use'] === 'draw' ? `*[${msg('open.desenho')}]*` : msg('convert.escritaAMao');
       case 'graph': return `\`\`\`grafico\n${JSON.stringify(a['graph'])}\n\`\`\``;
       case 'table': {
         const rows: string[] = [];
@@ -254,7 +255,7 @@ export function toHtml(doc: PMNode, title: string, draw: Drawers): string {
     let out = '';
     node.forEach((c) => {
       const a = c.attrs;
-      let t = c.isText ? html(c.text!) : c.type.name === 'math' ? draw.math(a['tex'], a['syntax'], false) : c.type.name === 'page' ? html(a['title'] || 'Página') : '<br>';
+      let t = c.isText ? html(c.text!) : c.type.name === 'math' ? draw.math(a['tex'], a['syntax'], false) : c.type.name === 'page' ? html(a['title'] || msg('convert.pagina')) : '<br>';
       for (const m of [...c.marks].reverse()) {
         const name = m.type.name;
         t = name === 'link' ? (String(m.attrs['href']).startsWith('#') ? t : `<a href="${html(m.attrs['href'])}" rel="noopener noreferrer">${t}</a>`) : name === 'color' ? `<span class="c-${m.attrs['color']}">${t}</span>` : name === 'highlight' ? `<mark class="m-${m.attrs['color']}">${t}</mark>` : `<${{ bold: 'strong', italic: 'em', underline: 'u', strike: 's', code: 'code' }[name]}>${t}</${{ bold: 'strong', italic: 'em', underline: 'u', strike: 's', code: 'code' }[name]}>`;
@@ -294,9 +295,9 @@ export function toHtml(doc: PMNode, title: string, draw: Drawers): string {
   return htmlPage(title, many(doc));
 }
 export const htmlPage = (title: string, body: string): string => `<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${html(title)}</title>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${html(title)}</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
-<style>body{max-width:44rem;margin:3rem auto;padding:0 1.5rem;font:1rem/1.65 system-ui,sans-serif;color:#0d0d0d}h1{line-height:1.2}pre,aside,.math{padding:.75rem 1rem;background:#f7f7f7;border-radius:10px;overflow-x:auto}blockquote{margin:1rem 0;padding-left:1rem;border-left:3px solid #949494}table{border-collapse:collapse}td,th{border:1px solid #949494;padding:.4rem .6rem;text-align:left;vertical-align:top}figure{margin:1.5rem 0}figure>svg,img{max-width:100%;height:auto}.tasks{list-style:none;padding:0}.tasks li{display:flex;gap:.6rem}td p,th p,li p{margin:.25rem 0}.c-red{color:#b42318}.c-orange{color:#935500}.c-yellow{color:#7a5c00}.c-green{color:#16794a}.c-blue{color:#1d4ed8}.c-purple{color:#6d28d9}.c-grey{color:#666}mark{background:#fff1a8}.m-red{background:#ffd9d4}.m-orange{background:#ffe3c2}.m-green{background:#cdf3dc}.m-blue{background:#d7e6ff}.m-purple{background:#e9dcff}.m-grey{background:#e8e8e8}</style></head>
+<style>body{max-width:44rem;margin:3rem auto;padding:0 1.5rem;font:1rem/1.65 system-ui,sans-serif;color:#0d0d0d}h1{line-height:1.2}pre,aside,.math{padding:.75rem 1rem;background:#f7f7f7;border-radius:10px;overflow-x:auto}blockquote{margin:1rem 0;padding-left:1rem;border-left:3px solid #949494}table{border-collapse:collapse}td,th{border:1px solid #949494;padding:.4rem .6rem;text-align:left;vertical-align:top}figure{margin:1.5rem 0}figure>svg,img{max-width:100%;height:auto}.tasks{list-style:none;padding:0}.tasks li{display:flex;gap:.6rem}td p,th p,li p{margin:.25rem 0}.c-red{color:#b42318}.c-orange{color:#935500}.c-yellow{color:#7a5c00}.c-green{color:#16794a}.c-blue{color:#1d4ed8}.c-purple{color:#6d28d9}.c-grey{color:#666}.c-royal{color:#2455d6}.c-emerald{color:#0f7547}.c-solar{color:#7a6000}.c-tropical{color:#a84a12}.c-carmine{color:#bf2744}.c-celeste{color:#1b6b94}.c-violet{color:#6c49c0}mark{background:#fff1a8}.m-red{background:#ffd9d4}.m-orange{background:#ffe3c2}.m-green{background:#cdf3dc}.m-blue{background:#d7e6ff}.m-purple{background:#e9dcff}.m-grey{background:#e8e8e8}.m-royal{background:#cfdaf6}.m-emerald{background:#c5ecd8}.m-solar{background:#fbe596}.m-tropical{background:#fddcc6}.m-carmine{background:#f7ced7}.m-celeste{background:#c2e6f7}.m-violet{background:#e0d7f6}</style></head>
 <body><h1>${html(title)}</h1>${body}</body></html>
 `;
 

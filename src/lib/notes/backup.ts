@@ -4,6 +4,7 @@ import { fold } from './find.ts';
 import { isBody, isFolder, isId, isPage, LIMITS, pageTitle, references, renamed, walk, type Body, type Content, type FileRecord, type Folder, type Page } from './model.ts';
 import { isMark, isStroke, type Mark, type Stroke } from './ink/types.ts';
 import type { Library, Tx } from './db.ts';
+import { msg } from '../../i18n/words/editor.ts';
 
 export const FORMAT = 'paulex-notes-backup';
 /** Above this a browser may not read the file back as one text: it is not made, rather than made useless. */
@@ -134,7 +135,7 @@ export async function restore(lib: Library, { all }: Read, now = Date.now()): Pr
         over = over.map((o) => { const base = o.surface.replace(/-p\d+$/, ''); return { ...o, id: `r-${digest(`${id}/${o.id}`)}`, surface: to(base) + o.surface.slice(base.length) }; });
       }
       if (names.size && content.kind === 'document') { content = structuredClone(content); walk(content.doc, (n) => { const f = n.attrs?.['file']; if (typeof f === 'string' && names.has(f)) n.attrs!['file'] = names.get(f)!; }); }
-      const page: Page = { ...r.page, id, rev: 1, folder: r.page.folder && folders.has(r.page.folder) ? r.page.folder : null, ...(there ? { title: `${pageTitle(r.page)} (da cópia)`.slice(0, LIMITS.title), link: null, updatedAt: now } : {}) };
+      const page: Page = { ...r.page, id, rev: 1, folder: r.page.folder && folders.has(r.page.folder) ? r.page.folder : null, ...(there ? { title: msg('backup.daCopia', { title: pageTitle(r.page) }).slice(0, LIMITS.title), link: null, updatedAt: now } : {}) };
       tx.put('pages', page);
       tx.put('bodies', { id, version: 1, content } satisfies Body);
       tx.put('texts', { id, text: fold(`${page.title}\n${r.text}`) });

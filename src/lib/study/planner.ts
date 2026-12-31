@@ -6,17 +6,18 @@
 import { dayNumber, weekday, weekStart } from './calendar.ts';
 import { LOW_ACCURACY, topicStates } from './review.ts';
 import type { Level, Plan, PlanTask, Question, StudyData, TaskKind, TaskReason, TopicId } from './types.ts';
+import { msg } from '../../i18n/words/notes.ts';
 
 export const BLOCK_MINUTES: Readonly<Record<Level, number>> = { iniciante: 25, intermediario: 30, avancado: 40 };
 export const MIN_BLOCK = 10;
 
 export const REASON_TEXT: Readonly<Record<TaskReason, string>> = {
-  'review-due': 'Há questões deste assunto vencidas para revisão.',
-  'low-accuracy': 'Menos de 70% das suas respostas mais recentes estão certas.',
-  'next-lesson': 'Próxima aula da sequência que você ainda não concluiu.',
-  consolidate: 'Exercícios para fixar a aula planejada.',
-  'keep-fresh': 'Aula concluída: praticar de novo para não esquecer.',
-  manual: 'Adicionada por você.',
+  'review-due': msg('planner.haQuestoesDesteAssuntoVencidas'),
+  'low-accuracy': msg('planner.menosDe70DasSuas'),
+  'next-lesson': msg('planner.proximaAulaDaSequenciaQue'),
+  consolidate: msg('planner.exerciciosParaFixarAAula'),
+  'keep-fresh': msg('planner.aulaConcluidaPraticarDeNovo'),
+  manual: msg('planner.adicionadaPorVoce'),
 };
 
 /** Block lengths for one day: full blocks, then what is left when it is worth sitting down for. */

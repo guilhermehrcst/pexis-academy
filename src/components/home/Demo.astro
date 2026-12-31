@@ -3,11 +3,14 @@
 // drawings, a real lesson and a real question. It is a picture, not the product: nothing in it takes focus, reads or
 // writes what a student has. What moves, and when, is in src/lib/home/demo.ts; src/scripts/home/demo.ts plays it.
 // Without script it shows its first scene and no controls.
+// Behind it, a mural: the six areas, each its colour and its line. Opening the course of Matemática floods it with blue, the colour of
+// Matemática everywhere in the product, and leaving it gives the wall back to the six.
 import Formula from '../notes/Formula.astro';
 import Icon from '../notes/Icon.astro';
 import Traco from '../notes/Traco.astro';
 import { LESSONS, QUESTIONS, lessonOf } from '../../content/study/index';
 import { CURVE, PATH, px, py, READINGS, SCENES, STAGE } from '../../lib/home/demo';
+import { AREA_ORDER } from '../../lib/taxonomy';
 import { MATH_MODULES } from '../../lib/notes/course';
 import type { IconId } from '../../lib/notes/icons';
 
@@ -25,6 +28,12 @@ const ys = Array.from({ length: 9 }, (_, i) => i - 4);
 ---
 <figure class="demo" data-demo aria-labelledby="demo-nome">
   <figcaption class="sr-only" id="demo-nome">Demonstração do Notes+ com dados de exemplo: abrir o curso de Matemática, ler a aula de funções, arrastar uma parábola, escrever uma anotação, resolver um desafio e ver o andamento.</figcaption>
+  <div class="demo-wall">
+  <div class="demo-mural" aria-hidden="true">
+    {AREA_ORDER.map((id) => <div data-hue={id}><Traco id={id} /></div>)}
+    <div class="demo-flood" data-hue="matematica" data-d="flood"></div>
+    <div class="demo-first" data-hue="matematica"><Traco id="matematica" /></div>
+  </div>
   <div class="demo-window nt" aria-hidden="true" data-d="window">
     <div class="nt-shell">
       <div class="nt-side">
@@ -39,7 +48,7 @@ const ys = Array.from({ length: 9 }, (_, i) => i - 4);
         <div class="demo-view" data-view="inicio">
           <div class="nt-bar"><p class="demo-trail">Paulex Edu <i>/</i> <b>Notes+</b></p></div>
           <div class="demo-page">
-            <div class="ws-open">
+            <div class="ws-open" data-hue="matematica">
               <div class="ws-say">
                 <p class="demo-h1">Um lugar para estudar, anotar e testar ideias</p>
                 <p class="nt-lead">Aulas que você manipula, desafios com dicas e páginas de anotação ao lado do texto.</p>
@@ -49,7 +58,7 @@ const ys = Array.from({ length: 9 }, (_, i) => i - 4);
             </div>
             <div class="ws-part">
               <p class="demo-h2">Sua semana</p>
-              <ol class="ws-week">{week.map(([day, task], i) => <li data-today={i === 1 ? '' : undefined}><b>{day}</b><span>{task}</span></li>)}</ol>
+              <ol class="ws-week">{week.map(([day, task], i) => <li data-today={i === 1 ? '' : undefined}><b>{day}</b>{task && <span data-hue="matematica">{task}</span>}</li>)}</ol>
             </div>
           </div>
         </div>
@@ -58,12 +67,12 @@ const ys = Array.from({ length: 9 }, (_, i) => i - 4);
           <div class="nt-bar"><p class="demo-trail">Notes+ <i>/</i> <b>Cursos</b></p></div>
           <div class="demo-page">
             <p class="demo-h1">Cursos</p>
-            <div class="cs">
+            <div class="cs" data-hue="matematica">
               <div>
                 <p class="demo-h2">Feito no Notes+</p>
                 <span class="cs-item demo-course" data-at="matematica"><strong>Matemática</strong><span>{LESSONS.length} aulas em {MATH_MODULES.length} módulos</span><span class="cs-end"><Icon name="next" /></span></span>
                 <p class="demo-h2 demo-gap">Aulas do curso</p>
-                {LESSONS.slice(4, 8).map((l) => <span class="cs-item" data-at={l.id === 'funcoes' ? 'funcoes' : undefined}><strong>{l.title}</strong><span>{l.summary}</span></span>)}
+                {LESSONS.slice(4, 8).map((l) => <span class="cs-item" data-at={l.id === 'funcoes' ? 'funcoes' : undefined}><strong lang="pt-BR">{l.title}</strong><span lang="pt-BR">{l.summary}</span></span>)}
               </div>
               <div class="cs-art"><Traco id="matematica" /></div>
             </div>
@@ -72,11 +81,11 @@ const ys = Array.from({ length: 9 }, (_, i) => i - 4);
 
         <div class="demo-view" data-view="aula">
           <div class="nt-bar demo-over"><p class="demo-trail">Matemática <i>/</i> <b>Funções</b></p><span class="nt-btn" data-at="anotar"><Icon name="notes" />Anotar</span></div>
-          <div class="demo-lesson ls" data-d="lesson">
-            <ol class="demo-chapters">{[...lesson.sections.map((s) => s.title), 'Experimente', 'Exemplos resolvidos', 'Desafios da aula'].map((c, i) => <li data-now={i === 2 ? '' : undefined}>{c}</li>)}</ol>
+          <div class="demo-lesson ls" data-d="lesson" data-hue="matematica">
+            <ol class="demo-chapters">{[...lesson.sections.map((s) => s.title), 'Experimente', 'Exemplos resolvidos', 'Desafios da aula'].map((c, i) => <li data-now={i === 2 ? '' : undefined} lang={i < lesson.sections.length ? 'pt-BR' : undefined}>{c}</li>)}</ol>
             <div class="demo-column" data-d="column">
-              <div class="demo-head"><div class="ws-say"><p class="demo-h1">{lesson.title}</p><p class="nt-lead">{lesson.summary}</p></div><Traco id="funcoes" /></div>
-              <div class="ls-part"><p class="demo-h2">{quadratic.title}</p><div class="ls-read">{quadratic.blocks.map((b) => 'p' in b ? <p>{b.p}</p> : 'formula' in b ? <Formula source={b.formula} /> : null)}</div></div>
+              <div class="demo-head"><div class="ws-say"><p class="demo-h1" lang="pt-BR">{lesson.title}</p><p class="nt-lead" lang="pt-BR">{lesson.summary}</p></div><Traco id="funcoes" /></div>
+              <div class="ls-part"><p class="demo-h2" lang="pt-BR">{quadratic.title}</p><div class="ls-read" lang="pt-BR">{quadratic.blocks.map((b) => 'p' in b ? <p>{b.p}</p> : 'formula' in b ? <Formula source={b.formula} /> : null)}</div></div>
               <div class="ls-part" data-d="lab">
                 <p class="demo-h2">Experimente</p>
                 <div class="lab">
@@ -85,10 +94,10 @@ const ys = Array.from({ length: 9 }, (_, i) => i - 4);
                     {[-6, -4, -2, 2, 4, 6].map((n) => <text x={px(n)} y={py(0) + 20} text-anchor="middle">{String(n).replace('-', '−')}</text>)}
                     {[-4, -2, 2, 4].map((n) => <text x={px(0) - 14} y={py(n) + 5} text-anchor="middle">{String(n).replace('-', '−')}</text>)}
                     <line {...row(0)} class="axis" /><line {...line(0)} class="axis" />
-                    <circle r="7" class="fill-olive" data-d="root-a" style={`transform:translate(${px(-0.914)}px,${py(0)}px)`} /><circle r="7" class="fill-olive" data-d="root-b" style={`transform:translate(${px(1.914)}px,${py(0)}px)`} />
+                    <circle r="7" class="fill-other" data-d="root-a" style={`transform:translate(${px(-0.914)}px,${py(0)}px)`} /><circle r="7" class="fill-other" data-d="root-b" style={`transform:translate(${px(1.914)}px,${py(0)}px)`} />
                     <g class="lab-handle" data-d="vertex" style={`transform:translate(${px(PATH[0].x)}px,${py(PATH[0].y)}px)`}><path d={CURVE} class="ink" /><circle class="halo" r="20" data-d="halo" /><circle class="dot" r="10" /></g>
                   </svg>
-                  <div class="demo-stack lab-read">{READINGS.map((r, i) => <p data-d={`reading-${i}`}>{r.text}</p>)}</div>
+                  <div class="demo-stack lab-read" lang="pt-BR">{READINGS.map((r, i) => <p data-d={`reading-${i}`}>{r.text}</p>)}</div>
                   <div class="demo-stack"><p class="lab-goal"><Icon name="focus" />Coloque as raízes em −1 e 3.</p><p class="lab-goal" data-done data-d="goal"><Icon name="check" />Coloque as raízes em −1 e 3.</p></div>
                 </div>
               </div>
@@ -96,10 +105,10 @@ const ys = Array.from({ length: 9 }, (_, i) => i - 4);
           </div>
           <div class="demo-panel" data-d="panel">
             <div class="ls-panel-bar"><p class="demo-h3">Anotações</p><span class="nt-muted nt-small" data-d="saved">Salvo neste navegador</span><Icon name="close" /></div>
-            <div class="demo-note">
+            <div class="demo-note" lang="pt-BR">
               <p class="demo-note-title">Funções</p>
               <p class="demo-h3">Vértice</p>
-              <p class="demo-type"><span data-type>Com a &gt; 0, o vértice é o</span><span data-type>ponto mais baixo da curva.</span></p>
+              <p class="demo-type"><span data-type>Com a &gt; 0, o vértice é o</span><span data-type><span data-mark="royal">ponto mais baixo</span> da curva.</span></p>
               <div class="demo-type demo-math"><span data-type><Formula source="x_v = -b/(2a)" /></span></div>
               <p class="demo-type"><span data-type>Se ele desce, as raízes</span><span data-type>se afastam.</span></p>
             </div>
@@ -111,11 +120,11 @@ const ys = Array.from({ length: 9 }, (_, i) => i - 4);
           <div class="demo-page">
             <p class="demo-h1">Desafios</p>
             <div class="pl">
-              <div class="pl-meta"><span>{lesson.title}</span><span class="pl-level">Média <i data-on></i><i data-on></i><i></i></span></div>
-              <p class="pl-prompt">{question.prompt}</p>
-              <div class="pl-options">{question.options.map((o, i) => <span class="pl-option" data-at={i === question.answer ? 'opcao' : undefined}><span class="demo-radio">{i === question.answer && <i data-d="radio"></i>}</span><span>{o}</span>{i === question.answer && <svg class="pl-ink" viewBox="0 0 200 9" preserveAspectRatio="none" data-d="ink" focusable="false"><path d="M2 5C30 2 52 7 84 4s70 3 114-1" vector-effect="non-scaling-stroke" /></svg>}</span>)}</div>
+              <div class="pl-meta"><span data-hue="matematica">{lesson.title}</span><span class="pl-level">Média <i data-on></i><i data-on></i><i></i></span></div>
+              <p class="pl-prompt" lang="pt-BR">{question.prompt}</p>
+              <div class="pl-options" lang="pt-BR">{question.options.map((o, i) => <span class="pl-option" data-at={i === question.answer ? 'opcao' : undefined}><span class="demo-radio">{i === question.answer && <i data-d="radio"></i>}</span><span>{o}</span>{i === question.answer && <svg class="pl-ink" viewBox="0 0 200 9" preserveAspectRatio="none" data-d="ink" focusable="false"><path d="M2 5C30 2 52 7 84 4s70 3 114-1" vector-effect="non-scaling-stroke" /></svg>}</span>)}</div>
               <div class="demo-stack"><div class="nt-row" data-d="ask"><span class="nt-btn nt-solid" data-at="responder">Responder</span><span class="nt-btn nt-quiet"><Icon name="hint" />Uma dica</span></div>
-                <div class="pl-verdict" data-ok="true" data-d="verdict"><strong>Certo.</strong><p>{question.explanation}</p></div></div>
+                <div class="pl-verdict" data-ok="true" data-d="verdict"><strong>Certo.</strong><p lang="pt-BR">{question.explanation}</p></div></div>
             </div>
           </div>
         </div>
@@ -125,11 +134,11 @@ const ys = Array.from({ length: 9 }, (_, i) => i - 4);
           <div class="demo-page">
             <div class="ws-part">
               <p class="demo-h1">Sua semana</p>
-              <ol class="ws-week">{week.map(([day, task], i) => <li data-today={i === 1 ? '' : undefined}><b>{day}</b><span data-done={i === 0 ? '' : undefined}>{task}{i === 1 && <i class="demo-strike" data-d="strike"></i>}</span></li>)}</ol>
+              <ol class="ws-week">{week.map(([day, task], i) => <li data-today={i === 1 ? '' : undefined}><b>{day}</b>{task && <span data-hue="matematica" data-done={i === 0 ? '' : undefined}>{task}{i === 1 && <i class="demo-strike" data-d="strike"></i>}</span>}</li>)}</ol>
             </div>
             <div class="ws-part">
               <p class="demo-h2">Em andamento</p>
-              <ul class="ws-path">
+              <ul class="ws-path" data-hue="matematica">
                 <li><span class="nt-muted nt-small">6/8</span><b>Porcentagem</b><span class="nt-line"><i style="transform:scaleX(.75)"></i></span></li>
                 <li><span class="nt-muted nt-small">5/8</span><b>Equações e sistemas</b><span class="nt-line"><i style="transform:scaleX(.625)"></i></span></li>
                 <li><span class="nt-muted nt-small demo-stack"><span data-d="count-a">2/8</span><span data-d="count-b">3/8</span></span><b>Funções</b><span class="nt-line"><i data-d="bar" style="transform:scaleX(.25)"></i></span></li>
@@ -141,6 +150,7 @@ const ys = Array.from({ length: 9 }, (_, i) => i - 4);
     </div>
     <div class="nt-tabs"><ul>{nav.slice(0, 4).map(([label, icon, at]) => <li><span data-at={at}><Icon name={icon} />{label}</span></li>)}<li><span><Icon name="more" />Mais</span></li></ul></div>
     <span class="demo-hand" data-d="hand"><svg viewBox="0 0 24 24" width="26" height="26" focusable="false"><path d="M5 3.2C9.5 7.6 14 11.6 18.8 15.4L12.6 16.1L9.2 21.4C7.4 15.4 6 9.4 5 3.2Z" /></svg></span>
+  </div>
   </div>
   <div class="demo-controls" data-demo-controls hidden>
     <button class="nt-btn nt-square" type="button" data-demo-play aria-label="Pausar a demonstração"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path class="is-pause" d="M8.5 6v12M15.5 6v12" /><path class="is-play" d="M8 5.5C11.6 7.6 15.2 9.8 18.6 12C15.2 14.2 11.6 16.4 8 18.5Z" /></svg></button>

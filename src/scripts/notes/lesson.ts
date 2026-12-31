@@ -13,6 +13,8 @@ import { takeToNotes } from './take.ts';
 import { appear, reduced, say, slide, springs } from './motion.ts';
 import { changed, library } from './store.ts';
 import { run } from './player.ts';
+import { msg } from '../../i18n/words/notes.ts';
+import { way } from '../../i18n/core.ts';
 
 const root = document.querySelector<HTMLElement>('[data-lesson]')!;
 const topic = TOPIC_IDS.find((t) => t === root.dataset['lesson'])!;
@@ -33,14 +35,14 @@ function draw(): void {
   const data = store.read();
   const finished = Boolean(data.lessons[topic]?.completedAt);
   done.setAttribute('aria-pressed', String(finished));
-  done.replaceChildren(...(finished ? [icon('check'), 'Aula concluída'] : ['Concluir aula']));
+  done.replaceChildren(...(finished ? [icon('check'), msg('courses.aulaConcluida')] : [msg('lesson.concluirAula')]));
   const kept = data.favorites.lessons.includes(topic);
   keep.setAttribute('aria-pressed', String(kept));
-  keep.textContent = kept ? 'Nos favoritos' : 'Favoritar';
+  keep.textContent = kept ? msg('lesson.nosFavoritos') : msg('lesson.favoritar');
   for (const b of favourites) {
     const on = data.favorites.resources.includes(b.dataset['favorite']!);
     b.setAttribute('aria-pressed', String(on));
-    b.textContent = on ? `${b.dataset['name']}: favorito` : `Favoritar ${b.dataset['name']}`;
+    b.textContent = msg(on ? 'lesson.favorite' : 'lesson.addFavorite', { name: b.dataset['name']! });
   }
 }
 mount(draw);
@@ -69,7 +71,7 @@ let page: Promise<Editor | null> | null = null;
 async function openPage(): Promise<Editor | null> {
   const holder = panel.querySelector<HTMLElement>('[data-notes-editor]')!;
   const loaded = await load(lessonPageId(topic), { title: TOPIC_LABEL[topic], link: { kind: 'lesson', id: topic } }).catch(() => 'damaged' as const);
-  if (loaded === 'newer' || loaded === 'damaged') { holder.replaceChildren(h('p', { class: 'st-notice' }, loaded === 'newer' ? 'Esta página foi escrita por uma versão mais nova do Notes+. Recarregue para abri-la.' : 'O conteúdo desta página não pôde ser lido. Ele foi mantido como está.')); return null; }
+  if (loaded === 'newer' || loaded === 'damaged') { holder.replaceChildren(h('p', { class: 'st-notice' }, loaded === 'newer' ? msg('lesson.estaPaginaFoiEscritaPor') : msg('lesson.oConteudoDestaPaginaNao'))); return null; }
   // Sent to the trash and asked for again: it comes back.
   if (loaded.page.trashedAt !== null) { await (await library).patch([loaded.page.id], () => ({ trashedAt: null })); loaded.page = { ...loaded.page, trashedAt: null }; changed(); }
   return openEditor(holder, loaded, { status: (s) => { status.dataset['is'] = s; say(status, STATUS_TEXT[s]); }, navigate: (id) => location.assign(`${url('/notes/anotacoes/')}#${id}`) });
@@ -138,15 +140,15 @@ const width = (px: number, keepIt: boolean) => {
 const panelWidth = () => Number.parseFloat(getComputedStyle(root).gridTemplateColumns.split(' ').at(-1)!);
 split.addEventListener('pointerdown', (e) => {
   split.setPointerCapture(e.pointerId);
-  const start = panelWidth() + e.clientX;
-  const move = (m: PointerEvent) => width(start - m.clientX, false);
+  const start = panelWidth() + way * e.clientX;
+  const move = (m: PointerEvent) => width(start - way * m.clientX, false);
   const up = () => { split.removeEventListener('pointermove', move); width(panelWidth(), true); };
   split.addEventListener('pointermove', move);
   split.addEventListener('lostpointercapture', up, { once: true });
 });
 split.addEventListener('keydown', (e) => {
   const d = { ArrowLeft: 32, ArrowRight: -32 }[e.key];
-  if (d) { e.preventDefault(); width(panelWidth() + d, true); }
+  if (d) { e.preventDefault(); width(panelWidth() + way * d, true); }
 });
 try { const saved = Number(localStorage.getItem('paulex.notes.width')); if (saved) width(saved, false); } catch { /* default width */ }
 
@@ -174,7 +176,7 @@ const quiet = (on: boolean) => {
   const before = body.getBoundingClientRect();
   document.documentElement.toggleAttribute('data-calm', on);
   calm.setAttribute('aria-pressed', String(on));
-  calm.querySelector('span')!.textContent = on ? 'Sair do foco' : 'Foco';
+  calm.querySelector('span')!.textContent = on ? msg('lesson.sairDoFoco') : msg('lesson.foco');
   slide(body, before.left - body.getBoundingClientRect().left);
 };
 calm.hidden = false;
@@ -196,7 +198,7 @@ for (const example of root.querySelectorAll<HTMLElement>('[data-example]')) {
     appear(el);
     if (shown === steps.length) { more.remove(); el.focus({ preventScroll: true }); } else label();
   } });
-  const label = () => { more.textContent = shown === 0 ? 'Ver o primeiro passo' : shown === steps.length - 1 ? 'Ver a resposta' : 'Próximo passo'; };
+  const label = () => { more.textContent = shown === 0 ? msg('lesson.verOPrimeiroPasso') : shown === steps.length - 1 ? msg('lesson.verAResposta') : msg('lesson.proximoPasso'); };
   for (const el of steps) el.hidden = true;
   label();
   example.append(more);

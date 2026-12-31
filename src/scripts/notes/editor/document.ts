@@ -25,6 +25,8 @@ import * as cmd from './commands.ts';
 import { choose, type Choice } from './insert.ts';
 import { closePop, menu, pop, put, type Pop } from './pop.ts';
 import type { Timeline } from './timeline.ts';
+import { msg } from '../../../i18n/words/editor.ts';
+import { language } from '../../../i18n/core.ts';
 
 const N = schema.nodes as Record<string, NodeType>;
 const M = schema.marks as Record<string, MarkType>;
@@ -115,9 +117,9 @@ const leaveLast: Command = (state, dispatch) => {
 export const BLOCK_ITEMS = Object.keys(cmd.KIND_NAMES) as cmd.Kind[];
 const KIND_ICON = { paragraph: 'text', h1: 'title', h2: 'title', h3: 'title', bullet_list: 'list', ordered_list: 'list', task_list: 'task', blockquote: 'quote', callout: 'info', details: 'fold', code_block: 'code' } as const;
 const KIND_WORDS: Record<cmd.Kind, [string, string, string]> = {
-  paragraph: ['Um parágrafo', 'paragrafo', ''], h1: ['Abre uma parte', 'titulo h1 cabecalho', '#'], h2: ['Uma parte dentro de outra', 'h2 titulo', '##'], h3: ['O menor deles', 'h3 subtitulo', '###'],
-  bullet_list: ['Com marcadores', 'lista marcadores itens', '-'], ordered_list: ['Um passo depois do outro', 'lista numerada passos', '1.'], task_list: ['Com caixas para marcar', 'checklist tarefas afazeres todo', '[]'],
-  blockquote: ['O que alguém disse', 'citacao aspas', '>'], callout: ['Nota, ideia ou atenção', 'destaque nota aviso caixa callout', ''], details: ['Abre e fecha', 'recolhivel esconder toggle dobrar', ''], code_block: ['Com cores por linguagem', 'codigo programa', '```'],
+  paragraph: [msg('document.umParagrafo'), 'paragrafo', ''], h1: [msg('document.abreUmaParte'), 'titulo h1 cabecalho', '#'], h2: [msg('document.umaParteDentroDeOutra'), 'h2 titulo', '##'], h3: [msg('document.oMenorDeles'), 'h3 subtitulo', '###'],
+  bullet_list: [msg('document.comMarcadores'), 'lista marcadores itens', '-'], ordered_list: [msg('document.umPassoDepoisDoOutro'), 'lista numerada passos', '1.'], task_list: [msg('document.comCaixasParaMarcar'), 'checklist tarefas afazeres todo', '[]'],
+  blockquote: [msg('document.oQueAlguemDisse'), 'citacao aspas', '>'], callout: [msg('document.notaIdeiaOuAtencao'), 'destaque nota aviso caixa callout', ''], details: [msg('document.abreEFecha'), 'recolhivel esconder toggle dobrar', ''], code_block: [msg('document.comCoresPorLinguagem'), 'codigo programa', '```'],
 };
 
 export function createDocument(root: HTMLElement, first: DocNode, host: DocumentHost): DocumentEditor {
@@ -149,8 +151,8 @@ export function createDocument(root: HTMLElement, first: DocNode, host: Document
           if (!node.isTextblock || node.content.size) return !node.isTextblock;
           const here = empty && $from.parent === node && $from.before() === pos;
           if (node.type.name === 'heading') hint(pos, node, cmd.KIND_NAMES[`h${node.attrs['level']}` as cmd.Kind]);
-          else if (node.type.name === 'summary') hint(pos, node, 'Título da seção');
-          else if (node.type.name === 'paragraph' && parent?.type.name === 'doc' && (here || state.doc.childCount === 1)) hint(pos, node, touchy.matches ? 'Escreva, ou toque em + para inserir' : 'Escreva, ou digite / para inserir');
+          else if (node.type.name === 'summary') hint(pos, node, msg('document.tituloDaSecao'));
+          else if (node.type.name === 'paragraph' && parent?.type.name === 'doc' && (here || state.doc.childCount === 1)) hint(pos, node, touchy.matches ? msg('document.escrevaOuToqueEmPara') : msg('document.escrevaOuDigiteParaInserir'));
           return false;
         });
         return DecorationSet.create(state.doc, list);
@@ -173,15 +175,15 @@ export function createDocument(root: HTMLElement, first: DocNode, host: Document
   };
   const choices = (): Choice[] => [
     ...kinds(),
-    { id: 'formula', label: 'Fórmula', about: 'LaTeX ou 3/4, raiz(16)', words: 'formula matematica equacao latex quimica integral matriz', hint: '$$', icon: 'sigma', run: () => openAfter([N['math_block']!.create({ tex: '' })]) },
-    { id: 'conta', label: 'Fórmula na linha', about: 'No meio do texto', words: 'formula matematica inline conta', hint: '$x$', icon: 'sigma', run: () => { view.dispatch(view.state.tr.replaceSelectionWith(N['math']!.create({ tex: '' }))); view.focus(); queueMicrotask(() => { const el = [...view.dom.querySelectorAll('.ed-conta')].find((e) => (e as HTMLElement).dataset['tex'] === ''); if (el) editors.get(el)?.(); }); } },
-    { id: 'tabela', label: 'Tabela', about: 'Três linhas, três colunas', words: 'tabela grade colunas linhas', icon: 'table', run: () => editor.insert([cmd.table()]) },
+    { id: 'formula', label: msg('document.formula'), about: msg('document.latexOu34Raiz'), words: 'formula matematica equacao latex quimica integral matriz', hint: '$$', icon: 'sigma', run: () => openAfter([N['math_block']!.create({ tex: '' })]) },
+    { id: 'conta', label: msg('document.formulaNaLinha'), about: msg('document.noMeioDoTexto'), words: 'formula matematica inline conta', hint: '$x$', icon: 'sigma', run: () => { view.dispatch(view.state.tr.replaceSelectionWith(N['math']!.create({ tex: '' }))); view.focus(); queueMicrotask(() => { const el = [...view.dom.querySelectorAll('.ed-conta')].find((e) => (e as HTMLElement).dataset['tex'] === ''); if (el) editors.get(el)?.(); }); } },
+    { id: 'tabela', label: msg('document.tabela'), about: msg('document.tresLinhasTresColunas'), words: 'tabela grade colunas linhas', icon: 'table', run: () => editor.insert([cmd.table()]) },
     ...host.choices(editor),
-    { id: 'divisor', label: 'Divisor', about: 'Uma linha entre partes', words: 'divisor separador linha', hint: '---', icon: 'minus', run: () => editor.insert([N['divider']!.create()]) },
+    { id: 'divisor', label: msg('document.divisor'), about: msg('document.umaLinhaEntrePartes'), words: 'divisor separador linha', hint: '---', icon: 'minus', run: () => editor.insert([N['divider']!.create()]) },
   ];
   let slash: { pop: Pop; from: number; list: Choice[]; at: number; query: string } | null = null;
   let refused = -1;
-  const optionsOf = (list: Choice[], at: number, pick: (c: Choice) => void) => (list.length ? list.map((c, i) => h('button', { type: 'button', role: 'option', id: `ed-op-${i}`, tabindex: '-1', 'aria-selected': String(i === at), onpointerdown: (e: Event) => e.preventDefault(), onclick: () => pick(c) }, icon(c.icon), h('span', {}, h('strong', {}, c.label), h('small', {}, c.about)), c.hint ? h('kbd', {}, c.hint) : null)) : [h('p', { class: 'nt-muted nt-small' }, 'Nada com esse nome.')]);
+  const optionsOf = (list: Choice[], at: number, pick: (c: Choice) => void) => (list.length ? list.map((c, i) => h('button', { type: 'button', role: 'option', id: `ed-op-${i}`, tabindex: '-1', 'aria-selected': String(i === at), onpointerdown: (e: Event) => e.preventDefault(), onclick: () => pick(c) }, icon(c.icon), h('span', {}, h('strong', {}, c.label), h('small', {}, c.about)), c.hint ? h('kbd', {}, c.hint) : null)) : [h('p', { class: 'nt-muted nt-small' }, msg('document.nadaComEsseNome'))]);
   const slashAt = (state: EditorState): { from: number; query: string } | null => {
     const { $from, empty } = state.selection;
     if (!empty || !$from.parent.isTextblock || $from.parent.type.spec.code) return null;
@@ -209,7 +211,7 @@ export function createDocument(root: HTMLElement, first: DocNode, host: Document
     if (!list.length && now.query.includes(' ')) { if (slash) closePop(); refused = now.from; return; }
     if (!slash) {
       const box = () => { const c = view.coordsAtPos(Math.min(now.from, view.state.doc.content.size)); return new DOMRect(c.left, c.top, 1, c.bottom - c.top); };
-      const p = pop([], { box, label: 'Inserir', role: 'listbox', class: 'ed-list', keep: (t) => view.dom.contains(t), onclose: () => { slash = null; view.dom.removeAttribute('aria-activedescendant'); view.dom.removeAttribute('aria-controls'); } });
+      const p = pop([], { box, label: msg('document.inserir'), role: 'listbox', class: 'ed-list', keep: (t) => view.dom.contains(t), onclose: () => { slash = null; view.dom.removeAttribute('aria-activedescendant'); view.dom.removeAttribute('aria-controls'); } });
       p.el.id = 'ed-insert';
       view.dom.setAttribute('aria-controls', 'ed-insert');
       slash = { pop: p, from: now.from, list, at: 0, query: now.query };
@@ -220,11 +222,11 @@ export function createDocument(root: HTMLElement, first: DocNode, host: Document
     const all = choices();
     let list = all;
     let at = 0;
-    const field = h('input', { type: 'search', placeholder: 'Procurar', 'aria-label': 'Procurar o que inserir', role: 'combobox', 'aria-expanded': 'true', 'aria-controls': 'ed-insert', autocomplete: 'off' });
-    const box = h('div', { role: 'listbox', id: 'ed-insert', 'aria-label': 'Inserir', class: 'ed-list-in' });
+    const field = h('input', { type: 'search', placeholder: msg('document.procurar'), 'aria-label': msg('document.procurarOQueInserir'), role: 'combobox', 'aria-expanded': 'true', 'aria-controls': 'ed-insert', autocomplete: 'off' });
+    const box = h('div', { role: 'listbox', id: 'ed-insert', 'aria-label': msg('document.inserir'), class: 'ed-list-in' });
     const pick = (c: Choice) => { p.close(); c.run(); };
     const draw = () => { box.replaceChildren(...optionsOf(list, at, pick)); field.setAttribute('aria-activedescendant', `ed-op-${at}`); box.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' }); };
-    const p = pop([field, box], { from, label: 'Inserir', class: 'ed-list' });
+    const p = pop([field, box], { from, label: msg('document.inserir'), class: 'ed-list' });
     field.addEventListener('input', () => { list = choose(all, field.value); at = 0; draw(); });
     field.addEventListener('keydown', (e) => {
       const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
@@ -244,12 +246,12 @@ export function createDocument(root: HTMLElement, first: DocNode, host: Document
     if (empty && !now) return;
     let [a, b] = [from, to];
     if (now) view.state.doc.nodesBetween($from.start(), $from.end(), (n, pos) => { if (now.isInSet(n.marks) && pos <= to && pos + n.nodeSize >= from) { a = Math.min(a, pos); b = Math.max(b, pos + n.nodeSize); } });
-    const field = h('input', { type: 'url', inputmode: 'url', placeholder: 'https://', 'aria-label': 'Endereço do link', autocomplete: 'off', value: String(now?.attrs['href'] ?? '') });
+    const field = h('input', { type: 'url', inputmode: 'url', placeholder: 'https://', 'aria-label': msg('document.enderecoDoLink'), autocomplete: 'off', value: String(now?.attrs['href'] ?? '') });
     const wrong = h('p', { class: 'nt-small ed-wrong', role: 'status' });
     const keep = () => {
       const typed = field.value.trim();
       const href = typed ? safeHref(typed) ?? safeHref(/^[^\s@]+@[^\s@]+\.\w+$/.test(typed) ? `mailto:${typed}` : /^[\w-]+(\.[\w-]+)+/.test(typed) ? `https://${typed}` : '') : '';
-      if (href === null) { wrong.textContent = 'Use um endereço completo, como https://exemplo.org'; return; }
+      if (href === null) { wrong.textContent = msg('document.useUmEnderecoCompletoComo'); return; }
       p.close();
       const tr = view.state.tr.removeMark(a, b, M['link']!);
       if (href) tr.addMark(a, b, M['link']!.create({ href }));
@@ -257,9 +259,9 @@ export function createDocument(root: HTMLElement, first: DocNode, host: Document
       view.focus();
     };
     field.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); keep(); } });
-    const p = pop([h('div', { class: 'nt-row' }, field, h('button', { type: 'button', class: 'nt-btn nt-solid', onclick: keep }, 'Aplicar')),
-      now ? h('div', { class: 'nt-row' }, h('button', { type: 'button', class: 'nt-btn nt-quiet', onclick: () => { p.close(); host.openLink(now.attrs['href']); } }, 'Abrir'), h('button', { type: 'button', class: 'nt-btn nt-quiet', onclick: () => { field.value = ''; keep(); } }, 'Remover link')) : null, wrong],
-    { label: 'Link', class: 'ed-link', box: () => selectionBox() });
+    const p = pop([h('div', { class: 'nt-row' }, field, h('button', { type: 'button', class: 'nt-btn nt-solid', onclick: keep }, msg('document.aplicar'))),
+      now ? h('div', { class: 'nt-row' }, h('button', { type: 'button', class: 'nt-btn nt-quiet', onclick: () => { p.close(); host.openLink(now.attrs['href']); } }, msg('document.abrir')), h('button', { type: 'button', class: 'nt-btn nt-quiet', onclick: () => { field.value = ''; keep(); } }, msg('document.removerLink'))) : null, wrong],
+    { label: msg('document.link'), class: 'ed-link', box: () => selectionBox() });
     field.focus({ preventScroll: true });
   }
   const selectionBox = (): DOMRect => { const { from, to } = view.state.selection; const [a, b] = [view.coordsAtPos(from), view.coordsAtPos(to, -1)]; const left = Math.min(a.left, b.left); return new DOMRect(left, a.top, Math.max(1, Math.abs(b.right - a.left)), b.bottom - a.top); };
@@ -268,22 +270,22 @@ export function createDocument(root: HTMLElement, first: DocNode, host: Document
   const mark = (name: string, label: string, glyph: Node | string, hint: string) => h('button', { type: 'button', 'aria-label': label, title: `${label} (${hint})`, 'aria-pressed': 'false', 'data-mark': name, onclick: () => run(toggleMark(M[name]!)) }, glyph);
   const swatches = (type: 'color' | 'highlight', from: HTMLElement) => {
     const set = (color: string | null) => { const { from: a, to: b, empty } = view.state.selection; const tr = view.state.tr; if (empty) { if (color) tr.addStoredMark(M[type]!.create({ color })); else tr.removeStoredMark(M[type]!); } else { tr.removeMark(a, b, M[type]!); if (color) tr.addMark(a, b, M[type]!.create({ color })); } p.close(); view.dispatch(tr); view.focus(); };
-    const p = pop([h('div', { class: 'ed-swatches', 'data-for': type }, h('button', { type: 'button', 'aria-label': type === 'color' ? 'Cor do texto' : 'Sem marca-texto', title: type === 'color' ? 'Cor do texto' : 'Sem marca-texto', 'data-none': '', onclick: () => set(null) }), COLORS.map((c) => h('button', { type: 'button', 'aria-label': COLOR_NAMES[c], title: COLOR_NAMES[c], 'data-swatch': c, onclick: () => set(c) })))], { from, label: type === 'color' ? 'Cor do texto' : 'Marca-texto', above: touchy.matches });
+    const p = pop([h('div', { class: 'ed-swatches', 'data-for': type }, h('button', { type: 'button', 'aria-label': type === 'color' ? msg('document.corDoTexto') : msg('document.semMarcaTexto'), title: type === 'color' ? msg('document.corDoTexto') : msg('document.semMarcaTexto'), 'data-none': '', onclick: () => set(null) }), COLORS.map((c) => h('button', { type: 'button', 'aria-label': COLOR_NAMES[c], title: COLOR_NAMES[c], 'data-swatch': c, onclick: () => set(c) })))], { from, label: type === 'color' ? msg('document.corDoTexto') : msg('document.marcaTexto'), above: touchy.matches });
     p.el.querySelector('button')!.focus({ preventScroll: true });
   };
-  const kindButton = h('button', { type: 'button', class: 'ed-kind', 'aria-haspopup': 'menu', title: 'Tipo do bloco', onclick: () => menu(BLOCK_ITEMS.map((k) => ({ label: cmd.KIND_NAMES[k], icon: KIND_ICON[k], pressed: currentKind() === k, run: () => run(cmd.turnInto(k)) })), { from: kindButton, label: 'Tipo do bloco', above: touchy.matches }) });
+  const kindButton = h('button', { type: 'button', class: 'ed-kind', 'aria-haspopup': 'menu', title: msg('document.tipoDoBloco'), onclick: () => menu(BLOCK_ITEMS.map((k) => ({ label: cmd.KIND_NAMES[k], icon: KIND_ICON[k], pressed: currentKind() === k, run: () => run(cmd.turnInto(k)) })), { from: kindButton, label: msg('document.tipoDoBloco'), above: touchy.matches }) });
   const currentKind = () => { const { doc } = view.state; const { first } = cmd.blocksOf(view.state); return first < doc.childCount ? cmd.kindOf(doc.child(first)) : null; };
-  const insertButton = h('button', { type: 'button', class: 'ed-bar-insert', 'aria-label': 'Inserir', onclick: () => openInsert(insertButton) }, icon('plus'));
-  const colorButton = h('button', { type: 'button', 'aria-label': 'Cor do texto', title: 'Cor do texto', onclick: () => swatches('color', colorButton) }, h('span', { class: 'ed-glyph-color' }, 'A'));
-  const markButton = h('button', { type: 'button', 'aria-label': 'Marca-texto', title: 'Marca-texto', onclick: () => swatches('highlight', markButton) }, icon('marker'));
-  const linkButton = h('button', { type: 'button', 'aria-label': 'Link', title: 'Link', 'data-mark': 'link', onclick: askLink }, icon('link'));
-  const mathButton = h('button', { type: 'button', 'aria-label': 'Fórmula na linha', title: 'Fórmula na linha', onclick: () => {
+  const insertButton = h('button', { type: 'button', class: 'ed-bar-insert', 'aria-label': msg('document.inserir'), onclick: () => openInsert(insertButton) }, icon('plus'));
+  const colorButton = h('button', { type: 'button', 'aria-label': msg('document.corDoTexto'), title: msg('document.corDoTexto'), onclick: () => swatches('color', colorButton) }, h('span', { class: 'ed-glyph-color' }, 'A'));
+  const markButton = h('button', { type: 'button', 'aria-label': msg('document.marcaTexto'), title: msg('document.marcaTexto'), onclick: () => swatches('highlight', markButton) }, icon('marker'));
+  const linkButton = h('button', { type: 'button', 'aria-label': msg('document.link'), title: msg('document.link'), 'data-mark': 'link', onclick: askLink }, icon('link'));
+  const mathButton = h('button', { type: 'button', 'aria-label': msg('document.formulaNaLinha'), title: msg('document.formulaNaLinha'), onclick: () => {
     const { from, to } = view.state.selection;
     const tex = view.state.doc.textBetween(from, to).trim();
     if (tex) { view.dispatch(view.state.tr.replaceSelectionWith(N['math']!.create({ tex, syntax: syntaxOf(tex) }))); view.focus(); } else choices().find((c) => c.id === 'conta')!.run();
   } }, icon('sigma'));
-  const bar = h('div', { class: 'ed-bar', role: 'toolbar', 'aria-label': 'Formatação', hidden: true, onpointerdown: (e: Event) => { if (e.target !== bar) e.preventDefault(); } }, insertButton, kindButton,
-    mark('bold', 'Negrito', h('b', {}, 'B'), 'Ctrl B'), mark('italic', 'Itálico', h('i', {}, 'I'), 'Ctrl I'), mark('underline', 'Sublinhado', h('u', {}, 'U'), 'Ctrl U'), mark('strike', 'Riscado', h('s', {}, 'S'), 'Ctrl Shift X'), mark('code', 'Código', icon('code'), 'Ctrl E'), linkButton, colorButton, markButton, mathButton);
+  const bar = h('div', { class: 'ed-bar', role: 'toolbar', 'aria-label': msg('document.formatacao'), hidden: true, onpointerdown: (e: Event) => { if (e.target !== bar) e.preventDefault(); } }, insertButton, kindButton,
+    mark('bold', msg('document.negrito'), h('b', {}, 'B'), 'Ctrl B'), mark('italic', msg('document.italico'), h('i', {}, 'I'), 'Ctrl I'), mark('underline', msg('document.sublinhado'), h('u', {}, 'U'), 'Ctrl U'), mark('strike', msg('document.riscado'), h('s', {}, 'S'), 'Ctrl Shift X'), mark('code', msg('commands.codigo'), icon('code'), 'Ctrl E'), linkButton, colorButton, markButton, mathButton);
   bar.addEventListener('keydown', (e) => {
     const list = [...bar.querySelectorAll('button')].filter((b) => b.offsetParent);
     const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
@@ -316,11 +318,11 @@ export function createDocument(root: HTMLElement, first: DocNode, host: Document
   }
 
   /* ---- Rows and columns. */
-  const tableBar = h('div', { class: 'ed-tablebar', role: 'toolbar', 'aria-label': 'Tabela', hidden: true, onpointerdown: (e: Event) => e.preventDefault() },
-    ...([['Linha abaixo', '+ linha', addRowAfter], ['Coluna à direita', '+ coluna', addColumnAfter], ['Apagar linha', '− linha', deleteRow], ['Apagar coluna', '− coluna', deleteColumn], ['Ligar ou desligar cabeçalho', 'Cabeçalho', toggleHeaderRow], ['Apagar tabela', 'Apagar', deleteTable]] as [string, string, Command][]).map(([label, text, command]) => h('button', { type: 'button', 'aria-label': label, onclick: () => run(command) }, text)));
+  const tableBar = h('div', { class: 'ed-tablebar', role: 'toolbar', 'aria-label': msg('document.tabela'), hidden: true, onpointerdown: (e: Event) => e.preventDefault() },
+    ...([[msg('document.linhaAbaixo'), msg('document.linha'), addRowAfter], [msg('document.colunaADireita'), msg('document.coluna'), addColumnAfter], [msg('document.apagarLinha'), msg('document.linha2'), deleteRow], [msg('document.apagarColuna'), msg('document.coluna2'), deleteColumn], [msg('document.ligarOuDesligarCabecalho'), msg('document.cabecalho'), toggleHeaderRow], [msg('document.apagarTabela'), msg('document.apagar'), deleteTable]] as [string, string, Command][]).map(([label, text, command]) => h('button', { type: 'button', 'aria-label': label, onclick: () => run(command) }, text)));
 
   /* ---- The handle of a block: its menu, and dragging. */
-  const handle = h('button', { type: 'button', class: 'ed-handle', 'aria-label': 'Opções do bloco', 'aria-haspopup': 'menu', 'aria-expanded': 'false', hidden: true });
+  const handle = h('button', { type: 'button', class: 'ed-handle', 'aria-label': msg('document.opcoesDoBloco'), 'aria-haspopup': 'menu', 'aria-expanded': 'false', hidden: true });
   const line = h('div', { class: 'ed-drop', hidden: true });
   let held = -1;
   const child = (i: number) => view.dom.children[i] as HTMLElement | undefined;
@@ -334,7 +336,7 @@ export function createDocument(root: HTMLElement, first: DocNode, host: Document
     const height = node.isTextblock ? Math.min(own.height, parseFloat(getComputedStyle(el).lineHeight) + parseFloat(getComputedStyle(el).paddingTop) * 2) : Math.min(own.height, 44);
     handle.style.transform = `translate(0, ${Math.round(own.top - box.top + height / 2 - 20)}px)`;
     const empty = node.type.name === 'paragraph' && !node.content.size;
-    if (handle.dataset['of'] !== String(empty)) { handle.dataset['of'] = String(empty); handle.replaceChildren(icon(empty ? 'plus' : 'grip')); handle.setAttribute('aria-label', empty ? 'Inserir' : 'Opções do bloco'); }
+    if (handle.dataset['of'] !== String(empty)) { handle.dataset['of'] = String(empty); handle.replaceChildren(icon(empty ? 'plus' : 'grip')); handle.setAttribute('aria-label', empty ? msg('document.inserir') : msg('document.opcoesDoBloco')); }
   }
   const hold = (i: number) => { if (i !== held) { held = i; placeHandle(); } };
   const under = (y: number): number => { for (let i = 0; i < view.state.doc.childCount; i++) { const el = view.nodeDOM(cmd.startOf(view.state.doc, i)); if (el instanceof HTMLElement && y < el.getBoundingClientRect().bottom + 4) return i; } return view.state.doc.childCount - 1; };
@@ -346,20 +348,20 @@ export function createDocument(root: HTMLElement, first: DocNode, host: Document
     if (handle.dataset['of'] === 'true') { openInsert(handle); return; }
     const { first, last } = cmd.blocksOf(view.state);
     menu([
-      { label: 'Inserir abaixo', icon: 'plus', run: () => openInsert(handle) },
-      ...(node.isAtom ? [] : [{ label: 'Transformar em…', icon: 'text' as const, run: () => menu(BLOCK_ITEMS.map((k) => ({ label: cmd.KIND_NAMES[k], icon: KIND_ICON[k], pressed: cmd.kindOf(node) === k, run: () => run(cmd.turnInto(k)) })), { from: handle, label: 'Transformar em' }) }]),
-      { label: 'Mover para cima', icon: 'up', hint: 'Alt ↑', disabled: first === 0, run: () => run(cmd.move(-1)), line: true },
-      { label: 'Mover para baixo', icon: 'down', hint: 'Alt ↓', disabled: last === view.state.doc.childCount - 1, run: () => run(cmd.move(1)) },
-      { label: 'Duplicar', icon: 'copy', hint: 'Alt Shift ↓', run: () => run(cmd.duplicate) },
-      { label: 'Copiar', icon: 'copy', run: () => copyBlocks() },
-      { label: first === last ? 'Apagar bloco' : `Apagar ${last - first + 1} blocos`, icon: 'trash', danger: true, line: true, run: () => { run(cmd.remove); toast('Bloco apagado.', { label: 'Desfazer', run: () => { host.timeline.undo(); view.focus(); } }); } },
-    ], { from: handle, label: 'Opções do bloco' });
+      { label: msg('document.inserirAbaixo'), icon: 'plus', run: () => openInsert(handle) },
+      ...(node.isAtom ? [] : [{ label: msg('document.transformarEm'), icon: 'text' as const, run: () => menu(BLOCK_ITEMS.map((k) => ({ label: cmd.KIND_NAMES[k], icon: KIND_ICON[k], pressed: cmd.kindOf(node) === k, run: () => run(cmd.turnInto(k)) })), { from: handle, label: msg('document.transformarEm2') }) }]),
+      { label: msg('document.moverParaCima'), icon: 'up', hint: 'Alt ↑', disabled: first === 0, run: () => run(cmd.move(-1)), line: true },
+      { label: msg('document.moverParaBaixo'), icon: 'down', hint: 'Alt ↓', disabled: last === view.state.doc.childCount - 1, run: () => run(cmd.move(1)) },
+      { label: msg('document.duplicar'), icon: 'copy', hint: 'Alt Shift ↓', run: () => run(cmd.duplicate) },
+      { label: msg('document.copiar'), icon: 'copy', run: () => copyBlocks() },
+      { label: first === last ? msg('document.apagarBloco') : msg('document.apagarBlocos', { n: last - first + 1 }), icon: 'trash', danger: true, line: true, run: () => { run(cmd.remove); toast(msg('document.blocoApagado'), { label: msg('document.desfazer'), run: () => { host.timeline.undo(); view.focus(); } }); } },
+    ], { from: handle, label: msg('document.opcoesDoBloco') });
   }
   function copyBlocks(): void {
     const { from, to } = cmd.blocksOf(view.state);
     const { dom, text } = view.serializeForClipboard(view.state.doc.slice(from, to));
-    const done = () => toast('Bloco copiado.');
-    const no = () => toast('O navegador não permitiu copiar. Use Ctrl C.');
+    const done = () => toast(msg('document.blocoCopiado'));
+    const no = () => toast(msg('document.oNavegadorNaoPermitiuCopiar'));
     if (typeof ClipboardItem === 'undefined' || !navigator.clipboard?.write) { no(); return; }
     navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([dom.innerHTML], { type: 'text/html' }), 'text/plain': new Blob([text], { type: 'text/plain' }) })]).then(done, no);
   }
@@ -439,7 +441,7 @@ export function createDocument(root: HTMLElement, first: DocNode, host: Document
   ];
   const view: EditorView = new EditorView({ mount: h('div', { class: 'ed-doc' }) }, {
     state: EditorState.create({ doc: read(first), plugins }),
-    attributes: { class: 'ed-doc', role: 'textbox', 'aria-multiline': 'true', 'aria-label': 'Conteúdo da página', lang: 'pt-BR' },
+    attributes: { class: 'ed-doc', role: 'textbox', 'aria-multiline': 'true', 'aria-label': msg('document.conteudoDaPagina'), lang: language === 'pt-BR' ? language : '' },
     nodeViews: Object.fromEntries(Object.entries({ ...BLOCKS, ...host.blocks }).map(([name, make]) => [name, (node, v, pos) => {
       const made = make(node, v, pos);
       if (node.isInline || !made.dom) return made;

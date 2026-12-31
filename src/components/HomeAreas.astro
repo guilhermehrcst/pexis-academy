@@ -1,31 +1,32 @@
 ---
 // The six areas of knowledge on the Home, as a list to be read, each with its line (the Traço). On a wide screen one drawing
-// beside the list becomes the area pointed at, as in the courses of Notes+ (src/scripts/home/page.ts). Each area leads to
-// its place in /materias/, where every subject is; Technology to its own page.
+// beside the list becomes the area pointed at, line and colour, as in the courses of Notes+ (src/scripts/home/page.ts). Each area leads to
+// its place in /materias/, where its subjects are; one with a single subject to the page of that subject.
 import Traco from './notes/Traco.astro';
 import { routes } from '../lib/routes';
-import { AREA_ORDER, AREAS, SUBJECTS, type SubjectId } from '../lib/taxonomy';
+import { AREA_ORDER, AREAS, SUBJECTS, subjectsOf } from '../lib/taxonomy';
 
-const areas = AREA_ORDER.map((id) => ({ id, label: AREAS[id].label, subjects: (Object.keys(SUBJECTS) as SubjectId[]).filter((s) => SUBJECTS[s].area === id).map((s) => SUBJECTS[s].label) }));
+const areas = AREA_ORDER.map((id) => ({ id, label: AREAS[id].label, subjects: subjectsOf(id) }));
 ---
 <div class="areas">
   <div class="list">
     {areas.map((area) => (
-      <article class="area" data-area={area.id}>
+      <article class="area" data-area={area.id} data-hue={area.id}>
         <div class="small"><Traco id={area.id} /></div>
-        <h3><a href={area.id === 'tecnologia' ? routes.subject('tecnologia') : `${routes.subjectIndex}#area-${area.id}`}>{area.label}</a></h3>
-        {area.subjects.length > 1 && <p>{new Intl.ListFormat('pt-BR').format(area.subjects)}</p>}
+        <h3><a href={area.subjects.length === 1 ? routes.subject(area.subjects[0]!) : `${routes.subjectIndex}#area-${area.id}`}>{area.label}</a></h3>
+        {area.subjects.length > 1 && <p>{new Intl.ListFormat('pt-BR').format(area.subjects.map((s) => SUBJECTS[s].label))}</p>}
       </article>
     ))}
   </div>
-  <div class="big" data-area-art><Traco id="matematica" live /></div>
+  <div class="big" data-area-art data-hue="matematica"><Traco id="matematica" live /></div>
 </div>
 
 <style>
   .areas { display: grid; align-items: center; gap: var(--space-8); }
   .area { position: relative; display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); align-items: center; column-gap: var(--space-5); padding-block: var(--space-4); border-top: 1px solid var(--rule); }
   .area:last-child { border-bottom: 1px solid var(--rule); }
-  .small { grid-row: span 2; }
+  .small { grid-row: span 2; padding: 0.5rem; border-radius: 12px; background: var(--hue); }
+  :is(.small, .big) :global(.traco) { color: var(--hue-on); }
   .area > :not(.small) { grid-column: 2; }
   h3:last-child { grid-row: span 2; }
   h3 { font-size: clamp(1.375rem, 1.1rem + 1.2vw, 2.125rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; }
@@ -34,16 +35,19 @@ const areas = AREA_ORDER.map((id) => ({ id, label: AREAS[id].label, subjects: (O
   h3 a:focus-visible { outline: none; }
   .area:has(a:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 6px; }
   .area p { color: var(--muted); font-size: 0.9375rem; line-height: 1.5; }
-  .big { display: none; }
+  .big { display: none; aspect-ratio: 4 / 5; place-items: center; padding: 14%; border-radius: 24px; background-color: var(--hue); transition: background-color 700ms var(--ease-standard); }
   @media (min-width: 900px) {
     .areas { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
-    .area { grid-template-columns: minmax(0, 1fr); }
-    .area > :not(.small) { grid-column: 1; }
-    .small { display: none; }
-    .big { display: block; }
+    /* Beside the large drawing a row keeps a stripe of its colour, which opens as it is pointed at. */
+    .area { grid-template-columns: 6px minmax(0, 1fr); }
+    .small { align-self: stretch; padding: 0; background: var(--hue); border-radius: 6px; transform-origin: left; }
+    .small :global(.traco) { display: none; }
+    .big { display: grid; }
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     h3 { transition: transform var(--motion-panel) var(--ease-enter); }
-    .area:hover h3 { transform: translateX(10px); }
+    .area:hover h3 { transform: translateX(calc(10px * var(--way, 1))); }
+    .small { transition: transform var(--motion-panel) var(--ease-enter); }
+    .area:hover .small { transform: scaleX(1.9); }
   }
 </style>

@@ -1,6 +1,7 @@
 ---
 // A lesson. All of the theory, the solved examples and a static figure are in the page and read without
 // script; the script adds the model to move, the challenges, the notes beside the text and the quiet mode.
+import InPortuguese from '../../../components/InPortuguese.astro';
 import Notes from '../../../layouts/Notes.astro';
 import Formula from '../../../components/notes/Formula.astro';
 import Icon from '../../../components/notes/Icon.astro';
@@ -30,31 +31,32 @@ const chapters: [string, string][] = [
     <button class="nt-btn nt-quiet" type="button" data-calm-toggle aria-pressed="false" hidden><Icon name="focus" /><span>Foco</span></button>
     <button class="nt-btn" type="button" data-notes-toggle aria-expanded="false" aria-controls="anotacoes-da-aula" hidden><Icon name="notes" />Anotar</button>
   </Fragment>
-  <div class="ls" data-lesson={id}>
+  <div class="ls" data-lesson={id} data-hue="matematica">
     <div class="ls-body">
       <header class="ls-head">
         <div class="ws-say">
-          <h1>{lesson.title}</h1>
-          <p class="nt-lead">{lesson.summary}</p>
-          {lesson.prerequisites.length > 0 && <p class="nt-muted">Ajuda ter visto {lesson.prerequisites.map((p, i) => <Fragment>{i > 0 && ' e '}<a href={routes.lesson(p)}>{lessonOf(p).title}</a></Fragment>)}.</p>}
+          <h1 lang="pt-BR">{lesson.title}</h1>
+          <p class="nt-lead" lang="pt-BR">{lesson.summary}</p>
+          <InPortuguese />
+          {lesson.prerequisites.length > 0 && <p class="nt-muted">Ajuda ter visto: {lesson.prerequisites.map((p, i) => <Fragment>{i > 0 && ', '}<a href={routes.lesson(p)} lang="pt-BR">{lessonOf(p).title}</a></Fragment>)}.</p>}
         </div>
         <Traco id={id} shared />
       </header>
       <nav class="ls-chapters" aria-label="Partes da aula">
-        <ol role="list">{chapters.map(([anchor, label]) => <li><a href={`#${anchor}`}>{label}</a></li>)}</ol>
+        <ol role="list">{chapters.map(([anchor, label]) => <li><a href={`#${anchor}`} lang={anchor.startsWith('parte-') ? 'pt-BR' : undefined}>{label}</a></li>)}</ol>
       </nav>
       <div class="ls-text">
         <section class="ls-part">
           <h2>O que você vai conseguir fazer</h2>
-          <div class="ls-read"><ul>{lesson.objectives.map((o) => <li>{o}</li>)}</ul></div>
+          <div class="ls-read"><ul lang="pt-BR">{lesson.objectives.map((o) => <li>{o}</li>)}</ul></div>
         </section>
         {lesson.sections.map((section, i) => (
           <section class="ls-part" id={`parte-${i + 1}`}>
             <header>
-              <h2>{section.title}</h2>
+              <h2 lang="pt-BR">{section.title}</h2>
               <button class="nt-btn nt-quiet nt-square ls-plus" type="button" data-annotate={section.title} aria-label={`Anotar sobre ${section.title}`} title="Anotar esta parte" hidden><Icon name="plus" /></button>
             </header>
-            <div class="ls-read">
+            <div class="ls-read" lang="pt-BR">
               {section.blocks.map((block) =>
                 'p' in block ? <p>{block.p}</p>
                 : 'formula' in block ? <Formula source={block.formula} />
@@ -64,12 +66,12 @@ const chapters: [string, string][] = [
         ))}
         <section class="ls-part" id="experimente">
           <h2>Experimente</h2>
-          <div data-lab><LessonFigure topic={id} /></div>
+          <div lang="pt-BR" data-lab><LessonFigure topic={id} /></div>
         </section>
         <section class="ls-part" id="exemplos">
           <h2>Exemplos resolvidos</h2>
           {lesson.examples.map((example) => (
-            <div class="ls-step" data-example>
+            <div class="ls-step" lang="pt-BR" data-example>
               <h3>{example.statement}</h3>
               <ol class="ls-read">{example.steps.map((step) => <li>{step}</li>)}</ol>
               <p class="ls-result" data-result>{example.result}</p>
@@ -78,7 +80,7 @@ const chapters: [string, string][] = [
         </section>
         <section class="ls-part" id="resumo">
           <h2>Resumo</h2>
-          <div class="ls-read"><ul>{lesson.recap.map((r) => <li>{r}</li>)}</ul></div>
+          <div class="ls-read"><ul lang="pt-BR">{lesson.recap.map((r) => <li>{r}</li>)}</ul></div>
         </section>
         <section class="ls-part" id="desafios">
           <h2>Desafios da aula</h2>
@@ -97,8 +99,8 @@ const chapters: [string, string][] = [
           <button class="nt-btn" type="button" data-keep hidden>Favoritar</button>
         </div>
         <nav class="ls-end" aria-label="Outras aulas">
-          {previous ? <a class="nt-btn" href={routes.lesson(previous.id)}><Icon name="back" />{previous.title}</a> : <span />}
-          {next && <a class="nt-btn" href={routes.lesson(next.id)}>{next.title}<Icon name="next" /></a>}
+          {previous ? <a class="nt-btn" lang="pt-BR" href={routes.lesson(previous.id)}><Icon name="back" />{previous.title}</a> : <span />}
+          {next && <a class="nt-btn" lang="pt-BR" href={routes.lesson(next.id)}>{next.title}<Icon name="next" /></a>}
         </nav>
       </div>
     </div>

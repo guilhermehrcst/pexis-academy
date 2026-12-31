@@ -1,9 +1,10 @@
 // Colours for code: a small reader of comments, texts, numbers and words of each language. It marks ranges and
 // changes nothing; code is never run.
+import { msg } from '../../i18n/words/editor.ts';
 interface Lang { name: string; words: string; line?: string; block?: [string, string]; quotes?: string; fold?: boolean }
 const C = 'if else for while do switch case default break continue return true false null new this class public private protected static void int float double char long short bool boolean string const';
 export const LANGS: Readonly<Record<string, Lang>> = {
-  '': { name: 'Sem destaque', words: '' },
+  '': { name: msg('code.semDestaque'), words: '' },
   python: { name: 'Python', words: 'def return if elif else for while in not and or is None True False import from as class with try except finally raise lambda pass break continue yield global nonlocal async await print range len self', line: '#', quotes: `'"` },
   javascript: { name: 'JavaScript', words: `${C} let var function async await import export from of in typeof instanceof throw try catch finally undefined extends super yield delete`, line: '//', block: ['/*', '*/'], quotes: '\'"`' },
   typescript: { name: 'TypeScript', words: `${C} let var function async await import export from of in typeof instanceof throw try catch finally undefined extends implements interface type enum readonly keyof number any unknown never as satisfies`, line: '//', block: ['/*', '*/'], quotes: '\'"`' },

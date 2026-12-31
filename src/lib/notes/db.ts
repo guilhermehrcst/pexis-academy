@@ -4,6 +4,8 @@ import { fold } from './find.ts';
 import { isFolder, isId, isPage, LIMITS, newId, newPage, pageTitle, references, renamed, type Body, type Content, type FileRecord, type Folder, type Page } from './model.ts';
 import { NOTE_PREFIX, readNote, type NoteStorage } from './notes.ts';
 import { isStroke, type Mark, type Stroke } from './ink/types.ts';
+import { msg } from '../../i18n/words/editor.ts';
+import { intl } from '../../i18n/core.ts';
 
 export const DB_NAME = 'paulex-notes';
 export const DB_VERSION = 1;
@@ -154,7 +156,7 @@ export function createLibrary(backing: Backing, now: () => number = Date.now) {
     saveAsCopy: async (page: Page, content: Content, over: Partial<Page>): Promise<Copy> => { const describe = await describing(); return writing(ALL, (tx) => copy(tx, describe, page, content, over)); },
     duplicate: async (id: string): Promise<Page | null> => { const describe = await describing(); return writing(ALL, async (tx) => {
       const [page, body] = [await tx.get<Page>('pages', id), await tx.get<Body>('bodies', id)];
-      return page && body ? (await copy(tx, describe, page, body.content, { title: `${pageTitle(page)} (cópia)`.slice(0, LIMITS.title), link: null, favorite: false })).page : null;
+      return page && body ? (await copy(tx, describe, page, body.content, { title: msg('session.copia', { title: pageTitle(page) }).slice(0, LIMITS.title), link: null, favorite: false })).page : null;
     }); },
 
     /** What is about the page and not in it: folder, tags, star, archive, trash. */
@@ -164,7 +166,7 @@ export function createLibrary(backing: Backing, now: () => number = Date.now) {
     erase: (ids: readonly string[]) => writing([...ALL, 'legacy'], async (tx) => { for (const id of ids) await erase(tx, id); }),
     async eraseAll(): Promise<void> { await writing(STORES, async (tx) => { for (const s of STORES) tx.clear(s); }); },
 
-    folders: async (): Promise<Folder[]> => (await reading(['folders'], (tx) => tx.all<unknown>('folders'))).filter(isFolder).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
+    folders: async (): Promise<Folder[]> => (await reading(['folders'], (tx) => tx.all<unknown>('folders'))).filter(isFolder).sort((a, b) => intl.compare(a.name, b.name)),
     putFolder: (folder: Folder) => writing(['folders'], async (tx) => { if (!isFolder(folder)) throw new RangeError('folder'); tx.put('folders', folder); }),
     /** Its pages and folders move up to where it was. */
     removeFolder: (id: string) => writing(['folders', 'pages'], async (tx) => {
@@ -242,7 +244,7 @@ export function createLibrary(backing: Backing, now: () => number = Date.now) {
             const page = newPage({ id: note.id, title: note.title, link: note.lesson ? { kind: 'lesson', id: note.lesson } : null, createdAt: note.createdAt, updatedAt: note.updatedAt, openedAt: note.updatedAt, excerpt: summary(text), rev: 1 });
             const there = await tx.get<Page>('pages', note.id);
             // Edited here too: the old one comes as a page of its own.
-            if (there && there.rev > 1) await copy(tx, describe, page, content, { title: `${pageTitle(page)} (versão anterior)`.slice(0, LIMITS.title), link: null });
+            if (there && there.rev > 1) await copy(tx, describe, page, content, { title: msg('db.versaoAnterior', { title: pageTitle(page) }).slice(0, LIMITS.title), link: null });
             else write(tx, page, content, text);
             tx.put('legacy', { key, updatedAt: note.updatedAt });
             out.imported++;
@@ -260,7 +262,7 @@ export function createLibrary(backing: Backing, now: () => number = Date.now) {
       const saved = await this.save(journal.page, journal.content);
       if (saved.result === 'saved') return saved.page.rev === journal.page.rev + 1 ? 'saved' : 'nothing';
       if (saved.result === 'failed') return 'failed';
-      try { await this.saveAsCopy(journal.page, journal.content, { title: `${pageTitle(journal.page)} (recuperada)`.slice(0, LIMITS.title), link: null }); return 'copied'; } catch { return 'failed'; }
+      try { await this.saveAsCopy(journal.page, journal.content, { title: msg('db.recuperada', { title: pageTitle(journal.page) }).slice(0, LIMITS.title), link: null }); return 'copied'; } catch { return 'failed'; }
     },
   };
 }

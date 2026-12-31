@@ -1,6 +1,7 @@
 ---
 // /enem/: a preparation hub, not a list of courses (spec §6.3). Understand the exam from INEP, study
 // by area as INEP organises it, practise with official material, then go deeper by area.
+import InPortuguese from '../../components/InPortuguese.astro';
 import Base from '../../layouts/Base.astro';
 import PageIntro from '../../components/PageIntro.astro';
 import TrackSection from '../../components/TrackSection.astro';
@@ -10,7 +11,7 @@ import SubjectLinks from '../../components/SubjectLinks.astro';
 import { ENEM_AREAS, enemAreaOf, resolveGuide, sourceShownAsResource } from '../../lib/exam-guides';
 import { anchorPlan } from '../../lib/search-index';
 import { routes } from '../../lib/routes';
-import { OBJECTIVES } from '../../lib/taxonomy';
+import { OBJECTIVES, SUBJECTS } from '../../lib/taxonomy';
 import { pt as t } from '../../i18n/pt';
 
 const c = t.pages.enem;
@@ -32,7 +33,8 @@ const practiceSourceAnchor = practiceSource && practiceAnchors?.has(practiceSour
 
   <TrackSection id="entenda" title={g.entenda.title}>
     <div class="prose">
-      {g.entenda.body.map((p) => <p>{p}</p>)}
+      <InPortuguese />
+      {g.entenda.body.map((p) => <p lang="pt-BR">{p}</p>)}
       <SourceNote source="inep-matrizes" />
     </div>
   </TrackSection>
@@ -41,8 +43,8 @@ const practiceSourceAnchor = practiceSource && practiceAnchors?.has(practiceSour
     <ul class="exam-areas" role="list">
       {ENEM_AREAS.map((area) => (
         <li>
-          <div data-exam-area={area.id}>
-            <h3>{area.label}</h3>
+          <div data-exam-area={area.id} data-hue={SUBJECTS[area.subjects[0]!].area}>
+            <h3 lang="pt-BR">{area.label}</h3>
             <SubjectLinks subjects={area.subjects} />
           </div>
         </li>
@@ -61,7 +63,7 @@ const practiceSourceAnchor = practiceSource && practiceAnchors?.has(practiceSour
     <TrackSection id="aprofunde" title={g.aprofunde.title} why={g.aprofunde.why}>
       {deepenByArea.map((area, i) => (
         <div class="group">
-          <h3>{area.label}</h3>
+          <h3 lang="pt-BR">{area.label}</h3>
           <ResourceList resources={area.resources} headingLevel={4} compact anchored={deepenAnchors[i]} />
         </div>
       ))}
@@ -75,6 +77,7 @@ const practiceSourceAnchor = practiceSource && practiceAnchors?.has(practiceSour
   .exam-areas { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--space-7); }
   @media (min-width: 768px) { .exam-areas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .exam-areas > li { padding-block: var(--space-4) var(--space-5); border-top: 1px solid var(--rule); }
+  .exam-areas [data-hue] { padding-inline-start: var(--space-4); border-inline-start: 6px solid var(--hue); }
   .exam-areas h3, .group h3 { font-size: var(--fs-h3); font-weight: 600; margin-bottom: var(--space-2); }
   .after-note { margin-top: var(--space-5); }
   .group + .group { margin-top: var(--space-6); }

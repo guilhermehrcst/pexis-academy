@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { contrast } from '../../src/lib/contrast.ts';
+import { token, type Theme } from '../tokens.ts';
 import { createHash } from 'node:crypto';
 import { advance, settleTime, settled, SPRINGS } from '../../src/lib/notes/spring.ts';
 import { pathOf, traco, TRACO_IDS } from '../../src/lib/notes/traco.ts';
@@ -12,48 +13,48 @@ const editorCss = readFileSync(new URL('../../src/styles/editor.css', import.met
 const block = (selector: string): string => { const at = css.indexOf(`${selector} {`); assert.ok(at >= 0, selector); return css.slice(at, css.indexOf('\n}', at)); };
 const light = block(':root[data-notes]');
 const night = block(":root[data-notes][data-theme='dark']");
-const token = (theme: string, name: string): string => { const v = new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`).exec(theme)?.[1]; assert.ok(v, `--${name}`); return v ?? ""; };
 
-// Two values are not the brief's, because it also asks for WCAG 2.2 AA: its #737373 is 4.43:1 on the sidebar, and
-// its #787878 2.99:1 on the dark elevated surface.
-test('the palette is the one of the brief', () => {
-  const values = (theme: string, names: string) => names.split(' ').map((n) => token(theme, n)).join(' ');
-  const names = 'background surface surface-elevated text-primary text-secondary text-muted border interactive-border hover active primary primary-foreground focus-ring link success warning danger sidebar';
-  assert.equal(values(light, names), '#ffffff #f7f7f7 #ffffff #0d0d0d #555555 #666666 #e5e5e5 #949494 #eeeeee #e8e8e8 #0d0d0d #ffffff #2563eb #1d4ed8 #16794a #935500 #b42318 #f7f7f7');
-  assert.equal(values(night, names), '#212121 #2a2a2a #303030 #f5f5f5 #d1d1d1 #a3a3a3 #383838 #7a7a7a #303030 #383838 #f5f5f5 #171717 #93c5fd #93c5fd #6dd6a0 #f0c674 #fca5a5 #171717');
-  assert.equal(token(light, 'brand-accent'), '#cc785c');
-  assert.doesNotMatch(night, /--brand-accent/, 'the accent is the same in both themes');
+test('the tokens are the ones of the brief', () => {
+  const values = (theme: Theme, names: string) => names.split(' ').map((n) => token(n, theme)).join(' ');
+  const names = 'background surface surface-alternative surface-elevated sidebar text-primary text-secondary text-muted border hover active button-primary button-primary-text button-secondary button-secondary-text focus-ring';
+  assert.equal(values('light', names), '#ffffff #f7f7f7 #fbf8f0 #ffffff #f7f7f7 #191919 #555555 #666666 #e5e5e5 #f0f0f0 #eaeaea #2455d6 #ffffff #f4c430 #191919 #2455d6');
+  assert.equal(values('dark', names), '#212121 #282828 #252525 #303030 #171717 #f5f5f5 #c8c8c8 #a3a3a3 #3b3b3b #303030 #383838 #2455d6 #ffffff #f4c430 #191919 #93c5fd');
+  assert.equal(values('light', 'success warning error information'), '#147447 #996000 #b42318 #2455d6');
 });
 
 // Text 4.5:1 (body text 7:1); what is drawn to be told apart, not read, 3:1.
 const GROUNDS = ['background', 'sidebar', 'surface', 'surface-elevated', 'hover', 'active'];
 const PAIRS: [string, string, number][] = [
   ...GROUNDS.flatMap((bg): [string, string, number][] => [['text-primary', bg, 7], ['text-secondary', bg, 4.5], ['text-muted', bg, 4.5], ['link', bg, 4.5], ['focus-ring', bg, 3]]),
-  ['primary-foreground', 'primary', 7],
-  ...['success', 'warning', 'danger'].flatMap((c): [string, string, number][] => [[c, `${c}-wash`, 4.5], [c, 'background', 4.5], [c, 'surface-elevated', 4.5], ['text-primary', `${c}-wash`, 7]]),
-  ['text-primary', 'accent-wash', 7], ['text-secondary', 'accent-wash', 4.5],
+  ['primary', 'background', 3], ['primary', 'surface-elevated', 3], ['primary', 'active', 3],
+  ...['success', 'warning', 'error'].flatMap((c): [string, string, number][] => [[c, `${c}-wash`, 4.5], [c, 'background', 4.5], [c, 'surface-elevated', 4.5], ['text-primary', `${c}-wash`, 7]]),
   // What a student writes in reads on a page, on a box and over any of the washes it is marked with.
   ...['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'grey'].flatMap((c): [string, string, number][] => [...['background', 'surface', 'surface-elevated'].map((bg): [string, string, number] => [`pen-${c}`, bg, 4.5]), ['text-primary', `mark-${c}`, 7]]),
   // A field is filled with one of these, so its edge is told from its inside.
   ['interactive-border', 'background', 3], ['interactive-border', 'surface-elevated', 3],
 ];
-for (const [name, theme] of [['light', light], ['dark', night]] as const) test(`${name}: every pair of text and ground is legible`, () => {
-  const pairs: [string, string, number][] = PAIRS.map(([fg, bg, min]) => [token(theme, fg), token(theme, bg), min]);
-  for (const bg of ['background', 'sidebar', 'surface-elevated']) pairs.push([token(light, 'brand-accent'), token(theme, bg), 3]);
+for (const theme of ['light', 'dark'] as const) test(`${theme}: every pair of text and ground is legible`, () => {
+  const pairs: [string, string, number][] = PAIRS.map(([fg, bg, min]) => [token(fg, theme), token(bg, theme), min]);
   const low = pairs.filter(([fg, bg, min]) => contrast(fg, bg) < min);
   assert.deepEqual(low.map(([fg, bg, min]) => `${fg} on ${bg}: ${contrast(fg, bg).toFixed(2)} < ${min}`), []);
 });
 
-test('terracotta stays in the models of the laboratory and in the + of the name', () => {
-  const uses = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, , body]) => /var\(--(brand-accent|accent-wash)\)/.test(body!)).map(([, s]) => s!.trim());
-  assert.ok(uses.length > 0);
-  assert.deepEqual(uses.filter((s) => !/^(\.nt-mark b|\.lab-stage |\.lab-handle )/.test(s)), []);
+test('the structure is neutral: no rule that draws the shell or a control takes a colour of content', () => {
+  const rules = [...`${css}${editorCss}`.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, s, body]) => [s!.trim(), body!] as const);
+  const coloured = rules.filter(([, body]) => /var\(--(brand-|subject-|color-|hue|wash-|mark-|pen-)/.test(body)).map(([s]) => s);
+  assert.ok(coloured.length > 20);
+  // The sidebar, its icons, the tabs, the bars, the buttons and the search. The + of the name is the one exception, and an old one.
+  const shell = coloured.filter((s) => /\.nt-(side|item|tabs|bar|btn|crumbs|find|foot|themes|toast|shell|main)|\.ico\b|\[data-side/.test(s));
+  assert.deepEqual(shell, []);
+  assert.deepEqual(coloured.filter((s) => /\.nt-/.test(s)), ['.nt-mark b', '.nt-line > i']);
+  const side = rules.filter(([s]) => /\.nt-(side|item)\b[^,]*\.ico|\.ico\b/.test(s)).map(([, body]) => body).join('\n');
+  assert.doesNotMatch(side, /background(?!: none)|border-radius: 50%|filter/, 'nothing is painted behind an icon');
 });
 
 test('colours are written only in the two theme blocks', () => {
   const rest = css.replace(light, '').replace(night, '').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.doesNotMatch(rest, /#[0-9a-f]{3,8}\b/i);
-  assert.doesNotMatch(editorCss.replace(/\/\*[\s\S]*?\*\//g, ''), /#[0-9a-f]{3,8}\b|--brand-accent|--accent-wash/i);
+  assert.doesNotMatch(editorCss.replace(/\/\*[\s\S]*?\*\//g, ''), /#[0-9a-f]{3,8}\b/i);
 });
 
 test('the motion tokens are the ones of the brief', () => {
@@ -89,7 +90,7 @@ test('every line has the same number of points, inside its frame, so any one can
   assert.equal(new Set(TRACO_IDS.map((id) => pathOf(traco(id)))).size, TRACO_IDS.length);
 });
 
-test('a drawing is one line in the colour of the text, with nothing behind it', () => {
+test('a drawing is one line in the ink of its area, or of the text, with nothing behind it', () => {
   const svg = readFileSync(new URL('../../src/components/notes/Traco.astro', import.meta.url), 'utf8').split('---')[2]!;
   assert.deepEqual(svg.match(/<(path|circle|ellipse|rect|g|image)\b[^>]*class="[^"]*"/g), ['<path class="traco-line"']);
   const rules = [...css.matchAll(/^(\.traco[^{]*)\{([^}]*)\}/gm)].map(([, s, body]) => `${s}${body}`).join('\n');

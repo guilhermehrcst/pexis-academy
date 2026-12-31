@@ -1,47 +1,39 @@
 # Paulex Edu design system (visual V0.1, from the Pexis Academy V0.3 system)
 
 Direction: clear, organised and precise (after Apple, Notion, Stripe, Linear, Google and Figma, copying none).
-White pages, a white header and footer separated by hairlines, the Paulex navy for the identity and one
-primary blue for every action. The six path tones and their illustrations are kept from Home V2.2.
+White pages and black type; seven Brazilian colours that each mean something. The colours give the way, the type carries
+the knowledge.
 
 The stack is Astro with plain CSS:
 
-- Tokens live once, in `:root` of `src/styles/global.css`, and no hex code appears anywhere else (tested).
+- Colours live once, in `src/styles/tokens.css`, for the catalogue, the Home and Notes+; no hex code appears anywhere else (tested),
+  but the seven pens Notes+ had before (`src/styles/notes.css`), frozen because they are in saved drawings.
 - Component styles are scoped in their `.astro` files.
 - There is no UI framework or animation library. JavaScript: the search on `/buscar/`, and on every page one
   small script that only places the header menus (`src/scripts/menu-placement.ts`).
 
 ## Colour
 
-| Token | Value | Use |
-| --- | --- | --- |
-| `--brand` | `#102a56` | Paulex navy: the wordmark, the primary button, the chosen chip, and text set on the pastel grounds. |
-| `--action` | `#175cd3` | Primary blue: links, the search button, eyebrows, focus, interactions on white and light grounds only. |
-| `--action-hover` | `#1849a9` | Hover of actions. |
-| `--on-action` / `--on-brand` | `#ffffff` | Text on the blue and on the navy (and on photographs). |
-| `--paper` / `--raised` | `#ffffff` | Page ground; panels and menus. |
-| `--surface` | `#f8fafc` | Bands: the page intro, side rails. |
-| `--tint-brand` / `--tint-neutral` | `#eff4ff` / `#f2f4f7` | Hover grounds, menu icons; the featured-courses band. |
-| `--ink` / `--ink-soft` / `--muted` | `#182230` / `#344054` / `#475467` | Text; the header's navigation; secondary text. |
-| `--rule` / `--rule-strong` | `#e4e7ec` / `#d0d5dd` | Hairlines. |
-| `--sage` `--peach` `--sky` `--cream` `--blush` `--sand` | `#d3e5c1` `#fbd2b6` `#cfe0f3` `#f3e2bb` `#f5d3d6` `#e8dcc6` | The six path tones. Never an action colour; text on them is ink, muted or navy (the blue measures 4.27–4.49:1 there, under AA). |
-| `--*-deep` | `#a8c98c` `#f3a97c` `#9cbde2` `#dfc07a` `#e3a3a9` `#cdb994` | Illustration panels and the area cards' ground, never under text. |
+| Colour | Token | Area of knowledge | Over it |
+| --- | --- | --- | --- |
+| Royal blue `#2455d6` | `--brand-blue` | Matemática; also the institution and the primary button | white |
+| Emerald `#15965d` | `--brand-green` | Ciências da Natureza | black (white is 3.8:1) |
+| Solar yellow `#f4c430` | `--brand-yellow` | Ciências Humanas; also the second button | black |
+| Carmine `#c92d4b` | `--brand-red` | Linguagens | white |
+| Violet `#7855c9` | `--brand-purple` | Tecnologia | white |
+| Tropical orange `#f07836` | `--brand-orange` | Idiomas | black |
+| Celeste `#55b9e9` | `--brand-sky` | none: experiments, in the laboratory | black |
 
-### Measured contrast (`tests/contrast.test.ts`)
+An element says its area with `data-hue="<AreaId>"` and everything inside reads four names: `--hue` (covers, bands, thick lines),
+`--hue-on` (what stands over it), `--hue-ink` (thin lines and text on the page) and `--hue-wash` (the ground of a label). Outside any
+area they are neutral. The name of the area is always beside the colour. In Notes+ the area of a page comes from what it is tied to or
+from a label with the name of a subject (`src/lib/notes/hue.ts`), never guessed.
 
-| Pair | Ratio |
-| --- | --- |
-| Ink on paper | 16.03:1 |
-| Ink-soft (navigation) on paper | 10.46:1 |
-| Muted on paper | 7.69:1 |
-| Navy on paper | 14.12:1 |
-| Blue on paper | 5.99:1 |
-| White on blue / on hover blue | 5.99:1 / 8.19:1 |
-| White on navy | 14.12:1 |
-| Navy on the pastel tones | 10.08–11.03:1 |
-| Muted on the pastel tones | 5.49–6.01:1 |
+Each colour also has `--pen-*`, `--mark-*` and `--wash-*`, darkened or lightened until they pass WCAG 2.2 AA in each theme. The
+sidebar, the bars and the navigation never take a colour (tested). Neutrals, buttons and states (`--success`, `--warning`, `--error`,
+`--information`) are in the same file. Measured in `tests/palette.test.ts`, `tests/contrast.test.ts` and `tests/notes/design.test.ts`.
 
-**Focus.** The outline is 2px in the primary blue on every ground (the header and footer are white).
+`AreaStrip` draws what a path is made of: one stretch per area, as long as its share of the published resources.
 
 ## Type
 
@@ -61,21 +53,20 @@ The stack is Astro with plain CSS:
 - **Breakpoints.**
   - 640px: two columns appear.
   - 900px: editorial rows go to one line.
-  - 1024px: the hero becomes two columns; the header shows its line of six paths (where popovers exist)
-    and the bottom navigation of /cursos/ gives way.
-  - 1180px: five-column modules and the full footer.
+  - 1024px: the hero becomes two columns; the header shows its line of four menus from 1000px.
+  - 1180px: five-column modules.
 
 ## Components
 
 | Component | What it is |
 | --- | --- |
-| `SiteHeader` (Global Navigation V1, Paulex Edu) | White bar with a hairline; the `BrandMark` wordmark on the left. From 1024px the six paths stand in the centre of the bar (a grid with equal outer columns and the line as a subgrid) and search at its right edge; dark grey at rest, the primary blue on hover and open, a blue hairline under the current path. From 1024px, the six paths in the owner's order (Fundamental, Médio, Pré-Militar, Vestibular, Superior, Tecnologia), each a `<button popovertarget>` that opens a small paper menu anchored under it: Cursos, Livros, Provas (an icon, a line, the published count; "Em preparação" and no link when nothing is published), then "Explorar [caminho]". Escape, a click outside or another menu closes it. Search follows as a named icon. Below 1024px, or without popovers, a single "Menu" `<details>` sheet: the six paths as an accordion of `<details name>`, then the two libraries; at 320px the button keeps only its icon. `aria-current="true"` marks the current path's button (its page or an exam inside it); a library view marks it by `:target`. Sticky, 65px. The menus work natively, with no JavaScript; one small script (`src/scripts/menu-placement.ts`) only tells the stylesheet where each button is, so each panel opens under its own button, clamped to the side margins and safe areas by `clamp()`. Without it the panel hangs from the right margin under the header. No CSS anchor positioning. |
-| `SiteFooter` (Paulex Edu, after the Notion footer) | White, wide. Left: the wordmark and, below it, the quote "A simplicidade é o último grau da sofisticação." in Newsreader, attributed "Apple, 1977" (never to a person). Right: Caminhos, Biblioteca, Objetivos, Institucional. Then one quiet area (V1.1, compact): copyright and the verification date, the licences, and one short line on free third-party resources, independent curation and owners' marks; what Paulex is and the note that the quotation implies no tie live in `/sobre/`. Rows are 32px with a pointer, 40px on touch. A phone shows the brand and quote first, then the groups two by two (one column below 360px). |
-| `BrandMark` | The wordmark: "Paulex" navy 700, "Edu" blue 500, Google Sans Flex. The official mascot appears beside it only from its file (`src/assets/brand/paulex-mascot.svg` or `.png`, found by `import.meta.glob`); it is pending and never drawn. |
+| `SiteHeader` | One bar, 68px, sticky, on the page ground (`--background`), up to 1600px wide. Three regions: the brand (one link home), four menus (Cursos, Disciplinas, Trilhas, Recursos), the search and "Abrir Notes+". The menus are native `<details>` fed by `headerMenus()` in `src/lib/global-nav.ts`; `src/scripts/header.ts` closes them (Escape, a click outside, another menu). Below 1000px the same list opens under the bar. The line under it is always there and gets its colour on scroll, so nothing moves. |
+| `SiteFooter` | Six columns of real places on the page ground (six from 1000px, three, two on a phone), neutral: no colour of a discipline. Under them the symbol, the year and the motto, then `ThemePill` (system, light, dark) and `LangPicker` (docs/i18n.md). Pages that do not exist yet are not listed. |
+| `BrandMark`, `NeuralMark` | The owner's symbol (three connected neurons, `src/assets/brand/paulex-edu.svg`) and "Paulex Edu" in type, in one colour. The symbol is never redrawn, mirrored, coloured by a discipline or moved, and does not replace an icon of the workspace. Notes+ keeps its own mark. |
 | Library views (Global Navigation V1) | `/cursos/?caminho=X#cursos-X` and `/materiais/?caminho=X&tipo=provas#provas-X` (or `livros`): one static page per library, the view selected by the fragment and answered in CSS (`:target` with `:has`). The view titles itself and states an empty kind; the chips of /cursos/ are links to the same URLs. Provas are past exams and simulados, never practice; Livros are only references an editor classified in `src/lib/books.ts` (empty today). |
 | `PageIntro` | Surface band with a breadcrumb (Início → section), a blue eyebrow, a serif H1 and a lead. |
 | `PreparingNote` | The state of a path in preparation, said once ([data-preparing]). |
-| `HomeHero` (V2, McGill) | Editorial split: "Aprenda" in the serif and "com direção." in the sans bold (one h1), one line, the site search (`/buscar/?q=`, native GET), the library as a navy button and the paths as a large underlined blue link, then three facts (free to study, no account on Paulex Edu, six paths). Beside it one photograph with softened corners (a real course, named in the caption); no seal over it while the mascot is pending. Below 380px the search button shows only the glass, still named "Buscar". |
+| `HomeHero` (V2, McGill) | Editorial split: "Aprenda" in the serif and "com direção." in the sans bold (one h1), one line, the site search (`/buscar/?q=`, native GET), the library as a navy button and the paths as a large underlined blue link, then three facts (free to study, no account on Paulex Edu, six paths). Beside it one photograph with softened corners (a real course, named in the caption); no seal over it. Below 380px the search button shows only the glass, still named "Buscar". |
 | `HomePaths` + `PathArt` (V2.2) | Six path cards in one reading order, the header's (`HOME_PATH_ORDER` in `src/lib/home-featured.ts`, a typed order of the Home's own; `PATH_ORDER` is untouched). Each card is one link and reads the same top to bottom: an original editorial scene (`PathArt`, viewBox 400×220, `slice`, tokens only, no photographs) in a rounded panel of the path's deep tone, the serif name, one line, then an outlined label with the real count (`objectiveFacts`) or "Em preparação". The way in is a paper disc at the lower right, the same place in all six. Rows are a subgrid, so names, lines and labels align across a row. Columns: 1 below 640px (a phone card is a row: art left, words right; below 360px a column again), 2 from 640px, 3 from 1080px. Hover only lifts, leans the art and turns the disc blue, and only without `prefers-reduced-motion`; no keyframes. |
 | `HomeCourseFeature` (V2, ART Course) | An immersive portrait card: the course photo under a dark veil, or the area's soft ground with its signs; a navy kicker, the title in the serif, the institution, the facts; the stated duration as a chip. One aligned row on a wide screen. No invented metric. |
 | `HomeAreas` (V2.3.1, Prolingo) | Tall cards over the picture the owner chose for each area, shown in its own colours (the files untouched, with no filter, blend, fade or layer over them: `src/assets/areas/manifest.json`, `tests/home-areas.test.ts`), and a near-white, almost opaque panel with the name and the subjects as links, turned slightly until hovered or focused. The pictures are decorative (empty alt, hidden from assistive tech). |
@@ -90,7 +81,7 @@ Lists are ruled rows.
 
 **Buttons and links.**
 
-- The primary button is the navy (or, for search and "all courses", the blue) with white text, at least 48px tall.
+- The primary button is the royal blue with white text; the second, at most once in a view, solar yellow with black text; any other is neutral.
 - Secondary actions are text links with an arrow, at least 44px tall.
 - Inline links are underlined.
 
@@ -102,7 +93,7 @@ carousel.
 
 ## Barriers
 
-`scripts/verify-dist.mjs` checks the built site: the header and footer white, the wordmark in both, the footer quote and its note, the menus (and that
+`scripts/verify-dist.mjs` checks the built site: the header and footer on the page ground, the symbol with the points of its file, the menus (and that
 every count and "Em preparação" in them agrees with what the libraries really hold), the
 breadcrumbs, the six paths, the preparing pages, the recorded icons, the absence of the former name, the contrast-relevant
 tokens, links and anchors.

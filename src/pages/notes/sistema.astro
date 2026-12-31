@@ -8,17 +8,20 @@ import { ICONS, type IconId } from '../../lib/notes/icons';
 import { mathMarkup, parseMath } from '../../lib/notes/math';
 import { settleTime, SPRINGS } from '../../lib/notes/spring';
 import { TRACO_IDS } from '../../lib/notes/traco';
+import { AREA_ORDER, AREAS } from '../../lib/taxonomy';
 
 const COLORS = [
-  ['background', 'Fundo', 'onde se lê'], ['surface', 'Superfície', 'áreas secundárias'], ['active', 'Ativo', 'onde você está'], ['text-primary', 'Grafite', 'texto e ação principal'], ['text-muted', 'Cinza', 'texto de apoio'],
-  ['brand-accent', 'Terracota', 'só nos modelos e no +'], ['link', 'Link', 'ao passar e no foco'], ['success', 'Certo', 'com texto e traço'], ['danger', 'Ainda não', 'com texto e traço'],
+  ['background', 'Fundo', 'onde se lê'], ['surface', 'Superfície', 'áreas secundárias'], ['active', 'Ativo', 'onde você está'], ['text-primary', 'Grafite', 'títulos e texto'], ['button-primary', 'Azul royal', 'a ação principal'], ['button-secondary', 'Amarelo solar', 'a segunda ação'], ['text-muted', 'Cinza', 'texto de apoio'],
+  ['link', 'Link', 'ao passar e no foco'], ['success', 'Certo', 'com texto e traço'], ['error', 'Ainda não', 'com texto e traço'],
 ];
+// The palette is content's: six colours, each the name of one area of knowledge (src/styles/tokens.css).
+const TONES = [['', 'Cor'], ['-ink', 'Tinta'], ['-wash', 'Fundo']];
 const USE: Record<keyof typeof SPRINGS, string> = { stroke: 'o Traço muda de forma', panel: 'gavetas que o dedo segura', handle: 'controles respondem à mão' };
 const NAME: Record<keyof typeof SPRINGS, string> = { stroke: 'Traço', panel: 'Painel', handle: 'Mão' };
 const springs = Object.keys(SPRINGS) as (keyof typeof SPRINGS)[];
 const icons = Object.keys(ICONS) as IconId[];
 ---
-<Notes title="Sistema de design | Notes+ | Paulex Edu" here="Sistema de design" heading="Como o Notes+ é desenhado" lead="Uma linha, branco e grafite, e terracota só nos modelos que se movem. Tudo aqui é feito das mesmas peças do produto." description="Sistema de design e movimento do Notes+: cores com função, tipografia editorial, o Traço, ícones, molas e regras de acessibilidade.">
+<Notes portuguese title="Sistema de design | Notes+ | Paulex Edu" here="Sistema de design" heading="Como o Notes+ é desenhado" lead="As cores dão o caminho e a tipografia transmite o conhecimento: textos neutros, e cada cor é uma área. Tudo aqui é feito das mesmas peças do produto." description="Sistema de design e movimento do Notes+: cores com função, tipografia editorial, o Traço, ícones, molas e regras de acessibilidade.">
   <section class="cs">
     <div class="ws-part">
       <h2>O Traço</h2>
@@ -38,6 +41,11 @@ const icons = Object.keys(ICONS) as IconId[];
   <section class="ws-part">
     <h2>Cores com função</h2>
     <ul class="sy-colors" role="list">{COLORS.map(([token, name, use]) => <li><i style={`background:var(--${token})`}></i><strong>{name}</strong><br /><span class="nt-muted">{use}</span></li>)}</ul>
+  </section>
+  <section class="ws-part">
+    <h2>Uma cor para cada área</h2>
+    <p class="nt-lead">A cor diz de que área é o conteúdo, aqui, na página inicial e no catálogo. Cada uma tem três tons, medidos nos dois temas: a cor das capas, a tinta de linhas e textos, e o fundo das etiquetas. O nome da área vem sempre junto.</p>
+    <ul class="sy-areas" role="list">{AREA_ORDER.map((id) => <li data-hue={id}><div><Traco id={id} /></div><strong>{AREAS[id].label}</strong><span aria-hidden="true">{TONES.map(([tone, name]) => <i title={name} style={`background:var(--hue${tone})`}></i>)}</span></li>)}</ul>
   </section>
   <section class="ws-part">
     <h2>Três vozes</h2>

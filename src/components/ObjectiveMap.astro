@@ -16,7 +16,7 @@ const areas = mapSections(path, { practice });
 const tech = t.objectiveMap.technology;
 ---
 {areas.map((area) => (
-  <TrackSection id={area.id} title={area.label}>
+  <TrackSection id={area.id} title={area.label} area={area.id}>
     <div class="subjects">
       {area.subjects.map((subject) => (
         <div class="subject">
@@ -29,7 +29,7 @@ const tech = t.objectiveMap.technology;
 ))}
 
 {technology && (
-  <TrackSection id="tecnologia" title={tech.title} why={tech.why}>
+  <TrackSection id="tecnologia" area="tecnologia" title={tech.title} why={tech.why}>
     <p><a class="more" href={routes.objective('tecnologia')}>{tech.link}{' '}<span aria-hidden="true">→</span></a></p>
   </TrackSection>
 )}

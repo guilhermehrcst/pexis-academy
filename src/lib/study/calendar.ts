@@ -1,7 +1,8 @@
 // Calendar arithmetic in the student's local time. Days are compared as calendar days, never as 24h spans,
 // so a change of clock (daylight saving) cannot move an activity to another day.
+import { intl } from '../../i18n/core.ts';
 
-export const DAY_NAMES = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'] as const;
+export const DAY_NAMES = intl.weekdays;
 
 /** 0 = Monday. */
 export const weekday = (at: number): number => (new Date(at).getDay() + 6) % 7;

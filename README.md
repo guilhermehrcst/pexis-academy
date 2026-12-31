@@ -54,6 +54,10 @@ The live public URL is **https://guilhermehrcst.github.io/pexis-academy/**. The 
 
 Do not remove either verifier, add a second Pages base prefix or rename the repo to fix the old `guilhermehrcst.github.io` URL. GitHub Pages' old account-root URL is **not** this project's current publication address. No resources are published by this fix; the L003 editorial approval gates remain unchanged.
 
+## Languages
+
+The interface in 15 languages, the lessons in Portuguese: [docs/i18n.md](docs/i18n.md).
+
 ## Content model
 
 All content is typed TypeScript, validated at build time.
@@ -100,7 +104,7 @@ Each topic needs a source (`TopicSourceId`), and is published only after it was 
 - every resource is an item of a resource list, with one outbound link that says it opens in a new tab;
 - page-specific structure (the Home's sections, the ENEM and UERJ sections, subject pages, technology tracks, the search directory);
 - JavaScript only where listed above, no network APIs or cookies in any shipped script, no third-party requests, no secrets, and no trace of the former personal site;
-- the five-area navigation and the theme control on every page.
+- the theme and language controls on every page, and a key for every text of the interface (`scripts/verify-i18n.mjs`).
 
 Its lists (routes, redirects, hosts) are written by hand on purpose: they are an independent barrier against a mistake in `src/lib/routes.ts`, and tests keep the copies equal where they mirror data.
 
@@ -108,13 +112,13 @@ Its lists (routes, redirects, hosts) are written by hand on purpose: they are an
 
 Light, dark or automatic (the system's), chosen in the footer; hairlines and space instead of heavy shadows.
 
-**Colours.** White pages (`--paper`), the Paulex navy `#102a56` (`--brand`) for the identity and for text on the coloured path cards, and one primary blue `#175cd3` (`--action`) for every link, call to action and highlight on white and light surfaces. The six path tones of the Home are kept. The former wine is retired, and `tests/contrast.test.ts` fails if it returns.
+**Colours.** One file, `src/styles/tokens.css`, for every page: white, black type, and seven colours of which six name an area of knowledge (`data-hue`). See `docs/superpowers/design-system.md`.
 
 **Tokens.** Tokens live once, in `src/styles/global.css` (the light set and the dark override); no hex code appears elsewhere. `.light-island` keeps a light ground inside the dark theme.
 
 **Fonts.** All typefaces are self-hosted under the SIL OFL 1.1. The catalogue has two: Newsreader (`@fontsource-variable/newsreader`) for headings and Google Sans Flex (`@fontsource-variable/google-sans-flex`) for text. Notes+ has its own: Geist for the interface, Source Serif 4 for lessons, JetBrains Mono for code, and small subsets of STIX Two Math (formulas) and Young Serif (its name). Their licences are published at `/licenses/`.
 
-**Identity.** The brand is the Paulex Edu wordmark, set in Google Sans Flex (`src/components/BrandMark.astro`). The official Paulex mascot is the owner's file as supplied (`src/assets/brand/paulex-mascot.png`); it is never redrawn, only scaled. The header shows the mascot alone, as a link named "Paulex Edu, página inicial"; the footer shows it beside the wordmark. The icons are derived from it; every brand file is recorded with its hash in `src/assets/brand/manifest.json` and checked by `tests/brand.test.ts`. The former Pexis Academy artwork and its rules (`docs/superpowers/brand/2026-10-11-pexis-academy-identity.md`) are history.
+**Identity.** The brand is the owner's symbol (three connected neurons, `src/assets/brand/paulex-edu.svg`) and the name "Paulex Edu" in type (`src/components/BrandMark.astro`). The symbol is drawn from that file's own points (`src/components/NeuralMark.astro`), in one colour, never mirrored; the icons are made from it (`scripts/brand-icons.mjs`) and every brand file is recorded with its hash in `src/assets/brand/manifest.json` and checked by `tests/brand.test.ts`. Notes+ keeps its own mark. The former mascot and the Pexis Academy artwork (`docs/superpowers/brand/2026-10-11-pexis-academy-identity.md`) are history.
 
 **Motion.** Motion is limited to small hover and focus transitions and is off under `prefers-reduced-motion`.
 

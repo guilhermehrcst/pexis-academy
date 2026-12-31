@@ -39,16 +39,17 @@ test('every area has its picture: the owner\'s file, untouched, as the manifest 
 });
 
 test('each area is one link to its place, with its subjects read as text and a decorative line', () => {
-  assert.ok(component.includes("<h3><a href={area.id === 'tecnologia' ? routes.subject('tecnologia') : `${routes.subjectIndex}#area-${area.id}`}>{area.label}</a></h3>"));
+  assert.ok(component.includes("<h3><a href={area.subjects.length === 1 ? routes.subject(area.subjects[0]!) : `${routes.subjectIndex}#area-${area.id}`}>{area.label}</a></h3>"));
   assert.equal((component.match(/<a\b/g) ?? []).length, 1, 'one link per area');
-  assert.match(component, /<article class="area" data-area=\{area\.id\}>/);
+  assert.match(component, /<article class="area" data-area=\{area\.id\} data-hue=\{area\.id\}>/);
   assert.doesNotMatch(component, /class="subjects"|routes\.subject\(id\)/);
   assert.match(read('src/components/notes/Traco.astro').toString(), /aria-hidden="true"/, 'the line is decorative');
 });
 
-test('no area has a ground, a picture or a colour of its own', () => {
+test('an area is drawn on its own colour, which comes from the palette, and has no picture', () => {
   const style = component.slice(component.indexOf('<style>'));
   assert.doesNotMatch(component, /areaImages|<Image\b|<img\b/);
-  assert.doesNotMatch(style, /background|#[0-9a-f]{3,8}\b|filter\s*:|gradient/i);
+  assert.doesNotMatch(style, /#[0-9a-f]{3,8}\b|rgb\(|filter\s*:|gradient/i);
+  for (const [, ground] of style.matchAll(/background(?:-color)?: ([^;}]+)/g)) assert.match(ground!, /^var\(--hue(-field)?\)$/, 'the colour of the area and no other');
   assert.match(style, /@media \(hover: hover\) and \(prefers-reduced-motion: no-preference\)/, 'what moves is for who points and accepts motion');
 });

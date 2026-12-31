@@ -65,7 +65,7 @@ const steps = [
               return (
                 <li data-school={school.acronym}>
                   <span class="acronym" translate="no">{school.acronym}</span>
-                  <span class="name">{school.name}</span>
+                  <span class="name" translate="no">{school.name}</span>
                   {available && (
                     <a class="available" href={`#recurso-${school.resourceId}`}><span class="dot" aria-hidden="true"></span>{m.available}</a>
                   )}

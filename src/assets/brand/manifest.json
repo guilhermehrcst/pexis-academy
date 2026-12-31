@@ -1,20 +1,17 @@
 {
   "brand": "Paulex Edu",
-  "navy": "#102a56",
-  "primary": "#175cd3",
-  "mascot": {
-    "status": "supplied",
-    "file": "src/assets/brand/paulex-mascot.png",
-    "note": "The official Paulex mascot (a minimal character in a navy circle), 1254x1254 RGBA with a transparent surround, committed byte for byte as supplied by the owner. It is never redrawn or recoloured: the site only scales it (astro:assets) for the header and the footer."
-  },
-  "icons": {
-    "provisional": false,
-    "what": "Derived from the official mascot with sharp: the circle cropped from its transparent surround (extract left 111, top 122, 1033x1033), scaled with lanczos3. favicon-32 and icon-192 keep the transparency; apple-touch-icon (180) is flattened on the white of --paper, since iOS fills a transparent icon with black."
-  },
+  "ink": "#191919",
+  "inkOnDark": "#f5f5f5",
+  "ground": "#ffffff",
+  "primary": "#2455d6",
+  "symbol": "Three neurons, connected: the owner's drawing, never redrawn (src/components/NeuralMark.astro draws the same points).",
+  "icons": "Made from the symbol by scripts/brand-icons.mjs.",
   "sha256": {
-    "src/assets/brand/paulex-mascot.png": "cf34500a7046f6c7290d3b74be0fd919dcc52bc9090f0ccc9419b71c6aac1e3c",
-    "public/favicon-32.png": "b5d85f1ad694d113341d7198a67c100e25ed6aa9192ce47db15b6a07d4c53fd9",
-    "public/icon-192.png": "74a4ed6a781f1eb70c81800ff26c413a54c0246cd2595666b2407eada3d794dc",
-    "public/apple-touch-icon.png": "71753866f2f74d127af5be7f5496d817a93135c317ff89adc6aac4b5a0507092"
+    "public/apple-touch-icon.png": "ca7d34c8be71dc67ee76aa3b97780e4328c626a365ee7150ac9b08bedf40f803",
+    "public/favicon-32.png": "e609782270025f9dce451347c9b856139add113b6c1e2f5864082bc887f3ba66",
+    "public/favicon.svg": "b5299c94f1ad5825a4df74aeb717fb0d2e5435dc406b7af8924ffd8b4a34ebc4",
+    "public/icon-192.png": "f75bdbc000739486a226581906633cbfea550ebf773d16c22a1ed847149b5d14",
+    "public/icon-512.png": "5da02aecb477918e68116f1975abc659445b15d4f93e825c96fc45891ad6d8bd",
+    "src/assets/brand/paulex-edu.svg": "2b8aeee0d80f745697ee73f786b878a868aa2b5891669200e8bab65f216a687c"
   }
 }

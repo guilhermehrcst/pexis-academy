@@ -46,23 +46,6 @@ export interface Dict {
    
   };
   breadcrumb: { label: string; home: string };
-  footer: {
-    /** The editorial quote under the wordmark, and its historical attribution (never a person's). */
-    quote: string;
-    quoteSource: string;
-    groups: { paths: string; library: string; goals: string; institutional: string };
-    nav: {
-      courses: string; materials: string; subjects: string; search: string; explore: string;
-      enem: string; uerj: string; programming: string; military: string;
-      about: string; curation: string; verification: string; faq: string;
-    };
-    verified: (date: string) => string;
-    copyright: string;
-    /** One short line: free resources by third parties, independent curation, names and marks are their owners'. */
-    statement: string;
-    theme: { label: string; auto: string; light: string; dark: string };
-    licenses: string;
-  };
   pages: Record<Exclude<PageKey, GatedPageKey>, PageCopy> & Record<GatedPageKey, Omit<PageCopy, 'description' | 'lead'>>;
   /** Copy of a path in preparation and of the new paths (V0.3). */
   preparing: { label: string; why: string; meanwhile: string };
@@ -97,7 +80,6 @@ export interface Dict {
   };
   explore: { paths: string; areas: string };
   /** The video library's bottom navigation (V0.7). */
-  areas: { label: string; home: string; notes: string; courses: string; library: string; challenges: string };
   /** /cursos/ (V0.6): the course grid and a course's own page. */
   courseLibrary: {
     catalogue: string;
@@ -175,6 +157,7 @@ export interface Dict {
     curation: { heading: string; rules: { title: string; body: string }[] };
     verification: { heading: string; body: string[]; latest: (date: string) => string };
     independence: { heading: string; body: string[] };
+    licences: { heading: string; body: string };
   };
   subjectPage: (subject: string, area: string) => PageCopy;
   tecnologia: { chooser: string };
@@ -184,7 +167,7 @@ export interface Dict {
   /** V0.4 Gate B: the general section of a path page (resources no subject, exam or field page shows). */
   pathResources: { other: { title: string; why: string }; general: { title: string; why: string }; complementary: { title: string; why: string }; stages: Record<'anos-iniciais' | 'anos-finais' | 'none', string> };
   search: {
-    label: string; placeholder: string; groups: Record<'biblioteca' | 'objetivo' | 'area' | 'materia' | 'trilha' | 'recurso' | 'notes', string>; results: (n: number) => string; empty: string;
+    label: string; placeholder: string; groups: Record<'biblioteca' | 'objetivo' | 'area' | 'materia' | 'trilha' | 'recurso' | 'notes', string>; empty: string;
     /** V0.4 M4: the filters of the resources. */
     filters: { title: string; note: string; facets: Record<'caminho' | 'materia' | 'instituicao' | 'idioma' | 'formato', string>; clear: string; emptyFiltered: string };
     languages: Record<'pt' | 'en' | 'es', string>;

@@ -21,11 +21,11 @@ test('the Home courses are published courses of the library, three or four, each
   assert.equal(new Set(FEATURED_COURSE_IDS).size, FEATURED_COURSE_IDS.length);
 });
 
-test('the featured cards cover only with a photograph and invent no metric; every area has its line', async () => {
+test('the featured cards cover with a photograph or the colour and line of their area, and invent no metric', async () => {
   const feature = read('src/components/HomeCourseFeature.astro');
   assert.match(feature, /r\.curated\?\.image\?\.kind === 'photo'/, 'a graphic with its own lettering is never covered');
   assert.match(feature, /target="_blank" rel="noopener noreferrer"/);
-  assert.match(feature, /<div class="media" aria-hidden="true">/, 'the picture is decorative: the title is the name, and is never set over it');
+  assert.match(feature, /<div class="media" data-hue=\{area\} aria-hidden="true">/, 'the picture is decorative: the title is the name, and is never set over it');
   assert.doesNotMatch(feature.replace(/^\/\/.*$/gm, ''), /listeners|ouvintes|progress|rating/i, 'no metric outside the comments');
   const { AREA_ORDER } = await import('../src/lib/taxonomy.ts');
   const { TRACO_IDS } = await import('../src/lib/notes/traco.ts');
@@ -70,9 +70,9 @@ test('every path card has one structure, in one reading order, and one link (V2.
   assert.doesNotMatch(markup, /<button\b/);
   // No card turns over, and nothing cuts the art with a polygon.
   assert.doesNotMatch(paths, /flip|clip-path|rotate\(/);
-  // One neutral ground for all six: no card has a colour of its own, and a card neither lifts nor loops.
+  // One neutral ground for all six pictures: the colours of a path are its areas, in the band (AreaStrip); a card neither lifts nor loops.
   const ground = [...paths.matchAll(/background: ([^;]+);/g)].map((m) => m[1]);
-  assert.deepEqual(ground, ['var(--surface)', 'var(--active)']);
+  assert.deepEqual(ground, ['var(--surface-alternative)']);
   assert.doesNotMatch(paths, /@keyframes|animation:|box-shadow|--path-|--sage|--peach|--sky|--blush/);
   assert.match(paths, /\.card:focus-visible \{ outline: 3px solid var\(--focus-ring\); outline-offset: 3px;/);
   // The rows are shared by a row of cards, so names, lines and labels line up; and a column on a phone.

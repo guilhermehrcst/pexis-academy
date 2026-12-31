@@ -1,6 +1,7 @@
 // Written mathematics to MathML, which every current browser draws by itself: no library, no web font, and a
 // screen reader can read it. One small grammar serves the lessons and the student's notes. The result is a
 // tree, never markup: whoever renders it escapes or builds nodes, so typed text cannot become HTML.
+import { msg } from '../../i18n/words/editor.ts';
 
 export interface MathNode { tag: 'math' | 'mrow' | 'mi' | 'mn' | 'mo' | 'mtext' | 'mfrac' | 'msup' | 'msub' | 'msubsup' | 'msqrt' | 'mspace'; text?: string; attrs?: Record<string, string>; children?: MathNode[] }
 
@@ -13,7 +14,7 @@ const TWO: Record<string, string> = { '<=': '≤', '>=': '≥', '!=': '≠', '+-
 const ONE: Record<string, string> = { '*': '×', '-': '−', '·': '·' };
 const RELATIONS = '=≠<>≤≥≈→⇔⇒;,:|';
 const ADDITIVE = '+−±';
-const PRODUCTS = '×÷·';
+const PRODUCTS = msg('math.x');
 const FUNCTIONS = new Set(['sen', 'cos', 'tan', 'log', 'ln', 'mmc', 'mdc']);
 
 export class MathError extends Error {}
@@ -53,7 +54,7 @@ function tokenize(source: string): Token[] {
     else if (')]}'.includes(c)) push('close', c);
     else if (c === '%' || c === '…' || c === '°' || c === '!') push('id', c);
     else if (c === '/' || (RELATIONS + ADDITIVE + PRODUCTS).includes(c) || ONE[c]) push('op', ONE[c] ?? c);
-    else throw new MathError(`Não sei ler “${c}”.`);
+    else throw new MathError(msg('math.naoSeiLer', { c }));
   }
   tokens.push({ k: 'end', v: '', gap });
   return tokens;
@@ -85,7 +86,7 @@ export function parseMath(source: string): MathNode {
 
   /** An index or an exponent takes one item: in x_1^2 the exponent belongs to x, not to the 1. */
   function primary(scripts = true): MathNode {
-    if (++depth > 60) throw new MathError('A expressão tem níveis demais.');
+    if (++depth > 60) throw new MathError(msg('math.aExpressaoTemNiveisDemais'));
     const t = next();
     let node: MathNode;
     if (t.k === 'num') node = { tag: 'mn', text: t.v };
@@ -97,17 +98,17 @@ export function parseMath(source: string): MathNode {
     } else if (t.k === 'root') node = { tag: 'msqrt', children: [bare(primary())] };
     else if (t.k === 'open') {
       const inner = peek().k === 'close' ? [] : [expression()];
-      if (next().k !== 'close') throw new MathError('Falta fechar um parêntese.');
+      if (next().k !== 'close') throw new MathError(msg('math.faltaFecharUmParentese'));
       const close = tokens[at - 1]!.v;
       node = { tag: 'mrow', attrs: { 'data-group': '1' }, children: [mo(t.v), ...inner, mo(close)] };
-    } else if (t.k === 'end') throw new MathError('A expressão está incompleta.');
-    else throw new MathError(`“${t.v || '^'}” está fora do lugar.`);
+    } else if (t.k === 'end') throw new MathError(msg('math.aExpressaoEstaIncompleta'));
+    else throw new MathError(msg('math.estaForaDoLugar', { n: t.v || '^' }));
     let sub: MathNode | null = null;
     let sup: MathNode | null = null;
     while (scripts && (peek().k === 'sup' || peek().k === 'sub')) {
       const s = next();
-      if (s.k === 'sup') { if (sup) throw new MathError('Dois expoentes seguidos.'); sup = script(s); }
-      else { if (sub) throw new MathError('Dois índices seguidos.'); sub = script(s); }
+      if (s.k === 'sup') { if (sup) throw new MathError(msg('math.doisExpoentesSeguidos')); sup = script(s); }
+      else { if (sub) throw new MathError(msg('math.doisIndicesSeguidos')); sub = script(s); }
     }
     depth--;
     return sub && sup ? { tag: 'msubsup', children: [node, sub, sup] } : sup ? { tag: 'msup', children: [node, sup] } : sub ? { tag: 'msub', children: [node, sub] } : node;
@@ -142,7 +143,7 @@ export function parseMath(source: string): MathNode {
     return row(parts);
   }
   const tree = expression();
-  if (peek().k !== 'end') throw new MathError(`“${peek().v}” está fora do lugar.`);
+  if (peek().k !== 'end') throw new MathError(msg('math.estaForaDoLugar2', { v: peek().v }));
   return { tag: 'math', attrs: { display: 'block' }, children: [tree] };
 }
 
