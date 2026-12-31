@@ -3,42 +3,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { headerMenus, menuOf } from '../src/lib/global-nav.ts';
-import { canonicalPaths, preparingPaths, routes } from '../src/lib/routes.ts';
-import { ACADEMIC_SUBJECTS, PATH_ORDER } from '../src/lib/taxonomy.ts';
-import { publishedTracks } from '../src/lib/tech-tracks.ts';
 
 const header = readFileSync(new URL('../src/components/SiteHeader.astro', import.meta.url), 'utf8');
 const css = header.slice(header.indexOf('<style>'));
-const menus = headerMenus();
-const hrefs = menus.flatMap((menu) => [...menu.places.flatMap((place) => [place.href, ...(place.inside ?? []).map((i) => i.href)]), menu.all?.href]).filter((href): href is string => !!href);
 
-test('one link home, with the symbol and the name; four menus; the search; the way into Notes+', () => {
+test('one link home, with the symbol and the name; the four environments; the search; the way into Notes+', () => {
   assert.equal((header.match(/href=\{routes\.home\}/g) ?? []).length, 1);
   assert.match(header, /<a class="brand" href=\{routes\.home\} aria-label=\{c\['header\.home'\]\}[^>]*><BrandMark \/><\/a>/);
-  assert.deepEqual(menus.map((menu) => menu.id), ['courses', 'subjects', 'tracks', 'resources']);
+  assert.match(header, /headerDoors\(\)/, 'what tests/global-nav.test.ts checks, once');
   assert.match(header, /<a class="open" href=\{routes\.notes\}/);
   assert.doesNotMatch(header, /login|entrar|sign.?in|conta\b/i, 'no account exists');
 });
 
-test('the menus lead to pages that exist, and lose none of the paths, subjects and tracks', () => {
-  const pages = new Set<string>([...canonicalPaths(), ...preparingPaths(), routes.home, routes.search]);
-  for (const href of hrefs) assert.ok(pages.has(href.replace(/[?#].*$/, '')) || href.startsWith('/notes/'), href);
-  for (const path of PATH_ORDER) assert.ok(hrefs.includes(routes.objective(path)), path);
-  for (const subject of ACADEMIC_SUBJECTS) assert.ok(hrefs.includes(routes.subject(subject)), subject);
-  assert.equal(menus.find((menu) => menu.id === 'tracks')!.places.length, publishedTracks().length + 3, 'the tracks and the guides of ENEM, UERJ and the entrance exams');
-  for (const menu of menus) { const own = menu.places.flatMap((place) => [place.href, ...(place.inside ?? []).map((i) => i.href)]).filter(Boolean); assert.equal(new Set(own).size, own.length, `${menu.id} offers a place twice`); }
-});
-
-test('the menu of the page one is on is marked', () => {
-  assert.equal(menuOf(routes.courses), 'courses');
-  assert.equal(menuOf(routes.subject('fisica')), 'subjects');
-  assert.equal(menuOf(routes.home), null);
-});
-
-test('the menus are native, so they open without a script, and the script comes from one file', () => {
+test('an environment is one link: it opens without a script, and the script comes from one file', () => {
   assert.equal((header.match(/<script\b/g) ?? []).length, 1);
-  assert.match(header, /<details data-menu=\{menu\.id\}>\s*<summary/);
+  assert.match(header, /<a class="door"[^>]*href=\{door\.href\}/);
+  assert.doesNotMatch(header, /data-menu=/);
   assert.match(css, /html:not\(\[data-theme\]\)\) \.nav \{ position: static;/, 'without a script the narrow navigation is part of the page');
 });
 

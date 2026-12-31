@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { COURSE_FILTER_ORDER, courseCards, initialsOf, libraryCourses, thumbLabelOf } from '../src/lib/course-library.ts';
-import { libraryViews } from '../src/lib/global-nav.ts';
+import { courseViews } from '../src/lib/global-nav.ts';
 import { COURSE_PRESENTATIONS, presentationProblems, type CoursePresentation } from '../src/lib/course-presentations.ts';
 import { libraryGroups } from '../src/lib/libraries.ts';
 import { publishedResources, type PublishedLearningResource } from '../src/lib/learning-resources.ts';
@@ -46,9 +46,8 @@ test('the filters (V0.7, URLs since Global Navigation V1): every path in the own
   assert.deepEqual([...COURSE_FILTER_ORDER], ['ensino-fundamental', 'ensino-medio', 'vestibulares', 'ensino-superior', 'tecnologia', 'pre-militar']);
   assert.deepEqual([...COURSE_FILTER_ORDER].sort(), [...PATH_ORDER].sort());
   // Each path's view counts exactly the cards that serve it; zero is the empty state.
-  const views = libraryViews('cursos');
+  const views = courseViews();
   for (const path of COURSE_FILTER_ORDER) assert.equal(views.find((v) => v.path === path)!.count, cards.filter((c) => c.paths.includes(path)).length, path);
-  assert.ok(libraryViews('cursos', []).every((v) => v.count === 0));
   assert.deepEqual(libraryCourses([]), []);
   const library = read('src/components/CourseLibrary.astro');
   for (const path of PATH_ORDER) {
@@ -72,7 +71,7 @@ test('an avatar shows the official mark only when square, else the initials', ()
 test('one palette in two themes by tokens alone; the courses have their own shell, and no other page is that wide', () => {
   assert.match(read('src/pages/cursos/index.astro'), /<Learn title=\{c\.title\} description=\{c\.description\} here=\{c\.heading\}>/);
   assert.match(read('src/pages/cursos/assistir.astro'), /<Learn [^>]*\splayer>/);
-  for (const file of ['src/components/LibraryPage.astro', 'src/pages/index.astro', 'src/pages/materias/index.astro', 'src/pages/cursos/[id].astro']) {
+  for (const file of ['src/pages/index.astro', 'src/pages/materias/index.astro', 'src/pages/cursos/[id].astro']) {
     assert.doesNotMatch(read(file), /<Base [^>]*\swide\b|<Learn\b/, file);
   }
   // The theme is chosen in one place (public/theme.js) and painted in one place (the tokens of global.css):

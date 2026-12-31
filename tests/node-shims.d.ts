@@ -23,7 +23,7 @@ declare module 'node:fs' {
   export function readFileSync(path: URL | string): Uint8Array & { toString(): string };
   export function existsSync(path: URL | string): boolean;
   export function readdirSync(path: URL | string): string[];
-  export function statSync(path: URL | string): { isDirectory(): boolean };
+  export function statSync(path: URL | string): { isDirectory(): boolean; readonly size: number };
   export function writeFileSync(path: URL | string, text: string): void;
   export function copyFileSync(from: URL | string, to: URL | string): void;
   export function unlinkSync(path: URL | string): void;

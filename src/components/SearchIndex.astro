@@ -13,7 +13,7 @@ import { pt as t } from '../i18n/pt';
 const index = buildSearchIndex();
 const options = facetOptions(publishedResources);
 const f = t.search.filters;
-const kinds: SearchKind[] = ['biblioteca', 'notes', 'objetivo', 'area', 'materia', 'trilha', 'recurso'];
+const kinds: SearchKind[] = ['ambiente', 'recurso', 'video', 'trilha', 'obra', 'exposicao', 'objeto', 'objetivo', 'area', 'materia', 'notes'];
 const groups = kinds.map((kind) => ({ kind, label: t.search.groups[kind], entries: index.filter((e) => e.kind === kind) }));
 ---
 <div class="wrap search" data-search>
@@ -63,7 +63,7 @@ const groups = kinds.map((kind) => ({ kind, label: t.search.groups[kind], entrie
             data-facet-idioma={e.facets?.idioma.join(' ')}
             data-facet-formato={e.facets?.formato.join(' ')}
           >
-            <a href={e.url}><span class="title">{e.title}</span> <span class="context">{e.context}</span></a>
+            <a href={e.url}><span class="title" translate={e.by ? 'no' : undefined}>{e.title}</span> <span class="context"><span>{e.context}</span>{e.by && <span translate="no">{e.by}</span>}</span></a>
           </li>
         ))}
       </ul>
@@ -137,5 +137,5 @@ const groups = kinds.map((kind) => ({ kind, label: t.search.groups[kind], entrie
   li a { display: grid; padding-block: var(--space-2); text-decoration: none; }
   .title { font-weight: 500; }
   li a:hover .title { text-decoration: underline; }
-  .context { font-size: var(--fs-small); color: var(--muted); }
+  .context { display: flex; flex-wrap: wrap; column-gap: var(--space-3); font-size: var(--fs-small); color: var(--muted); }
 </style>

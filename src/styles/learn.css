@@ -2,7 +2,7 @@
    draw on the cards. The type is the one of the catalogue; inside the notes it is the one of Notes+. */
 :root[data-learn] {
   --font-ui: 'Google Sans Flex Variable', 'Google Sans Flex', var(--script, system-ui), system-ui, sans-serif;
-  --side: 244px;
+  --side: 256px;
   --rail: 68px;
   --head: 64px;
   --learn-side: clamp(16px, 2.2vw, 32px);
@@ -15,6 +15,25 @@
 .lh-toggle { grid-column: 1; justify-self: start; }
 .lh-brand { grid-column: 1; justify-self: start; display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .lh-toggle:not([hidden]) + .lh-brand { margin-inline-start: 52px; }
+/* The environments. Where there is no room for the row they are in the sidebar. */
+.lh-doors { display: none; }
+[data-door='courses'] { --own: var(--brand-blue); }
+[data-door='library'] { --own: var(--brand-green); }
+[data-door='museum'] { --own: var(--brand-orange); }
+[data-door='code'] { --own: var(--brand-purple); }
+@media (min-width: 1240px) {
+  .lh { grid-template-columns: max-content max-content minmax(0, 1fr) max-content; }
+  .lh-doors { grid-column: 2; display: block; }
+  .lh-doors ul { display: flex; gap: 2px; padding: 0; list-style: none; }
+  .lh-doors a { position: relative; display: flex; align-items: center; min-height: 44px; padding-inline: 11px; font-size: 0.9375rem; color: var(--text-primary); text-decoration: none; white-space: nowrap; }
+  .lh-doors a::after { content: ''; position: absolute; inset: auto 11px 6px; height: 2px; border-radius: 2px; background: var(--own); transform: scaleX(0); transform-origin: 0 50%; transition: transform 220ms var(--ease-out); }
+  .lh-doors [data-here] { font-weight: 600; }
+  .lh-doors [data-here]::after { transform: none; }
+  .lh .lh-search { grid-column: 3; justify-self: center; width: 100%; max-width: 40rem; }
+  .lh .lh-end { grid-column: 4; }
+  .lh-elsewhere { display: none; }
+}
+@media (hover: hover) and (min-width: 1240px) { .lh-doors a:hover::after { transform: none; } }
 .lh-search { grid-column: 2; position: relative; display: flex; align-items: center; }
 .lh-search > .ico { position: absolute; inset-inline-start: 14px; width: 20px; height: 20px; color: var(--text-muted); pointer-events: none; }
 .lh-search input { width: 100%; height: 44px; padding-inline: 44px 14px; font: inherit; font-size: 1rem; color: var(--text-primary); background: var(--surface); border: 1px solid var(--interactive-border); border-radius: 999px; appearance: none; transition: background-color var(--motion-micro), border-color var(--motion-micro); }

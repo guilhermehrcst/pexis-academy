@@ -26,7 +26,7 @@ addEventListener('hashchange', () => { void leaveNotes().finally(() => location.
 if (!place) {
   root.hidden = true;
   $('[data-title]').remove();
-  root.before(h('div', { class: 'lw-empty' }, h('h1', {}, msg('watch.empty')), h('p', {}, msg('watch.emptyWhy')), h('p', {}, h('a', { class: 'nt-btn nt-solid', href: url('/cursos/?ver=videoaulas') }, msg('nav.videos')))));
+  root.before(h('div', { class: 'lw-empty' }, h('h1', {}, msg('watch.empty')), h('p', {}, msg('watch.emptyWhy')), h('p', {}, h('a', { class: 'nt-btn nt-solid', href: url('/cursos/?tipo=videoaula') }, msg('nav.videos')))));
 }
 
 const list = place?.list ?? null;

@@ -19,7 +19,7 @@ const $ = <T extends HTMLElement>(selector: string): T => root.querySelector<T>(
 const words = (el: HTMLElement, name: string): string[] => (el.dataset[name] ?? '').split(' ').filter(Boolean);
 
 interface Entry { el: HTMLElement; key: string; facets: Facets }
-const entries: Entry[] = [...root.querySelectorAll<HTMLElement>('li[data-kind]')].map((el) => ({ el, key: el.dataset['item']!, facets: { kind: el.dataset['kind'] as Facets['kind'], paths: words(el, 'paths'), exams: words(el, 'exams'), themes: words(el, 'themes'), sources: words(el, 'sources'), words: el.dataset['words']! } }));
+const entries: Entry[] = [...root.querySelectorAll<HTMLElement>('li[data-kind]')].map((el) => ({ el, key: el.dataset['item']!, facets: { kind: el.dataset['kind'] as Facets['kind'], paths: words(el, 'paths'), exams: words(el, 'exams'), themes: words(el, 'themes'), sources: words(el, 'sources'), languages: words(el, 'languages'), words: el.dataset['words']! } }));
 const byKey = new Map(entries.map((e) => [e.key, e]));
 const shelves = [...root.querySelectorAll<HTMLElement>('[data-shelf]')];
 const shelf = (id: string): HTMLElement => shelves.find((s) => s.dataset['shelf'] === id)!;
@@ -67,7 +67,7 @@ export function drawCard(of: { kind: 'video' | 'playlist'; id: string; title: st
   el.querySelector('.lc-state')?.remove();
   return el;
 }
-const cardFor = (item: Item): HTMLElement | null => copyOf(`${item.kind}:${item.id}`) ?? (item.kind === 'course' ? null : drawCard({
+const cardFor = (item: Item): HTMLElement | null => copyOf(`${item.kind}:${item.id}`) ?? (item.kind === 'course' || item.kind === 'work' ? null : drawCard({
   kind: item.kind, id: item.id, title: nameOf(item) || msg(item.kind === 'video' ? 'card.unnamed' : 'card.unnamedList'), by: item.said?.author ?? '', cover: item.kind === 'video' ? item.id : item.now ?? item.videos[0] ?? null, list: item.kind === 'video' ? item.list : null,
 }));
 
@@ -94,8 +94,19 @@ const fill = (id: string, cards: (HTMLElement | null)[]): number => { const real
 /* ---- What is shown. */
 const VIEW: Readonly<Record<(typeof MINE)[number], View>> = { continuar: 'doing', historico: 'history', biblioteca: 'saved', favoritos: 'favorite', depois: 'later' };
 const NONE = { continuar: 'mine.continueNone', historico: 'mine.historyNone', biblioteca: 'mine.libraryNone', favoritos: 'mine.favoritesNone', depois: 'mine.laterNone' } as const;
-const PLACE = { cursos: 'nav.courses', videoaulas: 'nav.videos', trilhas: 'nav.trails', materiais: 'shelf.materials', continuar: 'nav.continue', historico: 'nav.history', biblioteca: 'nav.library', favoritos: 'nav.favorites', depois: 'nav.later' } as const satisfies Record<PlaceId, string>;
+const PLACE = { cursos: 'nav.courses', videoaulas: 'nav.videos', playlists: 'nav.playlists', trilhas: 'nav.trails', materiais: 'shelf.materials', continuar: 'nav.continue', historico: 'nav.history', biblioteca: 'nav.library', favoritos: 'nav.favorites', depois: 'nav.later' } as const satisfies Record<PlaceId, string>;
 
+const fine = $<HTMLFormElement>('[data-fine]');
+const FINE = ['theme', 'source', 'language'] as const;
+const pick = (name: (typeof FINE)[number]): HTMLSelectElement => fine.querySelector<HTMLSelectElement>(`[name="${name}"]`)!;
+const optionOf = (name: (typeof FINE)[number], value: string | null): HTMLOptionElement | undefined => (value ? [...pick(name).options].find((o) => o.value === value) : undefined);
+/** An institution may be called by the start of its name: harvard is harvard-university, while only one starts so. */
+function readHere(): State {
+  const s = readState(location.search);
+  if (!s.source || optionOf('source', s.source)) return s;
+  const like = [...pick('source').options].filter((o) => o.value.startsWith(`${s.source}-`));
+  return like.length === 1 ? { ...s, source: like[0]!.value } : s;
+}
 const chips = [...root.querySelectorAll<HTMLAnchorElement>('[data-filter]')];
 const places = [...document.querySelectorAll<HTMLAnchorElement>('[data-sidebar] a.nt-item')].filter((a) => new URL(a.href).pathname === url('/cursos/'));
 const stateOf = (a: HTMLAnchorElement): State => readState(new URL(a.href).search);
@@ -104,8 +115,7 @@ const chipOf = new Map(chips.map((a) => { const s = stateOf(a); return [a, s.pat
 const placeOf = new Map(places.map((a) => [a, queryOf(stateOf(a))]));
 const nameOfFilter = (s: State): string[] => [
   ...chips.filter((a) => { const c = chipOf.get(a); return c && c.key !== 'theme' && s[c.key] === c.value; }).map((a) => a.textContent!.trim()),
-  ...(s.theme ? [chips.find((a) => { const c = chipOf.get(a); return c?.key === 'theme' && c.value === s.theme; })?.textContent!.trim() ?? places.find((a) => placeOf.get(a) === queryOf({ theme: s.theme }))?.textContent!.trim() ?? ''] : []),
-  ...(s.source ? [places.find((a) => placeOf.get(a) === queryOf({ source: s.source }))?.title ?? s.source] : []),
+  ...FINE.flatMap((name) => (s[name] ? [optionOf(name, s[name])?.textContent!.trim() ?? s[name]] : [])),
 ];
 function titleOf(s: State): string {
   const parts = [...(s.place ? [msg(PLACE[s.place])] : []), ...nameOfFilter(s)].filter(Boolean);
@@ -125,7 +135,8 @@ function draw(): void {
 
   let count = 0;
   for (const e of entries) { e.el.hidden = mode === 'found' && !matches(e.facets, state); if (mode === 'found' && !e.el.hidden) count++; }
-  const all = [...items.values()];
+  // The works are shown in /biblioteca/.
+  const all = [...items.values()].filter((i) => i.kind !== 'work');
   if (mode === 'explore') drawMine(all);
   if (mode === 'mine') {
     const done = finished(all);
@@ -156,7 +167,13 @@ function draw(): void {
   const plain = mine && isStart({ ...state, place: null });
   $('[data-none-title]').textContent = plain ? msg(NONE[state.place as keyof typeof NONE]) : emptyPath() ?? msg('found.none');
   $('[data-none-why]').hidden = plain;
-  $('[data-tools]').hidden = state.place !== 'videoaulas';
+  $('[data-tools]').hidden = state.place !== 'videoaulas' && state.place !== 'playlists';
+  for (const name of FINE) pick(name).value = optionOf(name, state[name]) ? state[name]! : '';
+  // The page that tells about what was chosen, the closest to it: the exam, then the subject, then the level.
+  const chosen = [chips.find((a) => { const c = chipOf.get(a); return c?.key === 'exam' && c.value === state.exam; }), optionOf('theme', state.theme), chips.find((a) => { const c = chipOf.get(a); return c?.key === 'path' && c.value === state.path; })].find((el) => el?.dataset['guide']);
+  const guide = $<HTMLAnchorElement>('[data-guide-link]');
+  guide.hidden = !chosen || mine;
+  if (chosen) { guide.href = chosen.dataset['guide']!; guide.textContent = msg('found.guide', { name: chosen.textContent!.trim() }); }
   const beyond = $('[data-beyond]');
   beyond.hidden = mode !== 'found' || !state.words;
   const link = $<HTMLAnchorElement>('[data-beyond-link]');
@@ -169,7 +186,7 @@ function draw(): void {
   setWords(state.words);
   for (const a of chips) {
     const c = chipOf.get(a);
-    const on = c ? state[c.key] === c.value : !state.path && !state.exam && !state.theme && !state.source && !state.words;
+    const on = c ? state[c.key] === c.value : !state.path && !state.exam && !state.theme && !state.source && !state.language && !state.words;
     if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
     a.href = url(`/cursos/${queryOf(c ? toggled(state, c.key, c.value as never) : { place: state.place })}`);
   }
@@ -196,7 +213,7 @@ function drawMine(all: Item[]): void {
 function go(path: string, focus = true): void {
   history.replaceState({ ...(history.state as object | null), y: frame.main.scrollTop }, '');
   history.pushState({}, '', url(path));
-  state = readState(location.search);
+  state = readHere();
   frame.closeDrawer();
   draw();
   frame.main.scrollTo({ top: 0, behavior: 'instant' });
@@ -215,7 +232,15 @@ document.addEventListener('click', (e) => {
   go(to, !a.closest('[data-course-filters]'));
 });
 onSearch((path) => { const to = inside(url(path)); if (to) go(to); else location.assign(url(path)); });
-addEventListener('popstate', () => { state = readState(location.search); draw(); frame.back(); });
+addEventListener('popstate', () => { state = readHere(); draw(); frame.back(); });
+
+/* ---- The filters that are not in the row. */
+const more = $<HTMLButtonElement>('[data-more-filters]');
+const showFine = (open: boolean): void => { fine.hidden = !open; more.setAttribute('aria-expanded', String(open)); };
+more.hidden = false;
+more.addEventListener('click', () => { showFine(!!fine.hidden); if (!fine.hidden) pick('theme').focus({ preventScroll: true }); });
+fine.addEventListener('submit', (e) => e.preventDefault());
+fine.addEventListener('change', (e) => { const el = e.target as HTMLSelectElement; go(`/cursos/${queryOf({ ...state, [el.name]: el.value || null })}`, false); });
 
 /* ---- The cards answer. */
 root.addEventListener('click', (e) => {
@@ -258,7 +283,10 @@ if (__VIDEO_API__) void import('./remote.ts').then((m) => m.remote(__VIDEO_API__
 
 /* ---- Start. An old address has the path only after the #. */
 const old = PATHS.find((p) => location.hash === `#cursos-${p}`);
-if (old && !state.path) { state = { ...state, path: old }; history.replaceState(history.state, '', url(`/cursos/${queryOf(state)}`)); }
+state = { ...readHere(), ...(old && !state.path ? { path: old } : {}) };
+// Whatever words the address used, the ones of today are what is copied and kept.
+if (queryOf(state) !== location.search) history.replaceState(history.state, '', url(`/cursos/${queryOf(state)}`));
+showFine(FINE.some((name) => state[name] && !(name === 'theme' && chips.some((a) => chipOf.get(a)?.value === state.theme))));
 for (const b of root.querySelectorAll<HTMLButtonElement>('[data-card-menu]')) b.hidden = false;
 draw();
 async function read(): Promise<void> {

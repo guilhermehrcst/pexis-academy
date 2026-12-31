@@ -65,6 +65,7 @@
  "workspace.review_other": "Revisar {count} questões",
  "store.recovered_one": "O que você estava escrevendo quando a página fechou foi recuperado.",
  "store.recovered_other": "{count} páginas que estavam sendo escritas foram recuperadas.",
+ "challenges.exams": "Provas",
  "challenges.solved": "{done} resolvidos",
  "challenges.of": "{done} de {total}",
  "courses.lessons": "{done} de {total} aulas",

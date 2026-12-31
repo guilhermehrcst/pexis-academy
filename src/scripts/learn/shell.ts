@@ -1,4 +1,4 @@
-// What every page of the courses has: the frame (src/scripts/notes/frame.ts) and the header, with its search. The search reads the
+// What every page of the courses and of the library has: the frame (src/scripts/notes/frame.ts) and the header, with its search. The search reads the
 // catalogue that is in the page: nothing typed leaves the browser.
 import { normalize } from '../../lib/search-normalize.ts';
 import { queryOf } from '../../lib/learn/state.ts';
@@ -8,20 +8,24 @@ import { frame as makeFrame } from '../notes/frame.ts';
 import { msg } from '../../i18n/words/notes.ts';
 import { msg as say } from '../../i18n/words/learn.ts';
 
+const form = document.querySelector<HTMLFormElement>('.lh [data-search]')!;
+/** The environment this page is of: /cursos/ or /biblioteca/. */
+export const base = form.dataset['base'] ?? '/cursos/';
+const courses = base === '/cursos/';
+
 export const frame = makeFrame({
-  within: '/cursos/',
+  within: base,
   names: { fold: msg('shell.recolherBarraLateral'), unfold: msg('shell.abrirBarraLateral'), side: msg('shell.barraLateral'), menu: msg('shell.menu') },
 });
 
 const head = document.querySelector<HTMLElement>('.lh')!;
-const form = head.querySelector<HTMLFormElement>('[data-search]')!;
 const field = head.querySelector<HTMLInputElement>('[data-search-field]')!;
 const found = head.querySelector<HTMLElement>('[data-search-found]')!;
 const list = found.querySelector('ul')!;
 const template = head.querySelector<HTMLTemplateElement>('[data-suggest]')!;
 const [opener, closer] = [head.querySelector<HTMLButtonElement>('[data-search-open]')!, head.querySelector<HTMLButtonElement>('[data-search-close]')!];
 
-/** Where words go: /cursos/ answers them itself (discover.ts); any other page goes there. */
+/** Where words go: /cursos/ and /biblioteca/ answer them themselves; any other page goes there. */
 let go = (path: string): void => location.assign(url(path));
 export const onSearch = (run: (path: string) => void): void => { go = run; };
 export const setWords = (words: string): void => { if (document.activeElement !== field) field.value = words; };
@@ -61,11 +65,11 @@ const option = (text: string, path: string): HTMLElement => h('li', { role: 'opt
 function suggest(): void {
   const typed = field.value.trim();
   if (!typed) { shut(); return; }
-  const place = readAddress(typed);
+  const place = courses ? readAddress(typed) : null;
   const words = normalize(typed).split(/[^\p{L}\p{N}+#]+/u).filter(Boolean);
   const rows = place ? [option(say('header.openHere'), `/cursos/assistir/${hashOf(place)}`)] : [
     ...all.filter((li) => words.length > 0 && words.every((w) => ` ${li.dataset['words']}`.includes(` ${w}`))).slice(0, 7).map((li) => li.cloneNode(true) as HTMLElement),
-    option(say('header.findAll', { words: typed.slice(0, 100) }), `/cursos/${queryOf({ words: typed.slice(0, 100) })}`),
+    option(say(courses ? 'header.findAll' : 'header.findWorks', { words: typed.slice(0, 100) }), `${base}${queryOf({ words: typed.slice(0, 100) })}`),
   ];
   rows.forEach((li, i) => { li.id = `sugestao-${i}`; li.setAttribute('aria-selected', 'false'); });
   list.replaceChildren(...rows);
@@ -93,8 +97,8 @@ form.addEventListener('submit', (e) => {
   clearTimeout(wait);
   const chosen = at >= 0 ? (list.children[at] as HTMLElement | undefined)?.dataset['go'] : undefined;
   const typed = field.value.trim();
-  const place = readAddress(typed);
-  if (chosen) leave(chosen); else if (place) leave(`/cursos/assistir/${hashOf(place)}`); else if (typed) leave(`/cursos/${queryOf({ words: typed.slice(0, 100) })}`);
+  const place = courses ? readAddress(typed) : null;
+  if (chosen) leave(chosen); else if (place) leave(`/cursos/assistir/${hashOf(place)}`); else if (typed) leave(`${base}${queryOf({ words: typed.slice(0, 100) })}`);
 });
 // The key of the search in most places where one studies.
 document.addEventListener('keydown', (e) => {

@@ -1,0 +1,23 @@
+---
+import { AIRCRAFT } from '../../lib/museum/buoyancy';
+import m from '../../locales/pt-BR/museum.json';
+---
+<div class="mu-balloon" data-balloon>
+  <div class="mu-air">
+    <svg viewBox="0 0 240 260" role="img" aria-label={m['balloon.drawing']}>
+      <path class="mu-ground" d="M0 246h240" />
+      <g data-craft transform="translate(120 246)">
+        <g data-envelope transform="translate(0 -92) scale(0.7)"><path class="mu-envelope" d="M0-62c36 0 62 26 62 58 0 34-30 52-44 74h-36c-14-22-44-40-44-74 0-32 26-58 62-58z" /><path class="mu-seam" d="M0-62c-18 14-26 34-26 58s8 50 18 74M0-62c18 14 26 34 26 58S18 46 8 70M-62-4h124" /></g>
+        <path class="mu-rope" d="M-9-22-13-43M9-22 13-43" data-rope /><path class="mu-basket" d="M-11-22h22l-3 20H-8z" />
+      </g>
+    </svg>
+  </div>
+  <div class="mu-desk" data-desk hidden>
+    <div class="mu-picks" role="group" aria-label={m['balloon.examples']}>{(['brazil', 'six'] as const).map((id) => <button type="button" data-craft-of={id} data-volume={AIRCRAFT[id].volume} data-load={AIRCRAFT[id].load} data-gas={AIRCRAFT[id].gas}>{m[`balloon.${id}`]}</button>)}</div>
+    <label class="mu-field"><span>{m['balloon.volume']} <output data-says="volume"></output></span><input type="range" min="20" max="700" step="1" value="113" data-in="volume"></label>
+    <label class="mu-field"><span>{m['balloon.load']} <output data-says="load"></output></span><input type="range" min="10" max="750" step="1" value="113" data-in="load"></label>
+    <label class="mu-field"><span>{m['balloon.gas']}</span><select data-in="gas"><option value="hydrogen" selected>{m['balloon.hydrogen']}</option><option value="illuminating">{m['balloon.illuminating']}</option></select></label>
+    <dl class="mu-facts"><div><dt>{m['balloon.lift']}</dt><dd data-says="lift"></dd></div><div><dt data-spare-name>{m['balloon.spare']}</dt><dd data-says="spare"></dd></div></dl>
+    <p class="mu-fate" role="status" data-says="fate"></p>
+  </div>
+</div>

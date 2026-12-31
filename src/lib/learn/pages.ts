@@ -1,4 +1,4 @@
-// The page of the notebook that belongs to a course, a playlist, a video or a trail: always the same one, so asking twice opens it.
+// The page of the notebook that belongs to a course, a playlist, a video, a trail, a work of the library or an exhibition of the museum: always the same one, so asking twice opens it.
 import type { DocNode } from '../notes/model.ts';
 import { pageIdOf } from '../video/address.ts';
 
@@ -12,6 +12,9 @@ export function pageFor(key: string): string {
   const [kind, id] = [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)];
   if (kind === 'video') return pageIdOf(id);
   if (kind === 'playlist') return `playlist-${sum(id)}`;
+  // Two long ids may start alike.
+  if (kind === 'work') return `obra-${id.length > 50 ? `${id.slice(0, 40)}-${sum(id)}` : id}`;
+  if (kind === 'exhibition') return `museu-${id}`;
   return `${kind === 'trail' ? 'trilha' : 'curso'}-${id.slice(0, 50)}`;
 }
 /** What it starts with: where the thing is, and a line to write in. */

@@ -1,0 +1,38 @@
+---
+// /museu/: a hall, drawn as the plan of a museum, and six rooms. All of it is in this page, so a room opens at once; the address says which one
+// (src/lib/museum/state.ts). Without JavaScript the rooms come one after the other. Pictures wait for the room to be open.
+import Base from '../../layouts/Base.astro';
+import Cover from '../../components/museum/Cover.astro';
+import Room from '../../components/museum/Room.astro';
+import { DEPARTMENTS, EXHIBITIONS, PASSING } from '../../lib/museum/exhibitions';
+import { queryOf, type ExhibitionId } from '../../lib/museum/state';
+import { routes } from '../../lib/routes';
+import m from '../../locales/pt-BR/museum.json';
+import '../../styles/museum.css';
+const to = (id: ExhibitionId) => `${routes.museum}${queryOf({ exhibition: id })}#${id}`;
+const closed = DEPARTMENTS.filter((d) => !EXHIBITIONS.some((e) => e.department === d));
+const inside = (d: (typeof DEPARTMENTS)[number]) => [...EXHIBITIONS.filter((e) => e.department === d).map((e) => e.id), ...PASSING.filter((p) => p.department === d).map((p) => p.exhibition)];
+---
+<Base title={m['page.title']} description={m['page.description']} museum>
+  <div class="mu" data-museum>
+    <div class="mu-hall" data-hall>
+      <header class="mu-open"><h1>{m['page.name']}</h1><p>{m['page.lead']}</p></header>
+      <p class="mu-gone" role="status" data-gone hidden>{m['room.gone']}</p>
+      <noscript><p class="mu-gone">{m['page.noscript']}</p></noscript>
+      <nav aria-label={m['plan.label']}>
+        <ul class="mu-plan" role="list">
+          {EXHIBITIONS.map((e, i) => <li data-at={e.id} data-kind={e.model}><a href={to(e.id)}><Cover show={e} eager={i < 2} /><span class="mu-tag"><b>{m[`show.${e.id}`]}</b><small>{m[`dept.${e.department}`]}</small></span></a></li>)}
+          {closed.map((d) => <li data-at={d} data-closed><span class="mu-tag"><b>{m[`dept.${d}`]}</b><small>{m['plan.soon']}</small></span></li>)}
+        </ul>
+      </nav>
+      <section class="mu-depts" aria-labelledby="departamentos">
+        <h2 id="departamentos">{m['plan.departments']}</h2>
+        <dl>{DEPARTMENTS.map((d) => <div><dt>{m[`dept.${d}`]}</dt>{inside(d).length ? inside(d).map((id) => <dd><a href={to(id)}>{m[`show.${id}`]}</a></dd>) : <dd>{m['plan.soon']}</dd>}</div>)}</dl>
+      </section>
+    </div>
+    {EXHIBITIONS.map((show) => <Room {show} />)}
+  </div>
+</Base>
+<script>
+  import '../../scripts/museum/rooms';
+</script>

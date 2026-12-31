@@ -1,10 +1,16 @@
-// The search index (spec §6.8): one entry per path and exam, area, subject, published track and published
-// resource, in a fixed order. Pure and deterministic. Every entry leads to a page of the site (a
+// The search index (spec §6.8): one entry per environment, path and exam, area, subject, published track, published
+// resource, video of the team, work of the library, exhibition and object of the museum, in a fixed order. Pure and deterministic. Every entry leads to a page of the site (a
 // resource leads to where it is shown, never straight out), so /buscar/ stays a directory of the site.
-// About 70 entries live inline in /buscar/; past ~500, move the index to a JSON file built at build time
+// About 280 entries live inline in /buscar/; past ~500, move the index to a JSON file built at build time
 // and loaded on demand.
 import { areaOf, publishedResources } from './learning-resources.ts';
 import { queryOf } from './learn/state.ts';
+import { workPath, WORKS } from './library/works.ts';
+import { EXHIBITIONS, objectOf, OBJECTS } from './museum/exhibitions.ts';
+import { queryOf as roomOf } from './museum/state.ts';
+import { TEAM, watchPath } from './video/team.ts';
+import l from '../locales/pt-BR/library.json' with { type: 'json' };
+import m from '../locales/pt-BR/museum.json' with { type: 'json' };
 import { routes } from './routes.ts';
 import { TOPIC_IDS } from './study/types.ts';
 import { TOPIC_LABEL } from '../content/study/index.ts';
@@ -14,7 +20,7 @@ import { AREA_ORDER, AREAS, EXAM_ORDER, EXAM_PARENT, OBJECTIVES, PATH_ORDER, PAT
 import { resourceFacets, type Facets } from './search-filter.ts';
 import { placementOf, type Placeable, type PlacementContextResource } from './placement.ts';
 
-export type SearchKind = 'biblioteca' | 'objetivo' | 'area' | 'materia' | 'trilha' | 'recurso' | 'notes';
+export type SearchKind = 'ambiente' | 'objetivo' | 'area' | 'materia' | 'trilha' | 'recurso' | 'video' | 'obra' | 'exposicao' | 'objeto' | 'notes';
 
 export interface SearchEntry {
   id: string;
@@ -22,6 +28,8 @@ export interface SearchEntry {
   title: string;
   url: string;
   context: string;
+  /** Who made it, when it is a name: never translated, nor is the title beside it. */
+  by?: string;
   terms: string;
   /** A resource's values for each search filter (V0.4 M4); other entries have none. */
   facets?: Facets;
@@ -29,6 +37,10 @@ export interface SearchEntry {
 
 const entry = (kind: SearchKind, key: string, title: string, url: string, context: string, extra: readonly string[] = []): SearchEntry =>
   ({ id: `${kind}:${key}`, kind, title, url, context, terms: normalize([title, context, ...extra].join(' ')) });
+
+/** What has a name of its own: a video, a work, an object. */
+const named = (kind: SearchKind, key: string, title: string, url: string, context: string, by: string, extra: readonly string[] = []): SearchEntry =>
+  ({ ...entry(kind, key, title, url, context, [by, ...extra]), by });
 
 /** The id of the element that is a resource, on the page that shows it (V0.4 §5.4). */
 export const resourceAnchor = (id: string): string => `recurso-${id}`;
@@ -84,7 +96,6 @@ const notesEntries = (): SearchEntry[] => {
     page('plano', 'Planejamento', routes.plan, ['planejador', 'plano de estudos', 'semana']),
     page('biblioteca', 'Biblioteca do Notes+', routes.notesLibrary, ['fichas', 'resumo', 'matematica']),
     page('laboratorio', 'Laboratório', routes.lab, ['matematica', 'graficos', 'simulacoes']),
-    page('pcode', 'PCode', routes.code, ['programacao', 'codigo', 'editor', 'python', 'lua', 'javascript', 'typescript', 'html', 'css', 'sql']),
     page('revisao', 'Revisão', routes.review, ['erros']),
     page('foco', 'Sessão de foco', routes.focus, ['cronometro']),
     page('simulado', 'Simulado de Matemática', routes.mockExam, ['prova']),
@@ -95,9 +106,11 @@ const notesEntries = (): SearchEntry[] => {
 
 export const buildSearchIndex = (): SearchEntry[] => [
   ...notesEntries(),
-  entry('biblioteca', 'cursos', 'Cursos', routes.courses, 'Biblioteca', ['cursos gratuitos', 'cursos pagos', 'assinatura', 'trilhas', 'playlists', 'videoaulas', 'aulas']),
-  entry('biblioteca', 'videoaulas', 'Videoaulas', `${routes.courses}${queryOf({ place: 'videoaulas' })}`, 'Biblioteca', ['videos', 'youtube', 'playlists', 'assistir']),
-  entry('biblioteca', 'materiais', 'Materiais', routes.materials, 'Biblioteca', ['exercicios', 'simulados', 'provas anteriores', 'referencia']),
+  entry('ambiente', 'cursos', 'Cursos', routes.courses, 'Ambiente', ['cursos gratuitos', 'cursos pagos', 'assinatura', 'trilhas', 'playlists', 'videoaulas', 'aulas']),
+  entry('ambiente', 'videoaulas', 'Videoaulas', `${routes.courses}${queryOf({ place: 'videoaulas' })}`, 'Cursos', ['videos', 'youtube', 'playlists', 'assistir']),
+  entry('ambiente', 'biblioteca', 'Biblioteca', routes.library, 'Ambiente', ['livros', 'artigos', 'documentacao', 'exercicios', 'simulados', 'provas anteriores', 'materiais', 'referencia']),
+  entry('ambiente', 'museu', 'Museu', routes.museum, 'Ambiente', ['exposicoes', 'historia', 'ciencia', 'astronomia', 'simulacoes']),
+  entry('ambiente', 'pcode', 'PCode', routes.code, 'Ambiente', ['programacao', 'codigo', 'editor', 'python', 'lua', 'javascript', 'typescript', 'html', 'css', 'sql']),
   ...PATH_ORDER.map((id) => entry('objetivo', id, OBJECTIVES[id].label, routes.objective(id), PREPARING_PATHS.includes(id) ? 'Caminho em preparação' : 'Caminho')),
   ...EXAM_ORDER.map((id) => entry('objetivo', id, OBJECTIVES[id].label, routes.objective(id), OBJECTIVES[EXAM_PARENT[id]].label, ['vestibular', 'prova'])),
   ...AREA_ORDER.map((id) => entry('area', id, AREAS[id].label, `${routes.subjectIndex}#area-${id}`, 'Área',
@@ -114,4 +127,10 @@ export const buildSearchIndex = (): SearchEntry[] => [
     const context = [r.provider, r.subject === null ? null : SUBJECTS[r.subject].label].filter(Boolean).join(' · ');
     return { ...entry('recurso', r.id, r.title, url, context, area === null ? [] : [AREAS[area].label]), facets: resourceFacets(r) };
   }),
+  ...TEAM.map((p) => named('video', p.id, p.title, watchPath(p), p.kind === 'playlist' ? 'Playlist' : 'Videoaula', p.author, [p.channel, 'videoaulas', ...(p.subject ? [SUBJECTS[p.subject].label] : [])])),
+  // A material of the courses is a resource already, just above.
+  ...WORKS.filter((w) => w.key.startsWith('work:')).map((w) => named('obra', w.id, w.title, workPath(w.id), l[`one.${w.format}`], w.by, w.categories.map((c) => l[`category.${c}`]))),
+  ...EXHIBITIONS.map((e) => entry('exposicao', e.id, m[`show.${e.id}`], `${routes.museum}${roomOf({ exhibition: e.id })}#${e.id}`, 'Exposição do Museu', [m[`dept.${e.department}`], ...e.sections.map((s) => s.title)])),
+  // An object is in one room at least: the first that shows it.
+  ...OBJECTS.map((o) => { const room = EXHIBITIONS.find((e) => e.objects.includes(o.id))!; return named('objeto', o.id, objectOf(o.id).title, `${routes.museum}${roomOf({ exhibition: room.id, object: o.id })}#${room.id}`, 'Objeto do Museu', o.author, [m[`show.${room.id}`]]); }),
 ];

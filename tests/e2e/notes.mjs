@@ -14,6 +14,8 @@ import { groups as handwriting } from './ink.mjs';
 import { groups as outside } from './keeping.mjs';
 import { covers, groups as videos, isCover } from './video.mjs';
 import { groups as pcode } from './code.mjs';
+import { groups as works } from './library.mjs';
+import { groups as rooms } from './museum.mjs';
 
 // BROWSER=firefox or webkit runs the same scenarios there.
 const ENGINE = process.env.BROWSER ?? 'chromium';
@@ -849,8 +851,7 @@ async function home() {
     assert.equal(await page.locator('[data-level-of]:visible').count(), 6);
     assert.equal(await page.locator('.route .note:visible').count(), await page.locator('.route li').count());
     // The navigation is part of the page.
-    await page.locator('.edu-header details[data-menu=subjects] summary').click();
-    assert.ok(await page.locator('.edu-header details[data-menu=subjects] a[href$="/materias/fisica/"]').isVisible());
+    assert.equal(await page.locator('.edu-header .door:visible').count(), 4);
     await page.locator('.edu-header input[name=q]').first().fill('python');
     await page.keyboard.press('Enter');
     await page.waitForURL('**/buscar/?q=python');
@@ -863,7 +864,7 @@ const sitemap = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
 const paths = [...sitemap.matchAll(/<loc>[^<]*?\/pexis-academy(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
 async function sizes() {
   await scenario(`all ${paths.length} pages fit phone, iPad and desktop, light and dark`, async () => {
-    assert.equal(paths.length, 51);
+    assert.equal(paths.length, 52);
     const wide = [];
     const runs = [[320, 640], [360, 780], [390, 844], [507, 1024], [768, 1024], [820, 1180], [1024, 768], [1180, 820], [1280, 720], [1440, 900]].flatMap(([width, height]) => (width === 390 || width === 1440 ? ['light', 'dark'] : ['light']).map((colorScheme) => ({ width, height, colorScheme })));
     const visit = async ({ width, height, colorScheme }) => {
@@ -891,7 +892,7 @@ async function sizes() {
 
 // Each group has its own browser contexts, so they do not see each other.
 // `npm run e2e -- home faults` runs only those; with no name, all.
-const groups = { ...pcode({ scenario, fresh, at, problems }), journey, ...notebook({ scenario, fresh, at, problems }), ...handwriting({ scenario, fresh, at }), ...outside({ scenario, fresh, at, connection }), ...languages({ scenario, fresh, at }), ...videos({ scenario, fresh, at, outside: withPlayer }), shell, faults, home, sizes };
+const groups = { ...works({ scenario, fresh, at }), ...rooms({ scenario, fresh, at }), ...pcode({ scenario, fresh, at, problems }), journey, ...notebook({ scenario, fresh, at, problems }), ...handwriting({ scenario, fresh, at }), ...outside({ scenario, fresh, at, connection }), ...languages({ scenario, fresh, at }), ...videos({ scenario, fresh, at, outside: withPlayer }), shell, faults, home, sizes };
 const chosen = process.argv.slice(2);
 for (const name of chosen) assert.ok(name in groups, `no group ${name}: ${Object.keys(groups).join(', ')}`);
 const runs = (name) => !chosen.length || chosen.includes(name);

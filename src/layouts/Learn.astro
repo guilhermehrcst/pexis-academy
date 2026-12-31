@@ -1,5 +1,5 @@
 ---
-// The shell of the courses: a header and a sidebar that stay, and the page that scrolls between them. The parts and their behaviour
+// The shell of the courses and of the library: a header and a sidebar that stay, and the page that scrolls between them. The parts and their behaviour
 // are the ones of Notes+ (notes.css, src/scripts/notes/frame.ts); the type is the one of the catalogue. Every place is a link with an
 // address of its own; without JavaScript the sidebar is there, and only what this browser remembers is missing.
 import '@fontsource-variable/google-sans-flex/opsz.css';
@@ -20,7 +20,7 @@ import LangPicker from '../components/LangPicker.astro';
 import CourseAvatar from '../components/CourseAvatar.astro';
 import Suggestions from '../components/learn/Suggestions.astro';
 import { routes } from '../lib/routes';
-import { AREA_ICON } from '../lib/global-nav';
+import { AREA_ICON, headerDoors } from '../lib/global-nav';
 import { sources } from '../lib/learn/catalogue';
 import { queryOf, type State } from '../lib/learn/state';
 import { AREAS, type AreaId } from '../lib/taxonomy';
@@ -38,17 +38,29 @@ interface Props {
   trail?: [string, string][];
   /** The page that plays videos. */
   player?: boolean;
+  /** The environment it belongs to. Its search answers there, with the suggestions of the `suggest` slot when it is not the courses. */
+  area?: 'courses' | 'library';
+  /** What the sidebar leads to. Without it, the places of the courses. */
+  groups?: Group[];
+  search?: { label: string; placeholder: string };
+  /** The page asks this site for its own files (the books kept here), and nobody else. */
+  own?: boolean;
 }
-const { title, description, here, trail = [], player = false } = Astro.props;
+/** `by`: an institution, shown by its mark. */
+export interface Place { href: string; label: string; icon?: IconId; name?: string; by?: string }
+/** `quiet`: its name is only said. */
+export interface Group { label: string; places: Place[]; quiet?: boolean }
+const { title, description, here, trail = [], player = false, own = false, area = 'courses', groups, search = { label: l['header.search'], placeholder: l['header.find'] } } = Astro.props;
 const to = (state: Partial<State>) => `${routes.courses}${queryOf(state)}`;
-type Place = [href: string, label: string, icon: IconId, name?: string];
-const main: Place[] = [
+type Row = [href: string, label: string, icon: IconId, name?: string];
+const main: Row[] = [
   [routes.courses, l['nav.explore'], 'compass'],
   [to({ place: 'cursos' }), l['nav.courses'], 'courses', l['nav.coursesName']],
   [to({ place: 'videoaulas' }), l['nav.videos'], 'video'],
+  [to({ place: 'playlists' }), l['nav.playlists'], 'sheets'],
   [to({ place: 'trilhas' }), l['nav.trails'], 'route', l['nav.trailsName']],
 ];
-const mine: Place[] = [
+const mine: Row[] = [
   [to({ place: 'continuar' }), l['nav.continue'], 'resume'],
   [to({ place: 'historico' }), l['nav.history'], 'history'],
   [to({ place: 'biblioteca' }), l['nav.library'], 'bookmark'],
@@ -57,26 +69,35 @@ const mine: Place[] = [
   [routes.pages, l['nav.notes'], 'notes'],
 ];
 const AREA_ROW: readonly AreaId[] = ['matematica', 'linguagens', 'natureza', 'humanas', 'tecnologia', 'idiomas'];
-const subjects: Place[] = AREA_ROW.map((area) => [to({ theme: area }), AREAS[area].label, AREA_ICON[area], l['chip.onlyIn'].replace('{theme}', AREAS[area].label)]);
+const subjects: Row[] = AREA_ROW.map((area) => [to({ theme: area }), AREAS[area].label, AREA_ICON[area], l['chip.onlyIn'].replace('{theme}', AREAS[area].label)]);
+const rows = (list: Row[]): Place[] => list.map(([href, label, icon, name]) => ({ href, label, icon, name }));
+const shown: Group[] = groups ?? [
+  { label: l['nav.main'], places: rows(main), quiet: true }, { label: l['nav.mine'], places: rows(mine) }, { label: l['nav.subjects'], places: rows(subjects) },
+  { label: l['nav.sources'], places: sources().map((s) => ({ href: to({ source: s.id }), label: s.name, by: s.name })) },
+];
+const doors = headerDoors();
 ---
 <!doctype html>
 <html lang={t.htmlLang} data-notes data-learn>
 <head>
   <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <Head {title} {description} {player} api={__VIDEO_API__} />
+  <Head {title} {description} {player} {own} api={area === 'courses' ? __VIDEO_API__ : ''} />
   <link rel="preload" href={sansLatin} as="font" type="font/woff2" crossorigin>
 </head>
-<body class="nt lh-body">
+<body class="nt lh-body" data-area={area}>
   <a class="skip" href="#main">{t.skip}</a>
   <header class="lh">
     <button class="nt-btn nt-quiet nt-square lh-toggle" type="button" data-side-toggle aria-controls="lateral" aria-expanded="true" aria-label={l['nav.main']} hidden><Icon name="more" /></button>
     <a class="lh-brand" href={routes.home} data-brand aria-label={c['header.home']}><BrandMark /></a>
-    <form class="lh-search" action={routes.search} method="get" role="search" data-search>
+    <nav class="lh-doors" aria-label={c['header.nav']} data-nav>
+      <ul role="list">{doors.map((d) => <li><a href={d.href} data-door={d.id} data-here={d.id === area ? '' : undefined} translate={d.id === 'code' ? 'no' : undefined}>{d.label}</a></li>)}</ul>
+    </nav>
+    <form class="lh-search" action={routes.search} method="get" role="search" data-search data-base={area === 'courses' ? routes.courses : routes.library}>
       <Icon name="search" />
-      <input type="search" name="q" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="2000" enterkeyhint="search" aria-label={l['header.search']} placeholder={l['header.find']} data-search-field>
+      <input type="search" name="q" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="2000" enterkeyhint="search" aria-label={search.label} placeholder={search.placeholder} data-search-field>
       <button class="nt-btn nt-quiet nt-square lh-narrow" type="button" data-search-close aria-label={l['header.closeSearch']} hidden><Icon name="close" /></button>
       <div class="lh-found" data-search-found hidden><ul id="sugestoes" role="listbox" aria-label={l['header.suggestions']}></ul></div>
-      <Suggestions />
+      {area === 'courses' ? <Suggestions /> : <slot name="suggest" />}
     </form>
     <div class="lh-end">
       <button class="nt-btn nt-quiet nt-square lh-narrow" type="button" data-search-open aria-label={l['header.openSearch']} hidden><Icon name="search" /></button>
@@ -91,15 +112,15 @@ const subjects: Place[] = AREA_ROW.map((area) => [to({ theme: area }), AREAS[are
     <div class="nt-side" id="lateral" role="region" aria-label="Barra lateral" data-sidebar>
       <div class="nt-side-top lh-drawer"><button class="nt-btn nt-quiet nt-square" type="button" data-side-toggle aria-controls="lateral" aria-expanded="true" aria-label="Recolher barra lateral" hidden><Icon name="close" /></button></div>
       <div class="nt-side-scroll">
-        {([[l['nav.main'], main, true], [l['nav.mine'], mine, false], [l['nav.subjects'], subjects, false]] as const).map(([label, places, quiet], i) => (
+        {shown.map(({ label, places, quiet }, i) => (
           <nav aria-labelledby={`lado-${i}`}>
             <p class:list={['nt-side-label', { 'sr-only': quiet }]} id={`lado-${i}`}>{label}</p>
-            <ul role="list">{places.map(([href, text, icon, name]) => <li><a class="nt-item" href={href} title={text} aria-label={name}><Icon name={icon} /><span>{text}</span></a></li>)}</ul>
+            <ul role="list">{places.map((p) => <li><a class:list={['nt-item', { 'lh-source': p.by }]} href={p.href} title={p.label} aria-label={p.name} translate={p.by ? 'no' : undefined}>{p.by ? <CourseAvatar provider={p.by} /> : <Icon name={p.icon!} />}<span>{p.label}</span></a></li>)}</ul>
           </nav>
         ))}
-        <nav aria-labelledby="lado-fontes">
-          <p class="nt-side-label" id="lado-fontes">{l['nav.sources']}</p>
-          <ul role="list">{sources().map((s) => <li><a class="nt-item lh-source" href={to({ source: s.id })} title={s.name} translate="no"><CourseAvatar provider={s.name} /><span>{s.name}</span></a></li>)}</ul>
+        <nav class="lh-elsewhere" aria-labelledby="lado-ambientes">
+          <p class="nt-side-label" id="lado-ambientes">{c['header.environments']}</p>
+          <ul role="list">{doors.filter((d) => d.id !== area).map((d) => <li><a class="nt-item" href={d.href} title={d.label} translate={d.id === 'code' ? 'no' : undefined}><Icon name={d.icon} /><span>{d.label}</span></a></li>)}</ul>
         </nav>
       </div>
       <div class="nt-side-foot"><LangPicker class="nt-lang" /></div>

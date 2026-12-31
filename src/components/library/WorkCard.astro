@@ -1,0 +1,23 @@
+---
+// A work on a shelf. Its title leads to it at the source; with the script it opens here first, with its facts (src/scripts/library/shelves.ts).
+import CardMenu from '../learn/CardMenu.astro';
+import WorkCover from './WorkCover.astro';
+import { SOURCES, type Work } from '../../lib/library/works';
+import { normalize } from '../../lib/search-normalize';
+import { pt as t } from '../../i18n/pt';
+import b from '../../locales/pt-BR/library.json';
+interface Props { work: Work }
+const { work: w } = Astro.props;
+const words = normalize([w.title, w.by, w.note, w.venue, SOURCES[w.source].name, b[`one.${w.format}`], b[`format.${w.format}`], ...w.categories.map((c) => b[`category.${c}`]), b[`language.${w.language}`], ...(w.exams ?? [])].filter(Boolean).join(' ')).replace(/[^\p{L}\p{N}+#]+/gu, ' ').trim();
+const facts = [b[`one.${w.format}`], w.year, w.language === 'pt' ? null : b[`language.${w.language}`]].filter(Boolean);
+---
+<li class="wk" data-work={w.id} data-item={w.key} data-source={w.url} data-format={w.format} data-categories={w.categories.join(' ')} data-language={w.language} data-from={w.source} data-paths={(w.paths ?? []).join(' ')} data-words={words} data-year={w.year} data-licence={w.licence} data-venue={w.venue} data-checked={w.checked} data-file={w.file?.path} data-pages={w.file?.pages}>
+  <WorkCover title={w.title} by={w.by} format={w.format} category={w.categories[0]!} />
+  <div class="text">
+    <h3 class="title"><a href={w.url} target="_blank" rel="noopener noreferrer"><span translate="no">{w.title}</span><span class="sr-only"> ({t.resource.newTab})</span></a></h3>
+    <p class="by" translate="no">{w.by}</p>
+    <p class="facts">{facts.join('\u00a0· ')}</p>
+    <p class="note" lang="pt-BR">{w.note}</p>
+  </div>
+  <CardMenu title={w.title} />
+</li>

@@ -76,12 +76,12 @@ export const groups = ({ scenario, fresh, at, outside }) => {
         await page.locator('[data-filter]', { hasText: 'Matemática' }).click();
         const both = await visible(page);
         assert.ok(both > 0 && both < one, `${both} of ${one}`);
-        assert.match(page.url(), /caminho=ensino-medio&tema=matematica/);
+        assert.match(page.url(), /nivel=medio&disciplina=matematica/);
         assert.equal(await page.locator('[data-answer-title]').innerText(), 'Ensino Médio · Matemática');
         assert.equal(await page.locator('[data-filter][aria-current=true]').count(), 2);
         // Chosen again, it is let go.
         await page.locator('[data-filter]', { hasText: 'Ensino Médio' }).click();
-        assert.ok(!page.url().includes('caminho'));
+        assert.ok(!page.url().includes('nivel'));
         // Going back is told to the page a moment after the address changes: each step waits for what it says.
         const back = async (mode, title) => { await page.goBack(); await page.waitForFunction(([mode, title]) => document.querySelector('[data-course-library]').dataset.mode === mode && (!title || document.querySelector('[data-answer-title]').innerText === title), [mode, title]); };
         const answers = await page.locator('[data-course-library]').getAttribute('data-mode');
@@ -92,11 +92,13 @@ export const groups = ({ scenario, fresh, at, outside }) => {
         assert.equal(await page.locator('[data-course-library]').getAttribute('data-mode'), 'explore');
         assert.equal(await page.evaluate(() => window.same), true);
         // The same address opened alone says the same.
+        await page.goto(at('/cursos/?nivel=medio&disciplina=matematica'));
+        assert.equal(await visible(page), both);
+        // The addresses shared before still find what they asked for.
         await page.goto(at('/cursos/?caminho=ensino-medio&tema=matematica'));
         assert.equal(await visible(page), both);
-        // An address from before still finds its path.
         await page.goto(at('/cursos/#cursos-pre-militar'));
-        await page.waitForURL('**/cursos/?caminho=pre-militar');
+        await page.waitForURL('**/cursos/?nivel=pre-militar');
         await context.close();
       });
 
@@ -213,7 +215,7 @@ export const groups = ({ scenario, fresh, at, outside }) => {
         assert.equal(await open.evaluate((el) => el === document.activeElement), true);
         await open.click();
         await page.locator('[data-sidebar]').getByText('Videoaulas', { exact: true }).click();
-        await page.waitForURL('**/cursos/?ver=videoaulas');
+        await page.waitForURL('**/cursos/?tipo=videoaula');
         await page.locator('[data-sidebar]:not([data-over])').waitFor({ state: 'attached' });
         await context.close();
       });
@@ -431,7 +433,7 @@ export const groups = ({ scenario, fresh, at, outside }) => {
         await page.goto(at('/cursos/assistir/#v=nada'));
         await page.getByRole('heading', { name: 'Nenhum vídeo escolhido' }).waitFor();
         await page.locator('.lw-empty a').click();
-        await page.waitForURL('**/cursos/?ver=videoaulas');
+        await page.waitForURL('**/cursos/?tipo=videoaula');
         await context.close();
         const bare = await fresh({ javaScriptEnabled: false });
         const still = await bare.newPage();

@@ -15,7 +15,7 @@ import type { CodeFile } from '../../src/lib/code/project.ts';
 const file = (path: string, text: string): CodeFile => ({ path, text }) as CodeFile;
 
 test('the environments are where the routes say they are', () => {
-  assert.deepEqual(Object.fromEntries(ENVIRONMENTS.map((e) => [e.id, e.href])), { courses: routes.courses, code: routes.code, notes: routes.notes, home: routes.home });
+  assert.deepEqual(Object.fromEntries(ENVIRONMENTS.map((e) => [e.id, e.href])), { courses: routes.courses, library: routes.library, museum: routes.museum, code: routes.code, notes: routes.notes, home: routes.home });
 });
 test('an address asks for one known thing, or for nothing', () => {
   const id = '0123abcd-ef45';

@@ -133,6 +133,6 @@ test('the Home is six things in one order, and what left it has a place of its o
   assert.match(read('src/pages/sobre/index.astro'), /id="compromissos"/);
   const footer = read('src/components/SiteFooter.astro');
   assert.match(footer, /routes\.help/);
-  assert.match(footer, /#compromissos/);
+  assert.match(footer, /routes\.about/);
   assert.match(page, /featuredCourses\(\)/);
 });

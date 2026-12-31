@@ -1,0 +1,27 @@
+---
+// The figure wheels are drawn by src/scripts/museum/engine.ts. Without it: the first lines of one table, with its differences.
+import { TABLES, turn } from '../../lib/museum/difference';
+import m from '../../locales/pt-BR/museum.json';
+const rows: number[][] = [[...TABLES.triangles.start]];
+while (rows.length < 8) rows.push(turn(rows.at(-1)!));
+const nth = (n: number) => m['engine.difference'].replace('{count}', String(n));
+---
+<div class="mu-engine" data-engine>
+  <p class="mu-say">{m['engine.how']}</p>
+  <div class="mu-desk" data-desk hidden>
+    <label class="mu-field"><span>{m['engine.table']}</span><select data-table><option value="triangles" selected>{m['engine.triangles']}</option><option value="cannonballs">{m['engine.cannonballs']}</option><option value="squares">{m['engine.squares']}</option><option value="price">{m['engine.price']}</option></select></label>
+    <div class="mu-wheels" data-wheels aria-hidden="true"></div>
+    <p class="sr-only" role="status" data-now></p>
+    <div class="mu-row">
+      <button class="mu-btn mu-solid" type="button" data-turn="1">{m['engine.turn']}</button>
+      <button class="mu-btn" type="button" data-turn="10">{m['engine.many']}</button>
+      <button class="mu-btn" type="button" data-slip>{m['engine.slip']}</button>
+      <button class="mu-btn" type="button" data-restart>{m['engine.restart']}</button>
+    </div>
+    <p class="mu-say" data-spoiled hidden>{m['engine.spoiled']}</p>
+    <div class="mu-scroll mu-paper" tabindex="0" role="group" aria-label={m['engine.machine']} data-paper><table class="mu-table"><thead><tr><th scope="col">{m['engine.line']}</th><th scope="col">{m['engine.machine']}</th><th scope="col">{m['engine.right']}</th></tr></thead><tbody data-lines></tbody></table></div>
+  </div>
+  <div class="mu-scroll" tabindex="0" role="group" aria-label={m['engine.triangles']} data-still>
+    <table class="mu-table"><caption>{m['engine.triangles']}</caption><thead><tr><th scope="col">{m['engine.line']}</th><th scope="col">{m['engine.result']}</th><th scope="col">{nth(1)}</th><th scope="col">{nth(2)}</th></tr></thead><tbody>{rows.map((r, i) => <tr><th scope="row">{i + 1}</th>{r.map((v) => <td>{v}</td>)}</tr>)}</tbody></table>
+  </div>
+</div>

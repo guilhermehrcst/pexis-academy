@@ -11,14 +11,15 @@ import { INK_NAMES } from '../ink/tools.ts';
 import { InkView } from '../ink/view.ts';
 import { library, toast } from '../store.ts';
 import { downloadFile, type MakeBlock } from './blocks.ts';
-import { button, pop, type Pop } from './pop.ts';
+import { button, menu, pop, type Pop } from './pop.ts';
+import { findWords, readPage, type PageText, type Place } from '../../../lib/notes/pdf-find.ts';
 import type { PDFDocumentProxy } from './pdfjs.ts';
 import { msg } from '../../../i18n/words/editor.ts';
 
 type Mode = 'read' | 'ink' | 'comment';
 const MARKS = [...PALETTE, 'yellow', 'green', 'blue', 'red', 'purple'];
 const MAX_PIXELS = 10_000_000;
-interface Sheet { n: number; el: HTMLElement; w: number; h: number; drop: (() => void) | null; draw: (() => void) | null }
+interface Sheet { n: number; el: HTMLElement; w: number; h: number; /** The pieces of its text, while it is drawn. */ parts: readonly HTMLElement[] | null; drop: (() => void) | null; draw: (() => void) | null }
 
 export const pdfBlock = (ink: InkStore, marks: MarkStore, hand: Hand): MakeBlock => (node) => {
   const { file, name, surface } = node.attrs as { file: string; name: string; surface: string };
@@ -36,7 +37,13 @@ export const pdfBlock = (ink: InkStore, marks: MarkStore, hand: Hand): MakeBlock
   const of = h('span', {}, '');
   const shown = h('output', { 'aria-label': msg('pdf.ampliacao') }, '100%');
   const modes = ([['read', msg('pdf.lerEDestacar'), 'text'], ['ink', msg('pdf.escrever'), 'pen'], ['comment', msg('pdf.comentar'), 'comment']] as const).map(([m, label, sign]) => { const b = button(label, sign, () => setMode(m)); b.dataset['mode'] = m; return b; });
-  const bar = h('div', { class: 'pdf-bar', role: 'toolbar', 'aria-label': 'PDF' }, ...modes, h('label', { class: 'pdf-at' }, at, of), h('span', { class: 'nt-row' }, button(msg('pdf.diminuir'), 'minus', () => rescale(1 / 1.25)), shown, button(msg('pdf.ampliar'), 'plus', () => rescale(1.25)), button(msg('pdf.baixarOOriginal'), 'export', () => void library.then((l) => l.file(file)).then((f) => { if (f) downloadFile(f); else toast(msg('blocks.esteArquivoNaoEstaNeste')); }))));
+  const seek = button(msg('pdf.search'), 'search', () => search(!!finder.hidden));
+  const book = button(msg('pdf.bookmarks'), 'bookmark', () => void bookmarks());
+  seek.setAttribute('aria-expanded', 'false');
+  const bar = h('div', { class: 'pdf-bar', role: 'toolbar', 'aria-label': 'PDF' }, ...modes, h('label', { class: 'pdf-at' }, at, of), h('span', { class: 'nt-row' }, button(msg('pdf.diminuir'), 'minus', () => rescale(1 / 1.25)), shown, button(msg('pdf.ampliar'), 'plus', () => rescale(1.25)), seek, book, button(msg('pdf.baixarOOriginal'), 'export', () => void library.then((l) => l.file(file)).then((f) => { if (f) downloadFile(f); else toast(msg('blocks.esteArquivoNaoEstaNeste')); }))));
+  const asked = h('input', { type: 'search', 'aria-label': msg('pdf.search'), placeholder: msg('pdf.search'), autocomplete: 'off', enterkeyhint: 'search' });
+  const answer = h('output', { class: 'pdf-count' });
+  const finder = h('div', { class: 'pdf-find', role: 'search', hidden: true }, asked, answer, button(msg('pdf.previous'), 'up', () => step(-1)), button(msg('pdf.next'), 'down', () => step(1)), button(msg('pdf.searchClose'), 'close', () => search(false)));
   const state = h('p', { class: 'pdf-state', role: 'status' }, msg('pdf.abrindoOPdf'));
   const dom = h('div', { class: 'ed-pdf', 'data-mode': mode }, h('p', { class: 'pdf-name' }, icon('file'), h('strong', {}, name)), state);
 
@@ -71,6 +78,84 @@ export const pdfBlock = (ink: InkStore, marks: MarkStore, hand: Hand): MakeBlock
   const here = (): number => { const middle = scroller.scrollTop + scroller.clientHeight / 3; return (sheets.findLast((s) => s.el.offsetTop <= middle) ?? sheets[0])?.n ?? 1; };
   scroller.addEventListener('scroll', () => { if (document.activeElement !== at) at.value = String(here()); }, { passive: true });
   const goTo = () => { const n = Math.max(1, Math.min(sheets.length, Math.round(Number(at.value)) || 1)); at.value = String(n); scroller.scrollTop = sheets[n - 1]!.el.offsetTop - 8; };
+  /* ---- Where one stopped: kept in this browser, not in the page, so opening a book changes nothing of what was written. */
+  const PLACE = `reading:${surface}`;
+  let keeping = 0;
+  scroller.addEventListener('scroll', () => { clearTimeout(keeping); keeping = window.setTimeout(() => { void library.then((l) => l.setPref(PLACE, here())).catch(() => {}); }, 600); }, { passive: true });
+
+  /* ---- Words. The text of the book is read once, the first time something is asked. */
+  let texts: Promise<PageText[]> | null = null;
+  let places: Place[] = [];
+  let now = -1;
+  let turn = 0;
+  function search(open: boolean): void {
+    finder.hidden = !open;
+    seek.setAttribute('aria-expanded', String(open));
+    if (open) { asked.focus({ preventScroll: true }); asked.select(); return; }
+    turn++;
+    places = [];
+    now = -1;
+    answer.textContent = '';
+    for (const s of sheets) light(s);
+    scroller.focus({ preventScroll: true });
+  }
+  async function look(): Promise<void> {
+    const mine = ++turn;
+    const words = asked.value;
+    answer.textContent = words.trim() ? msg('pdf.searching') : '';
+    texts ??= (async () => { const out: PageText[] = []; for (const s of sheets) { if (gone) break; out.push(readPage((await (await doc!.getPage(s.n)).getTextContent()).items.filter((i) => 'str' in i))); } return out; })();
+    const all = await texts.catch(() => null);
+    if (gone || mine !== turn) return;
+    places = all ? findWords(all, words) : [];
+    // From the page one is on, not from the start of the book.
+    now = places.length ? Math.max(0, places.findIndex((p) => p.page + 1 >= here())) : -1;
+    if (!places.length) { answer.textContent = !words.trim() ? '' : all?.some((p) => p.text.trim()) ? msg('pdf.searchNone') : msg('pdf.noText'); for (const s of sheets) light(s); return; }
+    show();
+  }
+  const step = (by: number): void => { if (places.length) { now = (now + by + places.length) % places.length; show(); } else void look(); };
+  function show(): void {
+    answer.textContent = msg('pdf.searchCount', { n: now + 1, total: places.length });
+    const s = sheets[places[now]!.page]!;
+    for (const x of sheets) if (x.parts) light(x);
+    if (s.parts) bring(s); else scroller.scrollTop = s.el.offsetTop - 8;
+  }
+  const bring = (s: Sheet): void => { const el = s.el.querySelector<HTMLElement>('.pdf-found[data-now]'); if (el) scroller.scrollTop = s.el.offsetTop + el.offsetTop - scroller.clientHeight / 3; };
+  /** The places of one page, over its letters. */
+  function light(s: Sheet): void {
+    s.el.querySelectorAll('.pdf-found').forEach((x) => x.remove());
+    if (!s.parts || finder.hidden) return;
+    const page = s.el.getBoundingClientRect();
+    for (const [i, p] of places.entries()) {
+      if (p.page !== s.n - 1) continue;
+      const [a, b] = [s.parts[p.from[0]]?.firstChild, s.parts[p.to[0]]?.firstChild];
+      if (!a || !b) continue;
+      const range = document.createRange();
+      range.setStart(a, Math.min(p.from[1], a.nodeValue?.length ?? 0));
+      range.setEnd(b, Math.min(p.to[1], b.nodeValue?.length ?? 0));
+      for (const r of range.getClientRects()) if (r.width >= 1) s.el.append(h('i', { class: 'pdf-found', 'data-now': i === now ? '' : null, style: `left:${((r.left - page.left) / page.width) * 100}%;top:${((r.top - page.top) / page.height) * 100}%;width:${(r.width / page.width) * 100}%;height:${(r.height / page.height) * 100}%` }));
+    }
+  }
+  let typed = 0;
+  asked.addEventListener('input', () => { clearTimeout(typed); typed = window.setTimeout(() => void look(), 250); });
+  asked.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(typed); if (places.length) step(e.shiftKey ? -1 : 1); else void look(); } });
+  dom.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !finder.hidden && finder.contains(e.target as Node)) { e.preventDefault(); e.stopPropagation(); search(false); }
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'f' && doc) { e.preventDefault(); e.stopPropagation(); search(true); }
+  });
+
+  /* ---- Bookmarks: a mark laid over the page like the others, so it goes with the page in a copy. */
+  async function bookmarks(): Promise<void> {
+    const n = here();
+    await Promise.all(sheets.map((s) => marks.ready(`${surface}-p${s.n}`)));
+    if (gone) return;
+    const of = (page: number) => marks.strokes(`${surface}-p${page}`).filter((m) => m.kind === 'bookmark');
+    const mine = of(n);
+    menu([
+      mine.length ? { label: msg('pdf.bookmarkDrop', { n }), icon: 'trash', run: () => marks.change(`${surface}-p${n}`, mine, []) }
+        : { label: msg('pdf.bookmarkAdd', { n }), icon: 'plus', run: () => { const s = sheets[n - 1]!; const m = mark(s, { kind: 'bookmark', color: 'red', boxes: [[0, 0, 1, 1]] }); marks.change(m.surface, [], [m]); } },
+      ...sheets.filter((s) => of(s.n).length).map((s, i) => ({ label: msg('pdf.pagina2', { n: s.n }), icon: 'bookmark' as const, line: i === 0, run: () => { scroller.scrollTop = s.el.offsetTop - 8; } })),
+    ], { from: book, label: msg('pdf.bookmarks') });
+  }
   at.addEventListener('change', goTo);
   at.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); goTo(); } });
 
@@ -90,13 +175,14 @@ export const pdfBlock = (ink: InkStore, marks: MarkStore, hand: Hand): MakeBlock
     const stop = marks.watch(id, () => drawMarks());
     void marks.ready(id).then(() => { if (live) drawMarks(); });
     s.el.replaceChildren(canvas, words, over, view.el);
-    s.drop = () => { live = false; s.drop = s.draw = null; stop(); task?.cancel(); hand.drop(view); canvas.width = 0; s.el.replaceChildren(); };
+    s.drop = () => { live = false; s.drop = s.draw = null; s.parts = null; stop(); task?.cancel(); hand.drop(view); canvas.width = 0; s.el.replaceChildren(); };
 
     function drawMarks(): void {
       over.replaceChildren(...marks.strokes(id).flatMap((m) => {
         const open = (e: Event) => { e.stopPropagation(); editMark(m, e.currentTarget as HTMLElement); };
         const place = (b: Box) => `left:${(b[0] / s.w) * 100}%;top:${(b[1] / s.h) * 100}%;width:${((b[2] - b[0]) / s.w) * 100}%;height:${((b[3] - b[1]) / s.h) * 100}%;--c:var(--${m.kind === 'comment' ? 'pen' : 'mark'}-${m.color === 'ink' ? 'grey' : m.color})`;
         if (m.kind === 'comment') return [h('button', { type: 'button', class: 'pdf-pin', style: place(m.boxes[0]!), 'aria-label': msg('pdf.comentario', { n: m.text.slice(0, 80) || 'vazio' }), onclick: open }, icon('comment'))];
+        if (m.kind === 'bookmark') return [h('i', { class: 'pdf-ribbon', role: 'img', 'aria-label': msg('pdf.bookmark') })];
         const last = union(m.boxes)!;
         return [...m.boxes.map((b) => h('i', { class: 'pdf-light', style: place(b) })), h('button', { type: 'button', class: 'pdf-grab', style: `left:${(last[2] / s.w) * 100}%;top:${(last[1] / s.h) * 100}%`, 'aria-label': m.text ? msg('pdf.destaqueComComentario', { n: m.text.slice(0, 80) }) : msg('pdf.destaqueOpcoes'), onclick: open }, icon(m.text ? 'comment' : 'dots'))];
       }));
@@ -122,6 +208,9 @@ export const pdfBlock = (ink: InkStore, marks: MarkStore, hand: Hand): MakeBlock
     s.draw();
     const layer = new kit!.TextLayer({ textContentSource: page.streamTextContent(), container: words, viewport: natural });
     await layer.render().catch(() => {});
+    if (!live) return;
+    s.parts = layer.textDivs;
+    if (places.length) { light(s); if (places[now]?.page === s.n - 1) bring(s); }
   }
   const frame = (s: Sheet) => { s.el.style.aspectRatio = `${s.w} / ${s.h}`; };
 
@@ -198,12 +287,15 @@ export const pdfBlock = (ink: InkStore, marks: MarkStore, hand: Hand): MakeBlock
     doc = await opened.ready;
     const first = (await doc.getPage(1)).getViewport({ scale: 1 });
     if (gone) return;
-    sheets = Array.from({ length: doc.numPages }, (_, i) => ({ n: i + 1, el: h('section', { class: 'pdf-page', 'data-tone': 'light', 'aria-label': msg('pdf.pagina2', { n: i + 1 }) }), w: first.width, h: first.height, drop: null, draw: null }));
+    sheets = Array.from({ length: doc.numPages }, (_, i) => ({ n: i + 1, el: h('section', { class: 'pdf-page', 'data-tone': 'light', 'aria-label': msg('pdf.pagina2', { n: i + 1 }) }), w: first.width, h: first.height, parts: null, drop: null, draw: null }));
     sheets.forEach(frame);
     pages.append(...sheets.map((s) => s.el));
     of.textContent = msg('pdf.de', { numPages: doc.numPages });
-    state.replaceWith(bar, scroller);
+    state.replaceWith(bar, finder, scroller);
     setMode('read');
+    const last = await (await library).pref<number>(PLACE).catch(() => 1);
+    if (gone) return;
+    if (typeof last === 'number' && last > 1 && last <= sheets.length) { scroller.scrollTop = sheets[last - 1]!.el.offsetTop - 8; at.value = String(last); }
     for (const s of sheets) near.observe(s.el);
     sized.observe(scroller);
   }
@@ -213,6 +305,6 @@ export const pdfBlock = (ink: InkStore, marks: MarkStore, hand: Hand): MakeBlock
   return {
     dom, update: (next) => next.type === node.type && next.attrs['file'] === file && next.attrs['surface'] === surface,
     stopEvent: () => true, ignoreMutation: () => true,
-    destroy() { gone = true; if (mode === 'ink') hand.need(-1); waiting.disconnect(); near.disconnect(); sized.disconnect(); clearTimeout(settle); choice?.close(); for (const s of sheets) s.drop?.(); void close?.().catch(() => {}); },
+    destroy() { gone = true; if (mode === 'ink') hand.need(-1); waiting.disconnect(); near.disconnect(); sized.disconnect(); clearTimeout(settle); clearTimeout(typed); clearTimeout(keeping); choice?.close(); for (const s of sheets) s.drop?.(); void close?.().catch(() => {}); },
   };
 };

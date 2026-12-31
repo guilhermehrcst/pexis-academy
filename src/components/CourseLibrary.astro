@@ -15,17 +15,17 @@ import TrailCard from './learn/TrailCard.astro';
 import Icon from './notes/Icon.astro';
 import { COURSE_FILTER_ORDER, courseCards } from '../lib/course-library';
 import { featuredCourses } from '../lib/home-featured';
-import { libraryViews, viewHref } from '../lib/global-nav';
-import { materials, sources, trails, turns } from '../lib/learn/catalogue';
-import { queryOf, type State, type ThemeId } from '../lib/learn/state';
+import { courseViews, viewHref } from '../lib/global-nav';
+import { facetsOf, facetsOfPick, materials, sources, trails, turns } from '../lib/learn/catalogue';
+import { AREA_THEMES, LANGUAGES, queryOf, SUBJECT_THEMES, type State, type ThemeId } from '../lib/learn/state';
 import { pathOf, traco } from '../lib/notes/traco';
 import { routes } from '../lib/routes';
-import { AREAS, EXAM_ORDER, OBJECTIVES, type AreaId } from '../lib/taxonomy';
+import { AREAS, EXAM_ORDER, OBJECTIVES, SUBJECTS, type AreaId } from '../lib/taxonomy';
 import { pt as t } from '../i18n/pt';
 import l from '../locales/pt-BR/learn.json';
 
 const cards = courseCards();
-const views = libraryViews('cursos');
+const views = courseViews();
 const c = t.courseLibrary;
 const to = (state: Partial<State>) => `${routes.courses}${queryOf(state)}`;
 const featured = featuredCourses().flatMap((f) => cards.find((card) => card.resource.id === f.id) ?? []);
@@ -33,6 +33,12 @@ const videos = turns();
 const AREA_ROW: readonly AreaId[] = ['matematica', 'linguagens', 'natureza', 'humanas', 'tecnologia', 'idiomas'];
 const only = (theme: string) => l['chip.onlyIn'].replace('{theme}', theme);
 const themes: [ThemeId, string, string?][] = [['matematica', AREAS.matematica.label], ['programacao', l['chip.programming']], ['ia', l['chip.ai']], ['natureza', l['chip.science'], AREAS.natureza.label], ['idiomas', AREAS.idiomas.label]];
+// The filters that do not fit in a row of chips: only what answers with something. `guide`: the page that tells about it.
+const said = [...cards.map((x) => facetsOf(x.resource)), ...videos.map(facetsOfPick), ...materials().map(facetsOf)];
+const themeName = (id: ThemeId): string => (id === 'programacao' ? l['chip.programming'] : id === 'ia' ? l['chip.ai'] : id in AREAS ? AREAS[id as AreaId].label : SUBJECTS[id as keyof typeof SUBJECTS].label);
+const guideOf = (id: ThemeId) => (id in SUBJECTS ? routes.subject(id as keyof typeof SUBJECTS) : undefined);
+const held = (ids: readonly ThemeId[]) => ids.filter((id) => said.some((f) => f.themes.includes(id)));
+const spoken = { pt: l['filter.pt'], en: l['filter.en'], es: l['filter.es'] };
 const inCatalogue = (n: number) => l[n === 1 ? 'shelf.count_one' : 'shelf.count_other'].replace('{count}', String(n));
 const sizes = '(min-width: 1500px) 20vw, (min-width: 1100px) 26vw, (min-width: 560px) 45vw, 92vw';
 ---
@@ -42,20 +48,31 @@ const sizes = '(min-width: 1500px) 20vw, (min-width: 1100px) 26vw, (min-width: 5
   <div class="library" data-course-library>
     <nav class="filters" aria-label={l['chip.filter']} data-course-filters>
       <ul role="list">
+        <li><button class="chip" type="button" aria-expanded="false" aria-controls="cursos-filtros" data-more-filters hidden><span><Icon name="tune" />{l['filter.open']}</span></button></li>
         <li><a class="chip" href={routes.courses} data-filter="tudo"><span>{c.all}</span></a></li>
         {COURSE_FILTER_ORDER.map((path) => (
           <>
-            <li><a class="chip" href={viewHref('cursos', path)} data-filter={path} aria-label={`${t.nav.types.cursos.label} ${t.nav.of(OBJECTIVES[path].label)}`}><span>{OBJECTIVES[path].label}</span></a></li>
-            {path === 'vestibulares' && <li><a class="chip" href={to({ exam: 'enem' })} data-filter="enem" aria-label={l['chip.enem']}><span>{OBJECTIVES[EXAM_ORDER[0]!].label}</span></a></li>}
+            <li><a class="chip" href={viewHref(path)} data-filter={path} data-guide={routes.objective(path)} aria-label={`Cursos ${t.nav.of(OBJECTIVES[path].label)}`}><span>{OBJECTIVES[path].label}</span></a></li>
+            {path === 'vestibulares' && EXAM_ORDER.map((exam) => <li><a class="chip" href={to({ exam })} data-filter={exam} data-guide={routes.objective(exam)} aria-label={l['chip.exam'].replace('{exam}', OBJECTIVES[exam].label)}><span>{OBJECTIVES[exam].label}</span></a></li>)}
           </>
         ))}
         {themes.map(([id, label, name = label]) => <li><a class="chip" href={to({ theme: id })} data-filter={id} aria-label={only(name)}><span>{label}</span></a></li>)}
       </ul>
     </nav>
 
+    <form class="fine" id="cursos-filtros" aria-label={l['chip.filter']} data-fine hidden>
+      <label><span>{l['filter.theme']}</span><select name="theme">
+        <option value="">{l['filter.any']}</option>
+        <optgroup label={l['filter.areas']}>{held(AREA_THEMES).map((id) => <option value={id} data-guide={guideOf(id)}>{themeName(id)}</option>)}</optgroup>
+        <optgroup label={l['nav.subjects']}>{held(SUBJECT_THEMES).map((id) => <option value={id} data-guide={guideOf(id)}>{themeName(id)}</option>)}</optgroup>
+      </select></label>
+      <label><span>{l['filter.source']}</span><select name="source" translate="no"><option value="" translate="yes">{l['filter.any']}</option>{sources().map((s) => <option value={s.id}>{s.name}</option>)}</select></label>
+      <label><span>{l['filter.language']}</span><select name="language"><option value="">{l['filter.any']}</option>{LANGUAGES.filter((id) => said.some((f) => f.languages.includes(id))).map((id) => <option value={id}>{spoken[id]}</option>)}</select></label>
+    </form>
+
     <header class="answer" data-answer hidden>
       <h2 class="answer-title" tabindex="-1" data-answer-title></h2>
-      <p class="answer-count"><span role="status" data-answer-count></span> <a class="more-link" href={routes.courses} data-clear>{l['found.clear']}</a></p>
+      <p class="answer-count"><span role="status" data-answer-count></span> <a class="more-link" href={routes.courses} data-clear>{l['found.clear']}</a> <a class="more-link" href={routes.subjectIndex} data-guide-link hidden>{l['found.guide'].replace('{name}', OBJECTIVES.enem.label)}</a></p>
       <p class="answer-why" data-answer-why hidden></p>
     </header>
     <Tools />
@@ -113,7 +130,7 @@ const sizes = '(min-width: 1500px) 20vw, (min-width: 1100px) 26vw, (min-width: 5
       <section class="shelf" data-shelf="cursos" aria-labelledby="catalogo-title">
         <div class="shelf-head"><h2 id="catalogo-title">{l['shelf.courses']}</h2><a class="more-link" href={to({ place: 'cursos' })} data-see-all>{l['shelf.seeAllCourses']}</a></div>
         {views.map((view) => (
-          <div class="view" id={view.id} data-view-path={view.path} data-view-type={view.type}>
+          <div class="view" id={view.id} data-view-path={view.path} data-view-type="cursos">
             <h3 class="view-title">{c.view(OBJECTIVES[view.path].label, view.count)}</h3>
             {view.count === 0 && <p class="empty" data-empty-for={view.path}>{c.emptyPath(OBJECTIVES[view.path].label)}</p>}
           </div>
@@ -146,6 +163,15 @@ const sizes = '(min-width: 1500px) 20vw, (min-width: 1100px) 26vw, (min-width: 5
   .chip:active span { transform: scale(0.96); }
   .chip:focus-visible { outline: none; }
   .chip:focus-visible span { outline: 2px solid var(--action); outline-offset: 2px; }
+
+  .chip span :global(.ico) { width: 18px; height: 18px; margin-inline-end: 6px; }
+  button.chip { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+  button.chip[aria-expanded='true'] span { background: var(--brand); color: var(--on-brand); }
+  .fine { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 12px 16px; max-width: 60rem; padding-block: 6px 20px; }
+  .fine[hidden] { display: none; }
+  .fine label { display: grid; gap: 4px; min-width: 0; font-size: 0.8125rem; font-weight: 550; color: var(--text-secondary); }
+  .fine select { min-width: 0; width: 100%; min-height: 44px; padding-inline: 10px; font: inherit; font-size: 1rem; font-weight: 400; color: var(--text-primary); background: var(--background); border: 1px solid var(--interactive-border); border-radius: 8px; }
+  .fine select:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -1px; }
 
   /* What the page is showing, when it is not everything. */
   .answer { display: grid; gap: 4px; padding-block: 12px 24px; }

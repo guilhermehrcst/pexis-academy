@@ -37,8 +37,8 @@ function write(scope, pages, icons, runs) {
   if (later.length !== 4) throw new Error(`offline: expected the four parts of PDF.js, found ${later.join(', ')}`);
   const core = found.filter((a) => !isLater(a)).sort().map((a) => `../_astro/${a}`);
   const words = {};
-  // The courses (words-…-learn) are not among the pages kept.
-  for (const a of spoken.filter((a) => !/-learn\./.test(a)).sort()) { const [, language] = /^words-(.+?)-(?:common|home|footer|courses|notes|editor|settings|code|tasks)\./.exec(a); (words[language] ??= []).push(`../_astro/${a}`); }
+  // The courses (words-…-learn), the library and the museum are not among the pages kept.
+  for (const a of spoken.filter((a) => !/-(?:learn|library|museum)\./.test(a)).sort()) { const [, language] = /^words-(.+?)-(?:common|home|footer|courses|notes|editor|settings|code|tasks)\./.exec(a); (words[language] ??= []).push(`../_astro/${a}`); }
   for (const a of sheets) words[FACES[/noto-sans-([a-z]+)-/.exec(text(`_astro/${a}`))[1]]].push(`../_astro/${a}`);
   const at = pages.map((p) => (p === scope ? './' : `./${p.slice(scope.length + 1)}/`));
   // Files without a name of their content are pages too: asked for anew with each version.

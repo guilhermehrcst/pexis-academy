@@ -1,0 +1,20 @@
+---
+import { PROGRAMS, RESULT } from '../../lib/museum/programs';
+import { routes } from '../../lib/routes';
+import m from '../../locales/pt-BR/museum.json';
+const steps = ['start', 'repeat', 'add', 'show'] as const;
+---
+<div class="mu-programs" data-programs>
+  <p class="mu-say">{m['programs.why']}</p>
+  <div class="mu-picks" role="group" aria-label={m['programs.steps']} data-desk hidden>{steps.map((s) => <button type="button" data-step={s} aria-pressed="false">{m[`programs.${s}`]}</button>)}</div>
+  <div class="mu-listings">
+    {PROGRAMS.map((p) => (
+      <figure>
+        <figcaption translate="no"><b>{p.name}</b> <span>{p.year}</span></figcaption>
+        <pre tabindex="0" aria-label={p.name}><code>{p.lines.map(([step, text]) => <span data-line={step ?? undefined}>{text || ' '}</span>)}</code></pre>
+        <p><span>{m['programs.output']}</span>: <output>{RESULT}</output></p>
+        {p.id === 'c' ? <p class="mu-quiet">{m['programs.edit']}</p> : <p><a class="mu-link" href={`${routes.code}#linguagem=${p.id}`}>{m['programs.open'].replace('{title}', p.name)}</a></p>}
+      </figure>
+    ))}
+  </div>
+</div>

@@ -5,27 +5,26 @@ import { toast } from '../notes/store.ts';
 import { change, forget, share, toNotes } from './kept.ts';
 import { msg } from '../../i18n/words/learn.ts';
 
-export interface Card { key: string; title: string; /** Where it lives. */ source: string }
+export interface Card { key: string; title: string; /** Where it lives. */ source: string; /** Where this site shows it. */ place: string }
 export const keyOfCard = (li: HTMLElement): string => li.dataset['item'] ?? li.dataset['copyOf'] ?? '';
 export function cardOf(li: HTMLElement): Card {
   const key = keyOfCard(li);
   const link = li.querySelector<HTMLAnchorElement>('.title a')!;
   const title = (link.querySelector('[translate]') ?? link).textContent!.trim();
-  return { key, title, source: li.dataset['source'] ?? link.href };
+  return { key, title, source: li.dataset['source'] ?? link.href, place: link.href };
 }
 
 export function openMenu(button: HTMLButtonElement, item: Item | undefined): void {
   const li = button.closest<HTMLElement>('li')!;
-  const { key, title, source } = cardOf(li);
+  const { key, title, source, place } = cardOf(li);
   const kind = key.slice(0, key.indexOf(':'));
   const mark = (field: 'saved' | 'favorite' | 'later', on: 'said.saved' | 'said.favorite' | 'said.later', off: 'said.unsaved' | 'said.unfavorite' | 'said.unlater') => () => {
     const now = !item?.[field];
     void change(key, (i) => ({ ...i, [field]: now })).then((ok) => { if (ok) toast(msg(now ? on : off)); });
   };
   const done = item?.doneAt != null;
-  // A video is shared as a place of this site; a course, where it is.
-  const watched = kind === 'video' || kind === 'playlist';
-  const address = watched ? li.querySelector<HTMLAnchorElement>('.title a')!.href : source;
+  // A video and a work are shared as a place of this site; a course, where it is.
+  const address = kind === 'video' || kind === 'playlist' || 'work' in li.dataset ? place : source;
   menu([
     kind !== 'trail' && { label: msg(item?.saved ? 'card.saved' : 'card.save'), icon: 'bookmark', pressed: item?.saved ?? false, run: mark('saved', 'said.saved', 'said.unsaved') },
     kind !== 'trail' && { label: msg(item?.favorite ? 'card.isFavorite' : 'card.favorite'), icon: 'star', pressed: item?.favorite ?? false, run: mark('favorite', 'said.favorite', 'said.unfavorite') },

@@ -1,0 +1,121 @@
+---
+// /biblioteca/: works of other people, kept by other institutions (src/lib/library/works.ts). The page has the whole collection, each work
+// once, on the shelf of its first discipline. The address says what is shown (src/lib/library/state.ts); a work opens on this page, with who
+// wrote it, on what terms it may be read, and what can be done with it.
+import Learn, { type Group } from '../../layouts/Learn.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import Icon from '../../components/notes/Icon.astro';
+import InPortuguese from '../../components/InPortuguese.astro';
+import WorkCard from '../../components/library/WorkCard.astro';
+import WorkSuggestions from '../../components/library/WorkSuggestions.astro';
+import { CATEGORIES, FORMATS, HUE_OF, shelfOf, SOURCES, WORKS, type CategoryId, type SourceId } from '../../lib/library/works';
+import { queryOf, type State } from '../../lib/library/state';
+import { AREA_ICON } from '../../lib/global-nav';
+import { pathOf, traco } from '../../lib/notes/traco';
+import { routes } from '../../lib/routes';
+import { AREA_ORDER, OBJECTIVES, PATH_ORDER } from '../../lib/taxonomy';
+import { pt as t } from '../../i18n/pt';
+import b from '../../locales/pt-BR/library.json';
+import type { IconId } from '../../lib/notes/icons';
+import '../../styles/library.css';
+
+const to = (s: Partial<State>) => `${routes.library}${queryOf(s)}`;
+const formats = FORMATS.filter((f) => WORKS.some((w) => w.format === f));
+const from = (Object.keys(SOURCES) as SourceId[]).filter((id) => WORKS.some((w) => w.source === id));
+const levels = PATH_ORDER.filter((p) => WORKS.some((w) => w.paths?.includes(p)));
+const ICON: Record<(typeof FORMATS)[number], IconId> = { livro: 'library', artigo: 'file', apostila: 'notes', documentacao: 'code', prova: 'exam', exercicio: 'challenge', historico: 'column', universitario: 'cap' };
+const groups: Group[] = [
+  { label: b['nav.main'], quiet: true, places: [{ href: routes.library, label: b['nav.explore'], icon: 'compass' }, ...formats.map((f) => ({ href: to({ format: f }), label: b[`format.${f}`], icon: ICON[f] }))] },
+  { label: b['nav.reading'], places: [{ href: to({ kept: 'salvos' }), label: b['nav.saved'], icon: 'bookmark' }, { href: to({ kept: 'favoritos' }), label: b['nav.favorites'], icon: 'star' }, { href: to({ kept: 'historico' }), label: b['nav.history'], icon: 'history' }] },
+  { label: b['nav.subjects'], places: CATEGORIES.map((c) => ({ href: to({ category: c }), label: b[`category.${c}`], icon: AREA_ICON[HUE_OF[c]] })) },
+  { label: b['nav.sources'], places: from.map((id) => ({ href: to({ source: id }), label: SOURCES[id].name, by: SOURCES[id].name })) },
+];
+const shelves: { id: string; name: string; all: string; works: typeof WORKS }[] = [
+  ...(['literatura', 'matematica', 'fisica', 'computacao', 'historia', 'biologia', 'quimica', 'filosofia', 'sociais', 'engenharia', 'economia', 'idiomas'] as const satisfies readonly CategoryId[]).map((c) => ({ id: c, name: b[`category.${c}`], all: to({ category: c }), works: WORKS.filter((w) => shelfOf(w) === c) })),
+  { id: 'provas', name: b['shelf.exams'], all: to({ format: 'prova' }), works: WORKS.filter((w) => shelfOf(w) === 'provas') },
+];
+const here = WORKS.filter((w) => w.file);
+---
+<Learn title={b['page.title']} description={b['page.description']} here={b['page.name']} area="library" own {groups} search={{ label: b['search.label'], placeholder: b['search.placeholder'] }}>
+  <WorkSuggestions slot="suggest" />
+  <svg class="wk-lines" width="0" height="0" aria-hidden="true" focusable="false">{AREA_ORDER.map((a) => <symbol id={`wk-${a}`} viewBox="0 0 200 200"><path d={pathOf(traco(a))} /></symbol>)}</svg>
+  <div class="wk-page" data-works>
+    <header class="wk-top" data-opening>
+      <h1 data-page-title>{b['page.name']}</h1>
+      <p>{b['page.lead']}</p>
+      <InPortuguese />
+      <noscript><p class="lh-note">{b['page.noscript']}</p></noscript>
+    </header>
+
+    <div class="wk-bar" data-bar>
+      <nav class="wk-chips" aria-label={b['filter.formats']}>
+        <ul role="list">
+          <li><a class="wk-chip" href={routes.library} data-format-chip="" aria-current="true"><span>{b['filter.all']}</span></a></li>
+          {formats.map((f) => <li><a class="wk-chip" href={to({ format: f })} data-format-chip={f}><span>{b[`format.${f}`]}</span></a></li>)}
+        </ul>
+      </nav>
+      <div class="wk-tools" data-tools hidden>
+        <button class="nt-btn nt-quiet" type="button" aria-expanded="false" aria-controls="acervo-filtros" data-more><Icon name="tune" /><span>{b['filter.more']}</span></button>
+        <div class="wk-view" role="group" aria-label={b['view.label']}>
+          <button class="nt-btn nt-quiet nt-square" type="button" aria-pressed="true" aria-label={b['view.grid']} title={b['view.grid']} data-view="grid"><Icon name="grid" /></button>
+          <button class="nt-btn nt-quiet nt-square" type="button" aria-pressed="false" aria-label={b['view.list']} title={b['view.list']} data-view="list"><Icon name="list" /></button>
+        </div>
+      </div>
+    </div>
+    <form class="wk-fine" id="acervo-filtros" aria-label={b['filter.more']} data-fine hidden>
+      <label><span>{b['filter.category']}</span><select name="category"><option value="">{b['filter.any']}</option>{CATEGORIES.map((c) => <option value={c}>{b[`category.${c}`]}</option>)}</select></label>
+      <label><span>{b['filter.language']}</span><select name="language"><option value="">{b['filter.any']}</option>{(['pt', 'en', 'es'] as const).map((x) => <option value={x}>{b[`language.${x}`]}</option>)}</select></label>
+      <label><span>{b['filter.source']}</span><select name="source" translate="no"><option value="" translate="yes">{b['filter.any']}</option>{from.map((id) => <option value={id}>{SOURCES[id].name}</option>)}</select></label>
+      <label><span>{b['filter.level']}</span><select name="path"><option value="">{b['filter.any']}</option>{levels.map((p) => <option value={p}>{OBJECTIVES[p].label}</option>)}</select></label>
+    </form>
+
+    <header class="wk-answer" data-answer hidden>
+      <h2 tabindex="-1" data-answer-title></h2>
+      <p><span role="status" data-answer-count></span> <a class="wk-link" href={routes.library} data-clear>{b['found.clear']}</a></p>
+      <p class="wk-quiet" data-answer-why hidden></p>
+    </header>
+    <div class="wk-none" data-none hidden><p data-none-title>{b['found.none']}</p><p class="wk-quiet" data-none-why>{b['found.noneWhy']}</p><p><a class="nt-btn" href={routes.library}>{b['nav.explore']}</a></p></div>
+    <ul class="wk-cards" role="list" data-found hidden></ul>
+
+    <article class="wk-one" aria-labelledby="obra-titulo" data-one hidden>
+      <p><a class="wk-link" href={routes.library} data-back><Icon name="back" /><span>{b['work.back']}</span></a></p>
+      <div class="wk-sheet">
+        <div class="wk-face" data-one-cover></div>
+        <div class="wk-about">
+          <h2 id="obra-titulo" tabindex="-1" translate="no" data-one-title></h2>
+          <p class="wk-by" translate="no" data-one-by></p>
+          <p class="wk-note" lang="pt-BR" data-one-note></p>
+          <div class="wk-do">
+            <button class="nt-btn nt-solid" type="button" data-do="read"><Icon name="notes" /><span data-read-label>{b['work.read']}</span></button>
+            <a class="nt-btn" href={routes.library} target="_blank" rel="noopener noreferrer" data-do="source"><Icon name="outside" /><span data-source-label>{b['work.source']}</span><span class="sr-only"> ({t.resource.newTab})</span></a>
+            <button class="nt-btn" type="button" data-do="own"><Icon name="file" /><span>{b['work.own']}</span></button>
+          </div>
+          <p class="wk-quiet" data-one-why></p>
+          <div class="wk-marks">
+            <button class="nt-btn nt-quiet" type="button" aria-pressed="false" data-do="saved"><Icon name="bookmark" /><span>{b['work.save']}</span></button>
+            <button class="nt-btn nt-quiet" type="button" aria-pressed="false" data-do="favorite"><Icon name="star" /><span>{b['work.favorite']}</span></button>
+            <button class="nt-btn nt-quiet" type="button" data-do="note"><Icon name="pencil" /><span>{b['work.note']}</span></button>
+            <button class="nt-btn nt-quiet" type="button" data-do="share"><Icon name="link" /><span>{b['work.share']}</span></button>
+          </div>
+        </div>
+        <dl class="wk-facts" data-one-facts></dl>
+      </div>
+      <section class="wk-shelf" data-related><div class="wk-shelf-head"><h3>{b['work.related']}</h3></div><ul class="wk-cards" role="list"></ul></section>
+    </article>
+
+    <div class="wk-shelves" data-shelves>
+      <section class="wk-shelf" data-shelf="reading" hidden><div class="wk-shelf-head"><h2>{b['shelf.reading']}</h2></div><ul class="wk-cards" role="list"></ul></section>
+      <section class="wk-shelf" data-shelf="here" hidden data-ids={here.map((w) => w.id).join(' ')}><div class="wk-shelf-head"><h2>{b['shelf.here']}</h2></div><p class="wk-quiet">{b['shelf.hereWhy']}</p><ul class="wk-cards" role="list"></ul></section>
+      {shelves.map((s) => (
+        <section class="wk-shelf" data-shelf={s.id} aria-labelledby={`prateleira-${s.id}`}>
+          <div class="wk-shelf-head"><h2 id={`prateleira-${s.id}`}>{s.name}</h2><a class="wk-link" href={s.all} aria-label={b['shelf.all'].replace('{name}', s.name)}>{b['shelf.all'].replace('{name}', s.name)}</a></div>
+          <ul class="wk-cards" role="list">{s.works.map((work) => <WorkCard {work} />)}</ul>
+        </section>
+      ))}
+    </div>
+  </div>
+  <SiteFooter slot="footer" choices={false} />
+</Learn>
+<script>
+  import '../../scripts/library/shelves';
+</script>

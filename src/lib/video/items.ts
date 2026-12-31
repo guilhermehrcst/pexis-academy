@@ -14,13 +14,15 @@ export interface ListItem extends Common { kind: 'playlist'; videos: string[]; /
 /** A course of the catalogue, by its id there (src/lib/learning-resources.ts). It happens on the site of who offers it: how far the
  *  student is in it is not known here, only that it was opened, and that the student said it is done. */
 export interface CourseItem extends Common { kind: 'course' }
-export type Item = VideoItem | ListItem | CourseItem;
+/** A work of the library (src/lib/library/works.ts), read at its source or on a page of the notebook. */
+export interface WorkItem extends Common { kind: 'work' }
+export type Item = VideoItem | ListItem | CourseItem | WorkItem;
 export type Kind = Item['kind'];
 
 export const KEPT = 30 * 86_400_000;
 export const LIMIT = { name: 200, videos: 200 } as const;
 export const keyOfItem = (item: Pick<Item, 'kind' | 'id'>): string => `${item.kind}:${item.id}`;
-export const isItemKey = (key: string): boolean => /^(video|playlist|course):/.test(key);
+export const isItemKey = (key: string): boolean => /^(video|playlist|course|work):/.test(key);
 
 const isCourseId = (v: unknown): v is string => typeof v === 'string' && /^[a-z0-9][a-z0-9-]{0,63}$/.test(v);
 const isRec = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -31,7 +33,7 @@ export function isItem(v: unknown): v is Item {
   if (!isRec(v) || !isText(v['name']) || !(v['said'] === null || isSaid(v['said'])) || !(v['subject'] === null || Object.hasOwn(SUBJECTS, String(v['subject'])))) return false;
   if (!['favorite', 'saved', 'later'].every((k) => typeof v[k] === 'boolean') || !(v['doneAt'] === null || isNumber(v['doneAt'])) || !isNumber(v['addedAt']) || !isNumber(v['openedAt']) || !['address', 'team', 'search'].includes(v['from'] as string)) return false;
   if (v['kind'] === 'video') return isVideoId(v['id']) && isNumber(v['duration']) && isNumber(v['position']) && isNumber(v['played']) && (v['list'] === null || isListId(v['list']));
-  if (v['kind'] === 'course') return isCourseId(v['id']);
+  if (v['kind'] === 'course' || v['kind'] === 'work') return isCourseId(v['id']);
   return v['kind'] === 'playlist' && isListId(v['id']) && Array.isArray(v['videos']) && v['videos'].length <= LIMIT.videos && v['videos'].every(isVideoId) && (v['now'] === null || isVideoId(v['now']));
 }
 
@@ -39,7 +41,8 @@ const common = (id: string, now: number) => ({ id, name: '', said: null, subject
 export const newVideo = (id: string, now: number, over: Partial<VideoItem> = {}): VideoItem => ({ ...common(id, now), kind: 'video', duration: 0, position: 0, played: 0, list: null, ...over });
 export const newList = (id: string, now: number, over: Partial<ListItem> = {}): ListItem => ({ ...common(id, now), kind: 'playlist', videos: [], now: null, ...over });
 export const newCourse = (id: string, now: number, over: Partial<CourseItem> = {}): CourseItem => ({ ...common(id, now), kind: 'course', ...over });
-export const newItem = (kind: Kind, id: string, now: number): Item => ({ video: newVideo, playlist: newList, course: newCourse })[kind](id, now);
+export const newWork = (id: string, now: number, over: Partial<WorkItem> = {}): WorkItem => ({ ...common(id, now), kind: 'work', ...over });
+export const newItem = (kind: Kind, id: string, now: number): Item => ({ video: newVideo, playlist: newList, course: newCourse, work: newWork })[kind](id, now);
 /** Nothing in it is worth keeping: what was marked and unmarked, and never opened. */
 export const isEmpty = (i: Item): boolean => !i.saved && !i.later && !i.favorite && !i.openedAt && i.doneAt === null && i.from !== 'address' && !i.name;
 
@@ -74,11 +77,11 @@ export function shows(item: Item, view: View, done: ReadonlySet<string>): boolea
   return !isDone(item, done) && item.openedAt > 0 && (item.kind !== 'video' || item.played > 0);
 }
 export const latest = (items: readonly Item[]): Item[] => [...items].sort((a, b) => b.openedAt - a.openedAt || (a.id < b.id ? -1 : 1));
-/** What to go on with: videos left half way and playlists not finished, the last one first; a video of a playlist that is
+/** What to go on with in the courses: videos left half way and playlists not finished, the last one first; a video of a playlist that is
  *  already there is not said twice. */
 export function going(items: readonly Item[], max = 3): Item[] {
   const done = finished(items);
-  const doing = latest(items).filter((i) => shows(i, 'doing', done));
+  const doing = latest(items).filter((i) => i.kind !== 'work' && shows(i, 'doing', done));
   const lists = new Set(doing.filter((i) => i.kind === 'playlist').map((i) => i.id));
   return doing.filter((i) => i.kind !== 'video' || !(i.list && lists.has(i.list))).slice(0, max);
 }
@@ -92,5 +95,6 @@ export function together(a: Item, b: Item): Item {
   const both = { name: last.name || first.name, said: last.said ?? first.said, subject: last.subject ?? first.subject, favorite: a.favorite || b.favorite, saved: a.saved || b.saved, later: a.later || b.later, doneAt: last.doneAt ?? first.doneAt, addedAt: Math.min(a.addedAt, b.addedAt) };
   if (last.kind === 'video' && first.kind === 'video') return { ...last, ...both, duration: last.duration || first.duration, played: Math.max(last.played, first.played), list: last.list ?? first.list };
   if (last.kind === 'playlist' && first.kind === 'playlist') return { ...last, ...both, videos: last.videos.length ? last.videos : first.videos, now: last.now ?? first.now };
+  if (last.kind === 'work' && first.kind === 'work') return { ...last, ...both };
   return last.kind === 'course' && first.kind === 'course' ? { ...last, ...both } : a;
 }

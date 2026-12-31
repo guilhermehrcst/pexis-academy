@@ -25,7 +25,6 @@
  "header.openHere": "Abrir este vídeo aqui",
  "header.findAll": "Buscar “{words}” nos cursos e videoaulas",
  "chip.filter": "Filtrar o catálogo",
- "chip.enem": "Cursos e videoaulas para o ENEM",
  "chip.programming": "Programação",
  "chip.ai": "Inteligência Artificial",
  "chip.science": "Ciências",
@@ -183,5 +182,18 @@
  "error.identity": "O YouTube não aceitou abrir o player nesta página.",
  "error.late": "O player do YouTube não respondeu. Pode ser a conexão, ou um bloqueio do navegador ou da rede.",
  "error.retry": "Tentar de novo",
- "error.skip": "Pular para a próxima"
+ "error.skip": "Pular para a próxima",
+ "nav.playlists": "Playlists",
+ "chip.exam": "Cursos e videoaulas para {exam}",
+ "filter.open": "Filtros",
+ "filter.theme": "Disciplina",
+ "filter.areas": "Áreas",
+ "filter.source": "Instituição",
+ "filter.language": "Idioma",
+ "filter.any": "Qualquer",
+ "filter.pt": "Português",
+ "filter.en": "Inglês",
+ "filter.es": "Espanhol",
+ "found.guide": "Ver o guia: {name}",
+ "header.findWorks": "Buscar “{words}” no acervo"
 }

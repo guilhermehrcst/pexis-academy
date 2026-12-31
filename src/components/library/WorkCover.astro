@@ -1,0 +1,14 @@
+---
+// The cover of a work, drawn by this site: its title in the type of books, the colour of its discipline and, on a book, the line of the
+// area. No cover of a publisher is copied. It repeats the card's title, so nothing of it is read aloud.
+import { HUE_OF, type CategoryId, type FormatId } from '../../lib/library/works';
+interface Props { title: string; by: string; format: FormatId; category: CategoryId }
+const { title, by, format, category } = Astro.props;
+const bound = format === 'livro' || format === 'historico' || format === 'universitario';
+// The line is the area's; where it falls on the cover, the work's: two books of a shelf are told apart at a glance.
+const cut = [...title].reduce((sum, c) => (sum * 31 + c.codePointAt(0)!) % 997, 0) % 4;
+const size = title.length > 90 ? 's' : title.length > 42 ? 'm' : 'l';
+---
+<span class="wk-cover" data-hue={HUE_OF[category]} data-look={bound ? 'book' : 'sheet'} data-size={size} data-cut={cut} aria-hidden="true" translate="no">
+  <span class="wk-inside"><b>{title}</b><i>{by.split(';')[0]}{by.includes(';') && ' et al.'}</i>{bound && <svg viewBox="0 0 200 200" focusable="false"><use href={`#wk-${HUE_OF[category]}`} /></svg>}</span>
+</span>

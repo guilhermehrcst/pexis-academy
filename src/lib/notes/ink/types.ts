@@ -23,7 +23,7 @@ export interface Stroke {
 }
 export type Box = readonly [number, number, number, number];
 /** A mark on a page of a PDF, in the measures of that page: words highlighted, or a comment on a spot. */
-export interface Mark { id: string; surface: string; kind: 'highlight' | 'comment'; color: string; boxes: Box[]; text: string; at: number }
+export interface Mark { id: string; surface: string; kind: 'highlight' | 'comment' | 'bookmark'; color: string; boxes: Box[]; text: string; at: number }
 
 export const MAX_POINTS = 20_000;
 export const isInkColor = (v: unknown): v is string => v === 'ink' || (COLORS as readonly unknown[]).includes(v) || (typeof v === 'string' && /^#[0-9a-f]{6}$/.test(v));
@@ -38,6 +38,6 @@ export function isStroke(v: unknown): v is Stroke {
   return p.every((n) => Number.isFinite(n) && Math.abs(n) < 1e7);
 }
 export function isMark(v: unknown): v is Mark {
-  return rec(v) && isId(v['id']) && isId(v['surface']) && (v['kind'] === 'highlight' || v['kind'] === 'comment') && isInkColor(v['color']) && typeof v['text'] === 'string' && v['text'].length <= 5000 && near(v['at'], 0, 8.64e15)
+  return rec(v) && isId(v['id']) && isId(v['surface']) && (v['kind'] === 'highlight' || v['kind'] === 'comment' || v['kind'] === 'bookmark') && isInkColor(v['color']) && typeof v['text'] === 'string' && v['text'].length <= 5000 && near(v['at'], 0, 8.64e15)
     && Array.isArray(v['boxes']) && v['boxes'].length > 0 && v['boxes'].length <= 500 && v['boxes'].every((b) => Array.isArray(b) && b.length === 4 && b.every((n) => near(n, -1e5, 1e5)));
 }

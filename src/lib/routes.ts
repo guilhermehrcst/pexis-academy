@@ -25,11 +25,14 @@ export const routes = {
   search: '/buscar/',
   about: '/sobre/',
   help: '/ajuda/',
-  /** The two libraries (header V0.5): every published resource, by what it is. */
+  /** Every published course, by what it is. */
   courses: '/cursos/',
   /** A video or a playlist beside the notes. Which one comes after the # (src/lib/video/address.ts). */
   watch: '/cursos/assistir/',
-  materials: '/materiais/',
+  /** The library: works of other people, at their sources (src/lib/library/works.ts). A work is open at ?obra=. */
+  library: '/biblioteca/',
+  /** The museum: exhibitions, each open at ?exposicao=. */
+  museum: '/museu/',
   /** PCode: write and run programs in this browser. An environment of its own, in its own shell (src/pages/code/index.astro). */
   code: '/code/',
   /** Notes+: the student's workspace. Its own shell (src/layouts/Notes.astro). */
@@ -66,7 +69,8 @@ export const canonicalPaths = (): string[] => [
   routes.courses,
   ...COURSE_PRESENTATIONS.map((p) => `/cursos/${p.id}/`),
   routes.watch,
-  routes.materials,
+  routes.library,
+  routes.museum,
   routes.code,
   routes.notes,
   routes.notesStart,
@@ -103,3 +107,5 @@ export const LEGACY_REDIRECTS: Readonly<Record<string, string>> = {
   // Where PCode was while it was being made, inside Notes+. What was kept there is in this browser under the same name.
   '/notes/code/': '/code/',
 };
+/** Pages that moved and take the rest of their address along: src/pages/<old>/ leads to the new one. */
+export const MOVED = { '/materiais/': '/biblioteca/' } as const;

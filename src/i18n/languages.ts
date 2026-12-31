@@ -23,5 +23,5 @@ export const LANGUAGES = [
 export type LanguageCode = (typeof LANGUAGES)[number]['code'];
 export const SOURCE: LanguageCode = 'pt-BR';
 /** One file per part of the product, so a page loads only what it shows. */
-export const PARTS = ['common', 'home', 'footer', 'courses', 'learn', 'notes', 'editor', 'settings', 'code', 'tasks'] as const;
+export const PARTS = ['common', 'home', 'footer', 'courses', 'learn', 'library', 'museum', 'notes', 'editor', 'settings', 'code', 'tasks'] as const;
 export type Part = (typeof PARTS)[number];

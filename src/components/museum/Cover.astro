@@ -1,0 +1,10 @@
+---
+// The picture of an exhibition: its first object, or a drawing of ours where there is no picture we may publish.
+import { objectOf, type Exhibition } from '../../lib/museum/exhibitions';
+interface Props { show: Exhibition; /** Where it is seen at once. */ eager?: boolean }
+const { show, eager = false } = Astro.props;
+const object = show.id === 'linguagens' || !show.objects[0] ? null : objectOf(show.objects[0]);
+---
+{object ? <img src={object.image.src} width={object.image.w} height={object.image.h} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined}>
+: show.id === 'atomo' ? <svg class="mu-art" viewBox="-60 -60 120 120" aria-hidden="true">{[0, 60, 120].map((a) => <ellipse rx="54" ry="19" transform={`rotate(${a})`} />)}<circle r="4" /></svg>
+: <pre class="mu-art" aria-hidden="true" translate="no">for n = 1, 10 do{'\n'}  soma = soma + n{'\n'}end</pre>}

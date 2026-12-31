@@ -53,7 +53,7 @@ test('what each card says of itself comes from its record', () => {
   assert.deepEqual(themesOf('tecnologia', 'ai'), ['tecnologia', 'ia']);
   assert.deepEqual(themesOf('tecnologia', 'python'), ['tecnologia', 'programacao']);
   assert.deepEqual(themesOf(null), []);
-  assert.deepEqual(Object.keys(attributesOf(facetsOfPick(TEAM[0]!))), ['data-kind', 'data-paths', 'data-exams', 'data-themes', 'data-sources', 'data-words']);
+  assert.deepEqual(Object.keys(attributesOf(facetsOfPick(TEAM[0]!))), ['data-kind', 'data-paths', 'data-exams', 'data-themes', 'data-sources', 'data-languages', 'data-words']);
   assert.deepEqual(trails().map((t) => t.id), publishedTracks().map((t) => t.id));
   assert.ok(trails().every((t) => facetsOfTrack(t).sources.length > 0));
   assert.ok(materials().every((r) => facetsOf(r).kind === 'materiais'));

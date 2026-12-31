@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { canonicalPaths, LEGACY_REDIRECTS, preparingPaths, routes } from '../src/lib/routes.ts';
+import { canonicalPaths, LEGACY_REDIRECTS, MOVED, preparingPaths, routes } from '../src/lib/routes.ts';
 
 // Written out by hand on purpose: an independent barrier against an accidental change to routes.ts
 // (spec R10). scripts/verify-dist.mjs carries its own copy.
@@ -10,7 +10,7 @@ const CANONICAL = [
   '/materias/fisica/', '/materias/quimica/', '/materias/biologia/',
   '/materias/historia/', '/materias/geografia/', '/materias/filosofia/', '/materias/sociologia/',
   '/materias/ingles/', '/materias/espanhol/',
-  '/cursos/', '/cursos/assistir/', '/materiais/',
+  '/cursos/', '/cursos/assistir/', '/biblioteca/', '/museu/',
   // PCode, then Notes+.
   '/code/',
   '/notes/', '/notes/comecar/', '/notes/cursos/', '/notes/cursos/matematica/',
@@ -21,7 +21,7 @@ const CANONICAL = [
   '/buscar/', '/sobre/', '/ajuda/',
 ];
 
-test('the 51 canonical routes, exactly and in a stable order', () => {
+test('the 52 canonical routes, exactly and in a stable order', () => {
   assert.deepEqual(canonicalPaths(), CANONICAL);
   assert.deepEqual(canonicalPaths(), canonicalPaths());
 });
@@ -67,3 +67,7 @@ test('legacy routes redirect to existing canonical pages; the résumé is gone',
   assert.ok(!('/pt/curriculo/' in LEGACY_REDIRECTS));
 });
 
+test('a page that moved leads to where it went, and is a page no more', () => {
+  assert.deepEqual(MOVED, { '/materiais/': '/biblioteca/' });
+  for (const [from, to] of Object.entries(MOVED)) assert.ok(!canonicalPaths().includes(from) && canonicalPaths().includes(to), from);
+});

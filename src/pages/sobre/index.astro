@@ -5,6 +5,7 @@ import InPortuguese from '../../components/InPortuguese.astro';
 import Base from '../../layouts/Base.astro';
 import PageIntro from '../../components/PageIntro.astro';
 import { VERIFIED_ON } from '../../lib/learning-resources';
+import { routes } from '../../lib/routes';
 import { formatDate } from '../../lib/dates';
 import { COMMITMENT_DRAWINGS, type CommitmentId } from '../../lib/home/drawings';
 import { pt as t } from '../../i18n/pt';
@@ -43,6 +44,11 @@ const drawings: CommitmentId[] = ['acesso', 'fonte', 'independencia'];
   <div class="wrap"><InPortuguese /><div class="prose" lang="pt-BR">
     <p class="intro">{a.intro}</p>
 
+    <section id="metodologia" aria-labelledby="metodologia-title">
+      <h2 id="metodologia-title">{a.method.heading}</h2>
+      {a.method.body.map((p) => <p>{p}</p>)}
+    </section>
+
     <section id="curadoria" aria-labelledby="curadoria-title">
       <h2 id="curadoria-title">{a.curation.heading}</h2>
       <ol role="list" class="rules">
@@ -53,12 +59,23 @@ const drawings: CommitmentId[] = ['acesso', 'fonte', 'independencia'];
     <section id="verificacao" aria-labelledby="verificacao-title">
       <h2 id="verificacao-title">{a.verification.heading}</h2>
       {a.verification.body.map((p) => <p>{p}</p>)}
+      <p>{a.works}</p>
       <p><time datetime={VERIFIED_ON}>{a.verification.latest(formatDate(VERIFIED_ON))}</time></p>
     </section>
 
     <section id="afiliacao" aria-labelledby="afiliacao-title">
       <h2 id="afiliacao-title">{a.independence.heading}</h2>
       {a.independence.body.map((p) => <p>{p}</p>)}
+    </section>
+
+    <section id="privacidade" aria-labelledby="privacidade-title">
+      <h2 id="privacidade-title">{a.privacy.heading}</h2>
+      {a.privacy.body.map((p) => <p>{p}</p>)}
+    </section>
+
+    <section id="dados" aria-labelledby="dados-title">
+      <h2 id="dados-title">{a.data.heading}</h2>
+      <p>{a.data.body} <a href={routes.data}>{a.data.link}</a></p>
     </section>
 
     <section id="licencas" aria-labelledby="licencas-title">
@@ -81,7 +98,7 @@ const drawings: CommitmentId[] = ['acesso', 'fonte', 'independencia'];
   .proof { margin-top: var(--space-5); color: var(--text-muted); font-size: 0.9375rem; }
   .prose { max-width: var(--measure); }
   .intro { font-size: var(--fs-lead); line-height: 1.5; }
-  section { margin-top: var(--space-7); }
+  section { margin-top: var(--space-7); scroll-margin-top: 88px; }
   h2 { font-size: var(--fs-h2); margin-bottom: var(--space-4); }
   section > p + p { margin-top: var(--space-4); }
   section > p { color: var(--ink); }

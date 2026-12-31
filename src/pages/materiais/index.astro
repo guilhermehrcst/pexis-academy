@@ -1,5 +1,20 @@
 ---
-// /materiais/ (V0.5): the materials library. Every published exercise, simulator, past exam or reference.
-import LibraryPage from '../../components/LibraryPage.astro';
+// Where the materials were until they became part of the library. The filters of an address that was kept go along (src/lib/library/state.ts
+// reads the old words). Without a script the page still leads to the library.
+import { MOVED } from '../../lib/routes';
+const to = MOVED['/materiais/'];
 ---
-<LibraryPage library="materiais" />
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Biblioteca | Paulex Edu</title>
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href={new URL(to, Astro.site).href}>
+</head>
+<body>
+  <p><a href={to}>Os materiais agora ficam na Biblioteca.</a></p>
+  <script is:inline>location.replace(document.querySelector('a').href + location.search);</script>
+  <meta http-equiv="refresh" content={`0;url=${to}`}>
+</body>
+</html>

@@ -26,9 +26,9 @@
   // The page is built in pt-BR: another language is put in place before it is seen (src/i18n/core.ts), or soon given up.
   if (language !== 'pt-BR') { root.setAttribute('data-words', ''); setTimeout(function () { root.removeAttribute('data-words'); }, 3000); }
 
-  // A page of the courses asked for with a filter is seen filtered, not whole and then less (src/scripts/learn/discover.ts), and a
+  // A page of the courses or of the museum asked for with a filter is seen filtered, not whole and then less (src/scripts/learn/discover.ts), and a
   // project of PCode without its start screen first (src/scripts/code/start.ts).
-  if ((root.hasAttribute('data-learn') || root.hasAttribute('data-pcode')) && (location.search || location.hash)) { root.setAttribute('data-wait', ''); setTimeout(function () { root.removeAttribute('data-wait'); }, 3000); }
+  if ((root.hasAttribute('data-learn') || root.hasAttribute('data-pcode') || root.hasAttribute('data-museum')) && (location.search || location.hash)) { root.setAttribute('data-wait', ''); setTimeout(function () { root.removeAttribute('data-wait'); }, 3000); }
 
   // ---- Theme.
   var KEY = 'paulex.theme';

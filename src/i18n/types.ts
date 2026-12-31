@@ -30,7 +30,7 @@ type StatePageCopy = { description: string; lead: string };
 export type PageKey =
   | 'home' | 'enem' | 'uerj' | 'ensino-medio' | 'vestibulares' | 'tecnologia'
   | 'ensino-fundamental' | 'pre-militar' | 'ensino-superior'
-  | 'materias' | 'buscar' | 'sobre' | 'ajuda' | 'notFound' | 'cursos' | 'materiais';
+  | 'materias' | 'buscar' | 'sobre' | 'ajuda' | 'notFound' | 'cursos';
 
 export interface Dict {
   htmlLang: 'pt-BR';
@@ -38,10 +38,7 @@ export interface Dict {
   siteName: 'Paulex Edu';
   skip: string;
   nav: {
-    label: string; home: string; mobile: string; menu: string; paths: string; search: string;
-    types: Record<'cursos' | 'livros' | 'provas', { label: string; what: string }>;
-    count: (n: number) => string;
-    explore: (name: string) => string;
+    label: string; home: string;
     of: (name: string) => string;
    
   };
@@ -89,14 +86,6 @@ export interface Dict {
     search: string;
     page: { provider: string; facts: string; summary: string; modules: string; checked: (date: string) => string; open: string; watch: string; related: string; back: string };
   };
-  /** /cursos/ and /materiais/ (V0.5): a group heading per format, the count line, and where to go next. */
-  library: {
-    groups: Record<LearningFormatId, string>;
-    count: (n: number) => string;
-    note: string;
-    other: Record<'cursos' | 'materiais', { label: string; text: string }>;
-    views: { all: string; count: (n: number) => string; empty: Record<'livros' | 'provas', (path: string) => string> };
-  };
   superior: {
     note: string;
     groupsTitle: string;
@@ -137,6 +126,10 @@ export interface Dict {
   };
   about: {
     intro: string;
+    method: { heading: string; body: string[] };
+    works: string;
+    privacy: { heading: string; body: string[] };
+    data: { heading: string; body: string; link: string };
     curation: { heading: string; rules: { title: string; body: string }[] };
     verification: { heading: string; body: string[]; latest: (date: string) => string };
     independence: { heading: string; body: string[] };
@@ -150,7 +143,7 @@ export interface Dict {
   /** V0.4 Gate B: the general section of a path page (resources no subject, exam or field page shows). */
   pathResources: { other: { title: string; why: string }; general: { title: string; why: string }; complementary: { title: string; why: string }; stages: Record<'anos-iniciais' | 'anos-finais' | 'none', string> };
   search: {
-    label: string; placeholder: string; groups: Record<'biblioteca' | 'objetivo' | 'area' | 'materia' | 'trilha' | 'recurso' | 'notes', string>; empty: string;
+    label: string; placeholder: string; groups: Record<import('../lib/search-index.ts').SearchKind, string>; empty: string;
     /** V0.4 M4: the filters of the resources. */
     filters: { title: string; note: string; facets: Record<'caminho' | 'materia' | 'instituicao' | 'idioma' | 'formato', string>; clear: string; emptyFiltered: string };
     languages: Record<'pt' | 'en' | 'es', string>;
