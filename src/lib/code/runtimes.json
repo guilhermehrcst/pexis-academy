@@ -57,9 +57,9 @@
    },
    {
     "file": "grafico.py",
-    "path": "python-314.0.8/grafico.5cb87e7d.py",
-    "size": 832,
-    "sha256": "5cb87e7dc40b7997ef1bedb19562da3eaae151cfee2ce2ce3f31145ba1d3a7bd"
+    "path": "python-314.0.8/grafico.4f911359.py",
+    "size": 829,
+    "sha256": "4f911359e515dddfb7bb4e3adea528fc233271c3bab9c37a27b280fc9182c56b"
    }
   ]
  },
@@ -120,9 +120,9 @@
   "files": [
    {
     "file": "compiler.js",
-    "path": "typescript-6.0.3/compiler.234d2051.js",
-    "size": 9083,
-    "sha256": "234d20518df69ffdea51cd440d4cabcd332a0ada0241f50cd99aaa237a64f431"
+    "path": "typescript-6.0.3/compiler.f2a9f716.js",
+    "size": 9266,
+    "sha256": "f2a9f716a9f5094d58555d3eac21a59808990d1c5da2d866404d38f8abda35a7"
    },
    {
     "file": "typescript.js",
@@ -133,8 +133,8 @@
    {
     "file": "typescript-lib.json",
     "path": "typescript-6.0.3/typescript-lib.json",
-    "size": 153604,
-    "sha256": "10032c90c22cd4cf30d788b843d6d354f70a05394342503654f8a23441a333d6"
+    "size": 153598,
+    "sha256": "0f9fac2a80510d18a19f7ff5b8bdf0bc7bf2495f4cd1e72caf50b3b7d98b36f3"
    }
   ]
  },

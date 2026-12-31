@@ -36,4 +36,5 @@ addEventListener('scroll', scrolled, { passive: true });
 scrolled();
 
 // The page may have been built last year.
-document.querySelector('[data-year]')!.textContent = String(new Date().getFullYear());
+const year = document.querySelector('[data-year]');
+if (year) year.textContent = String(new Date().getFullYear());

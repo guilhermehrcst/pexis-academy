@@ -84,6 +84,7 @@ const notesEntries = (): SearchEntry[] => {
     page('plano', 'Planejamento', routes.plan, ['planejador', 'plano de estudos', 'semana']),
     page('biblioteca', 'Biblioteca do Notes+', routes.notesLibrary, ['fichas', 'resumo', 'matematica']),
     page('laboratorio', 'Laboratório', routes.lab, ['matematica', 'graficos', 'simulacoes']),
+    page('pcode', 'PCode', routes.code, ['programacao', 'codigo', 'editor', 'python', 'lua', 'javascript', 'typescript', 'html', 'css', 'sql']),
     page('revisao', 'Revisão', routes.review, ['erros']),
     page('foco', 'Sessão de foco', routes.focus, ['cronometro']),
     page('simulado', 'Simulado de Matemática', routes.mockExam, ['prova']),

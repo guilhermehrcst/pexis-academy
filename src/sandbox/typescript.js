@@ -33,7 +33,8 @@
         },
         writeFile: (n, text) => out.set(n, text),
       };
-      const roots = [...sources.keys()].filter((n) => /\.(ts|js)$/.test(n));
+      // a.js beside a.ts would be written to one file, and the compiler then writes neither: the JavaScript goes on as it is.
+      const roots = [...sources.keys()].filter((n) => /\.ts$/.test(n) || (/\.js$/.test(n) && !sources.has(n.replace(/js$/, 'ts'))));
       const program = ts.createProgram(roots, options, host);
       const problems = [...program.getOptionsDiagnostics(), ...program.getSyntacticDiagnostics(), ...program.getSemanticDiagnostics()].filter((d) => !d.file || sources.has(d.file.fileName)).slice(0, 100).map((d) => {
         const at = d.file ? d.file.getLineAndCharacterOfPosition(d.start ?? 0) : null;

@@ -6,8 +6,8 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build && node scripts/offline.mjs && node scripts/verify-dist.mjs && node --experimental-strip-types --no-warnings scripts/verify-i18n.mjs && node scripts/rebase-dist.mjs && node scripts/verify-project-base.mjs",
+    "dev": "node scripts/runtimes.mjs && astro dev",
+    "build": "node scripts/runtimes.mjs && astro build && node scripts/offline.mjs && node scripts/verify-dist.mjs && node --experimental-strip-types --no-warnings scripts/verify-i18n.mjs && node scripts/rebase-dist.mjs && node scripts/verify-project-base.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "test": "node --experimental-strip-types --test \"tests/**/*.test.{ts,mjs}\"",
@@ -46,6 +46,7 @@
     "@lezer/common": "1.5.7",
     "@lezer/highlight": "1.2.5",
     "@lezer/javascript": "1.5.8",
+    "@replit/codemirror-minimap": "0.5.2",
     "astro": "7.3.6",
     "katex": "0.19.5",
     "pdfjs-dist": "6.5.438",

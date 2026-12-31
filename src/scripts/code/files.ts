@@ -1,11 +1,11 @@
-// The one place of the site that asks for a file by script: the runtimes of the Code Lab, from this same site, only those in
+// The one place of the site that asks for a file by script: the runtimes of the PCode, from this same site, only those in
 // src/lib/code/runtimes.json, and only if they are byte for byte the ones that were reviewed. Nothing a student writes gets here.
 import RUNTIMES from '../../lib/code/runtimes.json' with { type: 'json' };
 import type { RuntimeId } from '../../lib/code/languages.ts';
 import { url } from '../study/app.ts';
 
 export type Files = Record<string, ArrayBuffer>;
-const at = (path: string): string => new URL(url(`/notes/laboratorio/runtimes/${path}`), location.origin).href;
+const at = (path: string): string => new URL(url(`/code/runtimes/${path}`), location.origin).href;
 const hex = (b: ArrayBuffer): string => Array.from(new Uint8Array(b), (n) => n.toString(16).padStart(2, '0')).join('');
 export class LoadError extends Error { readonly why: 'network' | 'altered' | 'insecure'; constructor(why: LoadError['why']) { super(why); this.why = why; } }
 

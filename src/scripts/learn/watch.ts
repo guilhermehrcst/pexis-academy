@@ -4,6 +4,7 @@
 import { addressOf, clock, hashOf, pageIdOf, readHash } from '../../lib/video/address.ts';
 import { coverUrl } from '../../lib/video/covers.ts';
 import { finished, isDone, LIMIT, nameOf, played, resumeAt, said as saidOf, type Item, type ListItem, type VideoItem } from '../../lib/video/items.ts';
+import { languageIn, practiceAddress } from '../../lib/code/practice.ts';
 import { markerLine, markersOf, momentOf } from '../../lib/video/markers.ts';
 import type { DocNode } from '../../lib/notes/model.ts';
 import { h, url } from '../study/app.ts';
@@ -135,6 +136,11 @@ function draw(): void {
   }
   $('[data-share]').hidden = false;
   official.hidden = false;
+  // Only a lesson whose name says it is of programming, or of a language: the PCode opens with that one, and a way back here.
+  const practice = $<HTMLAnchorElement>('[data-practice]');
+  const language = languageIn(title()) ?? languageIn(listTitle());
+  practice.hidden = !language;
+  if (language) practice.href = url(practiceAddress(language, { path: `/cursos/assistir/${hashOf({ video, list })}`, title: title() }));
   official.href = addressOf({ video, list });
   const time = $('[data-time]');
   time.hidden = !own || own.played < 60;

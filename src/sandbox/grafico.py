@@ -1,4 +1,4 @@
-"""Gráficos simples do Code Lab. A página desenha; daqui saem só os números.
+"""Gráficos simples do PCode. A página desenha; daqui saem só os números.
 
     import grafico
     grafico.linha([1, 2, 3], [2, 4, 8], "Dobrando")

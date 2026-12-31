@@ -1,0 +1,93 @@
+---
+// PCode: write and run programs in this browser. An environment of its own: the start screen is here, complete before any script; the
+// workspace is drawn over it by src/scripts/code/main.ts when a project is asked for (src/scripts/code/start.ts).
+import '@fontsource-variable/google-sans-flex/opsz.css';
+import '@fontsource-variable/source-serif-4/wght.css';
+import '@fontsource-variable/source-serif-4/wght-italic.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
+import '../../styles/global.css';
+import '../../styles/notes.css';
+import '../../styles/pcode.css';
+import sansLatin from '@fontsource-variable/google-sans-flex/files/google-sans-flex-latin-opsz-normal.woff2?url';
+import Head from '../../components/Head.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import PCodeMark from '../../components/PCodeMark.astro';
+import Icon from '../../components/notes/Icon.astro';
+import ThemePill from '../../components/ThemePill.astro';
+import LangPicker from '../../components/LangPicker.astro';
+import { LANGUAGES } from '../../lib/code/languages';
+import { pt as t } from '../../i18n/pt';
+import w from '../../locales/pt-BR/code.json';
+import k from '../../locales/pt-BR/tasks.json';
+
+const first = ['py.math', 'lua.game', 'js.list', 'web.counter', 'sql.join'] as const;
+---
+<!doctype html>
+<html lang={t.htmlLang} data-notes data-pcode>
+<head>
+  <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <Head title={w.title} description={w.description} code />
+  <link rel="manifest" href="/code/manifest.webmanifest">
+  <link rel="preload" href={sansLatin} as="font" type="font/woff2" crossorigin>
+</head>
+<body class="nt pc">
+  <a class="skip" href="#main">{t.skip}</a>
+  <div class="pc-home" data-code-home>
+    <SiteHeader />
+    <main id="main" class="pc-start">
+      <header class="pc-name">
+        <PCodeMark class="pc-mark" />
+        <h1 translate="no">PCode</h1>
+        <p>{w.tagline}</p>
+      </header>
+      <noscript><p class="st-notice">{w.script}</p></noscript>
+      <div class="pc-doors">
+        <button type="button" class="nt-btn nt-solid" data-start-new disabled><Icon name="plus" /><span>{w['project.new']}</span></button>
+        <button type="button" class="nt-btn" data-start-open aria-controls="projetos" aria-expanded="false" disabled><Icon name="folder" /><span>{w['home.open']}</span></button>
+        <button type="button" class="nt-btn" data-start-import disabled><Icon name="archive" /><span>{w['home.import']}</span></button>
+        <input type="file" accept=".zip,application/zip" hidden data-start-zip>
+      </div>
+      <section class="pc-recent" id="projetos" aria-labelledby="recentes" data-start-recent hidden>
+        <h2 id="recentes">{w['project.recent']}</h2>
+        <input type="search" aria-label={w['home.filter']} placeholder={w['home.filter']} data-start-filter hidden>
+        <ul role="list"></ul>
+        <p class="nt-muted" data-start-none hidden>{w['project.none']}</p>
+      </section>
+      <section class="pc-languages" aria-labelledby="linguagens">
+        <h2 id="linguagens">{w['home.language']}</h2>
+        <ul role="list">
+          {LANGUAGES.map((l) => (
+            <li><a href={`#linguagem=${l.id}`}><b translate="no">{l.name}</b><code translate="no" aria-hidden="true">{l.hello}</code><span class="cl-tag" data-kind={l.runs ? 'runs' : 'edit'}>{l.runs ? w['kind.runs'] : w['kind.edit']}</span></a></li>
+          ))}
+        </ul>
+      </section>
+      <section class="pc-try" aria-labelledby="exemplos">
+        <h2 id="exemplos">{w['learn.examples']}</h2>
+        <ul role="list">
+          <li><a href="#trilha=basics"><Icon name="route" /><span>{k['trail.title']}</span></a></li>
+          {first.map((id) => <li><a href={`#exemplo=${id}`}><Icon name="code" /><span>{k[`ex.${id}`]}</span></a></li>)}
+        </ul>
+      </section>
+      <p class="pc-kept nt-muted">{w['home.kept']}</p>
+    </main>
+  </div>
+  <div class="ls cl-ls" data-code-root hidden>
+    <main class="ls-body cl" data-code-body aria-label="PCode"></main>
+    <div class="ls-split" data-split role="separator" tabindex="0" aria-orientation="vertical" aria-label={w['side.notesWidth']} aria-valuemin="280" aria-valuemax="720" aria-valuenow="384"></div>
+    <section class="ls-panel" id="anotacoes-do-codigo" aria-label={w['bar.notes']} data-notes-panel>
+      <div class="ls-grip" data-grip></div>
+      <div class="ls-panel-bar">
+        <h2>{w['bar.notesTitle']}</h2>
+        <span class="nt-muted nt-small" role="status" data-notes-status></span>
+        <button class="nt-btn nt-quiet nt-square" type="button" data-notes-close aria-label={w['bar.close']}><Icon name="close" /></button>
+      </div>
+      <div data-notes-editor></div>
+    </section>
+  </div>
+  {/* The choices of appearance and language, which the workspace puts among its settings. */}
+  <div hidden data-code-choices><ThemePill class="nt-themes" /><LangPicker class="nt-lang" /></div>
+</body>
+</html>
+<script>
+  import '../../scripts/code/start';
+</script>

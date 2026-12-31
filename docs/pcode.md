@@ -1,0 +1,53 @@
+# PCode
+
+An environment to write and run programs, at `/code/`. It runs in the browser: there is no compiler on a server, no paid service, no account. Projects stay in this browser and nothing is sent.
+
+## What runs, and what is only edited
+
+| Language | Runs with | Weight, once |
+| --- | --- | --- |
+| Python | Pyodide 314.0.8 (CPython compiled to WebAssembly) and its standard library | 12.9 MB |
+| Lua | wasmoon 1.16.0 (PUC-Rio Lua 5.4 compiled to WebAssembly) | 0.41 MB |
+| JavaScript | the browser's own engine, in a closed frame | 15 KB |
+| TypeScript | TypeScript 6.0.3, then as JavaScript | 4.5 MB |
+| SQL | sql.js 1.17.0 (SQLite compiled to WebAssembly), a database of the project | 0.73 MB |
+| HTML, CSS, JavaScript | a preview in a closed frame | 15 KB |
+| Rust, Go, C, C++, Julia | nothing: writing and colours only. There is no button to run them | – |
+
+A language is in the first group when `tests/e2e/code.mjs` runs it in Chromium, Firefox and WebKit. `src/lib/code/languages.ts` is where that is said. A runtime comes at its first run, is checked against the SHA-256 in `src/lib/code/runtimes.json`, and stays for use without a connection.
+
+**Not included.** NumPy and Matplotlib: for this Pyodide they are published inside a 337 MB archive, and alone they weigh tens of megabytes. The small `grafico` module (lines, bars, points) is ours. There is no pip, npm or LuaRocks, no terminal of a system, no debugger, no Git. A program does not wait for typing: it reads what is in the Entrada tab.
+
+## Isolation
+
+Everything that runs is taken as hostile. No single barrier is trusted; a worker and WebAssembly are not counted as one.
+
+1. **Another origin.** Programs run in a worker made from a blob, inside an `iframe sandbox="allow-scripts"` without `allow-same-origin`. Its origin is opaque: storage, cookies and the notes of this site are not there to be read.
+2. **A closed policy of its own.** The frame's Content-Security-Policy starts from `default-src 'none'`, with no address to connect to. The policy of the site is not opened for it: the page itself says `connect-src 'self'`.
+3. **Trusted loading apart from untrusted running.** The page brings the runtime, checks its hash and hands the bytes over. The frame can ask for nothing.
+4. **A narrow door.** Messages are read by a closed schema (`src/lib/code/protocol.ts`), only from that window, with a limit of size. Text is shown as text.
+5. **Limits.** Time (10 s, which the student can change), output, size of files. What passes them is ended with its worker, and the next run starts another one.
+6. **Files.** Names are checked and ZIPs are read without trusting their sizes or paths: `..`, absolute paths, reserved names, bombs and passwords are refused.
+
+`cage` in `tests/e2e/code.mjs` writes programs that try to get out: network by eight ways, storage, the page above, other windows, imports of data and other addresses.
+
+**What remains.** The preview of a page shares the thread of its frame: loops are cut after 2 s, but one heavy operation that is not a loop can hold the tab until it ends. Isolation is as good as the sandbox of the browser. The tests of an exercise run on the student's machine: they help to study and prove nothing to anyone.
+
+## Decisions
+
+- **CodeMirror 6, not Monaco.** It works with touch, the keyboard of a phone and screen readers, which Monaco does not support on phones; it is loaded by parts (a language weighs only when it is opened); and it needs no worker of its own, so the policy of the page stays closed. What is lost: the type-aware completion of VS Code. Completion here is of words, keywords and snippets.
+- **Two service workers.** `/code/` and `/notes/` each keep only their own files (`scripts/offline.mjs`, one template). A runtime is kept when it is used.
+- **The start screen is a page; the workspace is a script.** The address decides: no hash, the start; `#<project>`, `#linguagem=lua`, `#exemplo=…`, `#exercicio=…`, `#trilha=…`, the workspace. Its editor and its sheets come only then. `/notes/code/`, the address before, leads here.
+- **Three rooms** by the width of the workspace: wide (from 880 px), tight (from 600: panels lie over the editor), phone (one part at a time, with a bar below).
+- **Colours.** Tokens are `--pcode-*` in `src/styles/pcode.css`. Three differ from the palette asked for, to reach WCAG 2.2 AA: the violet of thin lines in the dark theme (`#a98fe6`; `#7855c9` has 2.9:1 on `#242424`), the comments in the dark theme (`#8aa583`), and the green under white text (`#147447`). `tests/code/colours.test.ts` measures them.
+
+## Where things are
+
+| Path | What |
+| --- | --- |
+| `src/lib/code/` | the pure half: project, addresses, ZIP, checks, history, algorithms. `tests/code/` |
+| `src/scripts/code/` | the start screen (`start.ts`) and the workspace (`main.ts`) |
+| `src/sandbox/` | what runs inside the frames. After a change: `node scripts/runtimes.mjs --write` |
+| `src/content/code/` | examples, exercises, the trail of Lua. Texts in `src/locales/*/tasks.json` |
+
+Projects are in IndexedDB `paulex-code`; preferences in `paulex-code-prefs`; the last words of a page that closes in `paulex-code-journal`. A project in two tabs is never overwritten in silence: the later one becomes a copy.

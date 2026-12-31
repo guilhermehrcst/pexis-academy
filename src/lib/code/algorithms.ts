@@ -6,7 +6,7 @@ export interface Dot { id: number; text: string; x: number; y: number; role: Rol
 export interface Line { from: number; to: number; role: Role }
 /** `say`: the key of a text (src/locales, tasks.json: `step.<key>`) and its values. */
 export interface Step { cells?: Cell[]; /** Positions between which a search still looks. */ range?: [number, number]; dots?: Dot[]; lines?: Line[]; say: string; values: Record<string, string | number> }
-export const ALGORITHMS = ['linear', 'binary', 'bubble', 'selection', 'stack', 'queue', 'list', 'tree', 'graph'] as const;
+export const ALGORITHMS = ['linear', 'binary', 'bubble', 'selection', 'stack', 'queue', 'list', 'tree', 'graph', 'recursion'] as const;
 export type AlgorithmId = (typeof ALGORITHMS)[number];
 
 const VALUES = [7, 3, 9, 1, 5, 8, 2];
@@ -23,7 +23,7 @@ export function linear(values: readonly number[] = VALUES, target = 5): Step[] {
   steps.push({ cells: cells(all, () => 'out'), say: 'missing', values: { target } });
   return steps;
 }
-export function binary(values: readonly number[] = [1, 2, 3, 5, 7, 8, 9], target = 8): Step[] {
+export function binary(values: readonly number[] = [1, 2, 3, 5, 7, 8, 9], target = 7): Step[] {
   const all = named([...values].sort((a, b) => a - b));
   let [from, to] = [0, all.length - 1];
   const role = (mid: number, r: Role) => (k: number): Role => (k === mid ? r : k < from || k > to ? 'out' : 'rest');
@@ -148,4 +148,27 @@ export function graph(): Step[] {
   steps.push(draw(null, 'graph.end', { so: done.map(name).join(', ') }));
   return steps;
 }
-export const RUN: Readonly<Record<AlgorithmId, () => Step[]>> = { linear, binary, bubble, selection, stack, queue, list, tree, graph };
+/** Every call of fibonacci(n), and what each gives back to the one that made it. */
+export function recursion(n = 4): Step[] {
+  interface Call { id: number; n: number; x: number; y: number; up: Call | null; gave: number | null }
+  const all: Call[] = [];
+  let column = 0;
+  const lay = (k: number, y: number, up: Call | null): void => { const me: Call = { id: all.length, n: k, x: 0, y, up, gave: null }; all.push(me); if (k > 1) lay(k - 1, y + 1, me); me.x = column++; if (k > 1) lay(k - 2, y + 1, me); };
+  lay(n, 0, null);
+  const made: Call[] = [];
+  const steps: Step[] = [];
+  const draw = (now: Call | null, say: string, values: Step['values']): void => { steps.push({ dots: made.map((c) => ({ id: c.id, text: c.gave === null ? `f(${c.n})` : String(c.gave), x: c.x, y: c.y, role: c === now ? 'look' : c.gave === null ? 'least' : 'done' })), lines: made.filter((c) => c.up).map((c) => ({ from: c.up!.id, to: c.id, role: c.gave === null ? 'rest' as const : 'done' as const })), say, values }); };
+  const run = (me: Call): number => {
+    made.push(me);
+    if (me.n < 2) { me.gave = me.n; draw(me, 'recursion.base', { n: me.n }); return me.n; }
+    draw(me, 'recursion.call', { n: me.n, a: me.n - 1, b: me.n - 2 });
+    const [a, b] = all.filter((c) => c.up === me).map(run) as [number, number];
+    me.gave = a + b;
+    draw(me, 'recursion.back', { n: me.n, a, b, value: me.gave });
+    return me.gave;
+  };
+  const value = run(all[0]!);
+  draw(null, 'recursion.end', { n, value, count: all.length });
+  return steps;
+}
+export const RUN: Readonly<Record<AlgorithmId, () => Step[]>> = { linear, binary, bubble, selection, stack, queue, list, tree, graph, recursion };

@@ -6,5 +6,5 @@ export const NAMES: ReadonlySet<string> = new Set([
   ...publishedResources.flatMap((r) => [r.title, r.provider]),
   ...LESSONS.map((l) => l.title),
   ...TEAM.flatMap((p) => [p.title, p.channel, p.author]),
-  'Paulex Edu', 'Notes', 'Notes+', 'GitHub', 'Python', 'Funções', 'Ctrl K', 'ENEM', 'UERJ', 'INEP', 'YouTube',
+  'Paulex Edu', 'Notes', 'Notes+', 'PCode', 'GitHub', 'Python', 'Funções', 'Ctrl K', 'ENEM', 'UERJ', 'INEP', 'YouTube',
 ]);

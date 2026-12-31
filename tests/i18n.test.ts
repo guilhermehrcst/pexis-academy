@@ -57,7 +57,11 @@ test('every key of the source is used', () => {
   const dist = new URL('dist/', root);
   const pages = existsSync(dist) ? walk(dist, /\.html$/).map((file) => readFileSync(file, 'utf8')).join('\n') : null;
   if (!pages?.includes('<!--t:')) return;
-  for (const part of PARTS) for (const key of new Set(Object.keys(source[part]).map(baseOf))) assert.ok(code.includes(`'${key}'`) || pages.includes(`"${part}:${key}"`), `${part}: ${key}`);
+  // A key put together, as `why.${reason}`, is used when each thing put into it is itself written in the source: a reason nobody gives is not.
+  const composed = [...code.matchAll(/\b(?:msg|say)\(`((?:[\w.-]|\$\{[^`{}]*\})*)`/g)].map(([, t]) => new RegExp(`^${t!.split(/\$\{[^}]*\}/).map((s) => s.replace(/\./g, '\\.')).join('(.+?)')}$`));
+  const written = (name: string): boolean => code.includes(`'${name}'`) || new RegExp(`[{,]\\s*${name}:`).test(code) || (/^hint[1-3]$/.test(name) && code.includes('`hint${'));
+  const built = (key: string): boolean => composed.some((t) => { const m = t.exec(key); return m !== null && m.slice(1).every(written); });
+  for (const part of PARTS) for (const key of new Set(Object.keys(source[part]).map(baseOf))) assert.ok(code.includes(`'${key}'`) || pages.includes(`"${part}:${key}"`) || built(key), `${part}: ${key}`);
 });
 
 test('plurals and numbers follow the language; digits stay 0-9; what is missing says so', () => {

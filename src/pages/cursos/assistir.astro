@@ -58,6 +58,7 @@ const away = { target: '_blank', rel: 'noopener noreferrer' };
           <button class="nt-btn nt-square" type="button" data-keep="favorite" aria-pressed="false" aria-label={l['card.favorite']} title={l['card.favorite']} hidden><Icon name="star" /></button>
           <button class="nt-btn nt-square" type="button" data-keep="later" aria-pressed="false" aria-label={l['card.later']} title={l['card.later']} hidden><Icon name="clock" /></button>
           <button class="nt-btn nt-square" type="button" data-share aria-label={l['card.share']} title={l['card.share']} hidden><Icon name="link" /></button>
+          <a class="nt-btn" href={routes.code} data-practice hidden><Icon name="code" />{l['watch.practice']}</a>
           <a class="nt-btn" href="https://www.youtube.com/" {...away} data-official hidden>{l['watch.youtube']}<Icon name="outside" /><span class="sr-only"> ({t.resource.newTab})</span></a>
         </div>
         <section class="lw-part" aria-labelledby="marcadores">

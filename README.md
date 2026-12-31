@@ -23,6 +23,7 @@ Design and plan: `docs/superpowers/specs/2026-10-11-pexis-academy-v01-design.md`
 | `/buscar/` | Search: a full directory, filtered in the browser by text and by five facets (path, subject, institution, language, format); a resource result opens its page at the resource (`#recurso-<id>`) |
 | `/sobre/` | Commitments, curation rules, verification, independence |
 | `/ajuda/` | Frequently asked questions |
+| `/code/` | PCode: write and run programs in the browser ([docs/pcode.md](docs/pcode.md)) |
 | `/notes/` | Notes+: the workspace |
 | `/notes/cursos/`, `/notes/cursos/matematica/`, `/notes/aulas/<assunto>/` | Courses, the Mathematics path and its nine lessons |
 | `/notes/desafios/`, `/notes/simulado/`, `/notes/revisao/`, `/notes/foco/` | Challenges, mock exam (not official, no TRI score), review, focus session |

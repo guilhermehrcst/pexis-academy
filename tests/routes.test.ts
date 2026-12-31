@@ -11,7 +11,8 @@ const CANONICAL = [
   '/materias/historia/', '/materias/geografia/', '/materias/filosofia/', '/materias/sociologia/',
   '/materias/ingles/', '/materias/espanhol/',
   '/cursos/', '/cursos/assistir/', '/materiais/',
-  // Notes+.
+  // PCode, then Notes+.
+  '/code/',
   '/notes/', '/notes/comecar/', '/notes/cursos/', '/notes/cursos/matematica/',
   '/notes/aulas/aritmetica/', '/notes/aulas/fracoes/', '/notes/aulas/razao-proporcao/', '/notes/aulas/porcentagem/', '/notes/aulas/equacoes/',
   '/notes/aulas/funcoes/', '/notes/aulas/geometria/', '/notes/aulas/probabilidade/', '/notes/aulas/estatistica/',
@@ -20,7 +21,7 @@ const CANONICAL = [
   '/buscar/', '/sobre/', '/ajuda/',
 ];
 
-test('the 50 canonical routes, exactly and in a stable order', () => {
+test('the 51 canonical routes, exactly and in a stable order', () => {
   assert.deepEqual(canonicalPaths(), CANONICAL);
   assert.deepEqual(canonicalPaths(), canonicalPaths());
 });
@@ -59,6 +60,7 @@ test('legacy routes redirect to existing canonical pages; the résumé is gone',
     '/pt/cursos/enem/': '/enem/',
     '/courses/uerj/': '/uerj/',
     '/pt/cursos/uerj/': '/uerj/',
+    '/notes/code/': '/code/',
   });
   for (const to of Object.values(LEGACY_REDIRECTS)) assert.ok(canonicalPaths().includes(to), to);
   assert.ok(!('/resume/' in LEGACY_REDIRECTS));

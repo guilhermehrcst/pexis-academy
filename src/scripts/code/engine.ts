@@ -9,10 +9,10 @@ import { MOST, read, type Fault, type Problem, type Said } from '../../lib/code/
 import { originalLine } from '../../lib/code/sourcemap.ts';
 import { filesOf, sizeOf, type LoadError } from './files.ts';
 
-export type State = 'unloaded' | 'loading' | 'ready' | 'running' | 'done' | 'stopped' | 'error' | 'limit';
+export type State = 'unloaded' | 'loading' | 'ready' | 'running' | 'stopping' | 'done' | 'stopped' | 'error' | 'limit';
 export type Why = 'time' | 'output' | 'compile' | 'link' | 'broken' | LoadError['why'];
 export interface Job { language: LanguageId; owner: string; files: readonly CodeFile[]; main: string; input: string; seconds: number; db: ArrayBuffer | null }
-export interface Outcome { state: Exclude<State, 'unloaded' | 'loading' | 'ready' | 'running'>; why: Why | null; error: Fault | null; link: LinkError | null; problems: Problem[]; ms: number; /** What a runtime that broke said, in its own words. */ detail: string; db: ArrayBuffer | null }
+export interface Outcome { state: Exclude<State, 'unloaded' | 'loading' | 'ready' | 'running' | 'stopping'>; why: Why | null; error: Fault | null; link: LinkError | null; problems: Problem[]; ms: number; /** What a runtime that broke said, in its own words. */ detail: string; db: ArrayBuffer | null }
 const LOADING_MS = 90_000;
 const OUTPUT = 400_000;
 
@@ -84,7 +84,7 @@ export class Engine {
   reset(): void { this.stop(); for (const b of this.#kept.values()) b.kill(); this.#kept.clear(); this.#to('unloaded'); }
   /** What a program left in Python's memory is not for the next project to find. */
   own(owner: string): void { if (owner === this.#owner) return; this.#owner = owner; this.stop(); this.#kept.get('python')?.kill(); this.#kept.delete('python'); this.#to('unloaded'); }
-  stop(): void { this.#now?.stop('stopped', null); }
+  stop(): void { if (!this.#now) return; this.#to('stopping'); this.#now.stop('stopped', null); }
 
   /** One at a time: another run before the end is refused by whoever asks (the button is another button meanwhile). */
   async run(job: Job): Promise<Outcome> {

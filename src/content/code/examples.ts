@@ -1,4 +1,4 @@
-// Examples of the Code Lab, written for it. The titles are texts of the interface (src/locales/*/tasks.json, `ex.<id>`); the code is
+// Examples of the PCode, written for it. The titles are texts of the interface (src/locales/*/tasks.json, `ex.<id>`); the code is
 // in Portuguese, as the lessons are.
 import type { LanguageId } from '../../lib/code/languages.ts';
 export interface Example { id: string; language: LanguageId; files: readonly (readonly [string, string])[]; input?: string; keepDb?: boolean }

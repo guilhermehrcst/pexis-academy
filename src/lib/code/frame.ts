@@ -1,6 +1,6 @@
 // The frames in which a student's code runs. Nothing here is trusted to the code inside: the frame has an origin of its own (sandbox
 // without allow-same-origin), so the page, its storage and Notes+ are out of reach; and a policy that lets it open no connection.
-// What each line stops was tried in Chromium, Firefox and WebKit: docs/code-lab.md, tests/e2e/code.mjs.
+// What each line stops was tried in Chromium, Firefox and WebKit: docs/pcode.md, tests/e2e/code.mjs.
 
 /** Never allow-same-origin, allow-top-navigation*, allow-popups*, allow-downloads or allow-modals. */
 export const SANDBOX = 'allow-scripts';

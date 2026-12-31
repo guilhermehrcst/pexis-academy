@@ -39,8 +39,8 @@ test('one entry per library, objective, area, subject, published track and publi
   assert.equal(count('materia'), 13);
   assert.equal(count('trilha'), 8);
   assert.equal(count('recurso'), publishedResources.length);
-  // Notes+: every one of its pages, once.
-  const notesPages = canonicalPaths().filter((p) => p.startsWith('/notes/'));
+  // Notes+ and PCode: every one of their pages, once.
+  const notesPages = canonicalPaths().filter((p) => p.startsWith('/notes/') || p === '/code/');
   assert.deepEqual(index.filter((e) => e.kind === 'notes').map((e) => e.url).sort(), [...notesPages].sort());
   assert.equal(index.length, 3 + 8 + 6 + 13 + 8 + notesPages.length + publishedResources.length);
 });

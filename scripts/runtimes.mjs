@@ -1,5 +1,5 @@
-// The runtimes of the Code Lab: copies from node_modules, at the versions package.json pins, what the browser needs to run each
-// language, to public/notes/laboratorio/runtimes/ (not in git). src/lib/code/runtimes.json (in git) holds the size and the SHA-256 of
+// The runtimes of the PCode: copies from node_modules, at the versions package.json pins, what the browser needs to run each
+// language, to public/code/runtimes/ (not in git). src/lib/code/runtimes.json (in git) holds the size and the SHA-256 of
 // every file: the page refuses a file that is not that one, and so do this script and verify-dist.mjs.
 //   node scripts/runtimes.mjs           writes the files; fails if one is not what runtimes.json says
 //   node scripts/runtimes.mjs --write   after an update that was reviewed: writes runtimes.json too
@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const out = join(root, 'public/notes/laboratorio/runtimes');
+const out = join(root, 'public/code/runtimes');
 const pinned = join(root, 'src/lib/code/runtimes.json');
 const need = createRequire(import.meta.url);
 const pack = (name) => { let dir = dirname(need.resolve(name)); while (!existsSync(join(dir, 'package.json')) || JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).name !== name) dir = dirname(dir); return { dir, version: JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).version }; };

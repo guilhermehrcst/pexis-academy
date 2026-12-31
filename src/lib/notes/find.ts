@@ -4,7 +4,7 @@ export interface FindEntry { title: string; kind: string; href: string; more?: s
 
 export const fold = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
-export function find(entries: readonly FindEntry[], query: string, max = 12): FindEntry[] {
+export function find<T extends Omit<FindEntry, 'href'>>(entries: readonly T[], query: string, max = 12): T[] {
   const words = fold(query).split(/\s+/).filter(Boolean);
   if (!words.length) return [];
   return entries.flatMap((entry, i) => {

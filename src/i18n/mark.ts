@@ -36,7 +36,7 @@ export function catalogue(parts: Readonly<Partial<Record<Part, Texts>>>, names: 
   }
   shapes.sort((a, b) => b.weight - a.weight);
   /** The same words may have two keys: the one of the part the page is about. */
-  const order = (page: string): string[] => (page.startsWith('/notes/') ? ['notes', 'footer', 'common', 'settings', 'editor', 'courses', 'home', 'learn'] : page.startsWith('/cursos/') ? ['learn', 'courses', 'common', 'footer', 'notes', 'home', 'editor', 'settings'] : page === '/' ? ['home', 'common', 'courses', 'footer', 'notes', 'editor', 'settings', 'learn'] : ['courses', 'common', 'home', 'footer', 'notes', 'editor', 'settings', 'learn']);
+  const order = (page: string): string[] => (page.startsWith('/code/') ? ['code', 'notes', 'footer', 'common', 'settings', 'tasks', 'editor', 'courses', 'home', 'learn'] : page.startsWith('/notes/') ? ['notes', 'footer', 'common', 'settings', 'editor', 'courses', 'home', 'learn', 'code', 'tasks'] : page.startsWith('/cursos/') ? ['learn', 'courses', 'common', 'footer', 'notes', 'home', 'editor', 'settings', 'code', 'tasks'] : page === '/' ? ['home', 'common', 'courses', 'footer', 'notes', 'editor', 'settings', 'learn', 'code', 'tasks'] : ['courses', 'common', 'home', 'footer', 'notes', 'editor', 'settings', 'learn', 'code', 'tasks']);
   const find = (raw: string, page: string, deep = 0): Mark | null => {
     const text = raw.replace(/\s+/g, ' ').trim();
     const wanted = order(page);

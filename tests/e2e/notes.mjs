@@ -13,6 +13,7 @@ import { newPage, old, pagesOf, saved, groups as notebook } from './editor.mjs';
 import { groups as handwriting } from './ink.mjs';
 import { groups as outside } from './keeping.mjs';
 import { covers, groups as videos, isCover } from './video.mjs';
+import { groups as pcode } from './code.mjs';
 
 // BROWSER=firefox or webkit runs the same scenarios there.
 const ENGINE = process.env.BROWSER ?? 'chromium';
@@ -46,11 +47,16 @@ const problems = [];
 const withPlayer = new Set();
 /** WebKit does not count as used a module that import() takes. And what Firefox says of the double of the player, of the test tool itself and of a measure that only Chromium has. */
 const notOurs = (m, context) => (ENGINE === 'webkit' && /was preloaded using link preload but not used/.test(m.text())) || ENGINE === 'firefox' && (/scroll-linked positioning effect|downloadable font: download failed .* status=2152398850/.test(m.text()) || /file: "(chrome:\/\/juggler|debugger eval code)/.test(m.text()) || (withPlayer.has(context) && /https:\/\/www\.youtube(-nocookie)?\.com\//.test(m.text())));
+// What Firefox and WebKit say of the closed frame a program runs in: it has no sheet of style to wait for; Pyodide tries whether it may import a
+// data: address, and the policy of the frame says no; the runtimes are compiled with the older of two ways to tell errors.
+const inTheFrame = /Service Worker is disabled because the context is sandboxed|^Refused to load data:text\/javascript, because|Layout was forced before[\s\S]*about:srcdoc|blocked a script \(script-src-elem\) at data:text\/javascript, from[\s\S]*about:srcdoc|WebAssembly exception handling 'try' instruction is deprecated|unreachable code after return statement"? \{file: "blob:null/;
 const watch = (context) => context.on('page', (page) => {
   // Without a connection WebKit tells each file that could not come as an error of the page.
-  page.on('pageerror', (e) => { if (connection.up || ENGINE !== 'webkit' || !/Load failed|\.woff2/.test(e.message)) problems.push(`${page.url()}: ${e.message}`); });
-  page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && connection.up && !/registration blocked by Playwright/.test(m.text()) && !notOurs(m, context) && !(withPlayer.has(context) && /net::ERR_FAILED/.test(m.text()))) problems.push(`${page.url()}: ${m.text()}`); });
-  page.on('request', (r) => { if (!r.url().replace(/^blob:/, '').startsWith(origin) && !r.url().startsWith('data:') && !isCover(r) && !(withPlayer.has(context) && /^https:\/\/www\.youtube(-nocookie)?\.com\//.test(r.url()))) problems.push(`external request: ${r.url()}`); });
+  // With service workers blocked, Playwright itself reads navigator.serviceWorker in every frame, the closed ones of PCode too.
+  page.on('pageerror', (e) => { if (connection.up || ENGINE !== 'webkit' || !/Load failed|\.woff2/.test(e.message)) if (!/'serviceWorker' property[\s\S]*sandboxed/.test(e.message)) problems.push(`${page.url()}: ${e.message}`); });
+  page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && connection.up && !/registration blocked by Playwright/.test(m.text()) &&
+    !inTheFrame.test(m.text()) && !notOurs(m, context) && !(withPlayer.has(context) && /net::ERR_FAILED/.test(m.text()))) problems.push(`${page.url()}: ${m.text()}`); });
+  page.on('request', (r) => { if (!r.url().replace(/^blob:/, '').startsWith(origin) && !r.url().startsWith('data:') && !r.url().startsWith('blob:null/') && !isCover(r) && !(withPlayer.has(context) && /^https:\/\/www\.youtube(-nocookie)?\.com\//.test(r.url()))) problems.push(`external request: ${r.url()}`); });
   page.on('response', (r) => { if (r.status() >= 400) problems.push(`${r.status()} ${r.url()}`); });
 });
 const fresh = async (options = {}) => {
@@ -857,7 +863,7 @@ const sitemap = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
 const paths = [...sitemap.matchAll(/<loc>[^<]*?\/pexis-academy(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
 async function sizes() {
   await scenario(`all ${paths.length} pages fit phone, iPad and desktop, light and dark`, async () => {
-    assert.equal(paths.length, 50);
+    assert.equal(paths.length, 51);
     const wide = [];
     const runs = [[320, 640], [360, 780], [390, 844], [507, 1024], [768, 1024], [820, 1180], [1024, 768], [1180, 820], [1280, 720], [1440, 900]].flatMap(([width, height]) => (width === 390 || width === 1440 ? ['light', 'dark'] : ['light']).map((colorScheme) => ({ width, height, colorScheme })));
     const visit = async ({ width, height, colorScheme }) => {
@@ -885,7 +891,7 @@ async function sizes() {
 
 // Each group has its own browser contexts, so they do not see each other.
 // `npm run e2e -- home faults` runs only those; with no name, all.
-const groups = { journey, ...notebook({ scenario, fresh, at, problems }), ...handwriting({ scenario, fresh, at }), ...outside({ scenario, fresh, at, connection }), ...languages({ scenario, fresh, at }), ...videos({ scenario, fresh, at, outside: withPlayer }), shell, faults, home, sizes };
+const groups = { ...pcode({ scenario, fresh, at, problems }), journey, ...notebook({ scenario, fresh, at, problems }), ...handwriting({ scenario, fresh, at }), ...outside({ scenario, fresh, at, connection }), ...languages({ scenario, fresh, at }), ...videos({ scenario, fresh, at, outside: withPlayer }), shell, faults, home, sizes };
 const chosen = process.argv.slice(2);
 for (const name of chosen) assert.ok(name in groups, `no group ${name}: ${Object.keys(groups).join(', ')}`);
 const runs = (name) => !chosen.length || chosen.includes(name);

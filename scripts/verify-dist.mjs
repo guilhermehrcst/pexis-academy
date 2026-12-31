@@ -41,7 +41,9 @@ const LESSON_PAGES = ['aritmetica', 'fracoes', 'razao-proporcao', 'porcentagem',
 const NOTES_PAGES = ['/notes/', '/notes/comecar/', '/notes/cursos/', '/notes/cursos/matematica/', ...LESSON_PAGES, '/notes/desafios/',
   '/notes/anotacoes/', '/notes/planejamento/', '/notes/biblioteca/', '/notes/laboratorio/', '/notes/revisao/', '/notes/foco/',
   '/notes/simulado/', '/notes/dados/', '/notes/sistema/'];
-CANONICAL.push(...NOTES_PAGES);
+/** PCode: one page, with its own shell (src/pages/code/index.astro). */
+const CODE_PAGE = '/code/';
+CANONICAL.push(...NOTES_PAGES, CODE_PAGE);
 
 /** The two pages of the courses area, in its own shell (src/layouts/Learn.astro). */
 const LEARN_PAGES = ['/cursos/', '/cursos/assistir/'];
@@ -69,6 +71,7 @@ const REDIRECTS = {
   '/pt/cursos/enem/': '/enem/',
   '/courses/uerj/': '/uerj/',
   '/pt/cursos/uerj/': '/uerj/',
+  '/notes/code/': '/code/',
 };
 
 /** Routes of the former personal site that are gone: they fall through to the 404 (spec §8.4, Q2). */
@@ -154,6 +157,12 @@ const THEME_TAG = '<script src="/theme.js"></script>';
 const CSP = `<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">`;
 /** The page of a video may also frame YouTube's player, and nothing else. */
 const PLAYER_CSP = CSP.replace(`form-action 'self'`, `form-action 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com`);
+/** The PCode asks this site for its runtimes, and frames nothing that has an address: programs run in frames written in place
+ *  (srcdoc), of an origin that is nobody's, with a stricter policy of their own (src/lib/code/frame.ts). */
+const CODE_CSP = CSP.replace("connect-src 'none'", "connect-src 'self'").replace(`form-action 'self'`, `form-action 'self'; frame-src 'none'`);
+/** What runs each language (scripts/runtimes.mjs): code of others that names the network, never read by a page as a script and only run
+ *  inside those frames. Each file is the reviewed one, byte by byte. */
+const RUNTIMES = new Map(Object.values(JSON.parse(readFile(new URL('../src/lib/code/runtimes.json', import.meta.url), 'utf8'))).flatMap((r) => r.files).map((f) => [`/code/runtimes/${f.path}`, f.sha256]));
 /** Nothing the site ships may open a connection, set a cookie or load further code from elsewhere. */
 const NETWORK = /\bfetch\s*\(|\b(XMLHttpRequest|sendBeacon|WebSocket|EventSource|RTCPeerConnection|importScripts)\b|document\.cookie/;
 
@@ -228,6 +237,8 @@ function checkLinks(path, html) {
     if (raw === undefined) continue;
     const href = raw.replace(/&amp;/g, '&');
     if (href.startsWith('#')) {
+      // In PCode, what comes after the # opens a project (src/lib/code/address.ts).
+      if (path === CODE_PAGE && /^#(linguagem|exemplo|trilha)=[\w.-]+$/.test(href)) continue;
       if (!hasId(html, href.slice(1))) fail(path, `dangling anchor ${href}`);
       continue;
     }
@@ -253,7 +264,7 @@ function checkLinks(path, html) {
 function checkScripts(path, document) {
   const head = document.slice(0, document.indexOf('</head>'));
   if (head.split(THEME_TAG).length !== 2 || document.split(THEME_TAG).length !== 2) fail(path, 'the theme script is in the head, once');
-  if (!head.includes(path === '/cursos/assistir/' ? PLAYER_CSP : CSP)) fail(path, 'the page forbids connections (Content-Security-Policy)');
+  if (!head.includes({ '/cursos/assistir/': PLAYER_CSP, [CODE_PAGE]: CODE_CSP }[path] ?? CSP)) fail(path, 'the page forbids connections (Content-Security-Policy)');
   const html = document.replace(THEME_TAG, '');
   // Every script is a first-party module (inlined or from /_astro/). A page may run the header's placement
   // script (Global Navigation hotfix) on every page, and the search page its own: nothing else.
@@ -268,6 +279,11 @@ function checkScripts(path, document) {
   // Notes+: the shell, the choice of language, and at most one of the page.
   if (NOTES_PAGES.includes(path)) {
     if (scripts.length < 2 || scripts.length > 3) fail(path, `expected the shell, the language and at most one module of the page, found ${scripts.length}`);
+    return;
+  }
+  // PCode: the header, the language, and the door to the workspace, which brings the rest when a project is asked for.
+  if (path === CODE_PAGE) {
+    if (scripts.length !== 3) fail(path, `expected the header, the language and the module of the page, found ${scripts.length}`);
     return;
   }
   // The courses area: the language, and the module of the page with its shell. What they keep, they keep in this browser (Notes+'s own
@@ -360,7 +376,7 @@ function checkHead(path, html) {
 /** What a page waits for before it paints: its stylesheets, as they travel. The faces of another script are never among them (they
  *  come with their language, src/i18n/files.ts); 186 KB of them once held back the first word of every page. */
 const SHEETS_KB = 40;
-/** The one page with the editor, formulas and the courses together. */
+/** The page with the editor and formulas beside a video. */
 const WATCH_KB = 50;
 const sheetWeight = new Map();
 function checkSheets(path, html) {
@@ -411,6 +427,25 @@ function checkNotesShell(path, html) {
   if (!/<noscript>/.test(html)) fail(path, 'the page says what needs JavaScript');
   // A button that only a script can answer is hidden until that script runs.
   for (const m of html.matchAll(/<button\b[^>]*\sdata-find-open\b[^>]*>/g)) if (!/\shidden[\s>=]/.test(m[0])) fail(path, 'the search button waits for its script');
+}
+
+/** PCode: the start screen is a whole page before any script, with the header of Paulex Edu; the workspace waits, empty and hidden, for
+ *  a project to be asked for. Its icons are its own. */
+const CODE_LANGUAGES = [['python', 'runs'], ['lua', 'runs'], ['javascript', 'runs'], ['typescript', 'runs'], ['web', 'runs'], ['sql', 'runs'], ['rust', 'edit'], ['go', 'edit'], ['c', 'edit'], ['cpp', 'edit'], ['julia', 'edit']];
+function checkCodeShell(path, html) {
+  if (!/<html\b[^>]*\sdata-pcode[\s>=]/.test(html) || /<html\b[^>]*\sdata-theme=/.test(html)) fail(path, 'PCode declares its colours, and leaves the theme to the reader');
+  checkChoices(path, html);
+  checkHeader(path, html);
+  for (const icon of ICON_FILES) {
+    if (!html.includes(`href="/code${icon}"`)) fail(path, `the page links its own ${icon}`);
+    else if (!existsSync(fileFor(`/code${icon}`))) fail(path, `/code${icon} is missing from dist`);
+  }
+  if (!/<div\b[^>]*\sdata-code-root[^>]*\shidden[\s>]/.test(html) || !/<main\b[^>]*\sdata-code-body[^>]*>\s*<\/main>/.test(html)) fail(path, 'the workspace waits, hidden, for a project');
+  const list = /<section class="pc-languages"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+  const shown = [...list.matchAll(/href="#linguagem=([^"]+)"[\s\S]*?data-kind="([^"]+)"/g)].map((m) => [m[1], m[2]]);
+  if (JSON.stringify(shown) !== JSON.stringify(CODE_LANGUAGES)) fail(path, `what each language does here: ${JSON.stringify(shown)}`);
+  for (const m of html.matchAll(/<button\b[^>]*\sdata-start-[^>]*>/g)) if (!/\sdisabled[\s>=]/.test(m[0])) fail(path, 'a button of the start screen waits for its script');
+  if (!/<noscript>/.test(html) || !/só neste navegador/.test(html) || !/apaga todos/.test(html)) fail(path, 'the page says what needs JavaScript, where projects live and how they are lost');
 }
 
 /** The shell of the courses: what checkShell asks of the catalogue, asked of an area whose header has the search and whose places are
@@ -479,6 +514,7 @@ function checkFooter(path, html) {
 
 function checkShell(path, html) {
   if (NOTES_PAGES.includes(path)) { checkNotesShell(path, html); return; }
+  if (path === CODE_PAGE) { checkCodeShell(path, html); return; }
   if (LEARN_PAGES.includes(path)) {
     checkLearnShell(path, html);
     if (path === '/cursos/') checkFooter(path, html);
@@ -488,6 +524,9 @@ function checkShell(path, html) {
   if (/<html\b[^>]*\sdata-theme=/.test(html)) fail(path, 'the theme is the reader\'s, never the page\'s');
   if (/<html\b[^>]*\sdata-(?:wide|learn)[\s>=]/.test(html)) fail(path, 'the full-width layout belongs to the courses alone');
   checkIdentity(path, html);
+  checkHeader(path, html);
+}
+function checkHeader(path, html) {
   // One header on every page: the brand, four menus, the search, and the way into Notes+.
   const header = /<header class="edu-header"[\s\S]*?<\/header>/.exec(html)?.[0] ?? '';
   const brand = /<a\b[^>]*\sdata-brand[^>]*>([\s\S]*?)<\/a>/.exec(header);
@@ -890,7 +929,7 @@ function checkProduct(path, html) {
   if (path === '/sobre/') checkAbout(path, html);
   if (path === '/ajuda/') checkHelp(path, html);
   // Every internal page says where it sits (V0.3): a breadcrumb from Início, through its section.
-  if (path !== '/') {
+  if (path !== CODE_PAGE && path !== '/') {
     const crumbs = /<nav\b[^>]*\sdata-breadcrumb[^>]*>([\s\S]*?)<\/nav>/.exec(html)?.[1];
     if (!crumbs) fail(path, 'an internal page carries a breadcrumb');
     else {
@@ -1305,31 +1344,49 @@ for (const f of files.filter((f) => /\.(html|css|js)$/.test(f))) {
 /** The one script that may ask the network, and only for this site's own files: it is what opens Notes+ without a
  *  connection. Its lists are data, each file in dist; its code is the reviewed one, letter by letter. A change
  *  to src/offline/sw.js is read again, against the points below, before its fingerprint is replaced here. */
-const OFFLINE_CODE = '58e1da04b4cf58744ded11199f8baa0098f236bae3518c4284607ccece04924d';
-function checkOffline(name, text) {
+const OFFLINE_CODE = '652029986dcccffad163d1c9435b6e351c0afce0912f42c19222903ce489c856';
+function checkOffline(name, text, scope, pages) {
   const lists = {};
-  const code = text.replace(/^const (VERSION|PAGES|CORE|LATER|WORDS) = (.*);$/gm, (_m, key, value) => { lists[key] = JSON.parse(value.replace(/^'(.*)'$/, '"$1"')); return `const ${key} = _;`; });
+  const code = text.replace(`const PREFIX = 'paulex-${scope}-';`, 'const PREFIX = _;').replace(/^const (VERSION|PAGES|CORE|LATER|RUNTIMES|WORDS) = (.*);$/gm, (_m, key, value) => { lists[key] = JSON.parse(value.replace(/^'(.*)'$/, '"$1"')); return `const ${key} = _;`; });
   const print = createHash('sha256').update(code).digest('hex');
   if (print !== OFFLINE_CODE) fail(name, `the code is not the reviewed one: ${print}`);
   // What the review looked for, so that a careless replacement of the fingerprint is still caught.
   if (/\b(XMLHttpRequest|WebSocket|EventSource|importScripts|indexedDB|postMessage|sendBeacon|eval|Function)\b|https?:/.test(code)) fail(name, 'it does more than serve files');
   if ((code.match(/\bfetch\s*\(/g) ?? []).length !== 3 || !code.includes("if (request.method !== 'GET' || url.origin !== self.location.origin) return;")) fail(name, 'it asks only for what this site asked of itself');
   if (!/^[0-9a-f]{12}$/.test(lists.VERSION)) fail(name, 'its version');
-  for (const path of [...lists.PAGES, ...lists.CORE, ...lists.LATER, ...Object.values(lists.WORDS).flat()]) {
-    const at = new URL(path, 'https://x/notes/').pathname;
+  for (const path of [...lists.PAGES, ...lists.CORE, ...lists.LATER, ...lists.RUNTIMES.flat(), ...Object.values(lists.WORDS).flat()]) {
+    const at = new URL(path, `https://x/${scope}/`).pathname;
     if (!/^\.\.?\//.test(path) || !existsSync(fileFor(at))) fail(name, `${path} is not in dist`);
   }
-  for (const path of NOTES_PAGES) if (!lists.PAGES.includes(`./${path.slice('/notes/'.length)}`)) fail(name, `${path} does not open without a connection`);
+  for (const path of pages) if (!lists.PAGES.includes(`./${path.slice(scope.length + 2)}`)) fail(name, `${path} does not open without a connection`);
+  // Each keeps to its own: a runtime of PCode is not brought by Notes+, nor a page of one by the other.
+  if (lists.RUNTIMES.length !== (scope === 'code' ? 7 : 0) || lists.PAGES.some((p) => p.startsWith('./') && !p.includes('.', 2) && !pages.includes(new URL(p, `https://x/${scope}/`).pathname))) fail(name, 'it keeps what is of another environment');
 }
 
+/* The runtimes: all of them, only them, and as reviewed. */
+for (const [path, sha256] of RUNTIMES) {
+  if (!existsSync(join(DIST, path))) fail(path, 'a runtime of the PCode is missing');
+  else if (createHash('sha256').update(readFile(join(DIST, path))).digest('hex') !== sha256) fail(path, 'not the runtime that was reviewed');
+}
+for (const f of files) { const name = '/' + relative(DIST, f).split(sep).join('/'); if (name.startsWith('/code/runtimes/') && !RUNTIMES.has(name)) fail(name, 'a file among the runtimes that nobody reviewed'); }
+
 /* Privacy, over every script shipped (the pages' inline ones included). */
+/** What brings a runtime (src/scripts/code/files.ts) asks this site, without credentials, following no redirection: one call, in one file. */
+const ASKS = /\bfetch\([\w$]+\([\w$]+\.path\),\{credentials:[`"']omit[`"'],redirect:[`"']error[`"']\}\)/;
+/** And what the PCode teaches about reading a file of one's own project, which is text. */
+const TAUGHT = "await (await fetch('dados.json')).json()";
+let asking = 0;
 for (const f of files.filter((f) => /\.(js|html)$/.test(f))) {
   const name = '/' + relative(DIST, f).split(sep).join('/');
   const text = readFileSync(f, 'utf8');
-  if (name === '/notes/sw.js') { checkOffline(name, text); continue; }
+  if (name === '/notes/sw.js') { checkOffline(name, text, 'notes', NOTES_PAGES); continue; }
+  if (name === '/code/sw.js') { checkOffline(name, text, 'code', [CODE_PAGE]); continue; }
+  if (RUNTIMES.has(name)) continue;
   const code = f.endsWith('.js') ? [text] : [...text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
-  for (const source of code) if (NETWORK.test(source)) fail(name, `a script reaches for the network or a cookie: ${NETWORK.exec(source)[0]}`);
+  if (ASKS.test(code[0] ?? '')) { asking++; code[0] = code[0].replace(ASKS, ''); }
+  for (const source of code.map((c) => c.replace(TAUGHT, ''))) if (NETWORK.test(source)) fail(name, `a script reaches for the network or a cookie: ${NETWORK.exec(source)[0]}`);
 }
+if (asking !== 1) fail('/_astro/', `one script asks for the runtimes, found ${asking}`);
 
 if (errors.length) {
   console.error(`verify-dist: ${errors.length} problem(s)\n  ` + errors.join('\n  '));

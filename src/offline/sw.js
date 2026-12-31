@@ -1,21 +1,23 @@
-// Notes+ without a connection. It serves the files of this site and nothing else: it reads no page of the student,
+// Notes+, or PCode, without a connection: each has this worker over its own addresses, with its own cache. It serves the files of this site and nothing else: it reads no page of the student,
 // sends nothing, and answers only to requests this same site makes to itself.
-// PAGES, CORE, LATER and WORDS are written by scripts/offline.mjs from what was built.
+// PREFIX, PAGES, CORE, LATER, RUNTIMES and WORDS are written by scripts/offline.mjs from what was built.
 const VERSION = '__VERSION__';
 const PAGES = __PAGES__;
 const CORE = __CORE__;
 const LATER = __LATER__;
+/** What runs each language of PCode, kept once that language has run. */
+const RUNTIMES = __RUNTIMES__;
 /** The texts of each language: kept, all of one, from the first page read in it. */
 const WORDS = __WORDS__;
-const PREFIX = 'paulex-notes-';
+const PREFIX = '__PREFIX__';
 const NAME = PREFIX + VERSION;
 const at = (path) => new URL(path, self.registration.scope).href;
 /** Kept by name, and new with each version: the pages, and what picks the theme and the language before the first paint. */
 const named = new Set(PAGES.map(at));
 /** Files whose name changes with their content: what is kept is right for ever. */
-const lasting = new Set([...CORE, ...LATER, ...Object.values(WORDS).flat()].map(at));
+const lasting = new Set([...CORE, ...LATER, ...RUNTIMES.flat(), ...Object.values(WORDS).flat()].map(at));
 /** What comes together: once one of these is asked for, all are kept. */
-const together = [LATER, ...Object.values(WORDS)];
+const together = [LATER, ...RUNTIMES, ...Object.values(WORDS)];
 const groupOf = new Map(together.flatMap((group) => group.map((path) => [at(path), group])));
 /** The faces of other scripts are in dozens of parts: each is kept as a page uses it. */
 const isFace = (address) => /\/_astro\/noto-sans-[^/]+\.woff2$/.test(address);

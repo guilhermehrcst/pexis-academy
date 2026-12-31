@@ -30,6 +30,8 @@ export const routes = {
   /** A video or a playlist beside the notes. Which one comes after the # (src/lib/video/address.ts). */
   watch: '/cursos/assistir/',
   materials: '/materiais/',
+  /** PCode: write and run programs in this browser. An environment of its own, in its own shell (src/pages/code/index.astro). */
+  code: '/code/',
   /** Notes+: the student's workspace. Its own shell (src/layouts/Notes.astro). */
   notes: '/notes/',
   notesStart: '/notes/comecar/',
@@ -65,6 +67,7 @@ export const canonicalPaths = (): string[] => [
   ...COURSE_PRESENTATIONS.map((p) => `/cursos/${p.id}/`),
   routes.watch,
   routes.materials,
+  routes.code,
   routes.notes,
   routes.notesStart,
   routes.notesCourses,
@@ -97,4 +100,6 @@ export const LEGACY_REDIRECTS: Readonly<Record<string, string>> = {
   '/pt/cursos/enem/': objective('enem'),
   '/courses/uerj/': objective('uerj'),
   '/pt/cursos/uerj/': objective('uerj'),
+  // Where PCode was while it was being made, inside Notes+. What was kept there is in this browser under the same name.
+  '/notes/code/': '/code/',
 };
