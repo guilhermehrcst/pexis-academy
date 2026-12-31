@@ -47,7 +47,7 @@ Kinds: **A** guards against publication or activation (they must flip only with 
 | `path-status.test.ts` | P2: one status per path; PREPARING_PATHS is derived from it | A |
 | `placement.test.ts` | P1: the 37 published resources keep exactly the page they live on at 5bc12a6 (ENEM/UERJ unchanged) | B |
 | `placement.test.ts` | P1: no destination on a page in preparation; a published resource without a destination fails | A |
-| `routes.test.ts` | the 48 canonical routes, exactly and in a stable order | B |
+| `routes.test.ts` | the 49 canonical routes, exactly and in a stable order | B |
 | `routes.test.ts` | the paths in preparation have pages but are not canonical (noindex, out of the sitemap) | A |
 | `search-filter.test.ts` | facet options: only values some resource has, in the taxonomy order, each with its label | B |
 | `search-index.test.ts` | one entry per library, objective, area, subject, published track and published resource | B |

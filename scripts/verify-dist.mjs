@@ -30,7 +30,7 @@ const CANONICAL = [
   '/materias/fisica/', '/materias/quimica/', '/materias/biologia/',
   '/materias/historia/', '/materias/geografia/', '/materias/filosofia/', '/materias/sociologia/',
   '/materias/ingles/', '/materias/espanhol/',
-  '/cursos/', ...COURSE_PAGES, '/materiais/',
+  '/cursos/', ...COURSE_PAGES, '/cursos/assistir/', '/materiais/',
   '/buscar/', '/sobre/',
 ];
 
@@ -42,8 +42,11 @@ const NOTES_PAGES = ['/notes/', '/notes/comecar/', '/notes/cursos/', '/notes/cur
   '/notes/simulado/', '/notes/dados/', '/notes/sistema/'];
 CANONICAL.push(...NOTES_PAGES);
 
+/** The two pages of the courses area, in its own shell (src/layouts/Learn.astro). */
+const LEARN_PAGES = ['/cursos/', '/cursos/assistir/'];
+
 /** The sidebar of Notes+, on each of its pages, in order. */
-const NOTES_NAV = ['/notes/', '/notes/cursos/', '/notes/desafios/', '/notes/anotacoes/', '/notes/planejamento/', '/notes/biblioteca/', '/notes/laboratorio/'];
+const NOTES_NAV = ['/notes/', '/notes/cursos/', '/notes/desafios/', '/notes/anotacoes/', '/cursos/?ver=videoaulas', '/notes/planejamento/', '/notes/biblioteca/', '/notes/laboratorio/'];
 const NOTES_PRACTICE = ['/notes/revisao/', '/notes/simulado/', '/notes/foco/'];
 const NOTES_TABS = NOTES_NAV.slice(0, 4);
 
@@ -123,6 +126,23 @@ const COURSE_HOSTS = [
 const OFFICIAL_HOSTS = ['www.gov.br', 'sistema.vestibular.uerj.br', 'www.revista.vestibular.uerj.br'];
 const EXTERNAL_HOSTS = new Set([...COURSE_HOSTS, ...OFFICIAL_HOSTS]);
 
+/** YouTube, the one service outside the site. Its links are these addresses, each on its page and nowhere else. */
+const VIDEO_LINKS = {
+  '/cursos/': ['https://www.youtube.com/results?search_query=videoaula'],
+  '/cursos/assistir/': ['https://www.youtube.com/t/terms', 'https://policies.google.com/privacy', 'https://www.youtube.com/'],
+};
+/** What the team chose, read from its record: the playlists that open here, and the videos whose picture stands for one. */
+const TEAM_RECORD = readFile(new URL('../src/lib/video/team.ts', import.meta.url), 'utf8');
+const TEAM_LISTS = new Set([...TEAM_RECORD.matchAll(/^ {2}list\(\{ id: '([\w-]{12,64})'/gm)].map((m) => m[1]));
+const TEAM_COVERS = new Set([...TEAM_RECORD.matchAll(/\scover: '([\w-]{11})'/g)].map((m) => m[1]));
+/** The one picture that may come from outside: the author's own for something the team chose, at two sizes, asked for only near the
+ *  screen, without saying from which page, and with nothing to announce because the title is beside it. On these pages alone. */
+const COVER_PAGES = new Set(['/', ...LEARN_PAGES]);
+const isCover = (url) => { const m = /^https:\/\/i\.ytimg\.com\/vi\/([\w-]{11})\/(?:mqdefault|hq720)\.jpg$/.exec(url); return m !== null && TEAM_COVERS.has(m[1]); };
+const coversOf = (tag) => [/\ssrc="([^"]*)"/.exec(tag)?.[1] ?? '', ...(/\ssrcset="([^"]*)"/.exec(tag)?.[1] ?? '').split(',').map((c) => c.trim().split(/\s+/)[0]).filter(Boolean)];
+/** Where a page of a video starts: the address after the # is a playlist of the team, not an element of the page. */
+const opensHere = (href) => { const m = /^\/cursos\/assistir\/#lista=([\w-]+)$/.exec(href); return m !== null && TEAM_LISTS.has(m[1]); };
+
 /** Pages that may run JavaScript of their own, beside the header's and the language's (which every page of the catalogue
  *  carries). Every other page is complete, static HTML (spec §7). */
 const SCRIPT_PAGES = new Set(['/', '/buscar/']);
@@ -130,6 +150,8 @@ const SCRIPT_PAGES = new Set(['/', '/buscar/']);
 /** The one classic script, in the head of every page: the theme and the language, chosen before the first paint. */
 const THEME_TAG = '<script src="/theme.js"></script>';
 const CSP = `<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">`;
+/** The page of a video may also frame YouTube's player, and nothing else. */
+const PLAYER_CSP = CSP.replace(`form-action 'self'`, `form-action 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com`);
 /** Nothing the site ships may open a connection, set a cookie or load further code from elsewhere. */
 const NETWORK = /\bfetch\s*\(|\b(XMLHttpRequest|sendBeacon|WebSocket|EventSource|RTCPeerConnection|importScripts)\b|document\.cookie/;
 
@@ -181,8 +203,10 @@ function checkImages(path, html) {
 
 /** Resources must be first-party: no third-party requests. */
 function checkThirdParty(path, html) {
-  for (const src of attrs(html, /<(?:script|img|source|video|iframe)[^>]*\ssrc="([^"]+)"/g)) {
-    if (!src.startsWith('/')) fail(path, `external resource ${src}`);
+  for (const [tag, src] of html.matchAll(/<(?:script|img|source|video|iframe)[^>]*\ssrc="([^"]+)"[^>]*>/g)) {
+    if (src.startsWith('/')) continue;
+    if (!tag.startsWith('<img') || !COVER_PAGES.has(path) || !coversOf(tag).every(isCover)) fail(path, `external resource ${src}`);
+    else if (!/\sloading="lazy"/.test(tag) || !/\sreferrerpolicy="no-referrer"/.test(tag) || !/\salt(?:=""|(?=[\s>]))/.test(tag)) fail(path, `the picture of a video is lazy, without a referrer and decorative: ${src}`);
   }
   for (const m of html.matchAll(/<link\b([^>]*)>/g)) {
     const rel = /rel="([^"]+)"/.exec(m[1])?.[1] ?? '';
@@ -208,6 +232,7 @@ function checkLinks(path, html) {
       const [beforeHash, hash] = href.split('#');
       const target = beforeHash.split('?')[0];
       if (!existsSync(fileFor(target))) fail(path, `broken internal link ${href}`);
+      else if (hash && opensHere(href)) continue;
       else if (hash && !hasId(readFileSync(fileFor(target), 'utf8'), hash)) fail(path, `dangling anchor ${href}`);
       continue;
     }
@@ -215,7 +240,7 @@ function checkLinks(path, html) {
     try { url = new URL(href); } catch { fail(path, `bad link ${href}`); continue; }
     if (href === REPOSITORY) { if (!/rel="noopener"/.test(m[1])) fail(path, 'the repository link is noopener'); continue; }
     if (url.protocol !== 'https:') fail(path, `external link not https: ${href}`);
-    if (!EXTERNAL_HOSTS.has(url.hostname)) fail(path, `external link to a host that is not allowed: ${href}`);
+    if (!EXTERNAL_HOSTS.has(url.hostname) && !VIDEO_LINKS[path]?.includes(href)) fail(path, `external link to a host that is not allowed: ${href}`);
     if (!/target="_blank"/.test(m[1])) fail(path, `external link must open in a new tab: ${href}`);
     const rel = /rel="([^"]+)"/.exec(m[1])?.[1] ?? '';
     if (!/\bnoopener\b/.test(rel) || !/\bnoreferrer\b/.test(rel)) fail(path, `external link without rel="noopener noreferrer": ${href}`);
@@ -225,7 +250,7 @@ function checkLinks(path, html) {
 function checkScripts(path, document) {
   const head = document.slice(0, document.indexOf('</head>'));
   if (head.split(THEME_TAG).length !== 2 || document.split(THEME_TAG).length !== 2) fail(path, 'the theme script is in the head, once');
-  if (!head.includes(CSP)) fail(path, 'the page forbids connections (Content-Security-Policy)');
+  if (!head.includes(path === '/cursos/assistir/' ? PLAYER_CSP : CSP)) fail(path, 'the page forbids connections (Content-Security-Policy)');
   const html = document.replace(THEME_TAG, '');
   // Every script is a first-party module (inlined or from /_astro/). A page may run the header's placement
   // script (Global Navigation hotfix) on every page, and the search page its own: nothing else.
@@ -240,6 +265,14 @@ function checkScripts(path, document) {
   // Notes+: the shell, the choice of language, and at most one of the page.
   if (NOTES_PAGES.includes(path)) {
     if (scripts.length < 2 || scripts.length > 3) fail(path, `expected the shell, the language and at most one module of the page, found ${scripts.length}`);
+    return;
+  }
+  // The courses area: the language, and the module of the page with its shell. What they keep, they keep in this browser (Notes+'s own
+  // store); that none reaches for the network is asked of every file of dist, at the end.
+  if (LEARN_PAGES.includes(path)) {
+    if (scripts.length !== 2) fail(path, `expected the language and the module of the page, found ${scripts.length}`);
+    // What brings the player is in the module of the page that plays, and in no other script of the site.
+    if (scripts.some((code) => /youtube\.com\/iframe_api/.test(code)) !== (path === '/cursos/assistir/')) fail(path, 'the player belongs to the page of a video');
     return;
   }
   // Everywhere else: the header, the language, and only on the Home and the search one of the page. They keep nothing but the
@@ -357,6 +390,37 @@ function checkNotesShell(path, html) {
   for (const m of html.matchAll(/<button\b[^>]*\sdata-find-open\b[^>]*>/g)) if (!/\shidden[\s>=]/.test(m[0])) fail(path, 'the search button waits for its script');
 }
 
+/** The shell of the courses: what checkShell asks of the catalogue, asked of an area whose header has the search and whose places are
+ *  in a sidebar. The places are written out by hand; the institutions are the ones the page itself offers. */
+const LEARN_PLACES = [
+  ['Navegação principal', ['/cursos/', '/cursos/?ver=cursos', '/cursos/?ver=videoaulas', '/cursos/?ver=trilhas']],
+  ['Seu aprendizado', ['/cursos/?ver=continuar', '/cursos/?ver=historico', '/cursos/?ver=biblioteca', '/cursos/?ver=favoritos', '/cursos/?ver=depois', '/notes/anotacoes/']],
+  ['Disciplinas', ['matematica', 'linguagens', 'natureza', 'humanas', 'tecnologia', 'idiomas'].map((id) => `/cursos/?tema=${id}`)],
+];
+function checkLearnShell(path, html) {
+  if (!/<html\b[^>]*\sdata-learn[\s>=]/.test(html) || /<html\b[^>]*\sdata-theme=/.test(html)) fail(path, 'the courses declare their shell, and never the theme');
+  if (/<header class="edu-header"/.test(html)) fail(path, 'one header');
+  checkChoices(path, html);
+  for (const icon of ICON_FILES) if (!html.includes(`href="${icon}"`)) fail(path, `the page links ${icon}`);
+  const header = /<header class="lh"[\s\S]*?<\/header>/.exec(html)?.[0] ?? '';
+  const brand = /<a\b[^>]*\sdata-brand[^>]*>([\s\S]*?)<\/a>/.exec(header);
+  if (!brand || !/href="\/"/.test(brand[0]) || !/aria-label="Paulex Edu, página inicial"/.test(brand[0]) || !showsSymbol(brand[1]) || !/>Paulex Edu<\/span>/.test(brand[1])) fail(path, 'the header shows the symbol and the name, linked home');
+  if ((header.match(/<form\b[^>]*action="\/buscar\/"[^>]*method="get"[^>]*role="search"/g) ?? []).length !== 1) fail(path, 'the search works by the search page\'s address');
+  if (JSON.stringify(hrefsIn(header.replace(/<template\b[\s\S]*?<\/template>/g, ''))) !== '["/","/notes/"]' || !/>Abrir Notes\+</.test(header)) fail(path, 'the header leads home and to Notes+');
+  // A button that only a script can answer is hidden until that script runs.
+  for (const [button] of header.matchAll(/<button\b[^>]*>/g)) if (!/\sdata-theme-set=/.test(button) && !/\shidden[\s>]/.test(button)) fail(path, `the button waits for its script: ${button.slice(0, 120)}`);
+  const side = html.slice(html.search(/<div\b[^>]*\sdata-sidebar/), html.indexOf('<main'));
+  const navs = [...side.matchAll(/<nav\b[^>]*aria-labelledby="([^"]+)"[^>]*>([\s\S]*?)<\/nav>/g)].map(([, id, body]) => [new RegExp(`<p\\b[^>]*\\sid="${id}"[^>]*>([^<]*)<`).exec(body)?.[1], hrefsIn(body)]);
+  if (JSON.stringify(navs.slice(0, 3)) !== JSON.stringify(LEARN_PLACES)) fail(path, `the sidebar ${JSON.stringify(navs.slice(0, 3))}`);
+  if (navs.length !== 4 || navs[3][0] !== 'Instituições' || navs[3][1].length < 10 || !navs[3][1].every((href) => /^\/cursos\/\?fonte=[a-z0-9-]+$/.test(href))) fail(path, 'the sidebar ends with the institutions');
+  if (!/<nav\b[^>]*data-breadcrumb/.test(html)) fail(path, 'the page has its trail');
+  if (!/<noscript>/.test(html)) fail(path, 'the page says what needs JavaScript');
+  // Every suggestion goes to a page of the site, or to a playlist of the team.
+  const suggested = attrs(/<template data-suggest>[\s\S]*?<\/template>/.exec(html)?.[0] ?? '', /\sdata-go="([^"]+)"/g).map(decode);
+  if (suggested.length < 80) fail(path, `the search suggests the catalogue (${suggested.length})`);
+  for (const go of suggested) if (!opensHere(go) && !/^\/cursos\/\?(tema|q|fonte)=\S+$/.test(go) && !/^\/tecnologia\/#[a-z-]+$/.test(go)) fail(path, `a suggestion leads to ${go}`);
+}
+
 const ICON_FILES = ['/favicon.svg', '/favicon-32.png', '/icon-192.png', '/apple-touch-icon.png'];
 /** The appearance and the language can be chosen, once, by controls that wait for their scripts. */
 function checkChoices(path, html) {
@@ -380,6 +444,9 @@ function checkIdentity(path, html) {
     if (!html.includes(`href="${icon}"`)) fail(path, `the page links ${icon}`);
     else if (!existsSync(fileFor(icon))) fail(path, `${icon} is missing from dist`);
   }
+  checkFooter(path, html);
+}
+function checkFooter(path, html) {
   const footer = /<footer\b[\s\S]*<\/footer>/.exec(html)?.[0] ?? '';
   const columns = [...footer.matchAll(/<nav\b[^>]*aria-labelledby="([^"]+)"[^>]*>([\s\S]*?)<\/nav>/g)].map(([, id, body]) => [new RegExp(`<h2\\b[^>]*\\sid="${id}"[^>]*>(?:<!--[^>]*-->)?([^<]*)<`).exec(body)?.[1], hrefsIn(body)]);
   if (JSON.stringify(columns) !== JSON.stringify(FOOTER)) fail(path, `footer ${JSON.stringify(columns)}`);
@@ -389,9 +456,14 @@ function checkIdentity(path, html) {
 
 function checkShell(path, html) {
   if (NOTES_PAGES.includes(path)) { checkNotesShell(path, html); return; }
+  if (LEARN_PAGES.includes(path)) {
+    checkLearnShell(path, html);
+    if (path === '/cursos/') checkFooter(path, html);
+    return;
+  }
   if (/<html\b[^>]*\sdata-home[\s>=]/.test(html) !== (path === '/')) fail(path, 'the Home shell belongs to / alone');
   if (/<html\b[^>]*\sdata-theme=/.test(html)) fail(path, 'the theme is the reader\'s, never the page\'s');
-  if (/<html\b[^>]*\sdata-wide[\s>=]/.test(html) !== (path === '/cursos/')) fail(path, 'the full-width layout belongs to /cursos/ alone');
+  if (/<html\b[^>]*\sdata-(?:wide|learn)[\s>=]/.test(html)) fail(path, 'the full-width layout belongs to the courses alone');
   checkIdentity(path, html);
   // One header on every page: the brand, four menus, the search, and the way into Notes+.
   const header = /<header class="edu-header"[\s\S]*?<\/header>/.exec(html)?.[0] ?? '';
@@ -458,6 +530,9 @@ function libraryHolds(page, html, type, id) {
   return items.filter((item) => serves(item) && resourceAttr(item, 'data-format') === 'reference' && /\sdata-book="(livro|apostila|leitura)"/.test(item[1])).length;
 }
 
+/** What each chip of /cursos/ is, in order: "Tudo", the paths with Enem after Vestibular, then the themes. */
+const COURSE_CHIPS = ['/cursos/', ...COURSE_FILTERS.flatMap((p) => [VIEW_HREF('cursos', p), ...(p === 'vestibulares' ? ['/cursos/?exame=enem'] : [])]),
+  ...['matematica', 'programacao', 'ia', 'natureza', 'idiomas'].map((id) => `/cursos/?tema=${id}`)];
 /** /cursos/ (V0.6): one grid of course cards, each with its 16:9 thumbnail (a local image or the Academy's
  *  frame), and path filters that are native radios: "Todos" first and checked, then only paths that hold a
  *  course, in the approved order, each counting what it shows. A card links to its source or, with a
@@ -479,7 +554,7 @@ function checkCourseLibrary(path, html, resources) {
   const filters = /<nav\b[^>]*\sdata-course-filters[\s\S]*?<\/nav>/.exec(html)?.[0] ?? '';
   if (/<input\b/.test(filters)) fail(path, 'the course filters are links, not form controls');
   const chips = hrefsIn(filters).map(decode);
-  if (JSON.stringify(chips) !== JSON.stringify(['/cursos/', ...COURSE_FILTERS.map((p) => VIEW_HREF('cursos', p))])) fail(path, `course filters ${chips.join(',')}`);
+  if (JSON.stringify(chips) !== JSON.stringify(COURSE_CHIPS)) fail(path, `course filters ${chips.join(',')}`);
   if (/class="n"/.test(filters)) fail(path, 'the course filters carry no counts (V0.7)');
   // Each path has its view; a path with no course answers with its empty state there; one with courses never does.
   for (const value of COURSE_FILTERS) {
@@ -490,6 +565,27 @@ function checkCourseLibrary(path, html, resources) {
     if (shown === 0 && !hasEmpty) fail(path, `filter ${value} has no course and no empty state`);
     if (shown > 0 && hasEmpty) fail(path, `filter ${value} has courses and an empty state`);
   }
+  // Each playlist of the team, once, opening here; each material, once, with one way out to its source; and no fact that nobody checked.
+  const videos = [...html.matchAll(/<li\b[^>]*\sdata-item="playlist:([\w-]+)"[^>]*>([\s\S]*?)<\/li>/g)];
+  if (videos.length !== TEAM_LISTS.size || new Set(videos.map((m) => m[1])).size !== videos.length) fail(path, `the ${TEAM_LISTS.size} playlists of the team, once each (${videos.length})`);
+  for (const [, id, body] of videos) if (JSON.stringify(hrefsIn(body)) !== JSON.stringify([`/cursos/assistir/#lista=${id}`]) || !/translate="no"/.test(body)) fail(path, `playlist ${id} opens here, with its own title`);
+  const materials = [...html.matchAll(/<li\b[^>]*\sdata-material="([^"]+)"[^>]*>([\s\S]*?)<\/li>/g)];
+  const listed = attrs(readFileSync(fileFor('/materiais/'), 'utf8'), /\sdata-resource-id="([^"]+)"/g);
+  if (JSON.stringify(materials.map((m) => m[1])) !== JSON.stringify(listed)) fail(path, 'the materials are the ones of /materiais/, in its order');
+  for (const [, id, body] of materials) if ((body.match(/<a\b/g) ?? []).length !== 1 || !/target="_blank"/.test(body) || !/translate="no"/.test(body)) fail(path, `material ${id} has one way out`);
+  for (const [, body] of [...videos.map((m) => [0, m[2]]), ...resources.map((m) => [0, m[2]])]) if (/\d+\s*(?:aulas|vídeos|visualizações|alunos)|★|⭐/i.test(body)) fail(path, 'a card says a number nobody checked');
+}
+
+/** /cursos/assistir/: nothing of YouTube before the student asks, what happens then is said beside the button, and every button that
+ *  only the script can answer waits for it. */
+function checkWatch(path, html) {
+  const main = /<main\b[\s\S]*<\/main>/.exec(html)?.[0] ?? '';
+  if (/<(?:iframe|video|script|link)\b[^>]*youtube|ytimg\.com/.test(html)) fail(path, 'nothing of YouTube is asked for by the page itself');
+  if (!/data-notice[^>]*>[\s\S]{0,200}recebe dados do seu aparelho/.test(main)) fail(path, 'what YouTube receives is said before it is asked for');
+  if (!/só neste navegador/i.test(main)) fail(path, 'the page says where what is kept lives');
+  for (const name of ['data-start', 'data-again', 'data-done', 'data-share', 'data-notes-toggle', 'data-done-list']) if (!new RegExp(`<button\\b[^>]*\\s${name}\\b[^>]*\\shidden[\\s>]`).test(main)) fail(path, `${name} waits for its script`);
+  for (const part of ['data-controls', 'data-trouble', 'data-lessons']) if (!new RegExp(`<\\w+\\b[^>]*\\s${part}\\b[^>]*\\shidden[\\s>]`).test(main)) fail(path, `${part} is hidden until there is something in it`);
+  if (/certificad|\d+ aulas/i.test(main)) fail(path, 'the page promises neither certificates nor a number of lessons');
 }
 
 /** The hrefs of the links inside the first element matching `open`, up to its closing `tag`. */
@@ -814,8 +910,9 @@ function checkProduct(path, html) {
     // shell of every page); with it, a hidden search form filters the same entries.
     const main = /<main\b[\s\S]*<\/main>/.exec(html)?.[0] ?? '';
     const linked = new Set(hrefsIn(main).map((h) => h.split('#')[0]));
-    // A course's own page is reached from its card on /cursos/; the directory lists the course itself.
-    for (const page of CANONICAL.filter((p) => !['/', '/buscar/', '/sobre/', ...COURSE_PAGES].includes(p))) {
+    // A course's own page is reached from its card on /cursos/; the directory lists the course itself. The page that plays a video is
+    // nothing without one: it is reached from the videos, which the directory lists.
+    for (const page of [...CANONICAL.filter((p) => !['/', '/buscar/', '/sobre/', '/cursos/assistir/', ...COURSE_PAGES].includes(p)), '/cursos/?ver=videoaulas']) {
       if (!linked.has(page)) fail(path, `the directory does not reach ${page}`);
     }
     const entries = main.match(/<li\b[^>]*\sdata-search-entry[\s>=][^>]*>/g) ?? [];
@@ -886,6 +983,7 @@ function checkProduct(path, html) {
       }
     }
   }
+  if (path === '/cursos/assistir/') checkWatch(path, html);
   if (COURSE_PAGES.includes(path)) {
     // A course's own page: the breadcrumb goes through Cursos, one action out to the course's source, and the
     // presentation's date; the course itself is never listed as one of its related courses.
@@ -1018,7 +1116,7 @@ for (const path of SECTION_NAV_PAGES) {
 {
   const offers = [...NAV_OFFERS.values()].map((o) => JSON.stringify(o));
   if (new Set(offers).size > 1) fail('header', 'the menus differ between pages');
-  const offer = NAV_OFFERS.get('/cursos/') ?? {};
+  const offer = NAV_OFFERS.get('/materiais/') ?? {};
   const pages = Object.fromEntries(['/cursos/', '/materiais/'].map((page) => [page, existsSync(fileFor(page)) ? readFileSync(fileFor(page), 'utf8') : '']));
   for (const [id] of NAV) {
     for (const type of NAV_TYPES) {
@@ -1139,7 +1237,7 @@ for (const f of files.filter((f) => /\.(html|css|js)$/.test(f))) {
     for (const cand of m[1].split(',')) {
       const url = cand.trim().split(/\s+/)[0];
       if (url.startsWith('/_astro/')) refs.push(url);
-      else if (url) fail(f, `srcset candidate outside /_astro/: ${url}`);
+      else if (url && !(f.endsWith('.html') && isCover(url))) fail(f, `srcset candidate outside /_astro/: ${url}`);
     }
   }
   for (const ref of refs) {
