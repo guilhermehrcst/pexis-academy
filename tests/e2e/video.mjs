@@ -158,6 +158,7 @@ export const groups = ({ scenario, fresh, at, outside }) => {
         await page.getByText('Separado para estudar mais tarde.').waitFor();
         for (const place of ['biblioteca', 'favoritos', 'depois']) {
           await page.goto(at(`/cursos/?ver=${place}`));
+          await page.locator('[data-fill=mine] .title').first().waitFor();
           assert.deepEqual((await page.locator('[data-fill=mine] .title').allInnerTexts()).map((t) => t.trim()), [title], place);
         }
         // Kept is not opened: the history is only of what was opened.
@@ -385,6 +386,8 @@ export const groups = ({ scenario, fresh, at, outside }) => {
         await context.addInitScript(() => { try { localStorage.setItem('paulex.lang', 'ar'); } catch { /* no storage */ } });
         await page.goto(at(`/cursos/assistir/#v=${VIDEOS[0]}`));
         await page.waitForFunction(() => document.documentElement.dir === 'rtl');
+        // Hidden until the script of the page is there, and what is hidden takes no focus.
+        await page.locator('[data-start]').waitFor();
         await page.locator('[data-start]').focus();
         await page.keyboard.press('Enter');
         await page.locator('[data-controls][data-playing=true]').waitFor();
