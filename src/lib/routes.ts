@@ -26,6 +26,8 @@ export const routes = {
   about: '/sobre/',
   /** The two libraries (header V0.5): every published resource, by what it is. */
   courses: '/cursos/',
+  /** A video or a playlist beside the notes. Which one comes after the # (src/lib/video/address.ts). */
+  watch: '/cursos/assistir/',
   materials: '/materiais/',
   /** Notes+: the student's workspace. Its own shell (src/layouts/Notes.astro). */
   notes: '/notes/',
@@ -60,6 +62,7 @@ export const canonicalPaths = (): string[] => [
   ...ACADEMIC_SUBJECTS.map(subject),
   routes.courses,
   ...COURSE_PRESENTATIONS.map((p) => `/cursos/${p.id}/`),
+  routes.watch,
   routes.materials,
   routes.notes,
   routes.notesStart,

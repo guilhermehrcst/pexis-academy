@@ -10,7 +10,7 @@ const CANONICAL = [
   '/materias/fisica/', '/materias/quimica/', '/materias/biologia/',
   '/materias/historia/', '/materias/geografia/', '/materias/filosofia/', '/materias/sociologia/',
   '/materias/ingles/', '/materias/espanhol/',
-  '/cursos/', '/materiais/',
+  '/cursos/', '/cursos/assistir/', '/materiais/',
   // Notes+.
   '/notes/', '/notes/comecar/', '/notes/cursos/', '/notes/cursos/matematica/',
   '/notes/aulas/aritmetica/', '/notes/aulas/fracoes/', '/notes/aulas/razao-proporcao/', '/notes/aulas/porcentagem/', '/notes/aulas/equacoes/',
@@ -20,7 +20,7 @@ const CANONICAL = [
   '/buscar/', '/sobre/',
 ];
 
-test('the 48 canonical routes, exactly and in a stable order', () => {
+test('the 49 canonical routes, exactly and in a stable order', () => {
   assert.deepEqual(canonicalPaths(), CANONICAL);
   assert.deepEqual(canonicalPaths(), canonicalPaths());
 });
