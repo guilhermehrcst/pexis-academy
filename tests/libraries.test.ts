@@ -1,4 +1,4 @@
-// The two libraries (header V0.5): /cursos/ and /materiais/ are views of the published catalogue by format.
+// The two halves of the published catalogue, by format: the courses, and the materials beside them on /cursos/.
 // They publish nothing: every resource they list is published, every published resource is in exactly one,
 // and no candidate (staged, Gate B, L003) ever reaches them.
 import { test } from 'node:test';
@@ -9,6 +9,7 @@ import { LEARNING_FORMATS, publishedResources } from '../src/lib/learning-resour
 import { STAGED_RESOURCES } from '../src/lib/staging.ts';
 import { GATEB_NEW_RESOURCES } from '../src/lib/staging-gateb.ts';
 import { MILITARY_L003_CANDIDATES } from '../src/lib/staging-military.ts';
+import { WORKS } from '../src/lib/library/works.ts';
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const ids = (library: 'cursos' | 'materiais') => libraryGroups(library).flatMap((g) => g.resources.map((r) => r.id));
@@ -55,11 +56,13 @@ test('groups follow the format order, are never empty, and keep the catalogue or
 test('verify-dist keeps an equal, hand-written copy of the libraries', () => {
   const dist = read('scripts/verify-dist.mjs');
   assert.ok(dist.includes(`'/cursos/': ${JSON.stringify([...COURSE_FORMATS]).replace(/"/g, "'").replace(/,/g, ', ')}`));
-  assert.ok(dist.includes(`'/materiais/': ${JSON.stringify([...MATERIAL_FORMATS]).replace(/"/g, "'").replace(/,/g, ', ')}`));
+  assert.ok(dist.includes(`const MATERIAL_FORMATS = ${JSON.stringify([...MATERIAL_FORMATS]).replace(/"/g, "'").replace(/,/g, ', ')}`));
 });
 
-test('a library page is a view: the same cards, no resource anchor, linked to the providers', () => {
-  const page = read('src/components/LibraryPage.astro');
-  assert.match(page, /<ResourceList resources=\{group\.resources\} \/>/, 'no `anchored`: the anchor stays on the resource\'s own page');
-  assert.doesNotMatch(page, /anchored=|resourceAnchor|id={?["'`]recurso-/);
+test('a material is shown beside the courses and in the library, linked to its provider, with no anchor: that is of its own page', () => {
+  const card = read('src/components/learn/MaterialCard.astro');
+  assert.match(card, /data-material=\{r\.id\}/);
+  assert.match(card, /<a href=\{r\.url\} target="_blank" rel="noopener noreferrer">/);
+  assert.doesNotMatch(card, /resourceAnchor|id={?["'`]recurso-/);
+  assert.deepEqual(WORKS.filter((w) => !w.key.startsWith('work:')).map((w) => w.id).sort(), ids('materiais').sort());
 });

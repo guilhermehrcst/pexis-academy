@@ -3,6 +3,7 @@ import { TOPIC_LABEL } from '../../content/study/index.ts';
 import { hueOf, hueOfLink, hueOfTag } from '../../lib/notes/hue.ts';
 import { linkLabel, linkPath } from '../../lib/notes/links.ts';
 import { fold } from '../../lib/notes/find.ts';
+import { hashOf, videoOfPage } from '../../lib/video/address.ts';
 import { newId, pagesIn, pageTitle, tree, type Folder, type Page, type PageKind, type SortBy, type View } from '../../lib/notes/model.ts';
 import { dateTime, h, url } from '../study/app.ts';
 import { icon } from './dom.ts';
@@ -164,13 +165,17 @@ const shortcuts = (from: HTMLElement) => { pop([h('h2', {}, msg('pages.atalhosDo
 const about = h('aside', { class: 'nb-about', 'aria-label': msg('pages.sobreAPagina'), hidden: true });
 let aboutOpen = false;
 const tied = h('p', { class: 'nb-tied', hidden: true });
+/** The page of a video leads back to it (src/lib/video/address.ts). */
+const videoLink = (page: string | undefined): HTMLElement | null => { const video = page ? videoOfPage(page) : null; return video ? h('a', { href: url(`/cursos/assistir/${hashOf({ video })}`) }, msg('pages.video')) : null; };
 const TIES = { lesson: msg('pages.aula'), course: '', subject: msg('pages.materia'), challenge: '' } as const;
 function drawAbout(): void {
   const link = known()?.link;
   const name = link ? linkLabel(link, TOPIC_LABEL) : null;
-  tied.hidden = !name;
+  const video = link ? null : videoLink(current?.page.id);
+  tied.hidden = !name && !video;
   if (link) tied.dataset['hue'] = hueOfLink(link) ?? '';
   if (link && name) tied.replaceChildren(h('a', { href: url(linkPath(link)) }, TIES[link.kind] ? `${TIES[link.kind]}: ${name}` : name));
+  else if (video) { delete tied.dataset['hue']; tied.replaceChildren(video); }
   about.hidden = !aboutOpen || !current;
   aboutButton.setAttribute('aria-pressed', String(!about.hidden));
   if (about.hidden || !current) return;

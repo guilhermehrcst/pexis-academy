@@ -9,9 +9,9 @@ import { msg } from '../../i18n/words/notes.ts';
 
 const PLACES: FindEntry[] = [
   [msg('finder.inicio'), '/notes/', 'espaço workspace'], [msg('finder.cursos'), '/notes/cursos/', 'aulas trilhas'], [msg('finder.desafios'), '/notes/desafios/', 'exercícios questões problemas'],
-  [msg('finder.anotacoes'), '/notes/anotacoes/', 'páginas notas caderno'], [msg('finder.planejamento'), '/notes/planejamento/', 'plano semana horários'], [msg('finder.biblioteca'), '/notes/biblioteca/', 'livros fichas provas'],
-  [msg('finder.laboratorio'), '/notes/laboratorio/', 'simulações gráficos'], [msg('finder.revisao'), '/notes/revisao/', 'erros erradas'], [msg('finder.simulado'), '/notes/simulado/', 'prova'],
-  [msg('finder.sessaoDeFoco'), '/notes/foco/', 'cronômetro tempo'], [msg('finder.seusDados'), '/notes/dados/', 'apagar privacidade'], [msg('finder.objetivoEHorarios'), '/notes/comecar/', 'personalizar meta'],
+  [msg('finder.anotacoes'), '/notes/anotacoes/', 'páginas notas caderno'], [msg('shell.videoaulas'), '/cursos/?tipo=videoaula', 'vídeos youtube playlists aulas'], [msg('finder.planejamento'), '/notes/planejamento/', 'plano semana horários'], [msg('finder.biblioteca'), '/notes/biblioteca/', 'livros fichas provas'],
+  [msg('finder.laboratorio'), '/notes/laboratorio/', 'simulações gráficos'], ['PCode', '/code/', 'programação código editor python lua javascript typescript html css sql'], [msg('finder.revisao'), '/notes/revisao/', 'erros erradas'], [msg('finder.simulado'), '/notes/simulado/', 'prova'],
+  [msg('finder.sessaoDeFoco'), '/notes/foco/', 'cronômetro tempo'], [msg('finder.flashcards'), '/notes/flashcards/', 'cartões decorar memorizar'], [msg('finder.progresso'), '/notes/progresso/', 'histórico desempenho estatísticas'], [msg('finder.seusDados'), '/notes/dados/', 'apagar privacidade'], [msg('finder.objetivoEHorarios'), '/notes/comecar/', 'personalizar meta'],
 ].map(([title, href, more]) => ({ title: title!, href: url(href!), more: more!, kind: msg('finder.pagina') }));
 const LEARN: FindEntry[] = LESSONS.flatMap((l) => [
   { title: l.title, kind: msg('finder.aula'), href: url(`/notes/aulas/${l.id}/`), more: l.summary },

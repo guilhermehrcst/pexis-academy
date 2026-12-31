@@ -2,6 +2,8 @@
 import { schema } from '../../../lib/notes/schema.ts';
 import { emptyContent, isId, LIMITS, newId, newPage, pageTitle, renamed, type Content, type Page, type PageKind, type PageLink } from '../../../lib/notes/model.ts';
 import { fold } from '../../../lib/notes/find.ts';
+import { hashOf } from '../../../lib/video/address.ts';
+import { momentOf } from '../../../lib/video/markers.ts';
 import { h, url } from '../../study/app.ts';
 import { icon } from '../dom.ts';
 import { library, onChange, toast } from '../store.ts';
@@ -18,6 +20,7 @@ import { pop } from './pop.ts';
 import { session, type Session, type Status } from './session.ts';
 import { Timeline } from './timeline.ts';
 import { msg } from '../../../i18n/words/editor.ts';
+import { msg as own } from '../../../i18n/words/notes.ts';
 
 export interface OpenOptions {
   status(s: Status): void;
@@ -26,6 +29,9 @@ export interface OpenOptions {
   /** Undo and redo became possible or impossible. */
   history?(timeline: Timeline): void;
   readonly?: boolean;
+  /** Takes a plain tap on a link of the page, when it has something better to do with it than to edit it: beside a video, a
+   *  moment moves the player. */
+  tap?(href: string): boolean;
 }
 export interface Editor {
   readonly page: Page;
@@ -64,6 +70,12 @@ export async function addFiles(editor: DocumentEditor, page: () => string, files
   }
 }
 
+/** A moment of a video opens here, beside its notes; any other address in a new tab. */
+function openOutside(href: string): void {
+  const at = momentOf(href);
+  if (at) location.assign(`${url('/cursos/assistir/')}${hashOf(at)}`); else window.open(href, '_blank', 'noopener,noreferrer');
+}
+
 /** Finds a page to link to, or makes one under this. */
 async function askPage(editor: DocumentEditor, here: () => Page): Promise<void> {
   const lib = await library;
@@ -79,7 +91,7 @@ async function askPage(editor: DocumentEditor, here: () => Page): Promise<void> 
         const title = field.value.trim().slice(0, LIMITS.title);
         const made = newPage({ title, parent: here().id, folder: here().folder });
         const saved = await lib.save(made, emptyContent('document'));
-        if (saved.result === 'saved') { link(saved.page.id, title || msg('open.semTitulo')); toast(msg('open.subpaginaCriada')); } else toast(msg('open.naoFoiPossivelCriarA'));
+        if (saved.result === 'saved') { link(saved.page.id, title || own('open.semTitulo')); toast(msg('open.subpaginaCriada')); } else toast(msg('open.naoFoiPossivelCriarA'));
       } }, icon('plus'), h('span', {}, field.value.trim() ? msg('open.criar', { n: field.value.trim() }) : msg('open.criarSubpagina'))));
   };
   const p = pop([field, list], { label: msg('open.ligarAUmaPagina'), class: 'ed-list', box: () => { const c = editor.view.coordsAtPos(editor.view.state.selection.from); return new DOMRect(c.left, c.top, 1, c.bottom - c.top); } });
@@ -102,7 +114,7 @@ const pageBlock = (navigate: (id: string) => void): MakeBlock => (node) => {
 
 export function openEditor(root: HTMLElement, first: { page: Page; content: Content }, options: OpenOptions): Editor {
   const timeline: Timeline = new Timeline(() => options.history?.(timeline));
-  const title = h('textarea', { class: 'ed-title', rows: '1', 'aria-label': msg('open.tituloDaPagina'), placeholder: msg('open.semTitulo'), maxlength: String(LIMITS.title), enterkeyhint: 'next' });
+  const title = h('textarea', { class: 'ed-title', rows: '1', 'aria-label': msg('open.tituloDaPagina'), placeholder: own('open.semTitulo'), maxlength: String(LIMITS.title), enterkeyhint: 'next' });
   const fit = () => { if (!CSS.supports('field-sizing', 'content')) { title.style.height = 'auto'; title.style.height = `${title.scrollHeight}px`; } };
   const body = h('div', { class: 'ed-body' });
   title.value = first.page.title;
@@ -121,7 +133,8 @@ export function openEditor(root: HTMLElement, first: { page: Page; content: Cont
       timeline, changed: shared.changed,
       copySurface: (from, to) => void store.copy(from, to).then(() => marks.reload()).catch(() => toast(msg('open.aCopiaDaEscritaA'))),
       files: (files) => void addFiles(doc!, () => keep.page.id, files),
-      openLink: (href) => { if (href.startsWith('#')) options.navigate(href.slice(1)); else window.open(href, '_blank', 'noopener,noreferrer'); },
+      openLink: (href) => { if (href.startsWith('#')) options.navigate(href.slice(1)); else if (!options.tap?.(href)) openOutside(href); },
+      tap: (href) => options.tap?.(href) ?? false,
       blocks: { page: pageBlock(options.navigate), ink: inkBlock(store, hand), graph: graphBlock, pdf: pdfBlock(store, marks, hand) },
       choices: (e): Choice[] => [
         { id: 'caneta', label: msg('open.escritaAMao'), about: msg('open.umaAreaPautadaQueCresce'), words: 'caneta escrever manuscrito mao lapis tinta', icon: 'pen', run: () => e.insert([inkNode('write')]) },

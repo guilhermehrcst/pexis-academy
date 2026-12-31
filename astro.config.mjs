@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import { quiet } from './scripts/vite-quiet.mjs';
 import { LEGACY_REDIRECTS } from './src/lib/routes.ts';
+import { videoOrigin } from './src/lib/video/origin.ts';
 
 /** The texts of a language are told apart from the rest by their names: scripts/offline.mjs keeps them only for who reads it.
  *  @type {import('vite').Plugin} */
@@ -28,6 +29,8 @@ export default defineConfig({
   redirects: { ...LEGACY_REDIRECTS },
   vite: {
     plugins: [quiet(), named],
+    // The search of videos, when there is one: with nothing said here, its client is not in the site (docs/videos.md).
+    define: { __VIDEO_API__: JSON.stringify(videoOrigin(process.env.PUBLIC_VIDEO_API)) },
     worker: { format: 'es', plugins: () => [quiet()] },
     // What a script loads later is found from the script itself, so it is right under any base path.
     experimental: { renderBuiltUrl: (_file, { hostType }) => (hostType === 'js' ? { relative: true } : undefined) },

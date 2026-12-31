@@ -1,0 +1,19 @@
+---
+import m from '../../locales/pt-BR/museum.json';
+const spots = [[-22, -18], [16, -28], [30, 6], [4, 4], [-30, 14], [-8, 32], [20, 30]] as const;
+---
+<div class="mu-atom" data-atom>
+  <ul class="mu-ideas" role="list">
+    <li><svg viewBox="-60 -60 120 120" aria-hidden="true"><circle class="mu-dough" r="46" />{spots.map(([x, y]) => <circle class="mu-electron" cx={x} cy={y} r="4" />)}</svg><h4 translate="no">Thomson</h4><p>{m['atom.thomsonWhy']}</p></li>
+    <li><svg viewBox="-60 -60 120 120" aria-hidden="true">{[0, 60, 120].map((a) => <ellipse class="mu-path" rx="48" ry="17" transform={`rotate(${a})`} />)}<circle class="mu-nucleus" r="4" /><circle class="mu-electron" cx="48" r="4" /><circle class="mu-electron" cx="-24" cy="-41.6" r="4" /><circle class="mu-electron" cx="-24" cy="41.6" r="4" /></svg><h4 translate="no">Rutherford</h4><p>{m['atom.rutherfordWhy']}</p></li>
+    <li><svg viewBox="-60 -60 120 120" aria-hidden="true">{[14, 30, 50].map((r) => <circle class="mu-path" r={r} />)}<circle class="mu-nucleus" r="5" /><circle class="mu-electron" cx="14" r="4" /><circle class="mu-electron" cx="-21.2" cy="21.2" r="4" /><circle class="mu-electron" cx="-25" cy="-43.3" r="4" /></svg><h4 translate="no">Bohr</h4><p>{m['atom.bohrWhy']}</p></li>
+    <li><svg viewBox="-60 -60 120 120" aria-hidden="true">{[50, 42, 34, 26, 18, 10].map((r) => <circle class="mu-cloud" r={r} />)}<circle class="mu-nucleus" r="2" /></svg><h4>{m['atom.today']}</h4><p>{m['atom.todayWhy']}</p></li>
+  </ul>
+  <div class="mu-foil" data-desk hidden>
+    <h4>{m['atom.foil']}</h4>
+    <div class="mu-picks" role="group" aria-label={m['atom.if']}><button type="button" data-kind="spread" aria-pressed="false">{m['atom.spread']}</button><button type="button" data-kind="nucleus" aria-pressed="true">{m['atom.nucleus']}</button></div>
+    <canvas role="img" aria-label={m['atom.drawing']} data-foil></canvas>
+    <div class="mu-row"><button class="mu-btn mu-solid" type="button" data-fire>{m['atom.fire']}</button><button class="mu-btn" type="button" data-clear>{m['atom.clear']}</button></div>
+    <dl class="mu-facts" aria-live="polite">{(['through', 'turned', 'back'] as const).map((k) => <div><dt>{m[`atom.${k}`]}</dt><dd data-counted={k}>0</dd></div>)}</dl>
+  </div>
+</div>

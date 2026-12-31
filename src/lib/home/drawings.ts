@@ -1,22 +1,5 @@
-// The drawings of the Home, in the language of the Traço (src/lib/notes/traco.ts): one pen, one weight, never
-// filled, on a 200 grid. Original, drawn for these places; the technology path uses the Traço itself.
-import { pathOf, traco } from '../notes/traco.ts';
-import type { PathId } from '../taxonomy.ts';
-
-export const PATH_DRAWINGS: Readonly<Record<PathId, string>> = {
-  /** A kite, and the tail that keeps it steady. */
-  'ensino-fundamental': 'M112 16C90 38 68 56 42 72C58 98 74 122 94 146C120 126 146 106 170 80C150 58 132 38 112 16C110 60 104 104 94 146M42 72C84 78 128 82 170 80M94 146C78 156 104 166 92 176C80 186 58 170 40 184',
-  /** An open notebook. */
-  'ensino-medio': 'M100 56C76 38 46 36 18 44C20 82 20 118 18 154C46 146 76 150 100 168C124 150 154 146 182 154C180 118 180 82 182 44C154 36 124 38 100 56C102 94 102 132 100 168M38 70C54 66 70 68 82 76M38 96C54 92 70 94 82 102M118 76C132 68 148 66 162 70',
-  /** A flag on the summit. */
-  'pre-militar': 'M12 172C36 136 60 100 88 72C96 86 106 96 114 110C122 102 128 96 136 90C156 116 172 144 190 172C130 176 72 176 12 172M88 72C88 54 88 36 90 16C106 26 122 18 140 28C126 36 108 42 90 48',
-  /** An answer sheet, with one answer chosen. */
-  vestibulares: 'M48 20C82 16 118 18 152 22C156 74 156 126 150 178C116 182 82 182 50 178C44 126 44 72 48 20M80 58C80 46 98 46 98 58S80 70 80 58M120 58C120 46 138 46 138 58S120 70 120 58M80 100C80 88 98 88 98 100S80 112 80 100M114 100C122 106 126 112 130 118C136 102 146 92 158 82M80 142C80 130 98 130 98 142S80 154 80 142M120 142C120 130 138 130 138 142S120 154 120 142M62 58L63 58.2M62 100L63 100.2M62 142L63 142.2',
-  /** A graduation cap. */
-  'ensino-superior': 'M100 46C70 60 42 72 12 84C42 98 70 112 100 126C130 112 158 98 188 84C158 72 130 60 100 46M48 102C50 118 48 132 48 146C80 166 120 166 152 146C152 132 150 118 152 102M188 84C184 106 188 126 184 146C174 154 180 168 188 164C196 158 192 150 184 146',
-  tecnologia: pathOf(traco('tecnologia')),
-};
-
+// The three drawings of the commitments (/sobre/), in the language of the Traço (src/lib/notes/traco.ts): one pen, one weight,
+// never filled, on a 200 grid. Original, drawn for that place.
 export type CommitmentId = 'acesso' | 'fonte' | 'independencia';
 export const COMMITMENT_DRAWINGS: Readonly<Record<CommitmentId, string>> = {
   /** A price tag, the price in sight. */

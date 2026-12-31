@@ -2,7 +2,7 @@
 // tabs writing different pages never collide. Text is text: nothing here is or becomes markup.
 import { TOPIC_IDS, type TopicId } from '../study/types.ts';
 import type { StorageLike } from '../study/store.ts';
-import { msg } from '../../i18n/words/editor.ts';
+import { msg } from '../../i18n/words/notes.ts';
 
 export const NOTE_PREFIX = 'paulex.notes.v1.';
 

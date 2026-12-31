@@ -1,0 +1,95 @@
+---
+// /cursos/assistir/: a video or a playlist of YouTube, in YouTube's own player, with the notebook beside it. Which one is after the #
+// (src/lib/video/address.ts), so no server is told. Nothing of the player is asked for before the student presses Assistir, and the
+// page says what happens then. The notes are the ones of Notes+ (src/scripts/notes/beside.ts).
+// The editor's styles only here, in the order they have in Notes+: the courses have no editor to wait for.
+import '../../styles/global.css';
+import '../../styles/notes.css';
+import '../../styles/editor.css';
+import '../../styles/study.css';
+import '../../styles/learn.css';
+import Learn from '../../layouts/Learn.astro';
+import Icon from '../../components/notes/Icon.astro';
+import { routes } from '../../lib/routes';
+import { queryOf } from '../../lib/learn/state';
+import { pt as t } from '../../i18n/pt';
+import l from '../../locales/pt-BR/learn.json';
+
+const videos = `${routes.courses}${queryOf({ place: 'videoaulas' })}`;
+const away = { target: '_blank', rel: 'noopener noreferrer' };
+---
+<Learn title={l['watch.title']} description={l['watch.description']} here={l['watch.play']} trail={[[routes.courses, t.pages.cursos.heading]]} player>
+  <noscript><p class="lh-note">{l['watch.noscript']} <a href={videos}>{l['nav.videos']}</a></p></noscript>
+  <div class="ls lw" data-watch data-list="none">
+    <div class="ls-body">
+      <div class="lw-play">
+        <div class="lw-stage" data-stage>
+          <div class="lw-player" data-player></div>
+          <div class="lw-cover" data-poster>
+            <img alt="" width="1280" height="720" referrerpolicy="no-referrer" data-poster-image hidden>
+            <button class="lw-start" type="button" data-start hidden><Icon name="play" /><span data-start-text>{l['watch.play']}</span></button>
+            <button class="lw-again" type="button" data-again hidden>{l['watch.fromStart']}</button>
+          </div>
+        </div>
+        <div class="lw-controls" role="group" aria-label={l['watch.controls']} data-controls hidden>
+          <button class="nt-btn nt-quiet nt-square" type="button" data-previous aria-label={l['watch.previous']} title={l['watch.previous']}><Icon name="before" /></button>
+          <button class="nt-btn nt-quiet lw-ten" type="button" data-by="-10" aria-label={l['watch.back']} title={l['watch.back']}><Icon name="undo" />10</button>
+          <button class="nt-btn nt-quiet nt-square" type="button" data-toggle-play aria-label={l['watch.playOn']}><Icon name="play" /><Icon name="pause" /></button>
+          <button class="nt-btn nt-quiet lw-ten" type="button" data-by="10" aria-label={l['watch.ahead']} title={l['watch.ahead']}>10<Icon name="redo" /></button>
+          <button class="nt-btn nt-quiet nt-square" type="button" data-next aria-label={l['watch.next']} title={l['watch.next']}><Icon name="after" /></button>
+          <label class="lw-speed"><span class="sr-only">{l['watch.speed']}</span><select data-speed></select></label>
+          <button class="nt-btn nt-quiet nt-square lw-full" type="button" data-full aria-label={l['watch.full']} title={l['watch.full']}><Icon name="full" /></button>
+          <button class="nt-btn lw-mark" type="button" data-mark disabled><Icon name="clock" /><span data-mark-text>{l['watch.markWait']}</span></button>
+        </div>
+        <div class="lw-trouble" role="alert" data-trouble hidden>
+          <p data-trouble-text></p>
+          <div class="nt-row"><button class="nt-btn" type="button" data-retry>{l['error.retry']}</button><button class="nt-btn" type="button" data-skip>{l['error.skip']}</button></div>
+        </div>
+        <p class="lw-notice" data-notice><span>{l['watch.notice']}</span> <a href="https://www.youtube.com/t/terms" {...away}>{l['terms.youtube']}<span class="sr-only"> ({t.resource.newTab})</span></a> <a href="https://policies.google.com/privacy" {...away}>{l['terms.google']}<span class="sr-only"> ({t.resource.newTab})</span></a></p>
+        <p class="sr-only" role="status" data-says></p>
+      </div>
+      <div class="lw-about">
+        <h1 data-title>{l['watch.heading']}</h1>
+        <p class="lw-by" data-by-line hidden><span>{l['watch.by']}</span> <span translate="no" data-author></span></p>
+        <div class="lw-actions" role="group" aria-label={l['watch.actions']}>
+          <button class="nt-btn nt-solid" type="button" data-notes-toggle aria-expanded="false" aria-controls="anotacoes-do-video" hidden><Icon name="notes" />{l['watch.annotate']}</button>
+          <button class="nt-btn" type="button" data-done aria-pressed="false" hidden><Icon name="check" /><span>{l['watch.done']}</span></button>
+          <button class="nt-btn" type="button" data-keep="saved" aria-pressed="false" hidden><Icon name="bookmark" /><span>{l['watch.save']}</span></button>
+          <button class="nt-btn nt-square" type="button" data-keep="favorite" aria-pressed="false" aria-label={l['card.favorite']} title={l['card.favorite']} hidden><Icon name="star" /></button>
+          <button class="nt-btn nt-square" type="button" data-keep="later" aria-pressed="false" aria-label={l['card.later']} title={l['card.later']} hidden><Icon name="clock" /></button>
+          <button class="nt-btn nt-square" type="button" data-share aria-label={l['card.share']} title={l['card.share']} hidden><Icon name="link" /></button>
+          <a class="nt-btn" href={routes.code} data-practice hidden><Icon name="code" />{l['watch.practice']}</a>
+          <a class="nt-btn" href="https://www.youtube.com/" {...away} data-official hidden>{l['watch.youtube']}<Icon name="outside" /><span class="sr-only"> ({t.resource.newTab})</span></a>
+        </div>
+        <section class="lw-part" aria-labelledby="marcadores">
+          <h2 id="marcadores">{l['watch.markers']}</h2>
+          <p class="nt-muted" data-markers-none>{l['watch.markersNone']}</p>
+          <ol class="lw-markers" data-markers hidden></ol>
+        </section>
+        <p class="nt-small nt-muted" data-time hidden></p>
+        <p class="nt-small nt-muted">{l['mine.local']}</p>
+      </div>
+      <section class="lw-list" aria-labelledby="aulas" data-lessons hidden>
+        <div class="lw-list-head"><h2 id="aulas">{l['watch.lessons']}</h2><p class="nt-small nt-muted" data-lessons-count></p></div>
+        <p class="nt-muted nt-small" data-lessons-wait>{l['watch.lessonsWait']}</p>
+        <ol data-lessons-list hidden></ol>
+        <button class="nt-btn" type="button" data-done-list aria-pressed="false" hidden><span>{l['watch.doneList']}</span></button>
+      </section>
+    </div>
+    <div class="ls-split" data-split role="separator" tabindex="0" aria-orientation="vertical" aria-label="Largura das anotações" aria-valuemin="280" aria-valuemax="720" aria-valuenow="384"></div>
+    <section class="ls-panel" id="anotacoes-do-video" aria-label="Anotações desta aula" data-notes-panel>
+      <div class="ls-grip" data-grip></div>
+      <div class="ls-panel-bar">
+        <h2>Anotações</h2>
+        <span class="nt-muted nt-small" role="status" data-notes-status></span>
+        <a class="nt-btn nt-quiet nt-square" href={routes.pages} aria-label={l['watch.openPage']} title={l['watch.openPage']} data-open-page><Icon name="outside" /></a>
+        <button class="nt-btn nt-quiet nt-square" type="button" data-notes-close aria-label="Fechar anotações"><Icon name="close" /></button>
+      </div>
+      <div class="lw-turn" data-turn hidden><p>{l['watch.notesOf']}</p><button class="nt-btn" type="button" data-turn-go>{l['watch.notesTurn']}</button></div>
+      <div data-notes-editor></div>
+    </section>
+  </div>
+</Learn>
+<script>
+  import '../../scripts/learn/watch';
+</script>

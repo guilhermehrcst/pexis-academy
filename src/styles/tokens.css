@@ -85,6 +85,14 @@
   --subject-languages: var(--brand-red);
   --subject-technology: var(--brand-purple);
   --subject-foreign-languages: var(--brand-orange);
+
+  /* Movement, by what it is for: an answer to a press, a small change, a part that opens, and a section seen for the first
+     time. A thing arrives slowing down. What draws itself is played by the scripts of the Home, each with its own times. Whoever asks for less motion gets none of it (global.css). */
+  --motion-feedback: 120ms;
+  --motion-micro: 180ms;
+  --motion-part: 300ms;
+  --motion-section: 500ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* An area of knowledge and its colour: the one place that ties them. data-hue holds an AreaId (src/lib/taxonomy.ts).

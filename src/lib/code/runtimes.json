@@ -1,0 +1,163 @@
+{
+ "javascript": {
+  "version": "",
+  "files": [
+   {
+    "file": "javascript.js",
+    "path": "javascript/javascript.56be7af8.js",
+    "size": 14624,
+    "sha256": "56be7af8361fd81b1b8e44f2f9a7c93c8820847dcc459959227002f8a846ea89"
+   }
+  ]
+ },
+ "python": {
+  "version": "Pyodide 314.0.8",
+  "files": [
+   {
+    "file": "python.js",
+    "path": "python-314.0.8/python.57495e82.js",
+    "size": 7712,
+    "sha256": "57495e82756fc1798d32a74efc4324ff2978bdb9f06a9e630e9439a5dc427753"
+   },
+   {
+    "file": "pyodide.mjs",
+    "path": "python-314.0.8/pyodide.mjs",
+    "size": 17758,
+    "sha256": "1bb8cc14f9405aaa7cd4e00c12edd0a8539de9cc026618d6ee5a9663f367dc70"
+   },
+   {
+    "file": "pyodide.asm.mjs",
+    "path": "python-314.0.8/pyodide.asm.mjs",
+    "size": 1250259,
+    "sha256": "22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972"
+   },
+   {
+    "file": "pyodide.asm.wasm",
+    "path": "python-314.0.8/pyodide.asm.wasm",
+    "size": 9597892,
+    "sha256": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329"
+   },
+   {
+    "file": "python_stdlib.zip",
+    "path": "python-314.0.8/python_stdlib.zip",
+    "size": 2545550,
+    "sha256": "2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28"
+   },
+   {
+    "file": "pyodide-lock.json",
+    "path": "python-314.0.8/pyodide-lock.json",
+    "size": 119077,
+    "sha256": "5dc2fc119108bc148c7457dc86e7675b5c87e1cafd420b9c34c1eaef7b36c010"
+   },
+   {
+    "file": "run.py",
+    "path": "python-314.0.8/run.73341aff.py",
+    "size": 2529,
+    "sha256": "73341aff53fc22ed0386b2243d4f36cd86c5f0a563a83d1961630a2812293e3a"
+   },
+   {
+    "file": "grafico.py",
+    "path": "python-314.0.8/grafico.4f911359.py",
+    "size": 829,
+    "sha256": "4f911359e515dddfb7bb4e3adea528fc233271c3bab9c37a27b280fc9182c56b"
+   }
+  ]
+ },
+ "lua": {
+  "version": "wasmoon 1.16.0",
+  "files": [
+   {
+    "file": "lua.js",
+    "path": "lua-1.16.0/lua.ac54e616.js",
+    "size": 8586,
+    "sha256": "ac54e616e1687a4958f205821b502f1cef740e5fe92175c0d315202bd7bcb570"
+   },
+   {
+    "file": "wasmoon.js",
+    "path": "lua-1.16.0/wasmoon.js",
+    "size": 151709,
+    "sha256": "48a18ca613b002c85a7a7525df1ecdb39abae47d450c4e7dbe670abd04db296f"
+   },
+   {
+    "file": "glue.wasm",
+    "path": "lua-1.16.0/glue.wasm",
+    "size": 271581,
+    "sha256": "95f3f19ddb740125883bc41d5ec670cd0828e7b58c8bdad385323cbff497b55c"
+   },
+   {
+    "file": "run.lua",
+    "path": "lua-1.16.0/run.31da52ce.lua",
+    "size": 1925,
+    "sha256": "31da52ce9533d30939088e51e29632cb95b88bd08dd92355418ecd5de8e86bfb"
+   }
+  ]
+ },
+ "sql": {
+  "version": "sql.js 1.17.0",
+  "files": [
+   {
+    "file": "sqlite.js",
+    "path": "sql-1.17.0/sqlite.2dd874b3.js",
+    "size": 8948,
+    "sha256": "2dd874b36d1b82c97bcde9044614ae12fe7b6c286c3fb871f545bc4c9d30a073"
+   },
+   {
+    "file": "sql-wasm.js",
+    "path": "sql-1.17.0/sql-wasm.js",
+    "size": 63692,
+    "sha256": "d6a9cc234ef1104c49d5c3756bc5c85e312213e9d072fdcdb4523089a51d0fcd"
+   },
+   {
+    "file": "sql-wasm.wasm",
+    "path": "sql-1.17.0/sql-wasm.wasm",
+    "size": 688280,
+    "sha256": "6918fd54c1192011b85af0365a819411285bb5579b9ae6a7308778a1750a2765"
+   }
+  ]
+ },
+ "typescript": {
+  "version": "6.0.3",
+  "files": [
+   {
+    "file": "compiler.js",
+    "path": "typescript-6.0.3/compiler.f2a9f716.js",
+    "size": 9266,
+    "sha256": "f2a9f716a9f5094d58555d3eac21a59808990d1c5da2d866404d38f8abda35a7"
+   },
+   {
+    "file": "typescript.js",
+    "path": "typescript-6.0.3/typescript.438f9a14.js",
+    "size": 3751696,
+    "sha256": "438f9a14e5712576baf46424b5665a0340e6610760e127fbbbd725511ac592d5"
+   },
+   {
+    "file": "typescript-lib.json",
+    "path": "typescript-6.0.3/typescript-lib.json",
+    "size": 153598,
+    "sha256": "0f9fac2a80510d18a19f7ff5b8bdf0bc7bf2495f4cd1e72caf50b3b7d98b36f3"
+   }
+  ]
+ },
+ "browser": {
+  "version": "6.0.3",
+  "files": [
+   {
+    "file": "typescript-dom.json",
+    "path": "typescript-6.0.3/typescript-dom.json",
+    "size": 785034,
+    "sha256": "43eff6d1b4fefcfc2c58995958b61771251d46e855a1922c447cfeda951e0f37"
+   }
+  ]
+ },
+ "web": {
+  "version": "",
+  "files": [
+   {
+    "file": "preview.js",
+    "path": "web/preview.662c789f.js",
+    "size": 13033,
+    "sha256": "662c789f5ffdb44638c48c65b994d4eae774b783a316e4ed5b808c270e141cf8"
+   }
+  ]
+ }
+}

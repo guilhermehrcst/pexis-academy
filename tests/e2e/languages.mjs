@@ -21,7 +21,8 @@ export const languages = ({ scenario, fresh, at }) => {
     async languages() {
       await Promise.all([
         scenario('each language is chosen in the footer, changes the page at once and stays, also in Notes+', async () => {
-          const context = await fresh();
+          // Still: the driver brings an option into view and presses at once, and a page that glides there is somewhere else by then.
+          const context = await fresh({ reducedMotion: 'reduce' });
           const page = await context.newPage();
           await page.goto(at('/'));
           for (const code of [...others, 'pt-BR']) {
@@ -31,12 +32,12 @@ export const languages = ({ scenario, fresh, at }) => {
             await shown(page);
             assert.deepEqual(await lang(page), [code, code === 'ar' ? 'rtl' : 'ltr', code]);
             const plain = (s) => s.replaceAll('\u200E', '').replace(/\s+/g, ' ').trim();
-            assert.equal(plain(await page.locator('h1 span').first().textContent()), plain(words(code, 'home')['hero.first']), code);
-            assert.equal(plain(await page.locator('.edu-footer h2').first().textContent()), plain(words(code, 'footer')['title.learn']), code);
+            assert.equal(plain(await page.locator('h1 .sr-only').textContent()), plain(words(code, 'home')['hero.full']), code);
+            assert.equal(plain(await page.locator('.edu-footer h2').first().textContent()), plain(words(code, 'footer')['title.explore']), code);
             assert.equal(await page.locator('[data-lang-name]').textContent(), LANGUAGES.find((l) => l.code === code).name);
           }
           await page.evaluate(() => localStorage.setItem('paulex.lang', 'de'));
-          for (const [path, part, key, where] of [['/notes/', 'notes', 'finder.cursos', '.nt-side'], ['/notes/dados/', 'settings', 'page.lead', 'main'], ['/cursos/', 'courses', 'catalogue.lead', 'main']]) {
+          for (const [path, part, key, where] of [['/notes/', 'notes', 'finder.cursos', '.nt-side'], ['/notes/dados/', 'settings', 'page.lead', 'main'], ['/cursos/', 'courses', 'catalogue.lead', 'main'], ['/biblioteca/', 'library', 'page.lead', 'main'], ['/museu/', 'museum', 'page.lead', 'main'], ['/notes/flashcards/', 'notes', 'cards.lead', 'main']]) {
             await page.goto(at(path));
             await shown(page);
             assert.ok((await page.locator(where).first().textContent()).includes(words('de', part)[key]), `${path} ${key}`);
@@ -126,28 +127,37 @@ export const languages = ({ scenario, fresh, at }) => {
           for (const selector of ['math', '.lab-stage svg, svg.lab-stage']) assert.equal(await page.locator(selector).first().evaluate((el) => getComputedStyle(el).direction), 'ltr', selector);
           await context.close();
         }),
-        scenario('the header: menus by click, by keyboard and by touch, one at a time, and the way into Notes+', async () => {
+        scenario('the header: four doors, one marked; the search by click and by keyboard; the list of a phone; and the way into Notes+', async () => {
           const context = await fresh({ viewport: { width: 1280, height: 800 } });
           const page = await context.newPage();
           await page.goto(at('/'));
-          const menu = (id) => page.locator(`details[data-menu=${id}]`);
-          const open = (id) => menu(id).evaluate((el) => el.open);
-          await menu('courses').locator('summary').click();
-          await menu('subjects').locator('summary').click();
-          assert.deepEqual([await open('courses'), await open('subjects')], [false, true]);
-          await page.keyboard.press('Escape');
-          assert.equal(await open('subjects'), false);
-          assert.ok(await menu('subjects').locator('summary').evaluate((el) => el === document.activeElement));
-          await page.keyboard.press('Enter');
-          assert.equal(await open('subjects'), true);
-          await page.mouse.click(20, 700);
-          assert.equal(await open('subjects'), false);
+          assert.equal(await page.locator('.door:visible').count(), 4);
+          assert.equal(await page.locator('.door[data-here]').count(), 0, 'the Home is none of them');
+          for (const [door, path] of [['courses', '/cursos/'], ['museum', '/museu/'], ['code', '/code/']]) {
+            await page.goto(at('/'));
+            await page.locator(`.door[data-door=${door}]`).click();
+            await page.waitForURL(`**${path}`);
+            if (door !== 'courses') assert.equal(await page.locator('.door[aria-current=page]').getAttribute('data-door'), door);
+          }
+          await page.goto(at('/materias/fisica/'));
+          assert.equal(await page.locator('.door[data-here]').getAttribute('data-door'), 'courses', 'a subject is a guide to the courses');
           const height = await page.locator('.edu-header').evaluate((el) => el.offsetHeight);
           assert.ok(height >= 64 && height <= 72);
           await page.mouse.wheel(0, 900);
           await page.waitForFunction(() => document.querySelector('.edu-header').hasAttribute('data-scrolled'));
           assert.deepEqual(await page.locator('.edu-header').evaluate((el) => [Math.round(el.getBoundingClientRect().top), el.offsetHeight]), [0, height]);
-          await menu('search').locator('summary').click();
+          const seek = page.locator('.seek');
+          const open = () => seek.evaluate((el) => el.open);
+          await seek.locator('summary').click();
+          assert.ok(await open());
+          await page.keyboard.press('Escape');
+          assert.equal(await open(), false);
+          assert.ok(await seek.locator('summary').evaluate((el) => el === document.activeElement));
+          await page.keyboard.press('Enter');
+          assert.ok(await open());
+          await page.mouse.click(20, 700);
+          assert.equal(await open(), false);
+          await seek.locator('summary').click();
           await page.keyboard.type('python');
           await page.keyboard.press('Enter');
           await page.waitForURL('**/buscar/?q=python');
@@ -157,14 +167,17 @@ export const languages = ({ scenario, fresh, at }) => {
           const phone = await fresh({ viewport: { width: 390, height: 844 }, hasTouch: true });
           const small = await phone.newPage();
           await small.goto(at('/'));
+          assert.equal(await small.locator('.door:visible').count(), 0);
           await small.locator('[data-burger]').tap();
           // Open, its two lines cross in the middle.
           await small.waitForFunction(() => { const i = document.querySelector('[data-burger] i'); return [getComputedStyle(i), getComputedStyle(i, '::after')].every((s) => { const m = new DOMMatrix(s.transform); return m.b !== 0 && m.e === 0 && m.f === 0 && s.translate === 'none'; }); });
-          await small.locator('details[data-menu=courses] summary').tap();
-          assert.ok(await small.locator('details[data-menu=courses] .to').first().isVisible());
-          await small.keyboard.press('Escape');
+          assert.equal(await small.locator('.door:visible').count(), 4);
           await small.keyboard.press('Escape');
           assert.equal(await small.locator('[data-burger]').getAttribute('aria-expanded'), 'false');
+          assert.ok(await small.locator('[data-burger]').evaluate((el) => el === document.activeElement));
+          await small.locator('[data-burger]').tap();
+          await small.locator('.door[data-door=library]').tap();
+          await small.waitForURL('**/biblioteca/');
           await phone.close();
         }),
         scenario('the longest, the widest and the turned languages fit every width', async () => {

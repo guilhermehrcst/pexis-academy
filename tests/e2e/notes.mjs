@@ -12,8 +12,15 @@ import { languages } from './languages.mjs';
 import { newPage, old, pagesOf, saved, groups as notebook } from './editor.mjs';
 import { groups as handwriting } from './ink.mjs';
 import { groups as outside } from './keeping.mjs';
+import { covers, groups as videos, isCover } from './video.mjs';
+import { groups as pcode } from './code.mjs';
+import { groups as habits } from './habits.mjs';
+import { groups as works } from './library.mjs';
+import { groups as rooms } from './museum.mjs';
 
-const { chromium } = createRequire(import.meta.url)('playwright');
+// BROWSER=firefox or webkit runs the same scenarios there.
+const ENGINE = process.env.BROWSER ?? 'chromium';
+const engine = createRequire(import.meta.url)('playwright')[ENGINE];
 const DIST = fileURLToPath(new URL('../../dist/', import.meta.url));
 const BASE = '/pexis-academy';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.xml': 'application/xml', '.json': 'application/json', '.ico': 'image/x-icon' };
@@ -36,13 +43,23 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 const at = (path) => `${origin}${BASE}${path}`;
 
 // Without a UTF-8 locale Chromium renames an accented download.
-const browser = await chromium.launch({ env: { ...process.env, LANG: 'C.UTF-8' } });
+const browser = await engine.launch({ env: { ...process.env, LANG: 'C.UTF-8' } });
 /** Every problem any page of any scenario reports. */
 const problems = [];
+/** Where YouTube is part of the page (video.mjs). Everywhere else a request to another site is a problem, except the pictures of the covers. */
+const withPlayer = new Set();
+/** WebKit does not count as used a module that import() takes. And what Firefox says of the double of the player, of the test tool itself and of a measure that only Chromium has. */
+const notOurs = (m, context) => (ENGINE === 'webkit' && /was preloaded using link preload but not used/.test(m.text())) || ENGINE === 'firefox' && (/scroll-linked positioning effect|downloadable font: download failed .* status=2152398850/.test(m.text()) || /file: "(chrome:\/\/juggler|debugger eval code)/.test(m.text()) || (withPlayer.has(context) && /https:\/\/www\.youtube(-nocookie)?\.com\//.test(m.text())));
+// What Firefox and WebKit say of the closed frame a program runs in: it has no sheet of style to wait for; Pyodide tries whether it may import a
+// data: address, and the policy of the frame says no; the runtimes are compiled with the older of two ways to tell errors.
+const inTheFrame = /Service Worker is disabled because the context is sandboxed|^Refused to load data:text\/javascript, because|Layout was forced before[\s\S]*about:srcdoc|blocked a script \(script-src-elem\) at data:text\/javascript, from[\s\S]*about:srcdoc|WebAssembly exception handling 'try' instruction is deprecated|unreachable code after return statement"? \{file: "blob:null/;
 const watch = (context) => context.on('page', (page) => {
-  page.on('pageerror', (e) => problems.push(`${page.url()}: ${e.message}`));
-  page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && connection.up && !/registration blocked by Playwright/.test(m.text())) problems.push(`${page.url()}: ${m.text()}`); });
-  page.on('request', (r) => { if (!r.url().replace(/^blob:/, '').startsWith(origin) && !r.url().startsWith('data:')) problems.push(`external request: ${r.url()}`); });
+  // Without a connection WebKit tells each file that could not come as an error of the page.
+  // With service workers blocked, Playwright itself reads navigator.serviceWorker in every frame, the closed ones of PCode too.
+  page.on('pageerror', (e) => { if (connection.up || ENGINE !== 'webkit' || !/Load failed|\.woff2/.test(e.message)) if (!/'serviceWorker' property[\s\S]*sandboxed|^Service Worker is disabled because the context is sandboxed/.test(e.message)) problems.push(`${page.url()}: ${e.message}`); });
+  page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && connection.up && !/registration blocked by Playwright/.test(m.text()) &&
+    !inTheFrame.test(m.text()) && !notOurs(m, context) && !(withPlayer.has(context) && /net::ERR_FAILED/.test(m.text()))) problems.push(`${page.url()}: ${m.text()}`); });
+  page.on('request', (r) => { if (!r.url().replace(/^blob:/, '').startsWith(origin) && !r.url().startsWith('data:') && !r.url().startsWith('blob:null/') && !isCover(r) && !(withPlayer.has(context) && /^https:\/\/www\.youtube(-nocookie)?\.com\//.test(r.url()))) problems.push(`external request: ${r.url()}`); });
   page.on('response', (r) => { if (r.status() >= 400) problems.push(`${r.status()} ${r.url()}`); });
 });
 const fresh = async (options = {}) => {
@@ -50,6 +67,7 @@ const fresh = async (options = {}) => {
   // What does not come in this time will not come: a failure is known soon.
   context.setDefaultTimeout(8000);
   watch(context);
+  await covers(context);
   return context;
 };
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('paulex.study.v1') ?? 'null'));
@@ -58,7 +76,7 @@ let passed = 0;
 const failures = [];
 const scenario = async (name, run) => {
   try { await run(); passed++; console.log(`ok   ${name}`); }
-  catch (error) { failures.push(name); console.log(`FAIL ${name}\n     ${String(error.message).split('\n').slice(0, 8).join('\n     ')}`); }
+  catch (error) { failures.push(name); console.log(`FAIL ${name}\n     ${String(error.message).split('\n').slice(0, 8).join('\n     ')}\n     ${/tests\/e2e\/[\w.]+:\d+/.exec(String(error.stack))?.[0] ?? ''}`); }
 };
 
 /** Answers the question on screen, right or wrong, from the independent key. */
@@ -84,7 +102,7 @@ const tabTo = async (page, selector) => {
 async function journey() {
   const profileDir = mkdtempSync(join(tmpdir(), 'paulex-e2e-'));
   const open = async () => {
-    const context = await chromium.launchPersistentContext(profileDir, { locale: 'pt-BR', viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+    const context = await engine.launchPersistentContext(profileDir, { locale: 'pt-BR', viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
     watch(context);
     const page = await context.newPage();
     await page.clock.install({ time: new Date(2027, 0, 4, 10, 0) }); // a Monday
@@ -379,9 +397,11 @@ async function shell() {
       else assert.deepEqual([seen.mark, seen.themes], [true, true], name);
       if (height === 560) {
         assert.equal(seen.overflows, true, name);
-        const at = await page.evaluate(() => document.querySelector('.nt-main').scrollTop);
+        // At rest: a browser may take a while to scroll what the wheel asked for.
+        const at = await page.evaluate(async () => { const main = document.querySelector('.nt-main'); for (let last = -1; last !== main.scrollTop;) { last = main.scrollTop; await new Promise((done) => setTimeout(done, 200)); } return main.scrollTop; });
         await page.locator('.nt-side-scroll').hover();
-        await page.mouse.wheel(0, 2000);
+        // Firefox gives one screen at most to each turn of the wheel.
+        for (let i = 0; i < 4; i++) { await page.mouse.wheel(0, 500); await page.waitForTimeout(100); }
         await page.waitForFunction(() => { const l = document.querySelector('.nt-side-scroll'); return l.scrollTop + l.clientHeight >= l.scrollHeight - 2; });
         assert.equal(await page.evaluate(() => document.querySelector('.nt-main').scrollTop), at, name);
         assert.deepEqual(await parts(), before, name);
@@ -428,8 +448,16 @@ async function shell() {
     await page.locator('.ls-chapters li:last-child a[aria-current=location], .ls-chapters a[aria-current=location]:last-child').waitFor();
     await page.goBack();
     await near(y);
-    const pages = (await page.pdf({ format: 'A4' })).toString('latin1').match(/\/Type\s*\/Page\b/g).length;
-    assert.ok(pages >= 3, `${pages} printed`);
+    if (ENGINE === 'chromium') {
+      const pages = (await page.pdf({ format: 'A4' })).toString('latin1').match(/\/Type\s*\/Page\b/g).length;
+      assert.ok(pages >= 3, `${pages} printed`);
+    } else {
+      // Only Chromium prints to a file. What the paper gets is the page unrolled: nothing of the lesson stays inside a box that scrolls.
+      await page.emulateMedia({ media: 'print' });
+      const [inside, seen] = await page.locator('.nt-main').evaluate((el) => [el.scrollHeight, el.clientHeight]);
+      assert.ok(seen > 3000 && inside - seen < 4, `${seen} of ${inside} on paper`);
+      await page.emulateMedia({ media: null });
+    }
     await page.goto(at('/notes/aulas/geometria/#experimente'));
     await page.waitForFunction(() => Math.abs(document.getElementById('experimente').getBoundingClientRect().top) < 60);
     await context.close();
@@ -683,18 +711,20 @@ async function home() {
     const context = await fresh({ viewport: { width: 1280, height: 800 } });
     const page = await context.newPage();
     await page.goto(at('/'));
-    const at0 = () => page.evaluate(() => Math.max(0, ...document.getAnimations().filter((a) => a.effect.getComputedTiming().duration === 30000).map((a) => Number(a.currentTime))));
+    const at0 = () => page.evaluate(() => Math.max(0, ...document.getAnimations().filter((a) => a.effect.getComputedTiming().duration === 42500).map((a) => Number(a.currentTime))));
     await page.locator('[data-demo]').scrollIntoViewIfNeeded();
     await page.waitForFunction(() => document.querySelector('[data-demo]').hasAttribute('data-playing'));
     const first = await at0();
-    await page.waitForFunction((t) => document.getAnimations().some((a) => a.effect.getComputedTiming().duration === 30000 && Number(a.currentTime) > t + 200), first);
-    await page.locator('#perguntas').scrollIntoViewIfNeeded();
+    await page.waitForFunction((t) => document.getAnimations().some((a) => a.effect.getComputedTiming().duration === 42500 && Number(a.currentTime) > t + 200), first);
+    await page.locator('#comecar').scrollIntoViewIfNeeded();
     await page.waitForFunction(() => !document.querySelector('[data-demo]').hasAttribute('data-playing'));
+    // Styles stop the animation on the next frame, not in the middle of this one.
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
     const stopped = await at0();
     await page.waitForTimeout(250);
     assert.equal(await at0(), stopped, 'out of sight, nothing runs');
-    await page.locator('[data-demo-scene]').nth(6).click();
-    assert.match(await page.locator('[data-demo-says]').innerText(), /desafio|questão|resposta/i);
+    await page.locator('[data-demo-scene]').nth(4).click();
+    assert.match(await page.locator('.demo-says').innerText(), /desafio/i);
     await page.locator('[data-demo-play]').click();
     assert.equal(await page.locator('[data-demo-play]').getAttribute('aria-label'), 'Reproduzir a demonstração');
     assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie]), [0, 0, '']);
@@ -711,24 +741,103 @@ async function home() {
     const seen = new Set();
     for (let i = 0; i < 8; i++) {
       await page.locator('[data-demo-scene]').nth(i).click();
-      seen.add(await page.evaluate(() => [...document.querySelectorAll('.demo-view')].filter((v) => getComputedStyle(v).opacity === '1').length > 0 && document.querySelector('[data-demo-says]').textContent));
+      seen.add(await page.evaluate(() => [...document.querySelectorAll('.demo-view')].filter((v) => getComputedStyle(v).opacity === '1').length > 0 && [...document.querySelectorAll('[data-demo-says]')].filter((s) => !s.hidden).map((s) => s.textContent).join()));
     }
     assert.equal(seen.size, 8);
     assert.ok(!seen.has(false));
     await context.close();
   });
 
-  await scenario('Home: the ring follows who points, the row scrolls by its buttons', async () => {
+  await scenario('Home: the title takes turns without moving the page, stops out of sight and when paused', async () => {
+    const context = await fresh({ viewport: { width: 1280, height: 800 } });
+    const page = await context.newPage();
+    await page.addInitScript(() => { window.__shift = 0; new PerformanceObserver((list) => { for (const e of list.getEntries()) window.__shift += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
+    await page.goto(at('/'));
+    assert.equal((await page.locator('h1 .sr-only').textContent()).trim(), 'Aprenda sem limites.');
+    const top = await page.locator('.hero-lead').boundingBox();
+    const shown = () => page.evaluate(() => [...document.querySelectorAll('.promise-word')].filter((w) => Number(getComputedStyle(w).opacity) > 0.9).map((w) => w.dataset.word).join());
+    const words = new Set();
+    for (const end = Date.now() + 9500; words.size < 3 && Date.now() < end;) { const word = await shown(); if (word) words.add(word); await page.waitForTimeout(120); }
+    assert.equal(words.size, 3, [...words].join(' '));
+    assert.ok([...words].every((w) => !w.includes(',')), 'one word at a time');
+    assert.deepEqual(await page.locator('.hero-lead').boundingBox(), top, 'what is under the title stays where it is');
+    assert.ok(await page.evaluate(() => window.__shift) < 0.02);
+    await page.locator('[data-hero-play]').click();
+    const running = () => page.evaluate(() => [...document.querySelectorAll('.promise *, .promise')].flatMap((el) => el.getAnimations()).filter((a) => a.playState === 'running').length);
+    assert.equal(await running(), 0, 'paused');
+    await page.locator('[data-hero-play]').click();
+    await page.waitForFunction(() => [...document.querySelectorAll('.promise *, .promise')].some((el) => el.getAnimations().some((a) => a.playState === 'running')));
+    await page.locator('#comecar').scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => ![...document.querySelectorAll('.promise *, .promise')].some((el) => el.getAnimations().some((a) => a.playState === 'running')));
+    await context.close();
+  });
+
+  await scenario('Home: a course is kept in one press, a route says what was opened, and who only visits leaves nothing', async () => {
+    const context = await fresh({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    await page.goto(at('/'));
+    const keep = page.locator('.courses [data-save]').first();
+    await keep.waitFor();
+    const stores = () => page.evaluate(async () => (await indexedDB.databases()).map((d) => d.name));
+    assert.deepEqual(await stores(), []);
+    assert.equal(await page.locator('[data-stop] [data-when]:visible').count(), 0);
+    const id = (await keep.getAttribute('data-save'));
+    await keep.click();
+    await page.getByText('Salvo na sua biblioteca.').waitFor();
+    await page.locator('.courses [data-save][aria-pressed=true]').first().waitFor();
+    // The course opens on its own site, which no test may depend on.
+    const stop = page.locator('[data-stop] a.name').first();
+    await context.route(await stop.getAttribute('href'), (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>course</title>' }));
+    const [away] = await Promise.all([context.waitForEvent('page'), stop.click()]);
+    await away.close();
+    await page.locator('[data-stop] [data-when=opened]:visible').first().waitFor();
+    await page.reload();
+    await page.locator('.courses [data-save][aria-pressed=true]').waitFor();
+    assert.equal(await page.locator('.courses [data-save][aria-pressed=true]').getAttribute('data-save'), id);
+    await page.locator('[data-stop] [data-when=opened]:visible').first().waitFor();
+    // Opened is not finished.
+    assert.equal(await page.locator('[data-stop] [data-when=done]:visible').count(), 0);
+    await page.goto(at('/cursos/?ver=biblioteca'));
+    await page.locator('[data-fill=mine] .title').first().waitFor();
+    assert.equal(await page.locator('[data-fill=mine] .title').count(), 1);
+    await page.goto(at('/'));
+    await page.locator('.courses [data-save][aria-pressed=true]').click();
+    await page.waitForFunction(() => !document.querySelector('.courses [data-save][aria-pressed=true]'));
+    await context.close();
+  });
+
+  await scenario('Home: the row filters and scrolls by its buttons; a level leaves its disciplines; a route opens', async () => {
     const context = await fresh({ viewport: { width: 1024, height: 768 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
     await page.goto(at('/'));
-    await page.locator('[data-eco-tool] a').nth(5).focus();
-    assert.equal(await page.evaluate(() => [...document.querySelectorAll('[data-eco-tool]')].findIndex((t) => t.hasAttribute('data-now'))), 5);
     const [back, next] = [page.locator('[data-row-to="-1"]'), page.locator('[data-row-to="1"]')];
     assert.equal(await back.getAttribute('aria-disabled'), 'true');
     await next.click();
     await page.waitForFunction(() => document.querySelector('[data-row]').scrollLeft > 50);
     await page.waitForFunction(() => document.querySelector('[data-row-to="-1"]').getAttribute('aria-disabled') === 'false');
+    // Every filter leaves only what it says, and from the beginning.
+    const filters = await page.locator('[data-row-filter] button').all();
+    for (const button of [...filters.slice(1), filters[0]]) {
+      await button.click();
+      const [by, value] = (await button.getAttribute('data-show')).split(':');
+      await page.waitForFunction(([by, value]) => { const shown = [...document.querySelectorAll('[data-row] > li')].filter((li) => !li.hidden); return shown.length > 0 && shown.every((li) => !by || li.dataset[by] === value) && document.querySelector('[data-row]').scrollLeft === 0; }, [by, value]);
+      assert.equal(await page.locator('[data-row-filter] [aria-pressed=true]').count(), 1);
+    }
+    // A level: the disciplines that have something for it, with their links inside that level's page.
+    assert.equal(await page.locator('.discipline:visible').count(), 6);
+    await page.locator('[data-level=ensino-superior]').click();
+    await page.waitForFunction(() => [...document.querySelectorAll('.discipline')].filter((c) => !c.hidden).length === 2);
+    for (const link of await page.locator('.discipline:visible [data-area-link]').all()) assert.match(await link.getAttribute('href'), /\/ensino-superior\/#/);
+    assert.ok(await page.locator('[data-level-of=ensino-superior]').isVisible());
+    await page.locator('[data-level=""]').click();
+    await page.waitForFunction(() => [...document.querySelectorAll('.discipline')].every((c) => !c.hidden));
+    assert.match(await page.locator('.discipline[data-area=natureza] [data-area-link]').getAttribute('href'), /\/materias\/#area-natureza$/, 'and back to where it led');
+    const more = page.locator('[data-route-more]').first();
+    assert.equal(await more.getAttribute('aria-expanded'), 'false');
+    await more.focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await more.getAttribute('aria-expanded'), 'true');
+    await page.waitForFunction(() => document.querySelector('.route .note p').getBoundingClientRect().height > 10 && getComputedStyle(document.querySelector('.route .note')).visibility !== 'hidden');
     await context.close();
   });
 
@@ -737,11 +846,13 @@ async function home() {
     const page = await context.newPage();
     await page.goto(at('/'));
     assert.ok(!(await page.locator('[data-demo-controls]').isVisible()));
-    assert.ok(await page.locator('.demo-view[data-view=inicio] .demo-h1').isVisible());
-    assert.equal(await page.locator('#notes [data-eco-tool] p').count(), 9);
+    assert.ok(await page.locator('.demo-view[data-view=planejamento] .demo-h1').isVisible());
+    // No button that does nothing, and what the buttons would show is here: the levels, and what each step holds.
+    for (const control of ['[data-hero-play]', '[data-row-filter]', '[data-row-arrows]', '[data-levels]', '[data-route-more]']) assert.equal(await page.locator(control).locator('visible=true').count(), 0, control);
+    assert.equal(await page.locator('[data-level-of]:visible').count(), 6);
+    assert.equal(await page.locator('.route .note:visible').count(), await page.locator('.route li').count());
     // The navigation is part of the page.
-    await page.locator('.edu-header details[data-menu=subjects] summary').click();
-    assert.ok(await page.locator('.edu-header details[data-menu=subjects] a[href$="/materias/fisica/"]').isVisible());
+    assert.equal(await page.locator('.edu-header .door:visible').count(), 4);
     await page.locator('.edu-header input[name=q]').first().fill('python');
     await page.keyboard.press('Enter');
     await page.waitForURL('**/buscar/?q=python');
@@ -754,7 +865,7 @@ const sitemap = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
 const paths = [...sitemap.matchAll(/<loc>[^<]*?\/pexis-academy(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
 async function sizes() {
   await scenario(`all ${paths.length} pages fit phone, iPad and desktop, light and dark`, async () => {
-    assert.equal(paths.length, 48);
+    assert.equal(paths.length, 54);
     const wide = [];
     const runs = [[320, 640], [360, 780], [390, 844], [507, 1024], [768, 1024], [820, 1180], [1024, 768], [1180, 820], [1280, 720], [1440, 900]].flatMap(([width, height]) => (width === 390 || width === 1440 ? ['light', 'dark'] : ['light']).map((colorScheme) => ({ width, height, colorScheme })));
     const visit = async ({ width, height, colorScheme }) => {
@@ -769,7 +880,7 @@ async function sizes() {
         });
         if (over > 0) wide.push(`${width} ${path} +${over}px`);
         // A title wider than its column would run under the drawing beside it without widening the page.
-        const spill = await page.evaluate(() => [...document.querySelectorAll('[data-notes] h1')].filter((h) => h.scrollWidth > h.clientWidth + 1).length);
+        const spill = await page.evaluate(() => [...document.querySelectorAll('[data-notes] h1:not(.sr-only, .sr-only *)')].filter((h) => h.scrollWidth > h.clientWidth + 1).length);
         if (spill) wide.push(`${width} ${path} title out of its column`);
         if (path.startsWith('/notes/') && !(await page.locator('.nt-foot').isVisible())) wide.push(`${width} ${path} no footer`);
       }
@@ -782,11 +893,14 @@ async function sizes() {
 
 // Each group has its own browser contexts, so they do not see each other.
 // `npm run e2e -- home faults` runs only those; with no name, all.
-const groups = { journey, ...notebook({ scenario, fresh, at, problems }), ...handwriting({ scenario, fresh, at }), ...outside({ scenario, fresh, at, connection }), ...languages({ scenario, fresh, at }), shell, faults, home, sizes };
+const groups = { ...habits({ scenario, fresh, at }), ...works({ scenario, fresh, at }), ...rooms({ scenario, fresh, at }), ...pcode({ scenario, fresh, at, problems }), journey, ...notebook({ scenario, fresh, at, problems }), ...handwriting({ scenario, fresh, at }), ...outside({ scenario, fresh, at, connection }), ...languages({ scenario, fresh, at }), ...videos({ scenario, fresh, at, outside: withPlayer }), shell, faults, home, sizes };
 const chosen = process.argv.slice(2);
 for (const name of chosen) assert.ok(name in groups, `no group ${name}: ${Object.keys(groups).join(', ')}`);
 const runs = (name) => !chosen.length || chosen.includes(name);
-await Promise.all(Object.keys(groups).filter((name) => !['sizes', 'offline'].includes(name) && runs(name)).map((name) => groups[name]()));
+const together = Object.keys(groups).filter((name) => !['sizes', 'offline'].includes(name) && runs(name));
+// Playwright's Firefox has one mouse for all its pages: the click of one group would land in the drag of another.
+if (ENGINE === 'firefox') for (const name of together) await groups[name]();
+else await Promise.all(together.map((name) => groups[name]()));
 if (runs('sizes')) await sizes();
 // Alone: it takes the site down for everyone.
 if (runs('offline')) await groups.offline();

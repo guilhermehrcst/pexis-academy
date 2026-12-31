@@ -4,6 +4,11 @@ import { buildSearchIndex } from '../src/lib/search-index.ts';
 import { filterEntries, matches, normalize } from '../src/lib/search-normalize.ts';
 import { canonicalPaths, preparingPaths } from '../src/lib/routes.ts';
 import { publishedResources } from '../src/lib/learning-resources.ts';
+import { readState as workAt } from '../src/lib/library/state.ts';
+import { WORKS } from '../src/lib/library/works.ts';
+import { EXHIBITIONS, OBJECTS } from '../src/lib/museum/exhibitions.ts';
+import { readState as roomAt } from '../src/lib/museum/state.ts';
+import { TEAM } from '../src/lib/video/team.ts';
 
 test('normalize: lowercase, no accents, single spaces', () => {
   assert.equal(normalize('Matemática'), 'matematica');
@@ -31,26 +36,37 @@ test('filterEntries returns the visible ids and their count', () => {
 const index = buildSearchIndex();
 const count = (kind: string) => index.filter((e) => e.kind === kind).length;
 
-test('one entry per library, objective, area, subject, published track and published resource', () => {
-  assert.deepEqual(index.filter((e) => e.kind === 'biblioteca').map((e) => e.url), ['/cursos/', '/materiais/']);
+test('one entry per environment, objective, area, subject, track, resource, video, work, exhibition and object', () => {
+  assert.deepEqual(index.filter((e) => e.kind === 'ambiente').map((e) => e.url), ['/cursos/', '/cursos/?tipo=videoaula', '/biblioteca/', '/museu/', '/code/']);
   // Six paths and the two exams inside Vestibular.
   assert.equal(count('objetivo'), 8);
   assert.equal(count('area'), 6);
   assert.equal(count('materia'), 13);
   assert.equal(count('trilha'), 8);
   assert.equal(count('recurso'), publishedResources.length);
+  assert.equal(count('video'), TEAM.length);
+  assert.equal(count('obra'), WORKS.filter((w) => w.key.startsWith('work:')).length);
+  assert.equal(count('exposicao'), EXHIBITIONS.length);
+  assert.equal(count('objeto'), OBJECTS.length);
   // Notes+: every one of its pages, once.
   const notesPages = canonicalPaths().filter((p) => p.startsWith('/notes/'));
   assert.deepEqual(index.filter((e) => e.kind === 'notes').map((e) => e.url).sort(), [...notesPages].sort());
-  assert.equal(index.length, 2 + 8 + 6 + 13 + 8 + notesPages.length + publishedResources.length);
+  assert.equal(index.length, 5 + 8 + 6 + 13 + 8 + notesPages.length + publishedResources.length + TEAM.length + count('obra') + EXHIBITIONS.length + OBJECTS.length);
 });
 
-test('every entry leads to a page of the site, never outside', () => {
+test('every entry leads to a page of the site, never outside, and that page knows the address', () => {
   for (const entry of index) {
-    const [path] = entry.url.split('#');
+    const [path, place] = entry.url.split('#')[0]!.split('?');
+    if (path === '/museu/' && place) { const at = roomAt(`?${place}`); assert.ok(at.exhibition && (entry.kind === 'exposicao') === (at.object === null), entry.url); }
+    else if (path === '/biblioteca/' && place) assert.equal(workAt(`?${place}`).work, entry.id.slice('obra:'.length));
+    else if (place !== undefined) assert.equal(entry.url, '/cursos/?tipo=videoaula');
     // A page of the site: canonical, or a path in preparation (built and linked, but noindex).
     assert.ok([...canonicalPaths(), ...preparingPaths()].includes(path!), `${entry.id}: ${entry.url}`);
   }
+});
+
+test('a name is never offered for translation: who made it is told apart from what it is', () => {
+  for (const e of index) assert.equal(!!e.by, ['video', 'obra', 'objeto'].includes(e.kind), e.id);
 });
 
 test('no duplicate entry; the index is deterministic', () => {
@@ -64,4 +80,7 @@ test('terms are normalized and find what a student types', () => {
   assert.ok(find('matematica').includes('materia:matematica'));
   assert.ok(find('harvard').includes('recurso:cs50x'));
   assert.ok(find('python').includes('trilha:python'));
+  assert.ok(find('sistema solar').includes('exposicao:sistema-solar'));
+  assert.ok(find('santos dumont').some((id) => id.startsWith('objeto:')) && find('santos-dumont').some((id) => id.startsWith('obra:')));
+  assert.ok(find('machado').some((id) => id.startsWith('obra:')));
 });

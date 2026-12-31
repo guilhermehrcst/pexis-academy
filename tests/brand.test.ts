@@ -13,7 +13,8 @@ const manifest = JSON.parse(text('src/assets/brand/manifest.json')) as { brand: 
 const points = (svg: string) => [...svg.matchAll(/\sd="([^"]+)"/g)].map((m) => m[1]!);
 
 test('every brand file is exactly the one recorded in the manifest', () => {
-  assert.deepEqual(Object.keys(manifest.sha256).sort(), ['public/apple-touch-icon.png', 'public/favicon-32.png', 'public/favicon.svg', 'public/icon-192.png', 'public/icon-512.png', 'src/assets/brand/paulex-edu.svg']);
+  assert.deepEqual(Object.keys(manifest.sha256).sort(), ['public/apple-touch-icon.png', ...['apple-touch-icon.png', 'favicon-32.png', 'favicon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].map((f) => `public/code/${f}`),
+    'public/favicon-32.png', 'public/favicon.svg', 'public/icon-192.png', 'public/icon-512.png', 'src/assets/brand/paulex-edu.svg', 'src/assets/brand/pcode.svg']);
   for (const [path, hash] of Object.entries(manifest.sha256)) {
     assert.ok(existsSync(new URL(path, root)), `${path} exists`);
     assert.equal(createHash('sha256').update(read(path)).digest('hex'), hash, `${path} matches the manifest`);
@@ -37,6 +38,15 @@ test('the symbol has one geometry: the file of the owner, on the pages and in th
   assert.doesNotMatch(mark, /#[0-9a-f]{3,8}\b|gradient|filter|data-turns|<animate/i, 'one colour, no effect, never mirrored, never moving');
 });
 
+test('PCode has a symbol of its own, one geometry too, and it is not the one of Paulex Edu', () => {
+  const own = points(text('src/assets/brand/pcode.svg'));
+  assert.ok(own.length > 0);
+  assert.deepEqual(points(text('src/components/PCodeMark.astro')), own);
+  assert.deepEqual(points(text('public/code/favicon.svg')), own);
+  assert.notDeepEqual(own, points(text('src/assets/brand/paulex-edu.svg')));
+  assert.doesNotMatch(text('src/assets/brand/pcode.svg') + text('src/components/PCodeMark.astro'), /gradient|filter|<animate|<circle|<rect/i, 'no effect, nothing behind it');
+});
+
 test('the former artwork is gone from the site', () => {
   for (const gone of ['src/assets/brand/lockup-white.png', 'src/assets/brand/symbol-white.png', 'src/assets/brand/source', 'src/assets/brand/paulex-mascot.png', 'scripts/brand-assets.mjs']) {
     assert.ok(!existsSync(new URL(gone, root)), `${gone} is gone`);
@@ -46,7 +56,8 @@ test('the former artwork is gone from the site', () => {
 test('the page shell links the icons; the header and the footer carry the brand; Notes+ keeps its own', () => {
   const head = text('src/components/Head.astro');
   for (const layout of ['Base', 'Notes', 'Home']) assert.match(text(`src/layouts/${layout}.astro`), /<Head \{title\} \{description\}/, layout);
-  for (const icon of ['/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png']) assert.ok(head.includes(`href="${icon}"`), icon);
+  for (const icon of ['/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png']) assert.ok(head.includes(`href={\`\${icons}${icon}\`}`), icon);
+  assert.match(head, /const icons = code \? '\/code' : '';/, 'the ones of PCode are for PCode');
   for (const shell of ['src/components/SiteHeader.astro', 'src/components/SiteFooter.astro']) assert.match(text(shell), /<(BrandMark|NeuralMark)\b/, shell);
   assert.match(text('src/components/BrandMark.astro'), /<NeuralMark \/><span>Paulex Edu<\/span>/);
   assert.match(text('src/layouts/Notes.astro'), /class="nt-mark/);

@@ -6,14 +6,32 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build && node scripts/offline.mjs && node scripts/verify-dist.mjs && node --experimental-strip-types --no-warnings scripts/verify-i18n.mjs && node scripts/rebase-dist.mjs && node scripts/verify-project-base.mjs",
+    "dev": "node scripts/runtimes.mjs && astro dev",
+    "build": "node scripts/runtimes.mjs && astro build && node scripts/preload.mjs && node scripts/offline.mjs && node scripts/verify-dist.mjs && node --experimental-strip-types --no-warnings scripts/verify-i18n.mjs && node scripts/rebase-dist.mjs && node scripts/verify-project-base.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "test": "node --experimental-strip-types --test \"tests/**/*.test.{ts,mjs}\"",
-    "e2e": "node tests/e2e/notes.mjs"
+    "e2e": "node tests/e2e/notes.mjs",
+    "e2e:search": "node tests/e2e/search.mjs"
   },
   "dependencies": {
+    "@codemirror/autocomplete": "6.20.4",
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-cpp": "6.0.3",
+    "@codemirror/lang-css": "6.3.1",
+    "@codemirror/lang-go": "6.0.1",
+    "@codemirror/lang-html": "6.4.12",
+    "@codemirror/lang-javascript": "6.2.5",
+    "@codemirror/lang-json": "6.0.2",
+    "@codemirror/lang-python": "6.2.1",
+    "@codemirror/lang-rust": "6.0.2",
+    "@codemirror/lang-sql": "6.10.0",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/legacy-modes": "6.5.5",
+    "@codemirror/lint": "6.9.8",
+    "@codemirror/search": "6.7.3",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.5",
     "@fontsource-variable/geist": "6.0.1",
     "@fontsource-variable/google-sans-flex": "5.3.1",
     "@fontsource-variable/jetbrains-mono": "6.0.1",
@@ -25,6 +43,10 @@
     "@fontsource-variable/noto-sans-sc": "6.0.1",
     "@fontsource-variable/noto-sans-tc": "6.0.1",
     "@fontsource-variable/source-serif-4": "6.0.2",
+    "@lezer/common": "1.5.7",
+    "@lezer/highlight": "1.2.5",
+    "@lezer/javascript": "1.5.8",
+    "@replit/codemirror-minimap": "0.5.2",
     "astro": "7.3.6",
     "katex": "0.19.5",
     "pdfjs-dist": "6.5.438",
@@ -39,7 +61,10 @@
     "prosemirror-state": "1.4.4",
     "prosemirror-tables": "1.8.5",
     "prosemirror-transform": "1.14.0",
-    "prosemirror-view": "1.46.0"
+    "prosemirror-view": "1.46.0",
+    "pyodide": "314.0.8",
+    "sql.js": "1.17.0",
+    "wasmoon": "1.16.0"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.10",

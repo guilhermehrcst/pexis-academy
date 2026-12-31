@@ -6,6 +6,7 @@ import { weekSummary } from '../../lib/study/stats.ts';
 import { TOPIC_IDS, type Plan, type PlanTask, type TaskKind } from '../../lib/study/types.ts';
 import { h, meter, mount, saveWarning, store, url } from './app.ts';
 import { msg } from '../../i18n/words/notes.ts';
+import { plannedTasks } from '../code/data.ts';
 
 const root = document.querySelector<HTMLElement>('[data-plan]')!;
 const KIND: Record<TaskKind, string> = { lesson: msg('finder.aula'), practice: msg('finder.desafios'), review: msg('finder.revisao') };
@@ -58,11 +59,14 @@ function addForm(): HTMLElement {
       h('button', { class: 'st-btn st-primary', type: 'submit' }, msg('plan.adicionar'))));
 }
 
+/** Exercises of PCode with a day. They stay in the store of PCode; here they are only read. */
+let code: HTMLElement | null = null;
+
 function render(): void {
   const data = store.read();
   const now = Date.now();
   if (!data.profile) {
-    root.replaceChildren(h('div', { class: 'st-panel' }, h('p', {}, msg('plan.paraMontarOPlanoDiga')), h('div', { class: 'st-row' }, h('a', { class: 'st-btn st-primary', href: url('/notes/comecar/') }, msg('plan.personalizarMeusEstudos')))));
+    root.replaceChildren(h('div', { class: 'st-panel' }, h('p', {}, msg('plan.paraMontarOPlanoDiga')), h('div', { class: 'st-row' }, h('a', { class: 'st-btn st-primary', href: url('/notes/comecar/') }, msg('plan.personalizarMeusEstudos')))), code ?? '');
     return;
   }
   const current = data.plan?.weekStart === weekStart(now) ? data.plan : null;
@@ -83,8 +87,10 @@ function render(): void {
         h('ul', { class: 'st-list' }, tasks.map((t, i) => taskRow(t, i === 0, i === tasks.length - 1))))];
     }),
     current?.tasks.length ? h('span') : h('p', { class: 'st-muted' }, msg('plan.nenhumaAtividadeNestaSemana')),
+    code ?? '',
     addForm(),
   );
 }
 
 mount(render);
+void plannedTasks().then(async (list) => { if (!list.length) return; code = (await import('../code/planned.ts')).plannedList(list); render(); }).catch(() => { /* the plan of the week is complete without them */ });

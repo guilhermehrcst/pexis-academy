@@ -1,116 +1,271 @@
 ---
-// The course grid of /cursos/ (V0.7, the video library; Global Navigation V1): a row of path chips under the
-// header, then every published course as a video-style card. Each chip is a link to a shareable URL, the
-// same the header's menus use (src/lib/global-nav.ts): the path in the query, the view in the fragment. The
-// view is an element of this page, and the grid answers it in CSS (:target with :has): no JavaScript, no
-// page per path. The view titles itself and, for a path with no course yet, says so. Where :has is not
-// supported, every course stays visible and no view shows: the safe state.
+// The courses area (/cursos/). The page has the whole catalogue, each thing once: courses, playlists and videos, trails, materials.
+//   Explore: shelves in a fixed order, the long ones cut to a few rows until asked for. A filter, a search or a place of the sidebar
+//   shows the same cards, only the ones that answer, by kind (src/scripts/learn/discover.ts). The state is the address.
+//   Without JavaScript everything is on the page, and the chips of the paths still filter the courses, as before: each is a link to
+//   an address of its own (src/lib/global-nav.ts), the view is an element of this page and the grid answers it in CSS (:target with
+//   :has). For a path with no course yet the view says so. Where :has is not supported every course stays visible.
 import CourseCard from './CourseCard.astro';
+import CourseAvatar from './CourseAvatar.astro';
+import VideoCard from './VideoCard.astro';
+import CardMenu from './learn/CardMenu.astro';
+import MaterialCard from './learn/MaterialCard.astro';
+import Tools from './learn/Tools.astro';
+import TrailCard from './learn/TrailCard.astro';
+import Icon from './notes/Icon.astro';
 import { COURSE_FILTER_ORDER, courseCards } from '../lib/course-library';
-import { libraryViews, viewHref } from '../lib/global-nav';
+import { featuredCourses } from '../lib/home-featured';
+import { courseViews, viewHref } from '../lib/global-nav';
+import { facetsOf, facetsOfPick, materials, sources, trails, turns } from '../lib/learn/catalogue';
+import { AREA_THEMES, LANGUAGES, queryOf, SUBJECT_THEMES, type State, type ThemeId } from '../lib/learn/state';
+import { pathOf, traco } from '../lib/notes/traco';
 import { routes } from '../lib/routes';
-import { OBJECTIVES } from '../lib/taxonomy';
+import { AREAS, EXAM_ORDER, OBJECTIVES, SUBJECTS, type AreaId } from '../lib/taxonomy';
 import { pt as t } from '../i18n/pt';
+import l from '../locales/pt-BR/learn.json';
 
 const cards = courseCards();
-const views = libraryViews('cursos');
+const views = courseViews();
 const c = t.courseLibrary;
+const to = (state: Partial<State>) => `${routes.courses}${queryOf(state)}`;
+const featured = featuredCourses().flatMap((f) => cards.find((card) => card.resource.id === f.id) ?? []);
+const videos = turns();
+const AREA_ROW: readonly AreaId[] = ['matematica', 'linguagens', 'natureza', 'humanas', 'tecnologia', 'idiomas'];
+const only = (theme: string) => l['chip.onlyIn'].replace('{theme}', theme);
+const themes: [ThemeId, string, string?][] = [['matematica', AREAS.matematica.label], ['programacao', l['chip.programming']], ['ia', l['chip.ai']], ['natureza', l['chip.science'], AREAS.natureza.label], ['idiomas', AREAS.idiomas.label]];
+// The filters that do not fit in a row of chips: only what answers with something. `guide`: the page that tells about it.
+const said = [...cards.map((x) => facetsOf(x.resource)), ...videos.map(facetsOfPick), ...materials().map(facetsOf)];
+const themeName = (id: ThemeId): string => (id === 'programacao' ? l['chip.programming'] : id === 'ia' ? l['chip.ai'] : id in AREAS ? AREAS[id as AreaId].label : SUBJECTS[id as keyof typeof SUBJECTS].label);
+const guideOf = (id: ThemeId) => (id in SUBJECTS ? routes.subject(id as keyof typeof SUBJECTS) : undefined);
+const held = (ids: readonly ThemeId[]) => ids.filter((id) => said.some((f) => f.themes.includes(id)));
+const spoken = { pt: l['filter.pt'], en: l['filter.en'], es: l['filter.es'] };
+const inCatalogue = (n: number) => l[n === 1 ? 'shelf.count_one' : 'shelf.count_other'].replace('{count}', String(n));
+const sizes = '(min-width: 1500px) 20vw, (min-width: 1100px) 26vw, (min-width: 560px) 45vw, 92vw';
 ---
 {cards.length === 0 ? (
   <p class="none" data-library-empty>{c.empty}</p>
 ) : (
-  <section class="library" aria-labelledby="catalogo-title" data-course-library>
-    <h2 id="catalogo-title" class="sr-only">{c.catalogue}</h2>
-    <nav class="filters" aria-label={c.filterLegend} data-course-filters>
+  <div class="library" data-course-library>
+    <nav class="filters" aria-label={l['chip.filter']} data-course-filters>
       <ul role="list">
+        <li><button class="chip" type="button" aria-expanded="false" aria-controls="cursos-filtros" data-more-filters hidden><span><Icon name="tune" />{l['filter.open']}</span></button></li>
         <li><a class="chip" href={routes.courses} data-filter="tudo"><span>{c.all}</span></a></li>
         {COURSE_FILTER_ORDER.map((path) => (
-          <li><a class="chip" href={viewHref('cursos', path)} data-filter={path} aria-label={`${t.nav.types.cursos.label} ${t.nav.of(OBJECTIVES[path].label)}`}><span>{OBJECTIVES[path].label}</span></a></li>
+          <>
+            <li><a class="chip" href={viewHref(path)} data-filter={path} data-guide={routes.objective(path)} aria-label={`Cursos ${t.nav.of(OBJECTIVES[path].label)}`}><span>{OBJECTIVES[path].label}</span></a></li>
+            {path === 'vestibulares' && EXAM_ORDER.map((exam) => <li><a class="chip" href={to({ exam })} data-filter={exam} data-guide={routes.objective(exam)} aria-label={l['chip.exam'].replace('{exam}', OBJECTIVES[exam].label)}><span>{OBJECTIVES[exam].label}</span></a></li>)}
+          </>
         ))}
+        {themes.map(([id, label, name = label]) => <li><a class="chip" href={to({ theme: id })} data-filter={id} aria-label={only(name)}><span>{label}</span></a></li>)}
       </ul>
     </nav>
-    {views.map((view) => (
-      <div class="view" id={view.id} data-view-path={view.path} data-view-type={view.type}>
-        <h3 class="view-title">{c.view(OBJECTIVES[view.path].label, view.count)}</h3>
-        {view.count === 0 && <p class="empty" data-empty-for={view.path}>{c.emptyPath(OBJECTIVES[view.path].label)}</p>}
-      </div>
-    ))}
-    <ul class="grid" role="list" data-resource-list data-course-grid>
-      {cards.map((card, i) => <CourseCard card={card} eager={i < 3} />)}
-    </ul>
-  </section>
+
+    <form class="fine" id="cursos-filtros" aria-label={l['chip.filter']} data-fine hidden>
+      <label><span>{l['filter.theme']}</span><select name="theme">
+        <option value="">{l['filter.any']}</option>
+        <optgroup label={l['filter.areas']}>{held(AREA_THEMES).map((id) => <option value={id} data-guide={guideOf(id)}>{themeName(id)}</option>)}</optgroup>
+        <optgroup label={l['nav.subjects']}>{held(SUBJECT_THEMES).map((id) => <option value={id} data-guide={guideOf(id)}>{themeName(id)}</option>)}</optgroup>
+      </select></label>
+      <label><span>{l['filter.source']}</span><select name="source" translate="no"><option value="" translate="yes">{l['filter.any']}</option>{sources().map((s) => <option value={s.id}>{s.name}</option>)}</select></label>
+      <label><span>{l['filter.language']}</span><select name="language"><option value="">{l['filter.any']}</option>{LANGUAGES.filter((id) => said.some((f) => f.languages.includes(id))).map((id) => <option value={id}>{spoken[id]}</option>)}</select></label>
+    </form>
+
+    <header class="answer" data-answer hidden>
+      <h2 class="answer-title" tabindex="-1" data-answer-title></h2>
+      <p class="answer-count"><span role="status" data-answer-count></span> <a class="more-link" href={routes.courses} data-clear>{l['found.clear']}</a> <a class="more-link" href={routes.subjectIndex} data-guide-link hidden>{l['found.guide'].replace('{name}', OBJECTIVES.enem.label)}</a></p>
+      <p class="answer-why" data-answer-why hidden></p>
+    </header>
+    <Tools />
+    <div class="none-found" data-none hidden>
+      <p class="none-title" data-none-title>{l['found.none']}</p>
+      <p data-none-why>{l['found.noneWhy']}</p>
+      <p><a class="nt-btn" href={routes.courses} data-none-go>{l['mine.explore']}</a></p>
+    </div>
+
+    <div class="shelves" data-shelves>
+      <section class="shelf" data-shelf="mine" aria-labelledby="cursos-seus" hidden>
+        <h3 class="sr-only" id="cursos-seus">{l['nav.mine']}</h3>
+        <ul class="cards" role="list" data-fill="mine"></ul>
+      </section>
+      <section class="shelf" data-shelf="continue" aria-labelledby="cursos-continue" hidden>
+        <div class="shelf-head"><h2 id="cursos-continue">{l['shelf.continue']}</h2></div>
+        <ul class="cards" role="list" data-fill="continue"></ul>
+      </section>
+      <section class="shelf" data-shelf="featured" aria-labelledby="cursos-destaque">
+        <div class="shelf-head"><h2 id="cursos-destaque">{l['shelf.featured']}</h2></div>
+        <ul class="cards" role="list" data-clip="4">{featured.map((card, i) => <CourseCard card={card} eager={i < 3} {sizes} copy><CardMenu title={card.resource.title} /></CourseCard>)}</ul>
+      </section>
+      <section class="shelf" data-shelf="videoaulas" aria-labelledby="cursos-videoaulas">
+        <div class="shelf-head"><h2 id="cursos-videoaulas">{l['shelf.videos']}</h2><a class="more-link" href={to({ place: 'videoaulas' })} data-see-all>{l['shelf.seeAllVideos']}</a></div>
+        <p class="shelf-why">{l['shelf.videosWhy']}</p>
+        <ul class="cards" role="list" data-clip="8">{videos.map((pick) => <VideoCard {pick} {sizes}><CardMenu title={pick.title} /></VideoCard>)}</ul>
+      </section>
+      <section class="shelf" data-shelf="subjects" aria-labelledby="cursos-disciplinas">
+        <div class="shelf-head"><h2 id="cursos-disciplinas">{l['shelf.subjects']}</h2></div>
+        <ul class="subjects" role="list">
+          {AREA_ROW.map((area) => (
+            <li class="subject">
+              <a href={to({ theme: area })} aria-label={only(AREAS[area].label)}>
+                <span class="subject-mark" data-hue={area} aria-hidden="true"><svg viewBox="0 0 200 200" focusable="false"><path d={pathOf(traco(area))} pathLength="1" /></svg></span>
+                <span class="subject-name">{AREAS[area].label}</span>
+              </a>
+              <button class="nt-btn nt-quiet nt-square interest" type="button" aria-pressed="false" aria-label={l['shelf.interest'].replace('{theme}', AREAS[area].label)} title={l['shelf.interest'].replace('{theme}', AREAS[area].label)} data-interest={area} hidden><Icon name="star" /></button>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section class="shelf" data-shelf="trilhas" aria-labelledby="cursos-trilhas">
+        <div class="shelf-head"><h2 id="cursos-trilhas">{l['shelf.trails']}</h2></div>
+        <ul class="cards" role="list" data-clip="4">{trails().map((track) => <TrailCard {track} />)}</ul>
+      </section>
+      <section class="shelf" data-shelf="sources" aria-labelledby="cursos-instituicoes">
+        <div class="shelf-head"><h2 id="cursos-instituicoes">{l['shelf.sources']}</h2></div>
+        <ul class="sources" role="list">{sources().map((s) => <li><a class="source" href={to({ source: s.id })}><CourseAvatar provider={s.name} /><span class="source-name" translate="no">{s.name}</span><span class="source-count">{inCatalogue(s.count)}</span></a></li>)}</ul>
+      </section>
+      <section class="shelf" data-shelf="related" aria-labelledby="cursos-relacionados" hidden>
+        <div class="shelf-head"><h2 id="cursos-relacionados">{l['shelf.related']}</h2></div>
+        <p class="shelf-why">{l['shelf.relatedWhy']}</p>
+        <ul class="cards" role="list" data-fill="related"></ul>
+      </section>
+      <section class="shelf" data-shelf="cursos" aria-labelledby="catalogo-title">
+        <div class="shelf-head"><h2 id="catalogo-title">{l['shelf.courses']}</h2><a class="more-link" href={to({ place: 'cursos' })} data-see-all>{l['shelf.seeAllCourses']}</a></div>
+        {views.map((view) => (
+          <div class="view" id={view.id} data-view-path={view.path} data-view-type="cursos">
+            <h3 class="view-title">{c.view(OBJECTIVES[view.path].label, view.count)}</h3>
+            {view.count === 0 && <p class="empty" data-empty-for={view.path}>{c.emptyPath(OBJECTIVES[view.path].label)}</p>}
+          </div>
+        ))}
+        <ul class="cards grid" role="list" data-resource-list data-course-grid data-clip="12">
+          {cards.map((card) => <CourseCard card={card} {sizes}><CardMenu title={card.resource.title} /></CourseCard>)}
+        </ul>
+      </section>
+      <section class="shelf" data-shelf="materiais" aria-labelledby="cursos-materiais">
+        <div class="shelf-head"><h2 id="cursos-materiais">{l['shelf.materials']}</h2></div>
+        <ul class="cards" role="list">{materials().map((resource) => <MaterialCard {resource} />)}</ul>
+      </section>
+    </div>
+    <p class="beyond" data-beyond hidden><a class="nt-btn" href={routes.search} data-beyond-link data-text={l['found.site']}>{l['found.site']}</a></p>
+  </div>
 )}
 
 <style>
-  .library { --side: var(--library-side, 12px); padding: 0 var(--side) var(--space-7); }
+  .library { padding: 0 var(--learn-side) var(--space-6); container-type: inline-size; }
   .none { padding: var(--space-6) 16px; color: var(--muted); }
 
-  /* The chips: one row under the header, sticky with it, scrolling sideways when it overflows. */
-  .filters {
-    position: sticky;
-    top: 69px;
-    z-index: 20;
-    display: flex;
-    gap: 10px;
-    min-width: 0;
-    margin: 0 calc(-1 * var(--side)) 0;
-    padding: 10px var(--side) 12px;
-    border: 0;
-    background: var(--paper);
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
+  /* The chips: one row that stays while the page scrolls, sliding sideways when it overflows. */
+  .filters { position: sticky; top: 0; z-index: 20; min-width: 0; margin-inline: calc(-1 * var(--learn-side)); padding: 10px var(--learn-side) 12px; background: var(--paper); overflow-x: auto; scrollbar-width: none; }
   .filters::-webkit-scrollbar { display: none; }
-  .filters ul { display: flex; gap: 10px; }
+  .filters ul { display: flex; gap: 10px; width: max-content; padding-inline-end: var(--learn-side); }
   .filters li { flex: none; }
-  /* The link is the target: 44px tall for touch, around a 30px capsule. */
-  .chip { display: flex; align-items: center; min-height: 44px; margin-block: -7px; text-decoration: none; }
-  .chip span {
-    display: inline-flex;
-    align-items: center;
-    height: 30px;
-    padding-inline: 11px;
-    border-radius: 8px;
-    background: var(--surface);
-    color: var(--ink);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    white-space: nowrap;
-    transition: background var(--t-ui), color var(--t-ui);
-  }
-  .chip:hover span { background: var(--tint-neutral); }
+  /* The link is the target: 44px tall for touch, around a 32px capsule. */
+  .chip { display: flex; align-items: center; min-height: 44px; margin-block: -6px; text-decoration: none; }
+  .chip span { display: inline-flex; align-items: center; height: 32px; padding-inline: 12px; border-radius: 8px; background: var(--surface); color: var(--ink); font-size: 0.875rem; font-weight: 550; white-space: nowrap; transition: background-color var(--motion-feedback), color var(--motion-feedback), transform var(--motion-feedback); }
+  .chip:active span { transform: scale(0.96); }
   .chip:focus-visible { outline: none; }
   .chip:focus-visible span { outline: 2px solid var(--action); outline-offset: 2px; }
 
-  /* The grid: the thumbnail spans its column; 1 column on a phone, 2 on a narrow tablet or an iPad held
-     upright, 3 on an iPad held sideways and a laptop, 4 on a large desktop. */
-  .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px 10px; padding-top: 4px; }
-  @media (min-width: 560px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 10px; } }
-  @media (min-width: 1280px) { .grid { gap: 36px 16px; } }
-  @media (min-width: 900px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (min-width: 1440px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .chip span :global(.ico) { width: 18px; height: 18px; margin-inline-end: 6px; }
+  button.chip { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+  button.chip[aria-expanded='true'] span { background: var(--brand); color: var(--on-brand); }
+  .fine { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 12px 16px; max-width: 60rem; padding-block: 6px 20px; }
+  .fine[hidden] { display: none; }
+  .fine label { display: grid; gap: 4px; min-width: 0; font-size: 0.8125rem; font-weight: 550; color: var(--text-secondary); }
+  .fine select { min-width: 0; width: 100%; min-height: 44px; padding-inline: 10px; font: inherit; font-size: 1rem; font-weight: 400; color: var(--text-primary); background: var(--background); border: 1px solid var(--interactive-border); border-radius: 8px; }
+  .fine select:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -1px; }
 
-  /* A view: its title under the chips, clear of the sticky header and chips when the page opens on it. */
-  .view { display: none; scroll-margin-top: 140px; padding: var(--space-3) 0 var(--space-4); }
+  /* What the page is showing, when it is not everything. */
+  .answer { display: grid; gap: 4px; padding-block: 12px 24px; }
+  .answer-title { font-size: clamp(1.5rem, 1.3rem + 0.8cqi, 2rem); overflow-wrap: anywhere; }
+  .answer-title:focus { outline: none; }
+  .answer-count, .answer-why { color: var(--text-muted); font-size: 0.9375rem; }
+  .answer-count { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
+  .none-found { display: grid; gap: 8px; max-width: 34rem; padding-block: 8px 40px; color: var(--text-secondary); }
+  .none-title { font-size: 1.125rem; font-weight: 600; color: var(--text-primary); }
+  .none-found .nt-btn { margin-top: 8px; }
+  .beyond { padding-top: 32px; }
+
+  .shelves { display: grid; gap: clamp(40px, 5cqi, 64px); padding-top: 14px; }
+  .shelf { min-width: 0; }
+  /* Below the first screen nothing is laid out until the first paint. From then on all of it has its real height, so that going back
+     finds the place it left. */
+  .library:not([data-live]) .shelf:nth-of-type(n+5) { content-visibility: auto; contain-intrinsic-size: auto 700px; }
+  .shelf-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 20px; margin-bottom: 14px; }
+  .shelf-head h2 { font-size: clamp(1.25rem, 1.15rem + 0.4cqi, 1.5rem); letter-spacing: -0.02em; }
+  .shelf-why { max-width: 70ch; margin: -8px 0 18px; font-size: 0.9375rem; line-height: 1.5; color: var(--text-muted); }
+  .more-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9375rem; font-weight: 550; color: var(--link); text-decoration: none; }
+  @media (hover: hover) { .more-link:hover { text-decoration: underline; } .chip:hover span { background: var(--tint-neutral); } }
+
+  /* The columns follow the room there is, not the screen: the sidebar folds and the drawer opens. */
+  .cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px 16px; padding: 0; list-style: none; }
+  @container (min-width: 540px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @container (min-width: 820px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @container (min-width: 1180px) { .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 18px; } }
+
+  .subjects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @container (min-width: 820px) { .subjects { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @container (min-width: 1180px) { .subjects { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  .subject { position: relative; }
+  .subject a { display: grid; align-content: space-between; gap: 20px; height: 100%; min-height: 148px; padding: 18px; border-radius: 14px; background: var(--surface); color: var(--text-primary); text-decoration: none; transition: background-color var(--motion-micro); }
+  .subject-mark { width: 52px; color: var(--hue-ink); }
+  .subject-mark path { fill: none; stroke: currentColor; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+  /* Pointed at, its line is drawn again. */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .subject a:hover .subject-mark path { stroke-dasharray: 1; animation: subject-drawn var(--motion-drawing) var(--ease-draw); }
+    @keyframes subject-drawn { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  }
+  .subject-name { font-size: 1rem; font-weight: 600; line-height: 1.25; hyphens: auto; overflow-wrap: anywhere; min-width: 0; }
+  .interest { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; }
+  .interest[aria-pressed='true'] { border-color: transparent; }
+  .interest[aria-pressed='true'] :global(.ico) { fill: currentColor; }
+
+  .sources { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 16px; }
+  @container (min-width: 540px) { .sources { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @container (min-width: 820px) { .sources { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @container (min-width: 1180px) { .sources { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .source { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: center; min-height: 60px; margin-inline: -10px; padding: 8px 10px; border-radius: 10px; color: var(--text-primary); text-decoration: none; }
+  .source > :global(.avatar) { grid-row: 1 / 3; }
+  .source-name { align-self: end; font-weight: 550; font-size: 0.9375rem; line-height: 1.3; }
+  .source-count { align-self: start; font-size: 0.8125rem; color: var(--text-muted); }
+  @media (hover: hover) { .subject a:hover { background: var(--hover); } .source:hover { background: var(--surface); } }
+
+  /* The script is here: the long shelves of Explore are cut to whole rows, whatever the columns are. */
+  .library[data-mode='explore'] [data-clip='4'] > :global(li:nth-child(n + 5)),
+  .library[data-mode='explore'] [data-clip='8'] > :global(li:nth-child(n + 9)),
+  .library[data-mode='explore'] [data-clip='12'] > :global(li:nth-child(n + 13)) { display: none; }
+  @container (max-width: 1179.9px) and (min-width: 820px) {
+    :global(.library[data-mode='explore'] [data-clip='4'] > li:nth-child(n + 4)),
+    :global(.library[data-mode='explore'] [data-clip='8'] > li:nth-child(n + 7)),
+    :global(.library[data-mode='explore'] [data-clip='12'] > li:nth-child(n + 10)) { display: none; }
+  }
+  @container (max-width: 539.9px) {
+    :global(.library[data-mode='explore'] [data-clip='8'] > li:nth-child(n + 5)),
+    :global(.library[data-mode='explore'] [data-clip='12'] > li:nth-child(n + 7)) { display: none; }
+  }
+  /* Shown whole, a shelf says less about itself. */
+  .library[data-mode='found'] .more-link[data-see-all] { display: none; }
+
+  /* A view: its title above the courses, clear of the chips when the page opens on it. */
+  .view { display: none; scroll-margin-top: 80px; padding: var(--space-3) 0 var(--space-4); }
   .view-title { font-size: 1rem; font-weight: 650; line-height: 1.3; }
   .empty { max-width: var(--measure); padding-block: var(--space-4) var(--space-6); color: var(--muted); }
 
-  /* The chosen chip: "Tudo" without a view, else the view's path. A view hides the courses that do not serve
-     its path. Only where :has exists; elsewhere the whole library shows and no view claims otherwise. */
+  .library[data-live] .chip[aria-current] span { background: var(--brand); color: var(--on-brand); }
+  /* Without the script: the chosen chip is "Tudo", or the path of the view the address points at, which hides the courses that do
+     not serve it. Only where :has exists; elsewhere the whole library shows and no view claims otherwise. */
   @supports selector(:has(*)) {
-    .view:target { display: block; }
-    .library:not(:has(.view:target)) .chip[data-filter='tudo'] span,
-    .library:has(#cursos-ensino-fundamental:target) .chip[data-filter='ensino-fundamental'] span,
-    .library:has(#cursos-ensino-medio:target) .chip[data-filter='ensino-medio'] span,
-    .library:has(#cursos-vestibulares:target) .chip[data-filter='vestibulares'] span,
-    .library:has(#cursos-ensino-superior:target) .chip[data-filter='ensino-superior'] span,
-    .library:has(#cursos-tecnologia:target) .chip[data-filter='tecnologia'] span,
-    .library:has(#cursos-pre-militar:target) .chip[data-filter='pre-militar'] span { background: var(--brand); color: var(--on-brand); }
-    .library:has(#cursos-ensino-fundamental:target) .grid > :global(li:not([data-paths~='ensino-fundamental'])),
-    .library:has(#cursos-ensino-medio:target) .grid > :global(li:not([data-paths~='ensino-medio'])),
-    .library:has(#cursos-vestibulares:target) .grid > :global(li:not([data-paths~='vestibulares'])),
-    .library:has(#cursos-ensino-superior:target) .grid > :global(li:not([data-paths~='ensino-superior'])),
-    .library:has(#cursos-tecnologia:target) .grid > :global(li:not([data-paths~='tecnologia'])),
-    .library:has(#cursos-pre-militar:target) .grid > :global(li:not([data-paths~='pre-militar'])) { display: none; }
+    .library:not([data-live]) .view:target { display: block; }
+    .library:not([data-live], :has(.view:target)) .chip[data-filter='tudo'] span,
+    .library:not([data-live]):has(#cursos-ensino-fundamental:target) .chip[data-filter='ensino-fundamental'] span,
+    .library:not([data-live]):has(#cursos-ensino-medio:target) .chip[data-filter='ensino-medio'] span,
+    .library:not([data-live]):has(#cursos-vestibulares:target) .chip[data-filter='vestibulares'] span,
+    .library:not([data-live]):has(#cursos-ensino-superior:target) .chip[data-filter='ensino-superior'] span,
+    .library:not([data-live]):has(#cursos-tecnologia:target) .chip[data-filter='tecnologia'] span,
+    .library:not([data-live]):has(#cursos-pre-militar:target) .chip[data-filter='pre-militar'] span { background: var(--brand); color: var(--on-brand); }
+    .library:not([data-live]):has(#cursos-ensino-fundamental:target) .grid > :global(li:not([data-paths~='ensino-fundamental'])),
+    .library:not([data-live]):has(#cursos-ensino-medio:target) .grid > :global(li:not([data-paths~='ensino-medio'])),
+    .library:not([data-live]):has(#cursos-vestibulares:target) .grid > :global(li:not([data-paths~='vestibulares'])),
+    .library:not([data-live]):has(#cursos-ensino-superior:target) .grid > :global(li:not([data-paths~='ensino-superior'])),
+    .library:not([data-live]):has(#cursos-tecnologia:target) .grid > :global(li:not([data-paths~='tecnologia'])),
+    .library:not([data-live]):has(#cursos-pre-militar:target) .grid > :global(li:not([data-paths~='pre-militar'])) { display: none; }
   }
 </style>

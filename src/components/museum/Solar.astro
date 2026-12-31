@@ -1,0 +1,62 @@
+---
+// The orbits as they are when the page opens; src/scripts/museum/solar.ts puts them in motion. Without it: a drawing, the sizes and the table.
+import Icon from '../notes/Icon.astro';
+import { AU, dot, orbit, PLANETS, SUN } from '../../lib/museum/solar';
+import { speaker } from '../../i18n/format';
+import m from '../../locales/pt-BR/museum.json';
+const pt = speaker('pt-BR');
+const say = (key: string, value: number, digits = 0) => pt.text(m, key, { value: pt.number(value, { maximumFractionDigits: digits }) })!;
+const year = (d: number) => (d < 700 ? say('unit.days', d, 1) : say('unit.years', d / 365.25, 1));
+const day = (h: number, backwards?: true) => { const text = h > 99 ? say('unit.days', h / 24) : say('unit.hours', h, 1); return backwards ? m['unit.backwards'].replace('{value}', text) : text; };
+// Sizes: Jupiter is 100 tall.
+const unit = 100 / 140_000;
+let x = 40;
+const sizes = PLANETS.map((p) => { const r = (p.diameter * unit) / 2; const cx = x + Math.max(r, 16); x = cx + Math.max(r, 16) + 12; return { id: p.id, r, cx }; });
+const sun = (SUN.diameter * unit) / 2;
+---
+<div class="mu-solar" data-solar>
+  <div class="mu-sky" data-tone="dark">
+    <svg viewBox="-104 -104 208 208" role="img" aria-label={m['solar.drawing']} data-sky>
+      {PLANETS.map((p) => <path class="mu-orbit" d={orbit(p, 'close')} data-orbit={p.id} />)}
+      <circle class="mu-sun" r="5" />
+      {PLANETS.map((p) => { const at = dot(p, 0, 'close')!; return (
+        <g class="mu-planet" data-planet={p.id} transform={`translate(${at.x.toFixed(2)} ${at.y.toFixed(2)})`}>
+          <circle class="mu-hit" r="9" />{p.id === 'saturno' && <ellipse class="mu-ring" rx="6" ry="1.8" />}<circle class="mu-body" r={p.diameter > 100_000 ? 3.6 : p.diameter > 40_000 ? 2.8 : p.diameter > 10_000 ? 2 : 1.5} /><text y="-6">{m[`planet.${p.id}`]}</text>
+        </g>
+      ); })}
+    </svg>
+  </div>
+  <div class="mu-desk" data-desk hidden>
+    <div class="mu-row">
+      <button class="mu-btn mu-solid" type="button" data-play><Icon name="play" /><span>{m['solar.play']}</span></button>
+      <output class="mu-count" data-days></output>
+      <button class="mu-btn" type="button" data-restart>{m['solar.restart']}</button>
+    </div>
+    <div class="mu-row">
+      <label class="mu-field"><span>{m['solar.speed']}</span><select data-speed><option value="1">{m['solar.speedDay']}</option><option value="10" selected>{m['solar.speedWeek']}</option><option value="30.4">{m['solar.speedMonth']}</option><option value="365.25">{m['solar.speedYear']}</option></select></label>
+      <label class="mu-field"><span>{m['solar.scale']}</span><select data-scale><option value="close" selected>{m['solar.close']}</option><option value="near">{m['solar.near']}</option><option value="true">{m['solar.true']}</option></select></label>
+    </div>
+    <div class="mu-picks" role="group" aria-label={m['solar.planet']}>{PLANETS.map((p) => <button type="button" data-pick={p.id} aria-pressed={p.id === 'terra' ? 'true' : 'false'}>{m[`planet.${p.id}`]}</button>)}</div>
+    <dl class="mu-facts" data-facts aria-live="polite"></dl>
+  </div>
+
+  <section class="mu-sizes" aria-labelledby="tamanhos">
+    <h4 id="tamanhos">{m['solar.sizes']}</h4>
+    <p>{m['solar.sizesWhy']}</p>
+    <div class="mu-scroll" tabindex="0" role="group" aria-labelledby="tamanhos">
+      <svg viewBox={`0 0 ${Math.ceil(x)} 134`} width={Math.ceil(x * 1.5)} height="201" aria-hidden="true">
+        <circle class="mu-sun" cx={30 - sun} cy="55" r={sun} />
+        {sizes.map((s) => <g data-planet={s.id}><circle class="mu-body" cx={s.cx} cy="55" r={s.r} /><text x={s.cx} y="126">{m[`planet.${s.id}`]}</text></g>)}
+      </svg>
+    </div>
+  </section>
+  <div class="mu-scroll" tabindex="0" role="group" aria-label={m['solar.table']}>
+    <table class="mu-table">
+      <caption>{m['solar.table']}</caption>
+      <thead><tr><th scope="col">{m['solar.planet']}</th><th scope="col">{m['solar.diameter']}</th><th scope="col">{m['solar.mass']}</th><th scope="col">{m['solar.distance']}</th><th scope="col">{m['solar.year']}</th><th scope="col">{m['solar.day']}</th><th scope="col">{m['solar.light']}</th></tr></thead>
+      <tbody>{PLANETS.map((p) => (
+        <tr><th scope="row">{m[`planet.${p.id}`]}</th><td>{say('unit.km', p.diameter)}</td><td>{pt.number(p.mass, { maximumFractionDigits: 3 })}</td><td>{say('unit.mkm', p.au * AU)}</td><td>{year(p.year)}</td><td>{day(p.day, p.backwards)}</td><td>{say('unit.minutes', p.light, 1)}</td></tr>
+      ))}</tbody>
+    </table>
+  </div>
+</div>

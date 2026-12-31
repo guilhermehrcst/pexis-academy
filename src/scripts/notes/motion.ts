@@ -51,7 +51,9 @@ export function springs(initial: ArrayLike<number>, config: SpringConfig, draw: 
 }
 
 const token = (name: string): string => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-const ms = (name: string): number => Number.parseFloat(token(name));
+const enter = (): string => token('--ease-enter') || 'ease-out';
+/** Without the token there is no movement: what is announced still happens. */
+const ms = (name: string): number => Number.parseFloat(token(name)) || 0;
 /** Moves an element from an offset to its place with the system's curve. Layout already happened: only the
  *  compositor works. Called again midway, it starts from where the element is on screen. */
 export function slide(el: HTMLElement, fromX: number, fromY = 0): Animation | null {
@@ -61,7 +63,7 @@ export function slide(el: HTMLElement, fromX: number, fromY = 0): Animation | nu
     fromX += now.m41; fromY += now.m42;
     a.cancel();
   }
-  return el.animate([{ transform: `translate(${fromX}px, ${fromY}px)` }, { transform: 'none' }], { duration: ms('--motion-panel'), easing: token('--ease-enter'), id: 'slide' });
+  return el.animate([{ transform: `translate(${fromX}px, ${fromY}px)` }, { transform: 'none' }], { duration: ms('--motion-panel'), easing: enter(), id: 'slide' });
 }
 
 /** The folding sidebar keeps pace with the page beside it: uncovered as it opens, its colour following as it closes. */
@@ -71,12 +73,12 @@ export function unfold(el: HTMLElement, from: number): void {
   // A shadow is only as wide as what casts it: enough of them, side by side, reach the page.
   const colour = getComputedStyle(el).backgroundColor;
   const at = (scale: number) => Array.from({ length: Math.max(1, Math.ceil(d / el.offsetWidth)) }, (_, i) => `${(d - i * el.offsetWidth) * scale}px 0 0 ${colour}`).join(', ');
-  el.animate(d < 0 ? [{ clipPath: `inset(0 ${-d}px 0 0)` }, { clipPath: 'inset(0)' }] : [{ boxShadow: at(1) }, { boxShadow: at(0) }], { duration: ms('--motion-panel'), easing: token('--ease-enter') });
+  el.animate(d < 0 ? [{ clipPath: `inset(0 ${-d}px 0 0)` }, { clipPath: 'inset(0)' }] : [{ boxShadow: at(1) }, { boxShadow: at(0) }], { duration: ms('--motion-panel'), easing: enter() });
 }
 
 /** Reveals what was just added, once, so the eye finds it. */
 export function appear(el: HTMLElement): void {
-  if (!reduced()) el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: ms('--motion-normal'), easing: token('--ease-enter') });
+  if (!reduced()) el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: ms('--motion-normal'), easing: enter() });
 }
 
 /** Says something new in place (the state of saving): the words change, softly. */

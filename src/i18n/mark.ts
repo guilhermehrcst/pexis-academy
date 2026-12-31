@@ -22,6 +22,13 @@ const quiet = (s: string): string => s.replace(/--/g, '\\u002d\\u002d').replace(
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const DATE = new RegExp(`^(\\d{1,2})º? de (${MONTHS.join('|')}) de (\\d{4})$`);
 
+/** The part a page is about, and what is around it; then the others, always in the same order. */
+const FIRST: Readonly<Record<string, readonly Part[]>> = {
+  '/code/': ['code', 'notes', 'footer', 'common', 'settings', 'tasks', 'editor'], '/notes/': ['notes', 'footer', 'common', 'settings', 'editor'],
+  '/biblioteca/': ['library', 'learn', 'common', 'courses', 'footer', 'notes', 'home'], '/cursos/': ['learn', 'courses', 'common', 'footer', 'notes', 'home'], '/museu/': ['museum', 'common', 'footer'], '/': ['home', 'common'],
+};
+const REST: readonly Part[] = ['courses', 'common', 'home', 'footer', 'notes', 'editor', 'settings', 'learn', 'library', 'code', 'tasks', 'museum'];
+
 export interface Catalogue { find(text: string, page: string): Mark | null }
 /** `names`: what is never translated (institutions, titles of courses and lessons), and so is not missed either. */
 export function catalogue(parts: Readonly<Partial<Record<Part, Texts>>>, names: ReadonlySet<string>): Catalogue {
@@ -36,7 +43,7 @@ export function catalogue(parts: Readonly<Partial<Record<Part, Texts>>>, names: 
   }
   shapes.sort((a, b) => b.weight - a.weight);
   /** The same words may have two keys: the one of the part the page is about. */
-  const order = (page: string): string[] => (page.startsWith('/notes/') ? ['notes', 'footer', 'common', 'settings', 'editor', 'courses', 'home'] : page === '/' ? ['home', 'common', 'courses', 'footer', 'notes', 'editor', 'settings'] : ['courses', 'common', 'home', 'footer', 'notes', 'editor', 'settings']);
+  const order = (page: string): readonly string[] => { const first = Object.entries(FIRST).find(([at]) => (at === '/' ? page === at : page.startsWith(at)))?.[1] ?? []; return [...first, ...REST.filter((part) => !first.includes(part))]; };
   const find = (raw: string, page: string, deep = 0): Mark | null => {
     const text = raw.replace(/\s+/g, ' ').trim();
     const wanted = order(page);

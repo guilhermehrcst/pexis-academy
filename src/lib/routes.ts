@@ -24,9 +24,17 @@ export const routes = {
   topic,
   search: '/buscar/',
   about: '/sobre/',
-  /** The two libraries (header V0.5): every published resource, by what it is. */
+  help: '/ajuda/',
+  /** Every published course, by what it is. */
   courses: '/cursos/',
-  materials: '/materiais/',
+  /** A video or a playlist beside the notes. Which one comes after the # (src/lib/video/address.ts). */
+  watch: '/cursos/assistir/',
+  /** The library: works of other people, at their sources (src/lib/library/works.ts). A work is open at ?obra=. */
+  library: '/biblioteca/',
+  /** The museum: exhibitions, each open at ?exposicao=. */
+  museum: '/museu/',
+  /** PCode: write and run programs in this browser. An environment of its own, in its own shell (src/pages/code/index.astro). */
+  code: '/code/',
   /** Notes+: the student's workspace. Its own shell (src/layouts/Notes.astro). */
   notes: '/notes/',
   notesStart: '/notes/comecar/',
@@ -40,8 +48,10 @@ export const routes = {
   notesLibrary: '/notes/biblioteca/',
   lab: '/notes/laboratorio/',
   review: '/notes/revisao/',
+  flashcards: '/notes/flashcards/',
   focus: '/notes/foco/',
   mockExam: '/notes/simulado/',
+  progress: '/notes/progresso/',
   data: '/notes/dados/',
   system: '/notes/sistema/',
   /** A course's own page: only for a course with a presentation (src/lib/course-presentations.ts). */
@@ -60,7 +70,10 @@ export const canonicalPaths = (): string[] => [
   ...ACADEMIC_SUBJECTS.map(subject),
   routes.courses,
   ...COURSE_PRESENTATIONS.map((p) => `/cursos/${p.id}/`),
-  routes.materials,
+  routes.watch,
+  routes.library,
+  routes.museum,
+  routes.code,
   routes.notes,
   routes.notesStart,
   routes.notesCourses,
@@ -72,12 +85,15 @@ export const canonicalPaths = (): string[] => [
   routes.notesLibrary,
   routes.lab,
   routes.review,
+  routes.flashcards,
   routes.focus,
   routes.mockExam,
+  routes.progress,
   routes.data,
   routes.system,
   routes.search,
   routes.about,
+  routes.help,
 ];
 
 /** Pages of paths in preparation: built and linked, but noindex and out of the sitemap. */
@@ -92,4 +108,8 @@ export const LEGACY_REDIRECTS: Readonly<Record<string, string>> = {
   '/pt/cursos/enem/': objective('enem'),
   '/courses/uerj/': objective('uerj'),
   '/pt/cursos/uerj/': objective('uerj'),
+  // Where PCode was while it was being made, inside Notes+. What was kept there is in this browser under the same name.
+  '/notes/code/': '/code/',
 };
+/** Pages that moved and take the rest of their address along: src/pages/<old>/ leads to the new one. */
+export const MOVED = { '/materiais/': '/biblioteca/' } as const;

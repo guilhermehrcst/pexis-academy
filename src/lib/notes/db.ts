@@ -4,7 +4,9 @@ import { fold } from './find.ts';
 import { isFolder, isId, isPage, LIMITS, newId, newPage, pageTitle, references, renamed, type Body, type Content, type FileRecord, type Folder, type Page } from './model.ts';
 import { NOTE_PREFIX, readNote, type NoteStorage } from './notes.ts';
 import { isStroke, type Mark, type Stroke } from './ink/types.ts';
-import { msg } from '../../i18n/words/editor.ts';
+import { isItem, isItemKey, keyOfItem, type Item } from '../video/items.ts';
+import { isCard, isCardKey, keyOfCard, type Card } from './cards.ts';
+import { msg } from '../../i18n/words/notes.ts';
 import { intl } from '../../i18n/core.ts';
 
 export const DB_NAME = 'paulex-notes';
@@ -32,6 +34,10 @@ export interface Backing {
   run<T>(mode: 'read' | 'write', stores: readonly Store[], work: (tx: Tx) => Promise<T>): Promise<T>;
 }
 export const keyOf = (store: Store): string => (store === 'prefs' || store === 'legacy' ? 'key' : 'id');
+
+/** One that cannot be read is left where it is and not shown. */
+const itemsOf = async (tx: Tx): Promise<Item[]> => (await tx.all<{ key: string; value: unknown }>('prefs')).filter((r) => isItemKey(r.key) && isItem(r.value) && keyOfItem(r.value) === r.key).map((r) => r.value as Item);
+const cardsOf = async (tx: Tx): Promise<Card[]> => (await tx.all<{ key: string; value: unknown }>('prefs')).filter((r) => isCardKey(r.key) && isCard(r.value) && keyOfCard(r.value.id) === r.key).map((r) => r.value as Card);
 
 /** For tests, and for a browser that refuses to store: it lasts as long as the page, and the interface says so. */
 export function memoryBacking(fail: { next: boolean } = { next: false }): Backing {
@@ -189,9 +195,34 @@ export function createLibrary(backing: Backing, now: () => number = Date.now) {
     pref: async <T>(key: string): Promise<T | undefined> => (await reading(['prefs'], (tx) => tx.get<{ value: T }>('prefs', key)))?.value,
     setPref: (key: string, value: unknown) => writing(['prefs'], async (tx) => { tx.put('prefs', { key, value }); }),
 
+    /** The videos (src/lib/video/items.ts). They live among the preferences, not in a store of their own: a new store would be a
+     *  new version of the database, and a tab still open on the version before could then not open the notebook. */
+    items: () => reading(['prefs'], itemsOf),
+    /** Reads and writes in one breath, so that two tabs do not undo one another. null takes it out. */
+    changeItem: (key: string, change: (item: Item | null) => Item | null): Promise<Item | null> => writing(['prefs'], async (tx) => {
+      const there = (await tx.get<{ value: unknown }>('prefs', key))?.value;
+      const next = change(isItem(there) ? there : null);
+      if (!next) { tx.delete('prefs', key); return null; }
+      if (!isItem(next) || keyOfItem(next) !== key) throw new RangeError('item');
+      tx.put('prefs', { key, value: next });
+      return next;
+    }),
+
+    /** The flashcards (cards.ts), kept among the preferences for the same reason as the videos. */
+    cards: () => reading(['prefs'], cardsOf),
+    changeCard: (id: string, change: (card: Card | null) => Card | null): Promise<Card | null> => writing(['prefs'], async (tx) => {
+      const key = keyOfCard(id);
+      const there = (await tx.get<{ value: unknown }>('prefs', key))?.value;
+      const next = change(isCard(there) ? there : null);
+      if (!next) { tx.delete('prefs', key); return null; }
+      if (!isCard(next) || next.id !== id) throw new RangeError('card');
+      tx.put('prefs', { key, value: next });
+      return next;
+    }),
+
     /** Everything, as it is stored: the backup writes this, and the restore reads it (backup.ts). */
     everything: () => reading(STORES, async (tx) => ({
-      pages: await tx.all<Page>('pages'), bodies: await tx.all<Body>('bodies'), folders: await tx.all<Folder>('folders'), strokes: await tx.all<Stroke>('strokes'), marks: await tx.all<Mark>('marks'), files: await tx.all<FileRecord>('files'),
+      pages: await tx.all<Page>('pages'), bodies: await tx.all<Body>('bodies'), folders: await tx.all<Folder>('folders'), strokes: await tx.all<Stroke>('strokes'), marks: await tx.all<Mark>('marks'), files: await tx.all<FileRecord>('files'), videos: await itemsOf(tx), cards: await cardsOf(tx),
     })),
     writeAll: (work: (tx: Tx) => Promise<void>) => writing(STORES, work),
 

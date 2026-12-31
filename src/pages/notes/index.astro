@@ -35,5 +35,6 @@ const materials = publishedResources.filter((r) => ids.has(r.id));
   {materials.map((r) => <template data-material={r.id} data-title={r.title} data-href={r.url} />)}
 </Notes>
 <script>
+  import '../../scripts/notes/view';
   import '../../scripts/notes/workspace';
 </script>

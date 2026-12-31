@@ -11,6 +11,7 @@ Four kinds of page share one store: document (blocks), notebook (sheets), board 
 | Store | `src/lib/notes/db.ts`, `idb.ts` | IndexedDB `paulex-notes`; a journal in `localStorage` covers a closed tab; two tabs that disagree make a copy, never an overwrite. The former `localStorage` pages are migrated and their originals left alone |
 | Backup | `src/lib/notes/backup.ts` | Restoring merges: a page that differs comes beside, marked as from the copy; doing it twice changes nothing |
 | Offline | `src/offline/sw.js`, `scripts/offline.mjs` | Pages from the network first, hashed files from the cache first; the build locks its code by hash (`checkOffline`) |
+| Beside a video | `src/scripts/notes/beside.ts`, `src/scripts/learn/watch.ts` | The same editor and the same store at `/cursos/assistir/`: each video has one page, `video-<id in hex>`. See `videos.md` |
 | Later tools | `src/lib/notes/extensions.ts` | Types only. Nothing is implemented |
 
 ## Dependencies

@@ -1,0 +1,77 @@
+/* PCode (src/pages/code/index.astro): its colours and the start screen. The workspace is in code.css, which comes with it
+   (src/scripts/code/main.ts). */
+
+/* ---- The colours of PCode. They take the places of the ones of tokens.css, so every part Paulex Edu already has (buttons, menus,
+        windows, the notes beside) wears them here and nowhere else. Violet is a line, a selection and the button that runs.
+        Contrast is measured: tests/code/colours.test.ts. */
+:root[data-notes][data-pcode] {
+  --pcode-background: #ffffff; --pcode-editor: #ffffff; --pcode-sidebar: #f5f5f5; --pcode-surface: #f0f0f0; --pcode-border: #e0e0e0;
+  --pcode-text: #191919; --pcode-text-secondary: #666666; --pcode-accent: #7855c9; --pcode-accent-text: #6242af; --pcode-selection: #ede7fa;
+  /* The accent as a thin line or a ring of focus. In the dark theme #7855c9 has 2.9:1 over the side bar, and a line needs 3:1. */
+  --pcode-line: #7855c9;
+  --pcode-control: #8a8a8a; --pcode-raised: #ffffff; --pcode-hover: #ebebeb;
+  --pcode-syntax-comment: #4f6649; --pcode-syntax-keyword: #6242af; --pcode-syntax-string: #3a6b2b; --pcode-syntax-function: #7a5a00; --pcode-syntax-number: #a04a16; --pcode-syntax-type: #1d6a80; --pcode-syntax-variable: #2b2b2b;
+
+  --background: var(--pcode-background); --surface: var(--pcode-sidebar); --surface-alternative: var(--pcode-sidebar); --surface-elevated: var(--pcode-raised); --sidebar: var(--pcode-sidebar);
+  --text-primary: var(--pcode-text); --text-secondary: var(--pcode-text-secondary); --text-muted: var(--pcode-text-secondary);
+  --border: var(--pcode-border); --interactive-border: var(--pcode-control); --hover: var(--pcode-hover); --active: var(--pcode-selection);
+  --focus-ring: var(--pcode-line); --primary: var(--pcode-line); --link: var(--pcode-accent-text);
+  --button-primary: var(--pcode-accent); --button-primary-hover: #6747b5;
+  /* What says that a program ended well, and the blue of Paulex Edu in the header of the start screen; the same in both themes. */
+  --pcode-done: #147447; --pcode-edu-hover: #1c44b0;
+
+  --font-ui: 'Google Sans Flex Variable', var(--script, system-ui), system-ui, sans-serif;
+  --radius: 6px; --radius-lg: 10px;
+  --motion-hover: 100ms; --motion-select: 120ms; --motion-tab: 140ms; --motion-menu: 160ms; --motion-open: 200ms; --motion-fold: 220ms; --motion-dialog: 240ms;
+  --motion-fast: var(--motion-select); --motion-normal: var(--motion-menu); --motion-panel: var(--motion-dialog);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+:root[data-notes][data-pcode][data-theme='dark'] {
+  --pcode-background: #191919; --pcode-editor: #1e1e1e; --pcode-sidebar: #242424; --pcode-surface: #292929; --pcode-border: #353535;
+  --pcode-text: #f4f4f4; --pcode-text-secondary: #a3a3a3; --pcode-accent: #7855c9; --pcode-accent-text: #c7b2ff; --pcode-selection: #36303f;
+  --pcode-line: #a98fe6;
+  --pcode-control: #7a7a7a; --pcode-raised: #292929; --pcode-hover: #2e2e2e;
+  /* The comment asked for, #7b9675, has 3.9:1 over a selection: this is the same green, lighter. */
+  --pcode-syntax-comment: #8aa583; --pcode-syntax-keyword: #c3a5ee; --pcode-syntax-string: #a9c99a; --pcode-syntax-function: #e2c68d; --pcode-syntax-number: #e5a97d; --pcode-syntax-type: #8ac7d8; --pcode-syntax-variable: #d4d4d4;
+}
+
+/* ---- The start screen: an ordinary page, which scrolls as one. */
+:root[data-pcode]:not(:has([data-code-root]:not([hidden]))) { height: auto; overflow: visible; overscroll-behavior: auto; }
+:root[data-pcode][data-wait] [data-code-home] { visibility: hidden; }
+[data-code-body]:not([data-ready]) { visibility: hidden; }
+.cl-opening { position: absolute; inset: 0; display: grid; place-content: center; color: var(--text-secondary); }
+.pc { background: var(--pcode-background); }
+.pc-home[hidden], .cl-ls[hidden] { display: none; }
+/* Blue is the way to the rest of Paulex Edu. */
+.pc .edu-header { --button-primary: var(--brand-blue); --button-primary-hover: var(--pcode-edu-hover); }
+.pc-start { max-width: 68rem; margin-inline: auto; padding: clamp(28px, 6vh, 72px) clamp(16px, 4vw, 40px) 56px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 36px clamp(28px, 5vw, 64px); align-items: start; }
+.pc-start > :is(.pc-name, .pc-doors, .pc-languages, .pc-kept, noscript) { grid-column: 1 / -1; }
+.pc-name { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 18px; align-items: center; }
+.pc-mark { grid-row: 1 / 3; width: 76px; height: auto; color: var(--pcode-accent); }
+:root[data-theme='dark'] .pc-mark { color: var(--pcode-accent-text); }
+.nt .pc-name h1 { font-size: 2.25rem; line-height: 1.1; letter-spacing: -0.03em; }
+.pc-name p { color: var(--text-secondary); }
+.pc-doors { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -12px; }
+.pc-start h2 { margin-bottom: 8px; font-size: 0.9375rem; letter-spacing: 0; }
+.pc-start ul { list-style: none; margin: 0; padding: 0; }
+.pc-start input[type='search'] { width: 100%; min-height: 40px; margin-bottom: 6px; padding: 6px 12px; font: inherit; font-size: 1rem; color: var(--text-primary); background: var(--pcode-editor); border: 1px solid var(--interactive-border); border-radius: var(--radius); }
+.pc-start li a { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 10px; margin-inline: -10px; color: var(--text-primary); text-decoration: none; border-radius: var(--radius); transition: background-color var(--motion-hover) var(--ease-standard); }
+.pc-start li a:hover { background: var(--hover); color: var(--text-primary); }
+.pc-start li .ico { width: 1.125rem; height: 1.125rem; color: var(--text-muted); }
+.pc-recent b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.pc-recent small { flex: none; font-size: 0.8125rem; color: var(--text-muted); }
+.pc-recent ul { max-height: 26rem; overflow-y: auto; padding-inline: 10px; margin-inline: -10px; }
+/* With nothing recent, the examples have the line for themselves. */
+.pc-recent[hidden] ~ .pc-try { grid-column: 1 / -1; }
+.pc-recent[hidden] ~ .pc-try ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); column-gap: 32px; }
+.pc-languages ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 0 36px; border-top: 1px solid var(--border); }
+.pc-languages li { border-bottom: 1px solid var(--border); }
+.pc-languages li a { min-height: 52px; border-radius: 0; }
+.pc-languages b { flex: none; min-width: 6.5rem; font-weight: 600; }
+.pc-languages code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-code); font-size: 0.8125rem; color: var(--text-secondary); direction: ltr; text-align: start; }
+.pc-kept { max-width: 44rem; font-size: 0.875rem; }
+@media (max-width: 760px) { .pc-start { grid-template-columns: minmax(0, 1fr); gap: 28px; } .pc-mark { width: 60px; } .pc-start li a { min-height: 48px; } }
+@media (max-width: 420px) { .pc-doors .nt-btn { flex: 1 1 auto; } .pc-languages b { min-width: 5.5rem; } }
+@media (max-width: 350px) { .pc-languages code { display: none; } .pc-languages b { flex: 1; } }
+.cl-tag { flex: none; padding: 0 7px; border-radius: 4px; font-size: 0.75rem; font-weight: 500; line-height: 1.35rem; color: var(--text-secondary); background: var(--pcode-surface); }
+.cl-tag[data-kind='runs'] { color: var(--pen-emerald); background: var(--wash-emerald); }

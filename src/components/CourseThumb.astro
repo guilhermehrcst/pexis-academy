@@ -27,7 +27,7 @@ const duration = r.duration ? `${r.duration.value} ${t.resource.units[r.duration
         sizes={sizes}
         loading={eager || priority ? 'eager' : 'lazy'}
         fetchpriority={priority ? 'high' : undefined}
-        decoding="async"
+        decoding={eager || priority ? 'sync' : 'async'}
         style={fill && image.position ? `object-position: ${image.position}` : undefined}
       />
     ) : (

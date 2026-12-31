@@ -30,7 +30,7 @@ type StatePageCopy = { description: string; lead: string };
 export type PageKey =
   | 'home' | 'enem' | 'uerj' | 'ensino-medio' | 'vestibulares' | 'tecnologia'
   | 'ensino-fundamental' | 'pre-militar' | 'ensino-superior'
-  | 'materias' | 'buscar' | 'sobre' | 'notFound' | 'cursos' | 'materiais';
+  | 'materias' | 'buscar' | 'sobre' | 'ajuda' | 'notFound' | 'cursos';
 
 export interface Dict {
   htmlLang: 'pt-BR';
@@ -38,10 +38,7 @@ export interface Dict {
   siteName: 'Paulex Edu';
   skip: string;
   nav: {
-    label: string; home: string; mobile: string; menu: string; paths: string; search: string;
-    types: Record<'cursos' | 'livros' | 'provas', { label: string; what: string }>;
-    count: (n: number) => string;
-    explore: (name: string) => string;
+    label: string; home: string;
     of: (name: string) => string;
    
   };
@@ -82,22 +79,12 @@ export interface Dict {
   /** The video library's bottom navigation (V0.7). */
   /** /cursos/ (V0.6): the course grid and a course's own page. */
   courseLibrary: {
-    catalogue: string;
-    filterLegend: string;
     all: string;
     empty: string;
     emptyPath: (path: string) => string;
     view: (path: string, n: number) => string;
     search: string;
     page: { provider: string; facts: string; summary: string; modules: string; checked: (date: string) => string; open: string; watch: string; related: string; back: string };
-  };
-  /** /cursos/ and /materiais/ (V0.5): a group heading per format, the count line, and where to go next. */
-  library: {
-    groups: Record<LearningFormatId, string>;
-    count: (n: number) => string;
-    note: string;
-    other: Record<'cursos' | 'materiais', { label: string; text: string }>;
-    views: { all: string; count: (n: number) => string; empty: Record<'livros' | 'provas', (path: string) => string> };
   };
   superior: {
     note: string;
@@ -107,53 +94,42 @@ export interface Dict {
   };
   home: {
     hero: {
-      eyebrow: string;
-      /** The two lines of the title; together they are pages.home.heading. */
-      headingLead: string;
-      headingStrong: string;
       lead: string;
       searchLabel: string;
       searchPlaceholder: string;
       searchSubmit: string;
       primary: string;
       secondary: string;
+      /** The title's animation can always be stopped. */
+      pause: string;
     };
-    /** The parts of Notes+ as one place, in the order the line visits them. */
-    ecosystem: { heading: string; lead: string; open: string };
     closing: { heading: string; action: string };
-    objectives: { eyebrow: string; heading: string; lead: string; items: Record<PathId, string>; facts: (resources: number, tracks?: number) => string };
-    sources: {
-      eyebrow: string;
-      heading: string;
-      lead: string;
-      count: (resources: number, page: string) => string;
-      /** An institution whose courses span pages: every area, in catalogue order. */
-      countAreas: (resources: number, areas: readonly string[]) => string;
-      /** What the heading and the line say while none of the companies in the row has a published course. */
-      pending: { heading: string; lead: string };
-    };
-    courses: { eyebrow: string; heading: string; lead: string; all: string; previous: string; next: string };
-    areas: { eyebrow: string; heading: string; lead: string; subjects: (n: number) => string };
+    objectives: { items: Record<PathId, string>; facts: (resources: number, tracks?: number) => string };
+    courses: { heading: string; lead: string; filter: string; everything: string; courses: string; videos: string; all: string; previous: string; next: string };
+    areas: { heading: string; lead: string; subjects: (n: number) => string };
+    /** The six levels as a filter of the disciplines. */
+    levels: { group: string; all: string };
     tracks: {
-      eyebrow: string;
       heading: string;
       lead: string;
-      kinds: { guide: string; track: string };
       titles: { enem: string; uerj: string };
       why: { enem: string; uerj: string };
       steps: (n: number) => string;
-      /** The caption over a path's first steps (V2.1). */
-      first: string;
+      /** Opens what each step holds. */
+      details: string;
       /** One line under each guide step, saying what the section holds (never invented: each matches its section). */
       hints: { enem: Record<'entenda' | 'areas' | 'pratique' | 'aprofunde', string>; uerj: Record<'entenda' | 'prepare' | 'materias' | 'provas', string> };
-      more: (n: number) => string;
       links: { enem: string; uerj: string; track: string };
     };
-    curation: { eyebrow: string; heading: string; lead: string; verified: (date: string) => string; commitments: { title: string; body: string }[]; more: string };
+    curation: { heading: string; lead: string; verified: (date: string) => string; commitments: { title: string; body: string }[]; more: string };
     faq: { heading: string; items: { q: string; a: string }[] };
   };
   about: {
     intro: string;
+    method: { heading: string; body: string[] };
+    works: string;
+    privacy: { heading: string; body: string[] };
+    data: { heading: string; body: string; link: string };
     curation: { heading: string; rules: { title: string; body: string }[] };
     verification: { heading: string; body: string[]; latest: (date: string) => string };
     independence: { heading: string; body: string[] };
@@ -167,7 +143,7 @@ export interface Dict {
   /** V0.4 Gate B: the general section of a path page (resources no subject, exam or field page shows). */
   pathResources: { other: { title: string; why: string }; general: { title: string; why: string }; complementary: { title: string; why: string }; stages: Record<'anos-iniciais' | 'anos-finais' | 'none', string> };
   search: {
-    label: string; placeholder: string; groups: Record<'biblioteca' | 'objetivo' | 'area' | 'materia' | 'trilha' | 'recurso' | 'notes', string>; empty: string;
+    label: string; placeholder: string; groups: Record<import('../lib/search-index.ts').SearchKind, string>; empty: string;
     /** V0.4 M4: the filters of the resources. */
     filters: { title: string; note: string; facets: Record<'caminho' | 'materia' | 'instituicao' | 'idioma' | 'formato', string>; clear: string; emptyFiltered: string };
     languages: Record<'pt' | 'en' | 'es', string>;

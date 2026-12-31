@@ -4,8 +4,11 @@ import Notes from '../../layouts/Notes.astro';
 import Traco from '../../components/notes/Traco.astro';
 import { LESSONS } from '../../content/study/index';
 import { routes } from '../../lib/routes';
+import Icon from '../../components/notes/Icon.astro';
+import w from '../../locales/pt-BR/notes.json';
 ---
 <Notes draws title="Laboratório | Notes+ | Paulex Edu" here="Laboratório" heading="Laboratório" lead="Nove modelos para mexer. Arraste, use as setas do teclado e tente cumprir as missões." description="Laboratório de Matemática interativo: funções, geometria, frações, equações, probabilidade e estatística para manipular e entender.">
+  <a class="lb-code" href={routes.code}><span class="lb-code-mark"><Icon name="code" /></span><span><strong>PCode</strong><span>{w['lab.codeAbout']}</span></span><span class="nt-btn">{w['lab.codeOpen']}</span></a>
   <div class="lb-lab">
     <nav aria-label="Modelos">
       <ul class="ch-topics" role="list" data-labs>{LESSONS.map((l) => <li><a href={`${routes.lesson(l.id)}#experimente`} data-model={l.id}>{l.title}</a></li>)}</ul>

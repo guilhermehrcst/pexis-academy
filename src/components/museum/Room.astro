@@ -1,0 +1,102 @@
+---
+// One exhibition: its picture, something to try, the text with where each part was read, the timeline, the objects and where to go on.
+import Icon from '../notes/Icon.astro';
+import InPortuguese from '../InPortuguese.astro';
+import Atom from './Atom.astro';
+import Balloon from './Balloon.astro';
+import Cover from './Cover.astro';
+import Engine from './Engine.astro';
+import Programs from './Programs.astro';
+import Ruler from './Ruler.astro';
+import Solar from './Solar.astro';
+import { EXHIBITIONS, objectOf, SOURCES, sourcesOf, type Exhibition } from '../../lib/museum/exhibitions';
+import { queryOf } from '../../lib/museum/state';
+import { WORKS } from '../../lib/library/works';
+import { queryOf as inLibrary } from '../../lib/library/state';
+import { publishedResources } from '../../lib/learning-resources';
+import { routes } from '../../lib/routes';
+import { pt as t } from '../../i18n/pt';
+import m from '../../locales/pt-BR/museum.json';
+interface Props { show: Exhibition }
+const { show: e } = Astro.props;
+const to = (id: Exhibition['id'], object?: string) => `${routes.museum}${queryOf({ exhibition: id, object: object ?? null })}#${id}`;
+const name = m[`show.${e.id}`];
+const works = e.works.map((id) => WORKS.find((w) => w.id === id)!);
+const courses = e.courses.map((id) => publishedResources.find((r) => r.id === id)!);
+const NAME = { lua: 'Lua', python: 'Python', javascript: 'JavaScript' } as const;
+const TITLE = { solar: 'solar.title', engine: 'engine.title', programs: 'programs.title', balloon: 'balloon.title', ruler: 'ruler.title', atom: 'atom.title' } as const;
+const day = (iso: string) => new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso));
+const sources = sourcesOf(e);
+const others = EXHIBITIONS.filter((x) => e.near.includes(x.id));
+---
+<article class="mu-room" id={e.id} data-room={e.id} data-model={e.model} data-hue={e.hue} aria-labelledby={`${e.id}-titulo`}>
+  <p class="mu-way" data-way><a class="mu-link" href={routes.museum} data-back><Icon name="back" /><span data-back-label>{m['room.back']}</span></a></p>
+  <header class="mu-head">
+    <h2 id={`${e.id}-titulo`} tabindex="-1" data-room-title>{m[`show.${e.id}`]}</h2>
+    <p class="mu-lead">{m[`lead.${e.id}`]}</p>
+    <div class="mu-doing" data-doing hidden>
+      <button class="mu-btn" type="button" data-note><Icon name="pencil" /><span>{m['room.note']}</span></button>
+      <button class="mu-btn" type="button" data-share><Icon name="link" /><span>{m['room.share']}</span></button>
+    </div>
+    <div class="mu-face" data-kind={e.model}><Cover show={e} great /></div>
+  </header>
+
+  <section class="mu-try" aria-labelledby={`${e.id}-modelo`}>
+    <div class="mu-try-head"><h3 id={`${e.id}-modelo`}>{m[TITLE[e.model]]}</h3><p>{m[`model.${e.nature}`]}</p></div>
+    {e.model === 'solar' && <Solar />}{e.model === 'engine' && <Engine />}{e.model === 'programs' && <Programs />}{e.model === 'balloon' && <Balloon />}{e.model === 'ruler' && <Ruler />}{e.model === 'atom' && <Atom />}
+    <p class="mu-limits" lang="pt-BR">{e.limits}</p>
+  </section>
+
+  <div class="mu-text">
+    <InPortuguese />
+    {e.sections.map((s) => (
+      <section>
+        <h3 lang="pt-BR">{s.title}</h3>
+        <div lang="pt-BR">{s.text.map((p) => <p>{p}</p>)}<p class="mu-from">{s.from.map((id, i) => <>{i > 0 && ' '}<a href={`#${e.id}-fonte-${id}`} aria-label={`Fonte ${sources.indexOf(id) + 1} da sala ${name}`}>{sources.indexOf(id) + 1}</a></>)}</p></div>
+      </section>
+    ))}
+  </div>
+
+  <section class="mu-time" aria-labelledby={`${e.id}-tempo`}>
+    <h3 id={`${e.id}-tempo`}>{m['room.moments']}</h3>
+    <ol role="list" lang="pt-BR">{e.moments.map((x) => <li><b>{x.when}</b><p>{x.text}</p></li>)}</ol>
+  </section>
+
+  {e.objects.length > 0 && (
+    <section class="mu-objects" aria-labelledby={`${e.id}-objetos`}>
+      <h3 id={`${e.id}-objetos`}>{m['room.objects']}</h3>
+      <div class="mu-wall">
+        {e.objects.map(objectOf).map((o) => (
+          <figure class="mu-object" id={`${e.id}-${o.id}`} data-object={o.id} style={`--shape: ${(o.image.w / o.image.h).toFixed(3)}`}>
+            <a href={to(e.id, o.id)} aria-label={m['object.see'].replace('{title}', o.title).replace('{room}', name)} data-see><img src={o.image.src} width={o.image.w} height={o.image.h} alt={o.alt} lang="pt-BR" loading="lazy" decoding="async"></a>
+            <figcaption>
+              <h4 lang="pt-BR" tabindex="-1">{o.title}</h4>
+              <p lang="pt-BR">{o.text}</p>
+              <dl>
+                <div><dt>{m['object.author']}</dt><dd translate="no">{o.author}</dd></div>
+                <div><dt>{m['object.date']}</dt><dd>{o.date}</dd></div>
+                <div><dt>{m['object.institution']}</dt><dd translate="no">{o.institution}</dd></div>
+                <div><dt>{m['object.licence']}</dt><dd>{m[`licence.${o.licence}`]}</dd></div>
+                <div><dt>{m['object.credit']}</dt><dd lang="pt-BR">{o.credit}</dd></div>
+                <div><dt>{m['object.checked']}</dt><dd>{day(o.checked)}</dd></div>
+                <div><dt>{m['object.source']}</dt><dd><a href={o.source} target="_blank" rel="noopener noreferrer">{m['object.original']}<span class="sr-only" lang="pt-BR">: {o.title}</span><span class="sr-only"> ({t.resource.newTab})</span></a></dd></div>
+              </dl>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <div class="mu-onward">
+    <section><h3>{m['room.works']}</h3><ul role="list">{works.map((w) => <li><a href={`${routes.library}${inLibrary({ work: w.id })}`} translate="no">{w.title}</a><small translate="no">{w.by.split(';')[0]}</small></li>)}</ul></section>
+    <section><h3>{m['room.courses']}</h3><ul role="list">{courses.map((r) => <li><a href={r.url} target="_blank" rel="noopener noreferrer"><span translate="no">{r.title}</span><span class="sr-only"> ({t.resource.newTab})</span></a><small translate="no">{r.provider}</small></li>)}</ul></section>
+    {e.languages && <section><h3>{m['room.code']}</h3><ul role="list">{e.languages.map((l) => <li><a href={`${routes.code}#linguagem=${l}`}>{m['programs.open'].replace('{title}', NAME[l])}</a></li>)}</ul></section>}
+  </div>
+  <section class="mu-sources" aria-labelledby={`${e.id}-fontes`}>
+    <h3 id={`${e.id}-fontes`}>{m['room.sources']}</h3>
+    <ol>{sources.map((id) => <li id={`${e.id}-fonte-${id}`}><a href={SOURCES[id].url} target="_blank" rel="noopener noreferrer"><span lang="pt-BR">{SOURCES[id].name}</span><span class="sr-only"> ({t.resource.newTab})</span></a></li>)}</ol>
+    <p>{m['room.sourcesWhy']}</p>
+  </section>
+  <nav class="mu-near" aria-label={m['room.nearOf'].replace('{room}', name)}><h3>{m['room.near']}</h3><ul role="list">{others.map((x) => <li><a href={to(x.id)}>{m[`show.${x.id}`]}</a></li>)}</ul></nav>
+</article>

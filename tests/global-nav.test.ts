@@ -1,12 +1,12 @@
-// The global navigation (V1): six paths in the owner's order, three kinds of content each, derived from the
-// published catalogue. A kind with nothing published links nowhere; practice is never a prova; a reference
+// The environments of the header, and what each of the six paths holds, derived from the published catalogue: practice is never a prova; a reference
 // is a book only by an editorial classification of a published reference.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BOOK_CLASSIFICATIONS, bookKindOf, validateBooks } from '../src/lib/books.ts';
-import { CONTENT_TYPES, contentTypeOf, countOf, globalNav, libraryViews, NAV_PATHS, navPathOf, viewHref, viewId } from '../src/lib/global-nav.ts';
+import { CONTENT_TYPES, contentTypeOf, countOf, courseViews, doorOf, headerDoors, NAV_PATHS, viewHref, viewId } from '../src/lib/global-nav.ts';
 import { publishedResources, type PublishedLearningResource } from '../src/lib/learning-resources.ts';
-import { canonicalPaths, preparingPaths } from '../src/lib/routes.ts';
+import { readState } from '../src/lib/learn/state.ts';
+import { canonicalPaths } from '../src/lib/routes.ts';
 import { STAGED_RESOURCES } from '../src/lib/staging.ts';
 import { GATEB_NEW_RESOURCES } from '../src/lib/staging-gateb.ts';
 import { MILITARY_L003_CANDIDATES } from '../src/lib/staging-military.ts';
@@ -15,42 +15,22 @@ import { PATH_ORDER, PREPARING_PATHS } from '../src/lib/taxonomy.ts';
 const fake = (id: string, format: PublishedLearningResource['format'], paths: PublishedLearningResource['paths']): PublishedLearningResource =>
   ({ ...publishedResources[0]!, id, format, paths });
 
-test('the six paths, in the order the owner set, with their short names', () => {
-  assert.deepEqual(globalNav().map((m) => [m.label, m.explore]), [
-    ['Fundamental', '/ensino-fundamental/'],
-    ['Médio', '/ensino-medio/'],
-    ['Pré-Militar', '/pre-militar/'],
-    ['Vestibular', '/vestibulares/'],
-    ['Superior', '/ensino-superior/'],
-    ['Tecnologia', '/tecnologia/'],
-  ]);
+test('the four environments, in the order the owner set, each a page that exists', () => {
+  assert.deepEqual(headerDoors().map((d) => [d.id, d.label, d.href]), [['courses', 'Cursos', '/cursos/'], ['library', 'Biblioteca', '/biblioteca/'], ['museum', 'Museu', '/museu/'], ['code', 'PCode', '/code/']]);
+  for (const door of headerDoors()) { assert.ok(canonicalPaths().includes(door.href), door.href); assert.ok(door.note.trim(), `${door.id} says what is there`); }
   assert.deepEqual([...NAV_PATHS].sort(), [...PATH_ORDER].sort());
-  for (const menu of globalNav()) {
-    assert.deepEqual(menu.entries.map((e) => e.type), ['cursos', 'livros', 'provas']);
-    assert.ok([...canonicalPaths(), ...preparingPaths()].includes(menu.explore), menu.explore);
-  }
 });
 
-test('every count is the catalogue, and a kind with nothing published links nowhere', () => {
-  for (const menu of globalNav()) {
-    for (const entry of menu.entries) {
-      const expected = PREPARING_PATHS.includes(menu.id) ? 0 : publishedResources.filter((r) => r.paths.includes(menu.id) && contentTypeOf(r) === entry.type).length;
-      assert.equal(entry.count, expected, `${menu.id} ${entry.type}`);
-      assert.equal(entry.href, expected > 0 ? viewHref(entry.type, menu.id) : null, `${menu.id} ${entry.type}`);
-    }
-  }
-  // A path in preparation offers nothing yet, and nothing published serves it (so its views agree).
-  for (const path of PREPARING_PATHS) {
-    assert.ok(globalNav().find((m) => m.id === path)!.entries.every((e) => e.href === null), path);
-    assert.ok(!publishedResources.some((r) => r.paths.includes(path)), path);
-  }
+test('every count is the catalogue; a path in preparation has nothing, and nothing published serves it', () => {
+  for (const path of NAV_PATHS) for (const type of CONTENT_TYPES) assert.equal(countOf(type, path), PREPARING_PATHS.includes(path) ? 0 : publishedResources.filter((r) => r.paths.includes(path) && contentTypeOf(r) === type).length, `${path} ${type}`);
+  for (const path of PREPARING_PATHS) assert.ok(!publishedResources.some((r) => r.paths.includes(path)), path);
 });
 
 test('the state of the catalogue today: no book yet, provas only where past exams are published', () => {
-  const hrefs = (type: string) => globalNav().filter((m) => m.entries.find((e) => e.type === type)!.href).map((m) => m.id);
-  assert.deepEqual(hrefs('livros'), [], 'no reading material has passed the editorial check');
-  assert.deepEqual(hrefs('provas'), ['pre-militar', 'vestibulares']);
-  assert.deepEqual(hrefs('cursos'), ['ensino-medio', 'vestibulares', 'ensino-superior', 'tecnologia']);
+  const having = (type: (typeof CONTENT_TYPES)[number]) => NAV_PATHS.filter((path) => countOf(type, path) > 0);
+  assert.deepEqual(having('livros'), [], 'no reading material has passed the editorial check');
+  assert.deepEqual(having('provas'), ['pre-militar', 'vestibulares']);
+  assert.deepEqual(having('cursos'), ['ensino-medio', 'vestibulares', 'ensino-superior', 'tecnologia']);
 });
 
 test('practice is never a prova, a reference is never a book by itself', () => {
@@ -71,7 +51,6 @@ test('a classified reference is a book; the classification is checked against th
   assert.equal(contentTypeOf(ref, books), 'livros');
   assert.equal(countOf('livros', 'ensino-medio', [ref], books), 1);
   assert.equal(countOf('livros', 'vestibulares', [ref], books), 0);
-  assert.equal(globalNav([ref], books).find((m) => m.id === 'ensino-medio')!.entries[1]!.href, '/materiais/?caminho=ensino-medio&tipo=livros#livros-ensino-medio');
   assert.equal(bookKindOf('atlas-x', books), 'livro');
   validateBooks(books, [ref]); // throws on a wrong classification
   assert.throws(() => validateBooks(books, []), /not a published resource/);
@@ -87,21 +66,20 @@ test('the approved books are published references, and no candidate is one', () 
   for (const { id } of BOOK_CLASSIFICATIONS) assert.ok(published.has(id) || !candidates.has(id), id);
 });
 
-test('views: one URL per kind and path, on the library that holds the kind', () => {
-  assert.equal(viewHref('cursos', 'vestibulares'), '/cursos/?caminho=vestibulares#cursos-vestibulares');
-  assert.equal(viewHref('provas', 'pre-militar'), '/materiais/?caminho=pre-militar&tipo=provas#provas-pre-militar');
-  assert.equal(viewId('livros', 'ensino-medio'), 'livros-ensino-medio');
-  assert.deepEqual(libraryViews('cursos').map((v) => v.id), NAV_PATHS.map((p) => `cursos-${p}`));
-  assert.deepEqual(libraryViews('materiais').map((v) => v.id), [...NAV_PATHS.map((p) => `livros-${p}`), ...NAV_PATHS.map((p) => `provas-${p}`)]);
-  for (const library of ['cursos', 'materiais'] as const) {
-    for (const v of libraryViews(library)) assert.equal(v.count, countOf(v.type, v.path), v.id);
+test('views: one address per path, which /cursos/ reads back', () => {
+  assert.equal(viewHref('vestibulares'), '/cursos/?nivel=vestibular#cursos-vestibulares');
+  for (const path of NAV_PATHS) {
+    const [query, fragment] = viewHref(path).slice('/cursos/'.length).split('#');
+    assert.equal(readState(query!).path, path);
+    assert.equal(fragment, viewId(path));
   }
-  assert.deepEqual([...CONTENT_TYPES], ['cursos', 'livros', 'provas']);
+  assert.deepEqual(courseViews().map((v) => [v.id, v.count]), NAV_PATHS.map((path) => [`cursos-${path}`, countOf('cursos', path)]));
 });
 
-test('the current path: its page, or an exam inside it; nothing else', () => {
-  for (const path of PATH_ORDER) assert.equal(navPathOf(`/${path}/`), path);
-  assert.equal(navPathOf('/enem/'), 'vestibulares');
-  assert.equal(navPathOf('/uerj/'), 'vestibulares');
-  for (const page of ['/', '/cursos/', '/materiais/', '/materias/', '/materias/fisica/', '/buscar/', '/sobre/', '/pt/cursos/']) assert.equal(navPathOf(page), null, page);
+test('every page belongs to one environment, or to none', () => {
+  for (const path of [...PATH_ORDER.map((p) => `/${p}/`), '/enem/', '/uerj/', '/cursos/', '/cursos/assistir/', '/materias/', '/materias/fisica/']) assert.equal(doorOf(path), 'courses', path);
+  assert.equal(doorOf('/biblioteca/'), 'library');
+  assert.equal(doorOf('/museu/'), 'museum');
+  assert.equal(doorOf('/code/'), 'code');
+  for (const page of ['/', '/buscar/', '/sobre/', '/ajuda/', '/pt/cursos/']) assert.equal(doorOf(page), null, page);
 });

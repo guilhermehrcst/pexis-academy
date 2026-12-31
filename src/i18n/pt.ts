@@ -10,26 +10,15 @@ export const pt: Dict = {
   nav: {
     label: 'Principal',
     home: 'Paulex Edu, página inicial',
-    mobile: 'Menu principal',
-    menu: 'Menu',
-    paths: 'Caminhos',
-    search: 'Buscar',
-    types: {
-      cursos: { label: 'Cursos', what: 'Cursos, playlists e videoaulas' },
-      livros: { label: 'Livros', what: 'Livros digitais, apostilas e leituras' },
-      provas: { label: 'Provas', what: 'Provas anteriores, simulados e gabaritos' },
-    },
-    count: (n) => (n === 1 ? '1 publicado' : `${n} publicados`),
-    explore: (name) => `Explorar ${name}`,
     of: (name) => `de ${name}`,
   },
   breadcrumb: { label: 'Você está em', home: 'Início' },
   pages: {
     home: {
-      title: 'Paulex Edu: aprenda com direção',
-      description: 'Estude, pratique e organize seu aprendizado em um só lugar: o Notes+, com aulas, desafios e anotações, e cursos conferidos na fonte.',
-      heading: 'Aprenda com direção. Conhecimento sem limites.',
-      lead: 'Escolha um objetivo e encontre cursos e materiais com origem e condições de acesso conferidas.',
+      title: 'Paulex Edu: aprenda sem limites',
+      description: 'Conhecimento para cada etapa da sua jornada: cursos e videoaulas conferidos na fonte e o Notes+, com aulas, desafios e anotações.',
+      heading: 'Aprenda sem limites.',
+      lead: 'Conhecimento para cada etapa da sua jornada.',
     },
     enem: {
       title: 'ENEM | Paulex Edu',
@@ -97,13 +86,6 @@ export const pt: Dict = {
       heading: 'Cursos',
       lead: 'Cursos e trilhas para diferentes objetivos. Consulte a modalidade de acesso e as condições no provedor.',
     },
-    materiais: {
-      title: 'Materiais | Paulex Edu',
-      description: 'Exercícios, simulados, provas anteriores e materiais de referência gratuitos selecionados pela Paulex Edu e verificados na fonte.',
-      eyebrow: 'Biblioteca',
-      heading: 'Materiais',
-      lead: 'Exercícios, simulados, provas anteriores e materiais de referência para praticar e consultar, cada um verificado na fonte.',
-    },
     buscar: {
       title: 'Buscar | Paulex Edu',
       description: 'Encontre objetivos, áreas, matérias, trilhas e recursos da Paulex Edu em um índice completo e pesquisável.',
@@ -115,6 +97,12 @@ export const pt: Dict = {
       description: 'Como a Paulex Edu seleciona cursos gratuitos e pagos, verifica fontes e informa condições de acesso.',
       heading: 'Sobre a Paulex Edu',
       lead: 'Uma curadoria de cursos e materiais com acesso informado, verificação na fonte e liberdade de escolha.',
+    },
+    ajuda: {
+      title: 'Ajuda | Paulex Edu',
+      description: 'Respostas para as perguntas mais frequentes sobre a Paulex Edu: gratuidade, contas, cursos de terceiros, material do ENEM e progresso.',
+      heading: 'Ajuda',
+      lead: 'Como a Paulex Edu funciona, em respostas curtas.',
     },
     notFound: {
       title: 'Página não encontrada | Paulex Edu',
@@ -205,8 +193,6 @@ export const pt: Dict = {
   },
   explore: { paths: 'Caminhos', areas: 'Áreas e matérias' },
   courseLibrary: {
-    catalogue: 'Catálogo de cursos',
-    filterLegend: 'Filtrar por caminho',
     all: 'Tudo',
     empty: 'Ainda não há cursos publicados. Os primeiros chegam assim que forem verificados na fonte.',
     emptyPath: (path) => `Ainda não há cursos de ${path} publicados. Eles entram aqui assim que forem verificados na fonte.`,
@@ -222,23 +208,6 @@ export const pt: Dict = {
       watch: 'Assistir no YouTube',
       related: 'Cursos relacionados',
       back: 'Todos os cursos',
-    },
-  },
-  library: {
-    groups: { course: 'Cursos', track: 'Trilhas', playlist: 'Playlists', lessons: 'Séries de aulas', lesson: 'Aulas', practice: 'Exercícios e prática', simulator: 'Simulados', 'past-exam': 'Provas anteriores', reference: 'Materiais de referência' },
-    count: (n) => (n === 1 ? '1 recurso' : `${n} recursos`),
-    note: 'Cada recurso abre no site da instituição que o oferece. Para estudar com um percurso, comece por um caminho em Explorar.',
-    other: {
-      cursos: { label: 'Ver os cursos', text: 'Procurando cursos, trilhas e videoaulas?' },
-      materiais: { label: 'Ver os materiais', text: 'Procurando exercícios, simulados e provas anteriores?' },
-    },
-    views: {
-      all: 'Ver todos os materiais',
-      count: (n) => (n === 1 ? '1 publicado' : `${n} publicados`),
-      empty: {
-        livros: (path) => `Ainda não há livros, apostilas ou leituras de ${path} publicados. Entram aqui assim que passarem pela verificação editorial.`,
-        provas: (path) => `Ainda não há provas anteriores ou simulados de ${path} publicados. Entram aqui assim que forem verificados na fonte.`,
-      },
     },
   },
   superior: {
@@ -260,40 +229,33 @@ export const pt: Dict = {
   },
   home: {
     hero: {
-      eyebrow: 'Curadoria editorial · Conferido na fonte',
-      headingLead: 'Aprenda com direção.',
-      headingStrong: 'Conhecimento sem limites.',
-      lead: 'Estude, pratique e organize seu aprendizado em um só lugar.',
+      lead: 'Conhecimento para cada etapa da sua jornada.',
       searchLabel: 'Buscar na Paulex Edu',
       searchPlaceholder: 'O que você quer aprender?',
       searchSubmit: 'Buscar',
-      primary: 'Começar a estudar',
-      secondary: 'Explorar cursos',
-    },
-    ecosystem: {
-      heading: 'Todo o seu aprendizado, em um só lugar.',
-      lead: 'O que você planeja vira aula, a aula vira anotação e o que você errou volta para revisar. O Notes+ é gratuito e não pede conta.',
-      open: 'Abrir o Notes+',
+      primary: 'Explorar cursos',
+      secondary: 'Abrir Notes+',
+      pause: 'Pausar a animação',
     },
     closing: { heading: 'O conhecimento transforma.', action: 'Começar a aprender' },
     areas: {
-      eyebrow: 'Explore por área e matéria',
-      heading: 'O que você quer estudar?',
-      lead: 'As matérias como na escola. Cada uma reúne o que estudar e onde praticar.',
+      heading: 'O que você quer aprender?',
+      lead: 'Escolha uma disciplina, ou veja só o que serve para o seu nível.',
+      /** Also in /materias/ (AreaList). */
       subjects: (n) => (n === 1 ? '1 matéria' : `${n} matérias`),
     },
+    levels: { group: 'Escolha um nível', all: 'Todos os níveis' },
     tracks: {
-      eyebrow: 'Trilhas de aprendizagem',
       heading: 'Comece por um caminho pronto.',
       lead: 'Guias e trilhas com as etapas em ordem.',
-      kinds: { guide: 'Guia', track: 'Trilha' },
       titles: { enem: 'Preparação para o ENEM', uerj: 'Preparação para a UERJ' },
       why: {
         enem: 'Entenda a prova, estude por área e pratique com material oficial do INEP.',
         uerj: 'Comece pelas regras oficiais e pratique com questões de provas anteriores.',
       },
+      /** Also in /vestibulares/. */
       steps: (n) => `${n} etapas`,
-      first: 'Primeiros passos',
+      details: 'Detalhes das etapas',
       hints: {
         enem: {
           entenda: 'Conheça o formato e o que cada área avalia.',
@@ -308,11 +270,9 @@ export const pt: Dict = {
           provas: 'Resolva questões de provas anteriores.',
         },
       },
-      more: (n) => (n === 1 ? 'e mais 1 etapa' : `e mais ${n} etapas`),
       links: { enem: 'Abrir o guia do ENEM', uerj: 'Abrir o guia da UERJ', track: 'Abrir a trilha' },
     },
     curation: {
-      eyebrow: 'Compromisso',
       heading: 'Nossos compromissos',
       lead: 'O que a Paulex Edu garante em cada indicação.',
       verified: (date) => `Catálogo verificado em ${date}`,
@@ -335,9 +295,6 @@ export const pt: Dict = {
       ],
     },
     objectives: {
-      eyebrow: 'Escolha seu caminho',
-      heading: 'Aprenda do seu jeito.',
-      lead: 'Seis caminhos, da escola à universidade e à tecnologia.',
       items: {
         'ensino-fundamental': 'Do 1º ao 9º ano, por etapa e por disciplina.',
         'ensino-medio': 'As matérias da escola, organizadas por área, com recursos gratuitos para cada uma.',
@@ -349,21 +306,13 @@ export const pt: Dict = {
       facts: (resources, tracks) =>
         [`${resources} ${resources === 1 ? 'recurso' : 'recursos'}`, tracks && `${tracks} ${tracks === 1 ? 'trilha' : 'trilhas'}`].filter(Boolean).join(' · '),
     },
-    sources: {
-      eyebrow: 'Instituições e fontes',
-      heading: 'Conheça as fontes dos nossos cursos',
-      lead: 'Explore cursos de diferentes instituições e consulte as condições de acesso de cada opção.',
-      pending: {
-        heading: 'Fontes que estamos conferindo',
-        lead: 'Estamos avaliando cursos gratuitos e pagos de empresas de tecnologia. Eles entram no catálogo após a verificação da fonte e das condições de acesso.',
-      },
-      count: (resources, page) => `${resources} ${resources === 1 ? 'curso' : 'cursos'} em ${page}`,
-      countAreas: (resources, areas) => `${resources} ${resources === 1 ? 'curso' : 'cursos'} em ${areas.length > 1 ? `${areas.slice(0, -1).join(', ')} e ${areas.at(-1)}` : areas[0]}`,
-    },
     courses: {
-      eyebrow: 'Cursos em destaque',
-      heading: 'Explore novas possibilidades.',
-      lead: 'Cursos selecionados na fonte, com informações claras sobre as condições de acesso.',
+      heading: 'Cursos e videoaulas.',
+      lead: 'Escolhidos na fonte, com as condições de acesso à vista.',
+      filter: 'Filtrar os destaques',
+      everything: 'Tudo',
+      courses: 'Cursos',
+      videos: 'Videoaulas',
       all: 'Explorar todos os cursos',
       previous: 'Cursos anteriores',
       next: 'Próximos cursos',
@@ -371,6 +320,14 @@ export const pt: Dict = {
   },
   about: {
     intro: 'A Paulex Edu é a plataforma gratuita de curadoria educacional da Paulex, empresa fundada em 1984 no Rio de Janeiro. Ela não vende cursos: organiza cursos gratuitos e pagos e materiais de instituições de ensino para ajudar você a escolher o que estudar, e oferece de graça o Notes+, um espaço de estudo com anotações, aulas e desafios próprios de Matemática em fase piloto.',
+    method: {
+      heading: 'Metodologia',
+      body: [
+        'As aulas do Notes+ seguem sempre a mesma ordem: uma explicação curta, um exemplo resolvido, exercícios com a correção na hora e um resumo para consultar depois. O que você erra volta na revisão, em dias diferentes, porque lembrar com intervalos fixa melhor do que reler.',
+        'As exposições do Museu separam o que é fato conferido do que é modelo para entender. Quando um desenho não está em escala ou simplifica o que acontece, isso está escrito ao lado dele.',
+        'O tempo de estudo e a quantidade de páginas são mostrados como o que são: tempo e páginas. Nada aqui afirma que você aprendeu algo só porque um vídeo terminou.',
+      ],
+    },
     curation: {
       heading: 'Regras de curadoria',
       rules: [
@@ -395,6 +352,20 @@ export const pt: Dict = {
         'Não usamos links de afiliado: indicar um recurso não depende de nenhum acordo com quem o oferece.',
       ],
     },
+    works: 'Na Biblioteca, cada obra diz de quem é, quando foi conferida e em que termos pode ser lida. Só há cópia aqui quando a licença permite; as demais ficam na fonte. No Museu, cada imagem tem autor, instituição, licença e endereço de origem.',
+    privacy: {
+      heading: 'Privacidade',
+      body: [
+        'A Paulex Edu não tem conta, cadastro, publicidade nem rastreadores, e não pede nome, e-mail ou idade.',
+        'As anotações, os PDFs, os projetos do PCode e o seu progresso ficam no armazenamento deste navegador e não são enviados a ninguém. O código que você escreve roda no seu aparelho, em um ambiente isolado do resto do site.',
+        'Um vídeo do YouTube só é carregado quando você pede. A partir daí valem os termos do YouTube e a política de privacidade do Google. Links de cursos e de obras levam a sites de outras instituições, com regras próprias.',
+      ],
+    },
+    data: {
+      heading: 'Uso de dados',
+      body: 'O que é guardado, onde fica, como levar uma cópia para outro aparelho e como apagar tudo:',
+      link: 'Gerenciar meus dados',
+    },
     licences: { heading: 'Licenças', body: 'O site usa fontes e programas livres, hospedados aqui. O texto de cada licença:' },
   },
   tecnologia: { chooser: 'Escolha uma trilha' },
@@ -411,8 +382,8 @@ export const pt: Dict = {
   },
   search: {
     label: 'Buscar na Paulex Edu',
-    placeholder: 'Matéria, prova, trilha ou curso',
-    groups: { biblioteca: 'Bibliotecas', notes: 'Notes+', objetivo: 'Caminhos e provas', area: 'Áreas', materia: 'Matérias', trilha: 'Trilhas de tecnologia', recurso: 'Recursos' },
+    placeholder: 'Curso, livro, exposição ou matéria',
+    groups: { ambiente: 'Ambientes', recurso: 'Recursos', video: 'Videoaulas e playlists', trilha: 'Trilhas de tecnologia', obra: 'Obras da Biblioteca', exposicao: 'Exposições do Museu', objeto: 'Objetos do Museu', objetivo: 'Caminhos e provas', area: 'Áreas', materia: 'Matérias', notes: 'Notes+' },
     empty: 'Nada encontrado. Tente outra palavra, ou explore pelas áreas.',
     filters: {
       title: 'Filtrar recursos',

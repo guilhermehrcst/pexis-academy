@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { COURSE_FILTER_ORDER, courseCards, initialsOf, libraryCourses, thumbLabelOf } from '../src/lib/course-library.ts';
-import { libraryViews } from '../src/lib/global-nav.ts';
+import { courseViews } from '../src/lib/global-nav.ts';
 import { COURSE_PRESENTATIONS, presentationProblems, type CoursePresentation } from '../src/lib/course-presentations.ts';
 import { libraryGroups } from '../src/lib/libraries.ts';
 import { publishedResources, type PublishedLearningResource } from '../src/lib/learning-resources.ts';
@@ -46,9 +46,8 @@ test('the filters (V0.7, URLs since Global Navigation V1): every path in the own
   assert.deepEqual([...COURSE_FILTER_ORDER], ['ensino-fundamental', 'ensino-medio', 'vestibulares', 'ensino-superior', 'tecnologia', 'pre-militar']);
   assert.deepEqual([...COURSE_FILTER_ORDER].sort(), [...PATH_ORDER].sort());
   // Each path's view counts exactly the cards that serve it; zero is the empty state.
-  const views = libraryViews('cursos');
+  const views = courseViews();
   for (const path of COURSE_FILTER_ORDER) assert.equal(views.find((v) => v.path === path)!.count, cards.filter((c) => c.paths.includes(path)).length, path);
-  assert.ok(libraryViews('cursos', []).every((v) => v.count === 0));
   assert.deepEqual(libraryCourses([]), []);
   const library = read('src/components/CourseLibrary.astro');
   for (const path of PATH_ORDER) {
@@ -69,14 +68,15 @@ test('an avatar shows the official mark only when square, else the initials', ()
   assert.match(read('src/components/CourseAvatar.astro'), /r > 0\.8 && r < 1\.25/);
 });
 
-test('one palette in two themes by tokens alone; the full-width layout on /cursos/ alone', () => {
-  assert.match(read('src/pages/cursos/index.astro'), /<Base title=\{c\.title\} description=\{c\.description\} wide>/);
-  for (const file of ['src/components/LibraryPage.astro', 'src/pages/index.astro', 'src/pages/materias/index.astro', 'src/pages/cursos/[id].astro']) {
-    assert.doesNotMatch(read(file), /<Base [^>]*\swide\b/, file);
+test('one palette in two themes by tokens alone; the courses have their own shell, and no other page is that wide', () => {
+  assert.match(read('src/pages/cursos/index.astro'), /<Learn title=\{c\.title\} description=\{c\.description\} here=\{c\.heading\}>/);
+  assert.match(read('src/pages/cursos/assistir.astro'), /<Learn [^>]*\splayer>/);
+  for (const file of ['src/pages/index.astro', 'src/pages/materias/index.astro', 'src/pages/cursos/[id].astro']) {
+    assert.doesNotMatch(read(file), /<Base [^>]*\swide\b|<Learn\b/, file);
   }
   // The theme is chosen in one place (public/theme.js) and painted in one place (the tokens of global.css):
   // no component knows which theme is on, and none follows the system on its own.
-  for (const file of ['src/layouts/Base.astro', 'src/components/SiteHeader.astro', 'src/components/SiteFooter.astro', 'src/components/CourseLibrary.astro', 'src/components/CourseCard.astro', 'src/components/CourseThumb.astro', 'src/components/CourseAvatar.astro', 'src/pages/cursos/index.astro', 'src/styles/study.css']) {
+  for (const file of ['src/layouts/Base.astro', 'src/components/SiteHeader.astro', 'src/components/SiteFooter.astro', 'src/layouts/Learn.astro', 'src/components/CourseLibrary.astro', 'src/components/CourseCard.astro', 'src/components/VideoCard.astro', 'src/components/VideoCover.astro', 'src/components/learn/TrailCard.astro', 'src/components/learn/MaterialCard.astro', 'src/components/learn/Tools.astro', 'src/components/learn/CardMenu.astro', 'src/pages/cursos/assistir.astro', 'src/styles/learn.css', 'src/components/CourseThumb.astro', 'src/components/CourseAvatar.astro', 'src/pages/cursos/index.astro', 'src/styles/study.css']) {
     assert.doesNotMatch(read(file), /data-theme=|\[data-theme=|--video-|prefers-color-scheme|color-scheme:/, file);
   }
   assert.doesNotMatch(read('src/styles/global.css'), /prefers-color-scheme/, 'the system preference is read by the script');
@@ -88,6 +88,13 @@ test('one palette in two themes by tokens alone; the full-width layout on /curso
   assert.deepEqual([...theme.matchAll(/localStorage\.(\w+)\((\w+)/g)].map((m) => `${m[1]} ${m[2]}`), ['getItem key', 'removeItem KEY', 'setItem KEY']);
   // The chosen chip is the navy with white text.
   assert.match(read('src/components/CourseLibrary.astro'), /\.chip\[data-filter='pre-militar'\] span \{ background: var\(--brand\); color: var\(--on-brand\); \}/);
+});
+
+test('the cards of videos, trails and materials say nothing nobody checked', () => {
+  for (const file of ['src/components/VideoCard.astro', 'src/components/VideoCover.astro', 'src/components/learn/TrailCard.astro', 'src/components/learn/MaterialCard.astro']) {
+    const card = read(file).replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+    assert.doesNotMatch(card, /rating|views|visualiza|avalia|aulas\b|lessons|duration|certific/i, file);
+  }
 });
 
 test('a duration appears on the thumbnail only when the record states it', () => {
@@ -105,7 +112,7 @@ test('thumbnails are local: no third-party image, the supplied files or the Acad
 
 test('no course page today: none without a verified presentation', () => {
   assert.deepEqual(COURSE_PRESENTATIONS, []);
-  assert.ok(!canonicalPaths().some((p) => /^\/cursos\/[^/]+\/$/.test(p)));
+  assert.deepEqual(canonicalPaths().filter((p) => /^\/cursos\/[^/]+\/$/.test(p)), [routes.watch], 'the only page under /cursos/ is the one that plays');
   assert.throws(() => routes.course('cs50x'), /has no page/);
   assert.match(read('scripts/verify-dist.mjs'), /const COURSE_PAGES = \[\];/, 'verify-dist mirrors the empty list');
 });

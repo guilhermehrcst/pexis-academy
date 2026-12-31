@@ -16,13 +16,13 @@ test('the contrast function matches a known reference', () => {
 });
 
 const pairs: [string, string, number][] = [
-  ['ink', 'paper', 7], ['ink', 'surface', 7], ['ink-soft', 'paper', 7],
+  ['ink', 'paper', 7], ['ink', 'surface', 7], ['text-secondary', 'paper', 7],
   ['muted', 'paper', 4.5], ['muted', 'surface', 4.5],
   ['action', 'paper', 4.5], ['action', 'surface', 4.5],
   ['button-primary-text', 'button-primary', 4.5], ['button-primary-text', 'button-primary-hover', 7],
   ['button-secondary-text', 'button-secondary', 7], ['button-secondary-text', 'button-secondary-hover', 7],
   ['ink', 'raised', 7], ['muted', 'raised', 4.5], ['action', 'raised', 4.5],
-  ['ink', 'hover', 7], ['muted', 'hover', 4.5], ['action', 'hover', 4.5], ['ink-soft', 'hover', 4.5],
+  ['ink', 'hover', 7], ['muted', 'hover', 4.5], ['action', 'hover', 4.5], ['text-secondary', 'hover', 4.5],
   // The wordmark and headings, and text set on their black.
   ['brand', 'paper', 7], ['on-brand', 'brand', 7],
   // Menus and the course library: panels, chips and avatars on the neutral grounds; the chosen chip on black.
@@ -46,7 +46,7 @@ for (const [fg, bg, min] of pairs) {
 }
 
 test('dark: every surface and ink of the light theme is redefined', () => {
-  for (const name of ['paper', 'surface', 'ink', 'ink-soft', 'muted', 'rule', 'rule-strong', 'brand', 'action', 'on-brand',
+  for (const name of ['paper', 'surface', 'ink', 'text-secondary', 'muted', 'rule', 'rule-strong', 'brand', 'action', 'on-brand',
     'raised', 'hover', 'tint-neutral', 'success', 'success-wash', 'error', 'error-wash', 'warning', 'warning-wash']) assert.notEqual(token(name), dark(name), name);
 });
 
@@ -67,7 +67,11 @@ test('no hex colour outside :root, but the theme-color meta, which equals --pape
     // Every colour is declared here and measured in tests/palette.test.ts, tests/notes/design.test.ts and above.
     if (path.endsWith('tokens.css')) continue;
     // Notes+ keeps the seven pens it had before, in its two blocks, pinned in tests/notes/design.test.ts.
-    if (path.endsWith('notes.css')) text = text.replace(/:root(?:\[data-notes\]|\[data-theme='dark'\]\[data-notes\]|\[data-notes\]\[data-theme='dark'\])\s*\{[\s\S]*?\n\}/g, '');
+    if (path.endsWith('/notes.css')) text = text.replace(/:root(?:\[data-notes\]|\[data-theme='dark'\]\[data-notes\]|\[data-notes\]\[data-theme='dark'\])\s*\{[\s\S]*?\n\}/g, '');
+    // PCode has colours of its own, in its two blocks, measured in tests/code/colours.test.ts.
+    if (path.endsWith('/pcode.css')) text = text.replace(/:root\[data-notes\]\[data-pcode\](?:\[data-theme='dark'\])? \{[\s\S]*?\n\}/g, '');
+    // The museum has the colours of what it draws, in one block, measured in tests/museum/colours.test.ts.
+    if (path.endsWith('/museum.css')) text = text.replace(/:root\[data-museum\] \{[\s\S]*?\n\}/, '');
     const theme = /<meta name="theme-color" content="(#[0-9a-f]{6})">/i.exec(text);
     if (theme) {
       assert.equal(theme[1]!.toLowerCase(), token('paper'), 'theme-color equals --paper');

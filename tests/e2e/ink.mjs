@@ -1,6 +1,7 @@
 // Writing by hand, end to end. The pen here is the browser's own Pointer Events, made by the test: it proves what the
 // page does with them. It does not prove how an iPad with an Apple Pencil feels; docs/notes-ipad.md is for that.
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 import { newPage, pagesOf, saved, storeOf } from './editor.mjs';
 
 /** A pointer drawn through points given in fractions of the surface; `end` may be cancelled by the system. */
@@ -25,6 +26,12 @@ async function choose(page, file) {
   await page.evaluate(() => 0);
   await page.keyboard.press('Enter');
   await chosen;
+}
+/** The page as a PDF file. Only Chromium makes one: for the others it makes the file they are to open. */
+async function printed(page) {
+  if (page.context().browser().browserType().name() === 'chromium') return page.pdf({ format: 'A4' });
+  const maker = await createRequire(import.meta.url)('playwright').chromium.launch();
+  try { const copy = await maker.newPage(); await copy.setContent(await page.content()); return await copy.pdf({ format: 'A4' }); } finally { await maker.close(); }
 }
 async function withInk(page, at) {
   await newPage(page, at, 'Tinta');
@@ -299,8 +306,8 @@ export const groups = ({ scenario, fresh, at }) => ({
     const list = await strokes(page);
     near(span(list[1])[0] - span(list[0])[0], 1500, 2, 'further on the same board');
     await page.getByRole('button', { name: 'Ver tudo' }).click();
+    await page.waitForFunction(() => document.querySelector('.ink-zoom output').textContent !== '100%');
     await page.waitForTimeout(100);
-    assert.notEqual(await page.locator('.ink-zoom output').textContent(), '100%');
     assert.ok(await inked(page) > 200);
     await page.reload();
     await page.waitForFunction(() => document.querySelector('.ink canvas')?.width > 0);
@@ -359,7 +366,7 @@ export const groups = ({ scenario, fresh, at }) => ({
     const context = await fresh();
     const maker = await context.newPage();
     await maker.setContent(`<style>p{font:20px Arial}section{break-after:page}</style>${[1, 2, 3, 4, 5, 6].map((n) => `<section><h1>Capítulo ${n}</h1><p>A soma dos ângulos internos de um triângulo.</p></section>`).join('')}`);
-    const file = await maker.pdf({ format: 'A4' });
+    const file = await printed(maker);
     await maker.close();
     const page = await context.newPage();
     await newPage(page, at, 'Apostila');
@@ -420,6 +427,55 @@ export const groups = ({ scenario, fresh, at }) => ({
     await page.getByRole('button', { name: 'Baixar o original' }).click();
     const chunks = []; for await (const c of await (await down).createReadStream()) chunks.push(c);
     assert.ok(Buffer.concat(chunks).equals(file), 'the original, byte by byte');
+    await context.close();
+  });
+  await scenario('pdf: words are found, a page is marked, and the book opens where one stopped', async () => {
+    const context = await fresh();
+    const maker = await context.newPage();
+    await maker.setContent(`<style>p{font:20px Arial}section{break-after:page}</style>${[1, 2, 3, 4, 5, 6].map((n) => `<section><h1>Capítulo ${n}</h1><p>${n % 2 ? 'A Revolução começou.' : 'Outro assunto.'}</p></section>`).join('')}`);
+    const file = await printed(maker);
+    await maker.close();
+    const page = await context.newPage();
+    await newPage(page, at, 'Livro');
+    await page.keyboard.type('/pdf');
+    await page.getByRole('option').first().waitFor();
+    await choose(page, { name: 'livro.pdf', mimeType: 'application/pdf', buffer: file });
+    await page.locator('.pdf-page[data-drawn]').first().waitFor();
+    await page.locator('.pdf-scroll').focus();
+    await page.keyboard.press('Control+f');
+    const field = page.getByRole('searchbox', { name: 'Buscar no PDF' });
+    await field.fill('REVOLUCAO');
+    await page.getByText('1 de 3', { exact: true }).waitFor();
+    const words = page.locator('.pdf-text span', { hasText: 'A Revolução' }).first();
+    const [found, line] = [await page.locator('.pdf-found[data-now]').boundingBox(), await words.boundingBox()];
+    near(found.y + found.height / 2, line.y + line.height / 2, 5, 'over the word');
+    assert.ok(found.x > line.x + 5 && found.x + found.width < line.x + line.width, 'only the word');
+    await field.press('Enter');
+    await field.press('Enter');
+    await page.getByText('3 de 3', { exact: true }).waitFor();
+    await page.locator('.pdf-page').nth(4).locator('.pdf-found[data-now]').waitFor();
+    const number = page.getByRole('textbox', { name: 'Página', exact: true });
+    await page.waitForFunction(() => document.querySelector('.pdf-at input').value === '5');
+    await field.fill('xadrez');
+    await page.getByText('Nada encontrado').waitFor();
+    await field.press('Escape');
+    assert.equal(await page.locator('.pdf-found').count(), 0);
+    await page.getByRole('button', { name: 'Marcadores' }).click();
+    await page.getByRole('menuitem', { name: 'Marcar a página 5' }).click();
+    await page.locator('.pdf-ribbon').waitFor();
+    await saved(page);
+    await page.waitForTimeout(700);
+    await page.reload();
+    await page.locator('.pdf-ribbon').waitFor();
+    assert.equal(await number.inputValue(), '5', 'where one stopped');
+    await number.fill('1');
+    await number.press('Enter');
+    await page.getByRole('button', { name: 'Marcadores' }).click();
+    await page.getByRole('menuitem', { name: 'Página 5', exact: true }).click();
+    await page.waitForFunction(() => document.querySelector('.pdf-at input').value === '5' || document.querySelector('.pdf-scroll').scrollTop > 500);
+    await page.getByRole('button', { name: 'Marcadores' }).click();
+    await page.getByRole('menuitem', { name: 'Tirar o marcador da página 5' }).click();
+    await page.waitForFunction(() => !document.querySelector('.pdf-ribbon'));
     await context.close();
   });
   await scenario('pdf: one that cannot be read says so and stays stored', async () => {

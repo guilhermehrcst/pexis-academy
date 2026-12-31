@@ -6,9 +6,10 @@ import { nextChallenge } from '../../lib/notes/sim.ts';
 import type { TracoId } from '../../lib/notes/traco.ts';
 import { DAY_NAMES, weekday, weekStart } from '../../lib/study/calendar.ts';
 import { dueQuestions } from '../../lib/study/review.ts';
-import { continueLesson, history, topicProgress, weekSummary, type HistoryEntry } from '../../lib/study/stats.ts';
+import { continueLesson, history, topicProgress, weekSummary } from '../../lib/study/stats.ts';
 import { TOPIC_IDS, type TopicId } from '../../lib/study/types.ts';
-import { dateTime, h, mount, store, url } from '../study/app.ts';
+import { h, mount, store, url } from '../study/app.ts';
+import { past } from './past.ts';
 import { player } from './player.ts';
 import { library, onChange } from './store.ts';
 import { drawOn, liveTraco } from './traco.ts';
@@ -44,14 +45,6 @@ function open(): void {
   art.to(shape);
 }
 
-const describe = (e: HistoryEntry): string => {
-  const topic = e.topic ? TOPIC_LABEL[e.topic] : '';
-  if (e.kind === 'lesson') return msg('workspace.aulaConcluida', { topic });
-  if (e.kind === 'session') return msg('workspace.sessaoDeMin', { minutes: e.minutes, n: topic ? `: ${topic}` : '' });
-  if (e.kind === 'exam') return msg('workspace.simuladoDeCertas', { correct: e.correct, total: e.total });
-  return msg('workspace.exerciciosDeDeCertas', { topic, correct: e.correct, total: e.total });
-};
-
 function week(): HTMLElement {
   const data = store.read();
   const now = Date.now();
@@ -78,7 +71,7 @@ function draw(): void {
   open();
   const data = store.read();
   const progress = topicProgress(data, QUESTIONS, data.profile?.topics ?? [...TOPIC_IDS]).filter((p) => p.answered || p.lessonDone || data.lessons[p.topic]);
-  const past = history(data, QUESTIONS).slice(0, 5);
+  const did = history(data, QUESTIONS).slice(0, 5);
   const kept = [...data.favorites.lessons.map((t) => h('li', {}, h('a', { href: lesson(t) }, h('strong', {}, TOPIC_LABEL[t]), h('span', {}, msg('finder.aula'))))),
     ...data.favorites.resources.flatMap((id) => { const m = materials.get(id); return m ? [h('li', {}, h('a', { href: m.href, target: '_blank', rel: 'noopener noreferrer' }, h('strong', {}, m.title), h('span', {}, msg('workspace.materialExternoAbreEmNova'))))] : []; })];
   root.replaceChildren(
@@ -92,7 +85,7 @@ function draw(): void {
       h('span', { class: 'nt-muted nt-small' }, `${p.correct}/${p.total}`), h('a', { href: lesson(p.topic) }, TOPIC_LABEL[p.topic]),
       h('span', { class: 'nt-line', role: 'meter', 'aria-label': msg('workspace.questoesCertasEm', { topic: TOPIC_LABEL[p.topic] }), 'aria-valuemin': '0', 'aria-valuemax': String(p.total), 'aria-valuenow': String(p.correct) }, h('i', { style: `transform:scaleX(${p.correct / p.total})` }))))))] : []),
     ...(kept.length ? [part(msg('workspace.favoritos'), null, h('ul', { class: 'ws-notes' }, kept))] : []),
-    ...(past.length ? [part(msg('workspace.oQueVoceFez'), null, h('ul', { class: 'st-list' }, past.map((e) => h('li', {}, e.kind === 'exam' ? link('/notes/simulado/', describe(e)) : h('span', {}, describe(e)), h('span', { class: 'nt-muted nt-small' }, dateTime(e.at))))))] : []));
+    ...(did.length ? [part(msg('workspace.oQueVoceFez'), link('/notes/progresso/', msg('workspace.progress')), past(did))] : []));
 }
 
 drawChallenge();

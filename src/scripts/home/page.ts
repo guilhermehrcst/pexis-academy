@@ -1,103 +1,66 @@
-// What moves on the Home besides the demonstration: lines that draw themselves the first time they are seen, the ring of
-// the nine tools, the drawing beside the areas, the row of courses, and the narrow menu. Each is optional: without script
-// everything is in its place, still. Nothing is stored and nothing is sent.
-import type { TracoId } from '../../lib/notes/traco.ts';
-import { liveTraco } from '../notes/traco.ts';
+// What answers on the Home besides the title, the demonstration and the disciplines: the row of courses with its filter and its
+// arrows, the three routes, and the six lines of the end. Each is optional: without script everything is in its place, still. Nothing is stored here
+// and nothing is sent.
 import { way } from '../../i18n/core.ts';
-import { msg } from '../../i18n/words/home.ts';
+import { enter, filterChips, still } from './chips.ts';
 
-const still = matchMedia('(prefers-reduced-motion: reduce)');
-const all = <T extends Element>(selector: string) => [...document.querySelectorAll<T>(selector)];
-
-// Lines. Only the ones still below the window wait to be drawn, so nothing already seen disappears.
-if (!still.matches) {
-  const pen = new IntersectionObserver((entries) => {
-    for (const { target, isIntersecting } of entries) {
-      if (!isIntersecting) continue;
-      pen.unobserve(target);
-      const line = target as SVGPathElement;
-      const long = Math.ceil(line.getTotalLength());
-      line.style.visibility = '';
-      line.animate([{ strokeDasharray: long, strokeDashoffset: long }, { strokeDasharray: long, strokeDashoffset: 0 }], { duration: 1500, easing: 'cubic-bezier(0.6, 0, 0.2, 1)' });
-    }
-  }, { rootMargin: '0px 0px -12% 0px' });
-  for (const line of all<SVGPathElement>('path[data-ink]')) {
-    if (line.getBoundingClientRect().top < innerHeight) continue;
-    line.style.visibility = 'hidden';
-    pen.observe(line);
-  }
+/** Once, when a part of it is first seen; what is already on screen as the page opens is left as it is. */
+function first(el: Element, act: () => void, wait?: () => void): void {
+  if (still.matches || el.getBoundingClientRect().top < innerHeight) return;
+  wait?.();
+  const seen = new IntersectionObserver(([entry]) => { if (entry!.isIntersecting) { seen.disconnect(); act(); } }, { rootMargin: '0px 0px -12% 0px' });
+  seen.observe(el);
 }
 
-// The ring: the dark part of the line goes from tool to tool, and the sentence with it.
-const eco = document.querySelector<HTMLElement>('[data-eco]')!;
-const now = eco.querySelector<SVGPathElement>('[data-eco-now]')!;
-const tools = [...eco.querySelectorAll<HTMLElement>('[data-eco-tool]')];
-const pause = eco.querySelector<HTMLButtonElement>('[data-eco-play]')!;
-const ring = matchMedia('(min-width: 760px)');
-const REACH = 0.055;
-let at = 0;
-let turn = 0;
-let long = 0;
-let wanted = !still.matches;
-let seen = false;
-let held = false;
-let timer = 0;
-/** Always forwards, over the end of the line too: the ring is closed. */
-function visit(i: number): void {
-  if (i === at) return;
-  if (i < at) turn++;
-  at = i;
-  tools.forEach((t, n) => t.toggleAttribute('data-now', n === i));
-  place();
-}
-function place(): void {
-  long ||= now.getTotalLength();
-  now.style.strokeDasharray = `${2 * REACH * long} ${(1 - 2 * REACH) * long}`;
-  now.style.strokeDashoffset = `${-(turn + Number(tools[at]!.dataset['ecoTool']) - REACH) * long}`;
-}
-function tick(): void {
-  window.clearInterval(timer);
-  if (wanted && seen && !held && ring.matches && !document.hidden) timer = window.setInterval(() => visit((at + 1) % tools.length), 2600);
-}
-function want(on: boolean): void {
-  wanted = on;
-  eco.toggleAttribute('data-paused', !on);
-  pause.setAttribute('aria-label', on ? msg('page.pausarAAnimacao') : msg('page.reproduzirAAnimacao'));
-  tick();
-}
-tools.forEach((tool, i) => {
-  const link = tool.querySelector('a')!;
-  const hold = (on: boolean) => () => { held = on; if (on) visit(i); tick(); };
-  link.addEventListener('pointerenter', hold(true));
-  link.addEventListener('pointerleave', hold(false));
-  link.addEventListener('focus', hold(true));
-  link.addEventListener('blur', hold(false));
-});
-pause.addEventListener('click', () => want(!wanted));
-pause.hidden = false;
-place();
-want(wanted);
-still.addEventListener('change', () => want(!still.matches));
-ring.addEventListener('change', tick);
-document.addEventListener('visibilitychange', tick);
-new IntersectionObserver(([entry]) => { seen = entry!.isIntersecting; tick(); }, { threshold: 0.3 }).observe(eco);
-
-// One drawing for the six areas: it becomes the one pointed at, and its ground takes that area's colour.
-const ground = document.querySelector<HTMLElement>('[data-area-art]')!;
-const art = liveTraco(ground.querySelector('svg')!);
-for (const area of all<HTMLElement>('[data-area]')) for (const type of ['pointerenter', 'focusin']) area.addEventListener(type, () => { art.to(area.dataset['area'] as TracoId); ground.dataset['hue'] = area.dataset['area']; });
-
-// The row of courses scrolls by itself; the arrows are for who has no finger on it.
+// The row of courses scrolls by itself, with a finger, a wheel or the keyboard; the arrows are for who has none of them at hand.
 const row = document.querySelector<HTMLElement>('[data-row]')!;
+const cards = [...row.children] as HTMLElement[];
 const arrows = document.querySelector<HTMLElement>('[data-row-arrows]')!;
 const [back, next] = [...arrows.querySelectorAll<HTMLButtonElement>('button')] as [HTMLButtonElement, HTMLButtonElement];
 function ends(): void {
   const room = row.scrollWidth - row.clientWidth;
-  arrows.hidden = room < 8;
+  // Kept in place when there is nowhere to go, so that a filter does not move what is around it.
+  arrows.style.visibility = room < 8 ? 'hidden' : '';
   // aria-disabled, not disabled: a button that goes out while it is focused would drop the focus.
   back.setAttribute('aria-disabled', String(Math.abs(row.scrollLeft) < 8));
   next.setAttribute('aria-disabled', String(Math.abs(row.scrollLeft) > room - 8));
 }
-for (const b of [back, next]) b.addEventListener('click', () => row.scrollBy({ left: way * Number(b.dataset['rowTo']) * (row.firstElementChild!.getBoundingClientRect().width + 20), behavior: still.matches ? 'auto' : 'smooth' }));
+for (const b of [back, next]) b.addEventListener('click', () => {
+  const one = cards.find((c) => !c.hidden)!.getBoundingClientRect().width + 20;
+  row.scrollBy({ left: way * Number(b.dataset['rowTo']) * one * Math.max(1, Math.floor(row.clientWidth / one) - 1), behavior: still.matches ? 'auto' : 'smooth' });
+});
+arrows.hidden = false;
 row.addEventListener('scroll', ends, { passive: true });
 new ResizeObserver(ends).observe(row);
+first(row, () => enter(cards, 60));
+filterChips(document.querySelector<HTMLElement>('[data-row-filter]')!, 'show', row, (show) => {
+  const [by, value] = show.split(':');
+  for (const card of cards) card.hidden = Boolean(show) && card.dataset[by!] !== value;
+  row.scrollTo({ left: 0, behavior: 'instant' });
+  ends();
+});
+
+// The routes: the line is drawn from stop to stop the first time it is seen, and the details of the stops open where they are.
+const ready = document.querySelector<HTMLElement>('.ready')!;
+for (const route of ready.querySelectorAll<HTMLElement>('.route')) {
+  const more = route.querySelector<HTMLButtonElement>('[data-route-more]')!;
+  more.hidden = false;
+  more.addEventListener('click', () => { const open = more.getAttribute('aria-expanded') !== 'true'; more.setAttribute('aria-expanded', String(open)); route.toggleAttribute('data-open', open); });
+  const line = route.querySelector<SVGSVGElement>('.line')!;
+  const stops = [...route.querySelectorAll<HTMLElement>('.n')];
+  const DRAWS = 1000;
+  first(route, () => {
+    for (const el of [line, ...stops]) el.style.visibility = '';
+    // The drawing itself is turned round where the page reads from the right.
+    line.animate([{ clipPath: 'inset(-10px 100% -10px 0)' }, { clipPath: 'inset(-10px 0 -10px 0)' }], { duration: DRAWS, easing: 'linear' });
+    stops.forEach((stop, i) => stop.animate([{ opacity: 0, transform: 'scale(0.4)' }, { opacity: 1, transform: 'none' }], { delay: (DRAWS * (i + 0.5)) / stops.length - 60, duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }));
+  }, () => { for (const el of [line, ...stops]) el.style.visibility = 'hidden'; });
+}
+
+// The six lines of the end come from the left and go on together.
+const INK: KeyframeAnimationOptions = { duration: 1500, easing: 'cubic-bezier(0.6, 0, 0.2, 1)' };
+for (const line of document.querySelectorAll<SVGPathElement>('path[data-ink]')) first(line, () => {
+  const long = Math.ceil(line.getTotalLength());
+  line.style.visibility = '';
+  line.animate([{ strokeDasharray: long, strokeDashoffset: long }, { strokeDasharray: long, strokeDashoffset: 0 }], INK);
+}, () => { line.style.visibility = 'hidden'; });

@@ -2,6 +2,8 @@
 import { QUESTIONS, TOPIC_LABEL } from '../../content/study/index.ts';
 import { dueQuestions, incorrectQuestions, LOW_ACCURACY, topicStates } from '../../lib/study/review.ts';
 import type { Question } from '../../lib/study/types.ts';
+import { dueCards } from '../../lib/notes/cards.ts';
+import { library, onChange } from '../notes/store.ts';
 import { banner, h, store, url } from './app.ts';
 import { run as play } from '../notes/player.ts';
 import { msg } from '../../i18n/words/notes.ts';
@@ -14,6 +16,8 @@ const known = (list: { q: string }[]): Question[] => list.flatMap((s) => byId.ge
 const runner = h('div');
 const run = (list: Question[]) => { play(runner, list, { source: 'review', label: (q) => TOPIC_LABEL[q.topic] }); runner.scrollIntoView({ block: 'start' }); };
 
+/** The student's own cards due today: they are answered in Flashcards. */
+let cards = 0;
 function render(): void {
   const data = store.read();
   const now = Date.now();
@@ -27,7 +31,9 @@ function render(): void {
       h('div', { class: 'st-panel' }, h('h2', {}, msg('review.vencidas', { count: due.length })), h('p', { class: 'st-muted' }, msg('review.questoesQueJaPassaramDo')),
         h('div', { class: 'st-row' }, h('button', { class: 'st-btn st-primary', type: 'button', disabled: !due.length, onclick: () => run(due) }, msg('review.revisarVencidas')))),
       h('div', { class: 'st-panel' }, h('h2', {}, msg('review.erradas', { count: wrong.length })), h('p', { class: 'st-muted' }, msg('review.questoesCujaUltimaRespostaNao')),
-        h('div', { class: 'st-row' }, h('button', { class: 'st-btn', type: 'button', disabled: !wrong.length, onclick: () => run(wrong) }, msg('review.refazerErradas'))))),
+        h('div', { class: 'st-row' }, h('button', { class: 'st-btn', type: 'button', disabled: !wrong.length, onclick: () => run(wrong) }, msg('review.refazerErradas')))),
+      cards ? h('div', { class: 'st-panel' }, h('h2', {}, msg('review.cards', { count: cards })), h('p', { class: 'st-muted' }, msg('review.cardsWhat')),
+        h('div', { class: 'st-row' }, h('a', { class: 'st-btn', href: url('/notes/flashcards/') }, msg('review.openCards')))) : null),
     runner,
     h('section', { class: 'st-section' }, h('h2', {}, msg('review.assuntosQuePedemAtencao')),
       topics.length
@@ -40,3 +46,7 @@ function render(): void {
 }
 
 render();
+const readCards = async () => { const now = dueCards(await (await library).cards(), Date.now()).length; if (now !== cards) { cards = now; render(); } };
+const refresh = () => { readCards().catch(() => {}); };
+refresh();
+onChange(refresh);

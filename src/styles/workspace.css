@@ -1,0 +1,4 @@
+/* What the workspace of PCode wears, asked for with it (src/scripts/code/start.ts): the start screen does not wait for it. */
+@import './editor.css';
+@import './study.css';
+@import './code.css';

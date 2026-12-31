@@ -1,0 +1,226 @@
+/* The courses (src/layouts/Learn.astro), over the frame of Notes+: the header, the sidebar as wide as its names, and what the scripts
+   draw on the cards. The type is the one of the catalogue; inside the notes it is the one of Notes+. */
+:root[data-learn] {
+  --font-ui: 'Google Sans Flex Variable', 'Google Sans Flex', var(--script, system-ui), system-ui, sans-serif;
+  --side: 256px;
+  --rail: 68px;
+  --head: 64px;
+  --learn-side: clamp(16px, 2.2vw, 32px);
+}
+.nt.lh-body h1, .nt.lh-body h2, .nt.lh-body h3 { font-weight: 600; }
+
+/* ---- Header */
+.lh { position: relative; z-index: 45; flex: none; display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, 40rem) minmax(max-content, 1fr); align-items: center; gap: 8px 20px; min-height: var(--head); padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left)); background: var(--background); }
+.lh > :is(.lh-toggle, .lh-brand) { grid-row: 1; }
+.lh-toggle { grid-column: 1; justify-self: start; }
+.lh-brand { grid-column: 1; justify-self: start; display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.lh-toggle:not([hidden]) + .lh-brand { margin-inline-start: 52px; }
+/* The environments. Where there is no room for the row they are in the sidebar. */
+.lh-doors { display: none; }
+[data-door='courses'] { --own: var(--brand-blue); }
+[data-door='library'] { --own: var(--brand-green); }
+[data-door='museum'] { --own: var(--brand-orange); }
+[data-door='code'] { --own: var(--brand-purple); }
+@media (min-width: 1240px) {
+  .lh { grid-template-columns: max-content max-content minmax(0, 1fr) max-content; }
+  .lh-doors { grid-column: 2; display: block; }
+  .lh-doors ul { display: flex; gap: 2px; padding: 0; list-style: none; }
+  .lh-doors a { position: relative; display: flex; align-items: center; min-height: 44px; padding-inline: 11px; font-size: 0.9375rem; color: var(--text-primary); text-decoration: none; white-space: nowrap; }
+  .lh-doors a::after { content: ''; position: absolute; inset: auto 11px 6px; height: 2px; border-radius: 2px; background: var(--own); transform: scaleX(0); transform-origin: 0 50%; transition: transform 220ms var(--ease-out); }
+  .lh-doors [data-here] { font-weight: 600; }
+  .lh-doors [data-here]::after { transform: none; }
+  .lh .lh-search { grid-column: 3; justify-self: center; width: 100%; max-width: 40rem; }
+  .lh .lh-end { grid-column: 4; }
+  .lh-elsewhere { display: none; }
+}
+@media (hover: hover) and (min-width: 1240px) { .lh-doors a:hover::after { transform: none; } }
+.lh-search { grid-column: 2; position: relative; display: flex; align-items: center; }
+.lh-search > .ico { position: absolute; inset-inline-start: 14px; width: 20px; height: 20px; color: var(--text-muted); pointer-events: none; }
+.lh-search input { width: 100%; height: 44px; padding-inline: 44px 14px; font: inherit; font-size: 1rem; color: var(--text-primary); background: var(--surface); border: 1px solid var(--interactive-border); border-radius: 999px; appearance: none; transition: background-color var(--motion-micro), border-color var(--motion-micro); }
+.lh-search input::placeholder { color: var(--text-muted); opacity: 1; }
+.lh-search input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -1px; border-radius: 999px; background: var(--background); }
+.lh-end { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 6px; }
+.lh-notes { border-radius: 999px; white-space: nowrap; }
+.lh-notes .ico { width: 20px; height: 20px; }
+.lh-theme { position: relative; }
+.lh-theme summary { list-style: none; cursor: pointer; }
+.lh-theme summary::-webkit-details-marker { display: none; }
+.lh-pop { position: absolute; inset-inline-end: 0; top: calc(100% + 6px); width: 12rem; padding: 8px; background: var(--surface-elevated); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--lift); }
+.lh-pop .nt-themes { margin: 0; flex-direction: row; }
+.lh-narrow { display: none; }
+
+/* What it finds while one types. */
+.lh-found { position: absolute; inset-inline: 0; top: calc(100% + 8px); max-height: min(30rem, 70dvh); padding: 8px; overflow: hidden auto; overscroll-behavior: contain; background: var(--surface-elevated); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--lift); }
+.lh-found ul { display: grid; padding: 0; list-style: none; }
+.lh-found li { display: grid; gap: 0; min-height: 44px; align-content: center; padding: 7px 14px; border-radius: 10px; cursor: pointer; }
+.lh-found b { font-size: 0.9375rem; font-weight: 500; line-height: 1.35; }
+.lh-found small { font-size: 0.8125rem; line-height: 1.35; color: var(--text-muted); }
+.lh-found [aria-selected='true'] { background: var(--hover); }
+@media (hover: hover) { .lh-found li:hover { background: var(--hover); } }
+
+/* ---- Sidebar */
+.lh-body .nt-side { padding: 4px 6px 8px 8px; background: var(--background); border-inline-end-color: transparent; }
+.lh-body .nt-side-scroll { gap: 18px; padding-block: 4px 20px; margin-inline: 0; }
+.lh-body .nt-side ul { grid-template-columns: minmax(0, 1fr); }
+.lh-body .nt-side .nt-item { gap: 10px; min-height: 44px; padding: 6px 8px 6px 10px; font-size: 0.9375rem; color: var(--text-primary); border-radius: 10px; }
+.lh-body .nt-side .nt-item .ico { width: 22px; height: 22px; }
+.lh-body .nt-side-label { padding: 4px 12px 6px; font-size: 0.875rem; font-weight: 600; color: var(--text-primary); }
+.lh-body .nt-side nav + nav { padding-top: 16px; border-top: 1px solid var(--border); }
+.lh-body .nt-side .lh-source { gap: 12px; padding-inline: 8px; }
+.lh-body .nt-side-foot { padding-top: 8px; }
+.lh-drawer { display: none; }
+[data-over] .lh-drawer { display: flex; justify-content: flex-end; }
+@media (hover: hover) and (pointer: fine) and (min-width: 1100px) { .lh-body .nt-side .nt-item { min-height: 40px; } }
+/* The header's button shows lines, whatever the sidebar does. */
+.lh-toggle[aria-expanded='false'] .ico { transform: none; }
+
+/* ---- The page */
+:root[data-wait] .library { visibility: hidden; }
+.lh-body .nt-main { scroll-padding-top: 76px; }
+.lh-body .nt-main > .edu-footer { flex: none; }
+.lh-note { margin: 12px var(--learn-side); padding: 12px 16px; border-radius: 10px; background: var(--surface); font-size: 0.9375rem; }
+
+/* ---- Cards: the menu, and what this browser remembers of them. */
+.lc-more { position: relative; z-index: 1; align-self: start; width: 40px; min-height: 40px; margin-block: -8px; margin-inline-start: auto; }
+@media (pointer: coarse) { .lc-more { width: 44px; min-height: 44px; } }
+.course .details .text { flex: 1; }
+.video { grid-template-columns: minmax(0, 1fr) auto; }
+.video > .cover { grid-column: 1 / -1; }
+.lc-state { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 0.8125rem; font-weight: 550; line-height: 1.4; color: var(--text-secondary); }
+.lc-state .ico { width: 16px; height: 16px; color: var(--success); }
+.lc-bar { position: absolute; inset: auto 0 0; z-index: 1; height: 4px; background: rgb(25 25 25 / 0.55); }
+.lc-bar i { display: block; height: 100%; transform-origin: 0 50%; background: var(--brand-yellow); transition: transform var(--motion-part) var(--ease-out); }
+[dir='rtl'] .lc-bar i { transform-origin: 100% 50%; }
+.lc-blank { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: 12px; background: var(--surface); color: var(--text-muted); overflow: hidden; }
+.lc-blank .ico { width: 32px; height: 32px; }
+.lc-blank img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* While something is on its way. */
+.lc-wait { display: grid; gap: 10px; }
+.lc-wait i { display: block; border-radius: 10px; background: var(--surface); }
+.lc-wait i:first-child { aspect-ratio: 16 / 9; }
+.lc-wait i + i { height: 1rem; width: 80%; }
+.lc-wait i + i + i { width: 45%; }
+@media (prefers-reduced-motion: no-preference) { .lc-wait i { animation: lc-wait 1400ms ease-in-out infinite alternate; } .lc-wait:nth-child(2) i { animation-delay: var(--step); } .lc-wait:nth-child(3) i { animation-delay: calc(2 * var(--step)); } .lc-wait:nth-child(4) i { animation-delay: calc(3 * var(--step)); } @keyframes lc-wait { to { background: var(--active); } } }
+
+@media (max-width: 1099px) { .lh { grid-template-columns: max-content minmax(0, 1fr) max-content; } }
+@media (min-width: 700px) and (max-width: 1099px) { .lh-body .nt-side:not([data-over]) .nt-side-label { position: absolute; } .lh-body .nt-side:not([data-over]) .nt-item { padding-inline: 0; } }
+:root[data-side='rail'] .lh-body .nt-side:not([data-over]) .nt-item { padding-inline: 0; }
+@media (max-width: 699px) { :root[data-side='rail'] .lh-body .nt-side .nt-item { padding-inline: 12px; } }
+.lh-body .nt-side[data-over] { z-index: 50; }
+.lh-body:has(.nt-side[data-over]) .nt-shell { z-index: 50; }
+.lh-body .nt-scrim { z-index: 46; }
+
+/* Narrow: the search is a button that opens over the header. Until the script is there it is a row of its own. */
+@media (max-width: 799px) {
+  .lh { gap: 0 8px; padding-inline: 8px; }
+  .lh-search { grid-area: 2 / 1 / 3 / -1; padding-bottom: 4px; }
+  .lh[data-ready] .lh-narrow { display: inline-flex; }
+  /* While the scripts are on their way (public/theme.js) the row is not shown either, or the page would jump when it goes. */
+  .lh[data-ready] .lh-search, :root[data-drawing] .lh-search { display: none; }
+  .lh[data-ready][data-searching] .lh-search { display: flex; gap: 4px; position: absolute; inset: 0; z-index: 2; padding: max(8px, env(safe-area-inset-top)) 8px 8px; background: var(--background); }
+  .lh[data-ready] .lh-search > .ico { inset-inline-start: 22px; }
+  .lh-found { inset-inline: 8px; top: 100%; max-height: calc(100dvh - var(--head) - 16px); }
+}
+@media (max-width: 479px) {
+  .lh-notes { width: 44px; padding: 0; }
+  .lh-notes span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .lh-end { gap: 2px; }
+}
+@media (max-width: 359px) { .lh-brand .brandmark > span { display: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .lh-pop, .lh-found, .lh[data-searching] .lh-search { animation: lh-open var(--motion-micro) var(--ease-out); }
+  @keyframes lh-open { from { opacity: 0; transform: translateY(-6px); } }
+}
+
+/* ---- What a search of YouTube found. */
+.lr-found { display: grid; justify-items: start; gap: 16px; margin-bottom: 48px; }
+.lr-found > .cards { width: 100%; }
+.lr-channel { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 16px; border-radius: 12px; background: var(--surface); }
+.lr-channel a { flex: 1; min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; }
+
+/* ---- A video and what goes with it (src/pages/cursos/assistir.astro), over the lesson of Notes+ (.ls). */
+.lw.ls { padding-inline: var(--learn-side); padding-bottom: 40px; }
+.lw .ls-body, .lw.ls[data-notes='open'] .ls-body { max-width: none; grid-template-columns: minmax(0, 1fr); justify-content: stretch; align-items: start; align-content: start; gap: 20px 28px; padding-top: 12px; }
+.lw-play { display: grid; gap: 8px; min-width: 0; }
+.lw-stage { position: relative; aspect-ratio: 16 / 9; min-height: 200px; width: 100%; max-height: calc(100dvh - var(--head) - 150px); overflow: hidden; border-radius: 14px; background: var(--color-black); }
+.lw-player, .lw-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.lw-cover { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; }
+.lw-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.lw-start { position: relative; display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding-inline: 22px 28px; font: inherit; font-size: 1.0625rem; font-weight: 600; color: var(--button-primary-text); background: var(--button-primary); border: 0; border-radius: 999px; box-shadow: 0 6px 24px rgb(0 0 0 / 0.35); cursor: pointer; transition: transform var(--motion-feedback) var(--ease-out), background-color var(--motion-feedback); }
+.lw-start .ico { width: 24px; height: 24px; fill: currentColor; }
+.lw-start:active { transform: scale(0.97); }
+.lw-start:disabled { cursor: progress; }
+.nt .lw-start:focus-visible { outline: 3px solid var(--color-white); outline-offset: 3px; border-radius: 999px; }
+@media (hover: hover) { .lw-start:hover { background: var(--button-primary-hover); } }
+/* The words over a picture nobody here chose: on a ground of their own. */
+.lw-again { position: relative; min-height: 44px; padding-inline: 18px; font: inherit; font-size: 0.9375rem; font-weight: 550; color: var(--text-primary); background: var(--background); border: 0; border-radius: 999px; box-shadow: 0 4px 16px rgb(0 0 0 / 0.3); cursor: pointer; }
+.lw-notice { max-width: 80ch; font-size: 0.875rem; line-height: 1.5; color: var(--text-muted); }
+.lw-notice a { margin-inline-end: 10px; }
+.lw-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.lw-controls .nt-btn { color: var(--text-primary); }
+.lw-ten { min-width: 44px; padding-inline: 8px; gap: 4px; font-variant-numeric: tabular-nums; }
+.lw-ten .ico { width: 18px; height: 18px; }
+.lw-controls[data-playing='true'] [data-toggle-play] .ico:first-child, .lw-controls[data-playing='false'] [data-toggle-play] .ico:last-child { display: none; }
+.lw-speed select { min-height: 40px; padding-inline: 8px; font: inherit; font-size: 0.875rem; color: var(--text-primary); background: var(--background); border: 1px solid transparent; border-radius: 8px; cursor: pointer; }
+@media (hover: hover) { .lw-speed select:hover { background: var(--hover); } }
+.lw-controls .lw-mark { margin-inline-start: auto; border-color: var(--interactive-border); font-variant-numeric: tabular-nums; }
+.lw-mark .ico { width: 18px; height: 18px; }
+.lw-trouble { display: grid; gap: 12px; padding: 16px; border-radius: 12px; background: var(--warning-wash); }
+.lw-about { display: grid; gap: 12px; min-width: 0; }
+.nt .lw-about h1 { font-size: clamp(1.375rem, 1.2rem + 1cqi, 1.875rem); line-height: 1.2; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.lw-by { color: var(--text-secondary); font-size: 0.9375rem; }
+.lw-by span:last-child { font-weight: 600; color: var(--text-primary); }
+.lw-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.lw-actions .ico { width: 19px; height: 19px; }
+.lw-actions .nt-btn:not(.nt-solid) { border-color: var(--border); }
+.lw-actions [aria-pressed='true'] .ico { fill: currentColor; }
+.lw-actions [data-done][aria-pressed='true'] .ico { fill: none; color: var(--success); }
+.lw-part { display: grid; gap: 8px; margin-top: 12px; }
+.nt :is(.lw-part, .lw-list) h2 { font-size: 1.125rem; letter-spacing: -0.01em; }
+.lw-part p { max-width: 60ch; font-size: 0.9375rem; line-height: 1.5; }
+.lw-markers { display: grid; padding: 0; list-style: none; }
+.lw-markers button { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 12px; align-items: baseline; width: 100%; min-height: 44px; padding: 9px 10px; margin-inline: -10px; font: inherit; text-align: start; color: var(--text-primary); background: none; border: 0; border-radius: 10px; cursor: pointer; }
+.lw-markers b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--link); }
+.lw-list { display: grid; align-content: start; gap: 10px; min-width: 0; }
+.lw-list-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
+.lw-list ol { display: grid; gap: 2px; max-height: 32rem; margin-inline: -8px; padding: 2px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; list-style: none; }
+.lw-list li button { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; padding: 6px; font: inherit; text-align: start; color: var(--text-primary); background: none; border: 0; border-radius: 10px; cursor: pointer; }
+.lw-list li button[aria-current] { background: var(--active); }
+@media (hover: hover) { .lw-list li button:hover, .lw-markers button:hover { background: var(--hover); } }
+.lw-thumb { aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: var(--surface); }
+.lw-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.lw-lesson { display: grid; gap: 1px; min-width: 0; font-size: 0.875rem; line-height: 1.35; }
+.lw-lesson b { font-weight: 600; }
+.lw-lesson [data-name] { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--text-secondary); }
+.lw-lesson small { display: flex; align-items: center; gap: 4px; font-size: 0.8125rem; color: var(--text-muted); }
+.lw-lesson small .ico { width: 15px; height: 15px; color: var(--success); }
+.lw-list > .nt-btn { justify-self: start; border-color: var(--border); }
+.lw-empty { display: grid; gap: 12px; max-width: 34rem; padding: clamp(40px, 10vh, 96px) var(--learn-side); }
+.nt .lw-empty h1 { font-size: clamp(1.625rem, 1.4rem + 1vw, 2.125rem); }
+.lw-turn { display: grid; gap: 8px; justify-items: start; padding: 12px var(--space-5); background: var(--surface); font-size: 0.875rem; }
+/* The lessons stand beside the player when there is room for both. */
+@media (min-width: 1200px) {
+  .lw[data-list='some']:not([data-notes='open']) .ls-body { grid-template-columns: minmax(0, 1fr) clamp(18rem, 24vw, 24rem); }
+  .lw[data-list='some']:not([data-notes='open']) .lw-list { grid-column: 2; grid-row: 1 / 3; }
+  .lw[data-list='some']:not([data-notes='open']) .lw-list ol { max-height: calc(100dvh - var(--head) - 190px); }
+}
+@media (min-width: 900px) {
+  .lw.ls[data-notes='open'] :is(.ls-panel, .ls-split) { height: calc(100dvh - var(--head)); }
+  .lw.ls[data-notes='open'] .ls-panel { margin-inline-end: calc(-1 * var(--learn-side)); }
+}
+/* Narrow: the player stays in sight and the sheet comes up to it. */
+@media (max-width: 899px) {
+  .lw .ls-body { container-type: normal; padding-top: 0; }
+  .lw-play { margin-inline: calc(-1 * var(--learn-side)); }
+  .lw-play > :not(.lw-stage) { margin-inline: var(--learn-side); }
+  .lw-stage { border-radius: 0; }
+  .lw[data-notes='open'] .lw-play { position: sticky; top: 0; z-index: 25; background: var(--background); }
+  .lw.ls[data-notes='open'] .ls-panel { height: max(46dvh, calc(100dvh - var(--head) - 56.25vw - 60px)); }
+  .lw.ls[data-notes='open'] .ls-body { padding-bottom: 46dvh; }
+}
+@media (max-width: 479px) {
+  .lw-controls { gap: 0; }
+  .lw-controls .nt-btn { padding-inline: 6px; }
+  .lw-controls .lw-mark { padding-inline: 12px; }
+}
+@media (prefers-reduced-motion: no-preference) { .lw[data-opening] .lw-start .ico { animation: lw-opening 900ms ease-in-out infinite alternate; } @keyframes lw-opening { to { opacity: 0.35; } } }

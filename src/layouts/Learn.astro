@@ -1,0 +1,138 @@
+---
+// The shell of the courses and of the library: a header and a sidebar that stay, and the page that scrolls between them. The parts and their behaviour
+// are the ones of Notes+ (notes.css, src/scripts/notes/frame.ts); the type is the one of the catalogue. Every place is a link with an
+// address of its own; without JavaScript the sidebar is there, and only what this browser remembers is missing.
+import '@fontsource-variable/google-sans-flex/opsz.css';
+import '@fontsource-variable/newsreader/opsz.css';
+import '@fontsource-variable/source-serif-4/wght.css';
+import '@fontsource-variable/source-serif-4/wght-italic.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
+import '../styles/global.css';
+import '../styles/notes.css';
+import '../styles/study.css';
+import '../styles/learn.css';
+import sansLatin from '@fontsource-variable/google-sans-flex/files/google-sans-flex-latin-opsz-normal.woff2?url';
+import Head from '../components/Head.astro';
+import BrandMark from '../components/BrandMark.astro';
+import Icon from '../components/notes/Icon.astro';
+import ThemePill from '../components/ThemePill.astro';
+import LangPicker from '../components/LangPicker.astro';
+import CourseAvatar from '../components/CourseAvatar.astro';
+import Suggestions from '../components/learn/Suggestions.astro';
+import { routes } from '../lib/routes';
+import { AREA_ICON, headerDoors } from '../lib/global-nav';
+import { sources } from '../lib/learn/catalogue';
+import { queryOf, type State } from '../lib/learn/state';
+import { AREAS, type AreaId } from '../lib/taxonomy';
+import { pt as t } from '../i18n/pt';
+import l from '../locales/pt-BR/learn.json';
+import c from '../locales/pt-BR/common.json';
+import type { IconId } from '../lib/notes/icons';
+
+interface Props {
+  title: string;
+  description: string;
+  /** The page's name in the trail. */
+  here: string;
+  /** Pages between the start of the site and this one. */
+  trail?: [string, string][];
+  /** The page that plays videos. */
+  player?: boolean;
+  /** The environment it belongs to. Its search answers there, with the suggestions of the `suggest` slot when it is not the courses. */
+  area?: 'courses' | 'library';
+  /** What the sidebar leads to. Without it, the places of the courses. */
+  groups?: Group[];
+  search?: { label: string; placeholder: string };
+  /** The page asks this site for its own files (the books kept here), and nobody else. */
+  own?: boolean;
+}
+/** `by`: an institution, shown by its mark. */
+export interface Place { href: string; label: string; icon?: IconId; name?: string; by?: string }
+/** `quiet`: its name is only said. */
+export interface Group { label: string; places: Place[]; quiet?: boolean }
+const { title, description, here, trail = [], player = false, own = false, area = 'courses', groups, search = { label: l['header.search'], placeholder: l['header.find'] } } = Astro.props;
+const to = (state: Partial<State>) => `${routes.courses}${queryOf(state)}`;
+type Row = [href: string, label: string, icon: IconId, name?: string];
+const main: Row[] = [
+  [routes.courses, l['nav.explore'], 'compass'],
+  [to({ place: 'cursos' }), l['nav.courses'], 'courses', l['nav.coursesName']],
+  [to({ place: 'videoaulas' }), l['nav.videos'], 'video'],
+  [to({ place: 'playlists' }), l['nav.playlists'], 'sheets'],
+  [to({ place: 'trilhas' }), l['nav.trails'], 'route', l['nav.trailsName']],
+];
+const mine: Row[] = [
+  [to({ place: 'continuar' }), l['nav.continue'], 'resume'],
+  [to({ place: 'historico' }), l['nav.history'], 'history'],
+  [to({ place: 'biblioteca' }), l['nav.library'], 'bookmark'],
+  [to({ place: 'favoritos' }), l['nav.favorites'], 'star'],
+  [to({ place: 'depois' }), l['nav.later'], 'clock'],
+  [routes.pages, l['nav.notes'], 'notes'],
+];
+const AREA_ROW: readonly AreaId[] = ['matematica', 'linguagens', 'natureza', 'humanas', 'tecnologia', 'idiomas'];
+const subjects: Row[] = AREA_ROW.map((area) => [to({ theme: area }), AREAS[area].label, AREA_ICON[area], l['chip.onlyIn'].replace('{theme}', AREAS[area].label)]);
+const rows = (list: Row[]): Place[] => list.map(([href, label, icon, name]) => ({ href, label, icon, ...(name && { name }) }));
+const shown: Group[] = groups ?? [
+  { label: l['nav.main'], places: rows(main), quiet: true }, { label: l['nav.mine'], places: rows(mine) }, { label: l['nav.subjects'], places: rows(subjects) },
+  { label: l['nav.sources'], places: sources().map((s) => ({ href: to({ source: s.id }), label: s.name, by: s.name })) },
+];
+const doors = headerDoors();
+---
+<!doctype html>
+<html lang={t.htmlLang} data-notes data-learn>
+<head>
+  <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <Head {title} {description} {player} {own} api={area === 'courses' ? __VIDEO_API__ : ''} />
+  <link rel="preload" href={sansLatin} as="font" type="font/woff2" crossorigin>
+</head>
+<body class="nt lh-body" data-area={area}>
+  <a class="skip" href="#main">{t.skip}</a>
+  <header class="lh">
+    <button class="nt-btn nt-quiet nt-square lh-toggle" type="button" data-side-toggle aria-controls="lateral" aria-expanded="true" aria-label={l['nav.main']} hidden><Icon name="more" /></button>
+    <a class="lh-brand" href={routes.home} data-brand aria-label={c['header.home']}><BrandMark /></a>
+    <nav class="lh-doors" aria-label={c['header.nav']} data-nav>
+      <ul role="list">{doors.map((d) => <li><a href={d.href} data-door={d.id} data-here={d.id === area ? '' : undefined} translate={d.id === 'code' ? 'no' : undefined}>{d.label}</a></li>)}</ul>
+    </nav>
+    <form class="lh-search" action={routes.search} method="get" role="search" data-search data-base={area === 'courses' ? routes.courses : routes.library}>
+      <Icon name="search" />
+      <input type="search" name="q" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="2000" enterkeyhint="search" aria-label={search.label} placeholder={search.placeholder} data-search-field>
+      <button class="nt-btn nt-quiet nt-square lh-narrow" type="button" data-search-close aria-label={l['header.closeSearch']} hidden><Icon name="close" /></button>
+      <div class="lh-found" data-search-found hidden><ul id="sugestoes" role="listbox" aria-label={l['header.suggestions']}></ul></div>
+      {area === 'courses' ? <Suggestions /> : <slot name="suggest" />}
+    </form>
+    <div class="lh-end">
+      <button class="nt-btn nt-quiet nt-square lh-narrow" type="button" data-search-open aria-label={l['header.openSearch']} hidden><Icon name="search" /></button>
+      <details class="lh-theme" data-theme-menu>
+        <summary class="nt-btn nt-quiet nt-square" aria-label={l['header.theme']}><Icon name="sun" /></summary>
+        <div class="lh-pop"><ThemePill class="nt-themes" /></div>
+      </details>
+      <a class="nt-btn nt-solid lh-notes" href={routes.notes}><Icon name="notes" /><span>{l['header.openNotes']}</span></a>
+    </div>
+  </header>
+  <div class="nt-shell">
+    <div class="nt-side" id="lateral" role="region" aria-label="Barra lateral" data-sidebar>
+      <div class="nt-side-top lh-drawer"><button class="nt-btn nt-quiet nt-square" type="button" data-side-toggle aria-controls="lateral" aria-expanded="true" aria-label="Recolher barra lateral" hidden><Icon name="close" /></button></div>
+      <div class="nt-side-scroll">
+        {shown.map(({ label, places, quiet }, i) => (
+          <nav aria-labelledby={`lado-${i}`}>
+            <p class:list={['nt-side-label', { 'sr-only': quiet }]} id={`lado-${i}`}>{label}</p>
+            <ul role="list">{places.map((p) => <li><a class:list={['nt-item', { 'lh-source': p.by }]} href={p.href} title={p.label} aria-label={p.name} translate={p.by ? 'no' : undefined}>{p.by ? <CourseAvatar provider={p.by} /> : <Icon name={p.icon!} />}<span>{p.label}</span></a></li>)}</ul>
+          </nav>
+        ))}
+        <nav class="lh-elsewhere" aria-labelledby="lado-ambientes">
+          <p class="nt-side-label" id="lado-ambientes">{c['header.environments']}</p>
+          <ul role="list">{doors.filter((d) => d.id !== area).map((d) => <li><a class="nt-item" href={d.href} title={d.label} translate={d.id === 'code' ? 'no' : undefined}><Icon name={d.icon} /><span>{d.label}</span></a></li>)}</ul>
+        </nav>
+      </div>
+      <div class="nt-side-foot"><LangPicker class="nt-lang" /></div>
+    </div>
+    <div class="nt-main">
+      <nav class="sr-only" aria-label={t.breadcrumb.label} data-breadcrumb>
+        <ol role="list"><li><a href={routes.home}>{t.breadcrumb.home}</a></li>{trail.map(([href, label]) => <li><a href={href}>{label}</a></li>)}<li aria-current="page">{here}</li></ol>
+      </nav>
+      <main id="main"><slot /></main>
+      <slot name="footer" />
+    </div>
+  </div>
+  <div class="nt-scrim" data-scrim></div>
+</body>
+</html>

@@ -1,0 +1,34 @@
+---
+// A material to practise or to consult, in the course area: a line with who publishes it, not a cover, because it has none.
+import CardMenu from './CardMenu.astro';
+import CourseAvatar from '../CourseAvatar.astro';
+import { attributesOf, facetsOf } from '../../lib/learn/catalogue';
+import type { PublishedLearningResource } from '../../lib/learning-resources';
+import { priceDisplay } from '../../lib/resource-display';
+import { pt as t } from '../../i18n/pt';
+
+interface Props { resource: PublishedLearningResource }
+const { resource: r } = Astro.props;
+const l = t.resource;
+const facts = [l.formats[r.format], priceDisplay(r, l), r.language === 'pt' ? null : l.languages[r.language]].filter((x): x is string => Boolean(x));
+---
+<li class="material" data-material={r.id} data-item={`course:${r.id}`} data-source={r.url} data-format={r.format} data-subject={r.subject} {...attributesOf(facetsOf(r))}>
+  <CourseAvatar provider={r.provider} />
+  <div class="text">
+    <h3 class="title"><a href={r.url} target="_blank" rel="noopener noreferrer"><span translate="no">{r.title}</span><span class="sr-only"> ({l.newTab})</span></a></h3>
+    <p class="by" translate="no">{r.provider}</p>
+    <p class="facts">{facts.join(' · ')}</p>
+  </div>
+  <CardMenu title={r.title} />
+</li>
+
+<style>
+  .material { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 16px; border-radius: 12px; background: var(--surface); }
+  .text { display: grid; flex: 1; min-width: 0; gap: 2px; }
+  .title { font-size: 0.9375rem; font-weight: 600; line-height: 1.33; letter-spacing: 0; }
+  .title a { color: inherit; text-decoration: none; }
+  .title a::after { content: ''; position: absolute; inset: 0; border-radius: 12px; }
+  .title a:focus-visible { outline: none; }
+  .material:has(.title a:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .by, .facts { font-size: 0.8125rem; line-height: 1.4; color: var(--text-muted); }
+</style>
