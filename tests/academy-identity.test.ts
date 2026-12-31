@@ -33,11 +33,9 @@ test('the global stylesheet never restyles the shared header or footer for some 
   assert.match(css, /h1, h2 \{ font-family: var\(--serif\)/, 'page and section titles stay in Newsreader');
 });
 
-test('resource cards follow the Home ready-path card: tokens, serif title, one real link, no invented cover', () => {
+test('resource cards: tokens, serif title, one real link, no invented cover', () => {
   const item = read('src/components/ResourceItem.astro');
-  const paths = read('src/components/FeaturedPaths.astro');
   for (const token of ['var(--raised)', '1px solid var(--rule)', 'var(--radius-lg)']) {
-    assert.ok(paths.includes(token), `the Home card uses ${token}`);
     assert.ok(item.includes(token), `the resource card uses ${token}`);
   }
   assert.match(item, /\.title \{ font-family: var\(--serif\)/);

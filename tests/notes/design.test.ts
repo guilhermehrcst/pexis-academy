@@ -8,6 +8,7 @@ import { pathOf, traco, TRACO_IDS } from '../../src/lib/notes/traco.ts';
 import { ICONS, pen } from '../../src/lib/notes/icons.ts';
 
 const css = readFileSync(new URL('../../src/styles/notes.css', import.meta.url), 'utf8');
+const editorCss = readFileSync(new URL('../../src/styles/editor.css', import.meta.url), 'utf8');
 const block = (selector: string): string => { const at = css.indexOf(`${selector} {`); assert.ok(at >= 0, selector); return css.slice(at, css.indexOf('\n}', at)); };
 const light = block(':root[data-notes]');
 const night = block(":root[data-notes][data-theme='dark']");
@@ -31,6 +32,8 @@ const PAIRS: [string, string, number][] = [
   ['primary-foreground', 'primary', 7],
   ...['success', 'warning', 'danger'].flatMap((c): [string, string, number][] => [[c, `${c}-wash`, 4.5], [c, 'background', 4.5], [c, 'surface-elevated', 4.5], ['text-primary', `${c}-wash`, 7]]),
   ['text-primary', 'accent-wash', 7], ['text-secondary', 'accent-wash', 4.5],
+  // What a student writes in reads on a page, on a box and over any of the washes it is marked with.
+  ...['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'grey'].flatMap((c): [string, string, number][] => [...['background', 'surface', 'surface-elevated'].map((bg): [string, string, number] => [`pen-${c}`, bg, 4.5]), ['text-primary', `mark-${c}`, 7]]),
   // A field is filled with one of these, so its edge is told from its inside.
   ['interactive-border', 'background', 3], ['interactive-border', 'surface-elevated', 3],
 ];
@@ -50,6 +53,7 @@ test('terracotta stays in the models of the laboratory and in the + of the name'
 test('colours are written only in the two theme blocks', () => {
   const rest = css.replace(light, '').replace(night, '').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.doesNotMatch(rest, /#[0-9a-f]{3,8}\b/i);
+  assert.doesNotMatch(editorCss.replace(/\/\*[\s\S]*?\*\//g, ''), /#[0-9a-f]{3,8}\b|--brand-accent|--accent-wash/i);
 });
 
 test('the motion tokens are the ones of the brief', () => {

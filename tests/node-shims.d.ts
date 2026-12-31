@@ -6,13 +6,13 @@ declare module 'node:test' {
 }
 declare module 'node:assert/strict' {
   const assert: {
-    ok(value: unknown, message?: string): void;
+    ok(value: unknown, message?: string): asserts value;
     equal(actual: unknown, expected: unknown, message?: string): void;
     notEqual(actual: unknown, expected: unknown, message?: string): void;
     deepEqual(actual: unknown, expected: unknown, message?: string): void;
     throws(fn: () => unknown, expected?: RegExp | string | ((error: unknown) => boolean), message?: string): void;
     match(value: string, pattern: RegExp, message?: string): void;
-
+    rejects(work: Promise<unknown>, expected?: RegExp): Promise<void>;
     doesNotMatch(value: string, pattern: RegExp, message?: string): void;
   };
   export default assert;

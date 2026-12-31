@@ -26,26 +26,6 @@
   --tint-brand: #eff4ff;
   --tint-neutral: #f2f4f7;
   --rule-strong: #d0d5dd;
-  /* The six path tones (Home V2, kept in Paulex Edu): soft grounds, each with a deeper tone used only behind
-     an illustration, never under text. They are colours, never meanings, and never carry an action: text on
-     them is ink, muted or navy, measured. */
-  --sage: #d3e5c1;
-  --sage-deep: #a8c98c;
-  --peach: #fbd2b6;
-  --peach-deep: #f3a97c;
-  --sky: #cfe0f3;
-  --sky-deep: #9cbde2;
-  --cream: #f3e2bb;
-  --cream-deep: #dfc07a;
-  --blush: #f5d3d6;
-  --blush-deep: #e3a3a9;
-  --sand: #e8dcc6;
-  --sand-deep: #cdb994;
-  /* The three ready-path cards of the Home (FeaturedPaths): a pale wash, a deeper wave behind the head's text, an accent
-     (icon, first disc; white on it, measured >= 4.5:1) and the ink of the way in (>= 7:1 on its wash). */
-  --path-rose-wash: #fbe9eb; --path-rose-wave: #f6d6da; --path-rose-accent: #c8374a; --path-rose-ink: #8f1d2e;
-  --path-sand-wash: #fdf1d6; --path-sand-wave: #f9e4b0; --path-sand-accent: #a8650d; --path-sand-ink: #6f4207;
-  --path-mint-wash: #e5f3e3; --path-mint-wave: #cfe8cc; --path-mint-accent: #2a7d46; --path-mint-ink: #1c5a32;
 
   --sans: 'Google Sans Flex Variable', 'Google Sans Flex', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   /* Newsreader (OFL-1.1, self-hosted): the academic voice of the display type. Body text stays sans. */
@@ -58,7 +38,6 @@
   --fs-h3: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem);
   --fs-h2: clamp(1.75rem, 1.35rem + 1.6vw, 2.75rem);
   --fs-h1: clamp(2.5rem, 1.7rem + 3.4vw, 4.5rem);
-  --fs-hero: clamp(2.875rem, 1.5rem + 5vw, 5.75rem);
 
 
   --space-1: 0.25rem;
@@ -88,7 +67,6 @@
   --good: #067647; --good-wash: #ecfdf3;
   --bad: #b42318; --bad-wash: #fef3f2;
   --warn: #93370d; --warn-wash: #fffaeb;
-  --panel-glass: #fffdf9;
 }
 .light-island { color: var(--ink); }
 
@@ -113,7 +91,6 @@
   --good: #75e0a7; --good-wash: #10291f;
   --bad: #fda29b; --bad-wash: #331a1c;
   --warn: #fec84b; --warn-wash: #2e2310;
-  --panel-glass: #171f30;
   --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -20px rgb(0 0 0 / 0.7);
 }
 

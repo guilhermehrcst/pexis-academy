@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import { quiet } from './scripts/vite-quiet.mjs';
 import { LEGACY_REDIRECTS } from './src/lib/routes.ts';
 
 // Author/root-relative paths are intentional: the independent historical verifier checks them
@@ -14,4 +15,10 @@ export default defineConfig({
   build: { format: 'directory', inlineStylesheets: 'never' },
   output: 'static',
   redirects: { ...LEGACY_REDIRECTS },
+  vite: {
+    plugins: [quiet()],
+    worker: { format: 'es', plugins: () => [quiet()] },
+    // What a script loads later is found from the script itself, so it is right under any base path.
+    experimental: { renderBuiltUrl: (_file, { hostType }) => (hostType === 'js' ? { relative: true } : undefined) },
+  },
 });

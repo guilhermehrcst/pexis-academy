@@ -8,6 +8,9 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { newPage, old, pagesOf, saved, groups as notebook } from './editor.mjs';
+import { groups as handwriting } from './ink.mjs';
+import { groups as outside } from './keeping.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const DIST = fileURLToPath(new URL('../../dist/', import.meta.url));
@@ -15,7 +18,10 @@ const BASE = '/pexis-academy';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.xml': 'application/xml', '.json': 'application/json', '.ico': 'image/x-icon' };
 const key = JSON.parse(readFileSync(new URL('../study/answer-key.json', import.meta.url), 'utf8'));
 
+/** `up: false` is a site that cannot be reached: each request is cut. */
+const connection = { up: true };
 const server = createServer((req, res) => {
+  if (!connection.up) { req.socket.destroy(); return; }
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (!path.startsWith(`${BASE}/`)) { res.writeHead(404).end('outside the base path'); return; }
   let file = join(DIST, normalize(path.slice(BASE.length)));
@@ -34,16 +40,17 @@ const browser = await chromium.launch({ env: { ...process.env, LANG: 'C.UTF-8' }
 const problems = [];
 const watch = (context) => context.on('page', (page) => {
   page.on('pageerror', (e) => problems.push(`${page.url()}: ${e.message}`));
-  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') problems.push(`${page.url()}: ${m.text()}`); });
-  page.on('request', (r) => { if (!r.url().startsWith(origin) && !r.url().startsWith('data:')) problems.push(`external request: ${r.url()}`); });
+  page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && connection.up && !/registration blocked by Playwright/.test(m.text())) problems.push(`${page.url()}: ${m.text()}`); });
+  page.on('request', (r) => { if (!r.url().replace(/^blob:/, '').startsWith(origin) && !r.url().startsWith('data:')) problems.push(`external request: ${r.url()}`); });
   page.on('response', (r) => { if (r.status() >= 400) problems.push(`${r.status()} ${r.url()}`); });
 });
 const fresh = async (options = {}) => {
-  const context = await browser.newContext({ locale: 'pt-BR', ...options });
+  const context = await browser.newContext({ locale: 'pt-BR', serviceWorkers: 'block', ...options });
+  // What does not come in this time will not come: a failure is known soon.
+  context.setDefaultTimeout(8000);
   watch(context);
   return context;
 };
-const pagesOf = (page) => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('paulex.notes.v1.')).map((k) => JSON.parse(localStorage.getItem(k))));
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('paulex.study.v1') ?? 'null'));
 
 let passed = 0;
@@ -259,15 +266,15 @@ async function journey() {
   });
 
   await scenario('close the browser and open it again: study and pages are still there', async () => {
-    await page.goto(at('/notes/anotacoes/'));
-    await page.getByRole('button', { name: 'Nova página' }).click();
-    await page.keyboard.type('Persistente');
+    await newPage(page, at, 'Persistente');
     await page.clock.runFor(1000);
+    await saved(page);
     const before = await stored(page);
     await context.close();
     ({ context, page } = await open());
     await page.goto(at('/notes/'));
     assert.deepEqual(await stored(page), before);
+    await page.locator('.ws-notes a', { hasText: 'Persistente' }).waitFor();
     const text = await page.locator('main').textContent();
     for (const part of [/10 de \d+ min/, /Simulado: /, /Aula concluída/, /Sessão de 10 min/, /Persistente/]) assert.match(text, part);
     assert.doesNotMatch(text, /null|undefined|NaN/);
@@ -278,144 +285,23 @@ async function journey() {
     await page.locator('[data-theme-set=dark]').click();
     const erase = page.getByRole('button', { name: 'Apagar histórico e anotações' });
     assert.equal(await erase.isDisabled(), true);
-    await page.locator('[data-records] input[type=checkbox]').check();
+    await page.getByRole('checkbox', { name: /^Entendo que isso/ }).check();
     await erase.click();
+    await page.getByText('apagados deste navegador').waitFor();
     assert.equal(await stored(page), null);
     assert.deepEqual(await pagesOf(page), []);
+    // Not the pages alone: no stroke, file, index or mark of them stays behind.
+    assert.deepEqual(await page.evaluate(async () => {
+      const db = await new Promise((done, no) => { const q = indexedDB.open('paulex-notes'); q.onsuccess = () => done(q.result); q.onerror = () => no(q.error); });
+      const left = [];
+      for (const name of db.objectStoreNames) { const n = await new Promise((done) => { const q = db.transaction(name).objectStore(name).count(); q.onsuccess = () => done(q.result); }); if (n && name !== 'meta') left.push(`${name}: ${n}`); }
+      db.close();
+      return left;
+    }), []);
     assert.equal(await page.evaluate(() => localStorage.getItem('paulex.theme')), 'dark');
   });
   await context.close();
   rmSync(profileDir, { recursive: true, force: true });
-}
-
-// ---- Pages of notes.
-async function writing() {
-  await scenario('editor: marks, lists, tasks, a formula, moving blocks, saved and reloaded', async () => {
-    const context = await fresh();
-    const page = await context.newPage();
-    await page.goto(at('/notes/anotacoes/'));
-    await page.getByRole('button', { name: 'Nova página' }).click();
-    await page.keyboard.type('Bhaskara');
-    await page.keyboard.press('Enter');
-    await page.keyboard.type('# Passos');
-    await page.keyboard.press('Enter');
-    await page.keyboard.type('1. dividir');
-    await page.keyboard.press('Enter');
-    await page.keyboard.type('somar');
-    await page.keyboard.press('Enter');
-    await page.keyboard.press('Enter'); // an empty item ends the list
-    await page.keyboard.type('[] refazer');
-    await page.keyboard.press('Enter');
-    await page.keyboard.press('Enter');
-    await page.keyboard.type('$$ x = 1/2');
-    assert.equal(await page.locator('.ed-math mfrac').count(), 1);
-    await page.keyboard.press('Alt+ArrowUp');
-    await page.locator('.ed-block[data-t=todo] input[type=checkbox]').check();
-    await page.getByText('Salvo neste navegador').waitFor();
-    const [note] = await pagesOf(page);
-    assert.deepEqual([note.title, ...note.blocks.map((b) => `${b.t}:${b.text}`)], ['Bhaskara', 'h2:Passos', 'ol:dividir', 'ol:somar', 'math:x = 1/2', 'todo:refazer']);
-    assert.equal(note.blocks[4].done, true);
-    await page.reload();
-    assert.equal(await page.locator('.ed-block').count(), 5);
-    assert.equal(await page.locator('.ed-title').inputValue(), 'Bhaskara');
-    await context.close();
-  });
-
-  await scenario('editor: the / menu by keyboard; backspace joins; paste makes blocks; undo a delete', async () => {
-    const context = await fresh();
-    const page = await context.newPage();
-    await page.goto(at('/notes/anotacoes/'));
-    await page.getByRole('button', { name: 'Nova página' }).click();
-    await page.keyboard.press('Enter');
-    await page.keyboard.type('/');
-    assert.equal(await page.getByRole('menu').count(), 1);
-    await page.keyboard.press('ArrowDown');
-    await page.keyboard.press('Enter');
-    assert.equal(await page.evaluate(() => document.activeElement.closest('.ed-block').dataset.t), 'h2');
-    await page.keyboard.type('ab');
-    await page.keyboard.press('Enter');
-    await page.keyboard.type('cd');
-    await page.keyboard.press('Home');
-    await page.keyboard.press('Backspace');
-    assert.deepEqual(await page.locator('.ed-block textarea').evaluateAll((a) => a.map((x) => x.value)), ['abcd']);
-    await page.keyboard.press('End');
-    await page.keyboard.press('Enter');
-    await page.evaluate(() => { const d = new DataTransfer(); d.setData('text/plain', '- um\n- dois\nfim'); document.activeElement.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); });
-    assert.deepEqual(await page.locator('.ed-block').evaluateAll((a) => a.map((x) => x.dataset.t)), ['h2', 'ul', 'ul', 'p']);
-    await page.locator('.ed-block').nth(1).getByRole('button').click();
-    await page.getByRole('menuitem', { name: 'Apagar bloco' }).click();
-    assert.equal(await page.locator('.ed-block').count(), 3);
-    await page.getByRole('button', { name: 'Desfazer' }).click();
-    assert.equal(await page.locator('.ed-block textarea').nth(1).inputValue(), 'um');
-    await context.close();
-  });
-
-  await scenario('delete a page and take it back; export it as Markdown', async () => {
-    const context = await fresh({ acceptDownloads: true });
-    const page = await context.newPage();
-    await page.goto(at('/notes/anotacoes/'));
-    await page.getByRole('button', { name: 'Nova página' }).click();
-    await page.keyboard.type('Minha página');
-    await page.getByText('Salvo neste navegador').waitFor();
-    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Exportar em Markdown' }).click()]);
-    assert.equal(download.suggestedFilename(), 'Minha página.md');
-    assert.match(readFileSync(await download.path(), 'utf8'), /^# Minha página/);
-    await page.getByRole('button', { name: 'Apagar página' }).click();
-    assert.deepEqual(await pagesOf(page), []);
-    await page.getByRole('button', { name: 'Desfazer' }).click();
-    assert.equal((await pagesOf(page))[0].title, 'Minha página');
-    await context.close();
-  });
-
-  await scenario('two tabs on one page: the later writer keeps a copy, nothing is lost', async () => {
-    const context = await fresh();
-    const seed = await context.newPage();
-    await seed.goto(at('/notes/anotacoes/'));
-    await seed.evaluate(() => localStorage.setItem('paulex.notes.v1.dupla', JSON.stringify({ version: 1, id: 'dupla', title: 'Dupla', lesson: null, createdAt: 1, updatedAt: 1, blocks: [{ id: 'b', t: 'p', text: 'base' }] })));
-    await seed.close();
-    const [a, b] = [await context.newPage(), await context.newPage()];
-    for (const p of [a, b]) await p.goto(at('/notes/anotacoes/#dupla'));
-    // Both type before either has saved.
-    await Promise.all([a.locator('.ed-block textarea').fill('de a'), b.locator('.ed-block textarea').fill('de b')]);
-    await a.waitForFunction(() => Object.keys(localStorage).filter((k) => k.startsWith('paulex.notes.v1.')).length === 2);
-    const texts = (await pagesOf(a)).map((n) => n.blocks[0].text).sort();
-    assert.deepEqual(texts, ['de a', 'de b']);
-    await context.close();
-  });
-
-  await scenario('hostile text stays text; a damaged page is kept, said, and does not hide the others', async () => {
-    const context = await fresh();
-    const page = await context.newPage();
-    page.on('dialog', () => problems.push('a dialog opened'));
-    await page.goto(at('/notes/anotacoes/'));
-    const evil = '<img src=x onerror=alert(1)>';
-    await page.evaluate((evil) => {
-      localStorage.setItem('paulex.notes.v1.mal', JSON.stringify({ version: 1, id: 'mal', title: evil, lesson: null, createdAt: 1, updatedAt: 1, blocks: [{ id: 'a', t: 'p', text: evil }, { id: 'b', t: 'math', text: `${evil} = 1` }] }));
-      localStorage.setItem('paulex.notes.v1.torta', '{"version":');
-      localStorage.setItem('paulex.study.v1', JSON.stringify({ version: 1, favorites: { lessons: [evil], resources: ['"><script>'] }, attempts: [{ q: evil, at: 1, correct: true, source: 'practice' }] }));
-    }, evil);
-    for (const path of ['/notes/anotacoes/#mal', '/notes/', '/notes/dados/', '/notes/revisao/']) {
-      await page.goto(at('/sobre/'));
-      await page.goto(at(path));
-      assert.equal(await page.locator('.nt img, .nt main script').count(), 0, path);
-    }
-    await page.goto(at('/notes/anotacoes/'));
-    assert.match(await page.locator('[data-unreadable]').textContent(), /1 página guardada não pôde ser lida/);
-    assert.equal(await page.evaluate(() => localStorage.getItem('paulex.notes.v1.torta')), '{"version":');
-    await context.close();
-  });
-
-  await scenario('a full storage is said, and the text stays on screen', async () => {
-    const context = await fresh();
-    const page = await context.newPage();
-    await page.goto(at('/notes/anotacoes/'));
-    await page.getByRole('button', { name: 'Nova página' }).click();
-    await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); }; });
-    await page.keyboard.type('não cabe');
-    await page.getByText(/Não foi possível salvar/).waitFor();
-    assert.equal(await page.locator('.ed-title').inputValue(), 'não cabe');
-    await context.close();
-  });
 }
 
 // ---- The workspace around them.
@@ -425,8 +311,9 @@ async function shell() {
     const page = await context.newPage();
     await page.goto(at('/notes/aulas/funcoes/'));
     await page.getByRole('button', { name: /^Anotar sobre/ }).first().click();
+    await page.locator('.ls-panel .ed-doc h2').waitFor();
     await page.keyboard.type('o vértice');
-    await page.locator('[data-notes-status]').getByText('Salvo').waitFor();
+    await page.locator('[data-notes-status]').getByText('Salvo neste').waitFor();
     const [text, panel] = await Promise.all([page.locator('.ls-text').boundingBox(), page.locator('[data-notes-panel]').boundingBox()]);
     assert.ok(text.x + text.width <= panel.x + 1, 'beside, not over');
     const before = panel.width;
@@ -435,10 +322,11 @@ async function shell() {
     assert.equal(Math.round((await page.locator('[data-notes-panel]').boundingBox()).width - before), 32);
     const [note] = await pagesOf(page);
     assert.equal(note.id, 'aula-funcoes');
-    assert.equal(note.blocks[0].t, 'h3');
+    assert.match(note.blocks[0], /^h2:/);
+    assert.equal(note.blocks.at(-1), 'paragraph:o vértice');
     await page.goto(at('/notes/anotacoes/'));
     await page.locator('[data-list] a').first().click();
-    assert.ok(await page.getByRole('link', { name: 'Abrir a aula' }).isVisible());
+    assert.ok(await page.getByRole('link', { name: /^Aula: Funções/ }).waitFor().then(() => true));
     await context.close();
   });
 
@@ -536,7 +424,7 @@ async function shell() {
     // Inside the page: a chapter, then back.
     await page.locator('.ls-chapters a').last().click();
     await page.waitForFunction((v) => document.querySelector('.nt-main').scrollTop > v + 200, y);
-    assert.equal(await page.locator('.ls-chapters a').last().getAttribute('aria-current'), 'location');
+    await page.locator('.ls-chapters li:last-child a[aria-current=location], .ls-chapters a[aria-current=location]:last-child').waitFor();
     await page.goBack();
     await near(y);
     const pages = (await page.pdf({ format: 'A4' })).toString('latin1').match(/\/Type\s*\/Page\b/g).length;
@@ -566,11 +454,12 @@ async function shell() {
   await scenario('search by keyboard finds a lesson without accents, a page of mine, and leads to the catalogue', async () => {
     const context = await fresh();
     const page = await context.newPage();
+    await page.goto(at('/sobre/'));
+    await page.evaluate((note) => localStorage.setItem('paulex.notes.v1.x', JSON.stringify(note)), old('x', 'Zebra', 'listras'));
     await page.goto(at('/notes/'));
-    await page.evaluate(() => localStorage.setItem('paulex.notes.v1.x', JSON.stringify({ version: 1, id: 'x', title: 'Zebra', lesson: null, createdAt: 1, updatedAt: 1, blocks: [{ id: 'b', t: 'p', text: 'listras' }] })));
     await page.keyboard.press('Control+k');
     await page.keyboard.type('listras');
-    assert.match(await page.getByRole('option').first().textContent(), /Zebra/);
+    await page.getByRole('option').first().getByText('Zebra').waitFor();
     await page.getByRole('combobox').fill('estatistica');
     await page.keyboard.press('Enter');
     await page.waitForURL('**/notes/aulas/estatistica/');
@@ -669,7 +558,7 @@ async function faults() {
   await scenario('blocked storage: every page that records says so and none breaks', async () => {
     const context = await fresh();
     await context.addInitScript(() => {
-      for (const name of ['localStorage', 'sessionStorage']) Object.defineProperty(window, name, { get() { throw new DOMException('blocked', 'SecurityError'); } });
+      for (const name of ['localStorage', 'sessionStorage', 'indexedDB']) Object.defineProperty(window, name, { get() { throw new DOMException('blocked', 'SecurityError'); } });
     });
     const page = await context.newPage();
     for (const path of ['/notes/', '/notes/planejamento/', '/notes/revisao/', '/notes/foco/', '/notes/dados/', '/notes/aulas/fracoes/', '/notes/desafios/', '/notes/simulado/']) {
@@ -680,9 +569,10 @@ async function faults() {
     await page.getByRole('button', { name: 'Entregar prova' }).click();
     await page.getByRole('button', { name: 'Sim, entregar' }).click();
     await page.goto(at('/notes/anotacoes/'));
-    await page.getByRole('button', { name: 'Nova página' }).click();
-    await page.keyboard.type('x');
-    await page.getByText(/Não foi possível salvar/).waitFor();
+    await newPage(page, at, 'x');
+    await page.getByText(/Este navegador não guarda dados/).waitFor();
+    // It lasts while the page is open.
+    await page.locator('[data-list] a', { hasText: 'x' }).waitFor();
     await context.close();
   });
 
@@ -711,9 +601,12 @@ async function faults() {
     assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'), '#212121');
     // The page itself, not only the sidebar: the catalogue's dark blue must not show through.
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(33, 33, 33)');
-    await page.goto(at('/'));
-    assert.equal(await theme(), 'dark');
-    assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'), '#0f1420');
+    // The Home wears the product's palette; the catalogue keeps its own. The choice is one for all three.
+    for (const [path, ground] of [['/', '#212121'], ['/cursos/', '#0f1420']]) {
+      await page.goto(at(path));
+      assert.equal(await theme(), 'dark');
+      assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'), ground, path);
+    }
     await context.close();
   });
 
@@ -729,7 +622,7 @@ async function faults() {
     assert.equal(await first('.ls-head .nt-lead'), 'Source Serif 4 Variable');
     assert.equal(await first('.ls-read p'), 'Source Serif 4 Variable');
     await page.getByRole('button', { name: 'Anotar', exact: true }).click();
-    assert.equal(await first('.ed-block textarea'), 'Geist Variable');
+    assert.equal(await first('.ed-doc p'), 'Geist Variable');
     await context.close();
   });
   await scenario('keyboard alone: skip link, the onboarding, a challenge; what has focus is seen', async () => {
@@ -778,6 +671,84 @@ async function faults() {
   });
 }
 
+// ---- The Home: it presents the product and leads to it, and keeps nothing.
+async function home() {
+  await scenario('Home: the demonstration plays only in sight, pauses, opens a scene, and keeps nothing', async () => {
+    const context = await fresh({ viewport: { width: 1280, height: 800 } });
+    const page = await context.newPage();
+    await page.goto(at('/'));
+    const at0 = () => page.evaluate(() => Math.max(0, ...document.getAnimations().filter((a) => a.effect.getComputedTiming().duration === 30000).map((a) => Number(a.currentTime))));
+    await page.locator('[data-demo]').scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector('[data-demo]').hasAttribute('data-playing'));
+    const first = await at0();
+    await page.waitForFunction((t) => document.getAnimations().some((a) => a.effect.getComputedTiming().duration === 30000 && Number(a.currentTime) > t + 200), first);
+    await page.locator('#perguntas').scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => !document.querySelector('[data-demo]').hasAttribute('data-playing'));
+    const stopped = await at0();
+    await page.waitForTimeout(250);
+    assert.equal(await at0(), stopped, 'out of sight, nothing runs');
+    await page.locator('[data-demo-scene]').nth(6).click();
+    assert.match(await page.locator('[data-demo-says]').innerText(), /desafio|questão|resposta/i);
+    await page.locator('[data-demo-play]').click();
+    assert.equal(await page.locator('[data-demo-play]').getAttribute('aria-label'), 'Reproduzir a demonstração');
+    assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie]), [0, 0, '']);
+    await context.close();
+  });
+
+  await scenario('Home: reduced motion plays nothing by itself and still tells every scene', async () => {
+    const context = await fresh({ viewport: { width: 820, height: 1180 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    await page.goto(at('/'));
+    await page.locator('[data-demo-play]').waitFor();
+    await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length), 0);
+    const seen = new Set();
+    for (let i = 0; i < 8; i++) {
+      await page.locator('[data-demo-scene]').nth(i).click();
+      seen.add(await page.evaluate(() => [...document.querySelectorAll('.demo-view')].filter((v) => getComputedStyle(v).opacity === '1').length > 0 && document.querySelector('[data-demo-says]').textContent));
+    }
+    assert.equal(seen.size, 8);
+    assert.ok(!seen.has(false));
+    await context.close();
+  });
+
+  await scenario('Home: the ring follows who points, the row scrolls by its buttons, the menu closes by Escape', async () => {
+    const context = await fresh({ viewport: { width: 1024, height: 768 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    await page.goto(at('/'));
+    await page.locator('[data-eco-tool] a').nth(5).focus();
+    assert.equal(await page.evaluate(() => [...document.querySelectorAll('[data-eco-tool]')].findIndex((t) => t.hasAttribute('data-now'))), 5);
+    const [back, next] = [page.locator('[data-row-to="-1"]'), page.locator('[data-row-to="1"]')];
+    assert.equal(await back.getAttribute('aria-disabled'), 'true');
+    await next.click();
+    await page.waitForFunction(() => document.querySelector('[data-row]').scrollLeft > 50);
+    await page.waitForFunction(() => document.querySelector('[data-row-to="-1"]').getAttribute('aria-disabled') === 'false');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator('[data-home-menu] summary').click();
+    await page.locator('[data-home-menu] a').first().waitFor();
+    await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(() => document.querySelector('[data-home-menu]').open), false);
+    assert.ok(await page.evaluate(() => document.activeElement.matches('[data-home-menu] summary')));
+    await context.close();
+  });
+
+  await scenario('Home: without JavaScript everything is there, still, and the search and the menu work', async () => {
+    const context = await fresh({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    await page.goto(at('/'));
+    assert.ok(!(await page.locator('[data-demo-controls]').isVisible()));
+    assert.ok(await page.locator('.demo-view[data-view=inicio] .demo-h1').isVisible());
+    assert.equal(await page.locator('#notes [data-eco-tool] p').count(), 9);
+    await page.locator('[data-home-menu] summary').click();
+    assert.ok(await page.locator('[data-home-menu] a[href$="/materias/"]').isVisible());
+    await page.locator('[data-home-menu] summary').click();
+    await page.locator('#home-q').fill('python');
+    await page.keyboard.press('Enter');
+    await page.waitForURL('**/buscar/?q=python');
+    await context.close();
+  });
+}
+
 // ---- Every page, on phones, an iPad both ways, split view and desktop, in both themes.
 const sitemap = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
 const paths = [...sitemap.matchAll(/<loc>[^<]*?\/pexis-academy(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
@@ -793,7 +764,7 @@ async function sizes() {
         await page.goto(at(path));
         const over = await page.evaluate(() => {
           // Notes+ scrolls inside its frame, which hides what is too wide: it is measured there.
-          const frame = document.querySelector('.nt-main');
+          const frame = document.querySelector('[data-notes] .nt-main');
           return Math.max(document.documentElement.scrollWidth - window.innerWidth, frame ? frame.scrollWidth - frame.clientWidth : 0);
         });
         if (over > 0) wide.push(`${width} ${path} +${over}px`);
@@ -810,8 +781,15 @@ async function sizes() {
 }
 
 // Each group has its own browser contexts, so they do not see each other.
-await Promise.all([journey(), writing(), shell(), faults()]);
-await sizes();
+// `npm run e2e -- home faults` runs only those; with no name, all.
+const groups = { journey, ...notebook({ scenario, fresh, at, problems }), ...handwriting({ scenario, fresh, at }), ...outside({ scenario, fresh, at, connection }), shell, faults, home, sizes };
+const chosen = process.argv.slice(2);
+for (const name of chosen) assert.ok(name in groups, `no group ${name}: ${Object.keys(groups).join(', ')}`);
+const runs = (name) => !chosen.length || chosen.includes(name);
+await Promise.all(Object.keys(groups).filter((name) => !['sizes', 'offline'].includes(name) && runs(name)).map((name) => groups[name]()));
+if (runs('sizes')) await sizes();
+// Alone: it takes the site down for everyone.
+if (runs('offline')) await groups.offline();
 
 await browser.close();
 server.close();

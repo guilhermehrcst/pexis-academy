@@ -8,7 +8,9 @@ import Traco from '../../components/notes/Traco.astro';
   <div class="nb" data-pages>
     <div class="nb-list">
       <h1>Anotações</h1>
-      <button class="nt-btn nt-solid" type="button" data-new hidden><Icon name="plus" />Nova página</button>
+      <div class="nb-new"><button class="nt-btn nt-solid" type="button" data-new hidden><Icon name="plus" />Nova página</button><button class="nt-btn nt-solid nt-square" type="button" data-new-kind hidden aria-label="Escolher o tipo da nova página" aria-haspopup="menu"><Icon name="down" /></button></div>
+      <input type="search" data-search hidden aria-label="Buscar nas páginas" placeholder="Buscar nas páginas" autocomplete="off" />
+      <div class="nb-shelf"><button type="button" data-view hidden aria-haspopup="menu"></button><button class="nt-btn nt-quiet nt-square" type="button" data-sort hidden aria-label="Ordenar" title="Ordenar" aria-haspopup="menu"><Icon name="sort" /></button><button class="nt-btn nt-quiet nt-square" type="button" data-folder hidden aria-label="Nova pasta" title="Nova pasta"><Icon name="folder" /></button></div>
       <p class="st-notice" data-unreadable hidden></p>
       <ul role="list" data-list></ul>
     </div>

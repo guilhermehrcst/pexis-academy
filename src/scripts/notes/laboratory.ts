@@ -5,6 +5,7 @@ import { TOPIC_LABEL } from '../../content/study/index.ts';
 import { url } from '../study/app.ts';
 import { LABS, lab } from './labs.ts';
 import { appear } from './motion.ts';
+import { takeToNotes } from './take.ts';
 import { liveTraco } from './traco.ts';
 
 const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-labs] a')];
@@ -20,7 +21,7 @@ function show(first = false): void {
   back.href = url(`/notes/aulas/${id}/`);
   back.textContent = `Aula: ${TOPIC_LABEL[id]}`;
   art.to(id);
-  lab(holder, id);
+  lab(holder, id, (taken) => void takeToNotes(id, taken));
   if (!first) appear(holder);
 }
 for (const a of links) a.addEventListener('click', (e) => {

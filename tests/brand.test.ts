@@ -50,7 +50,7 @@ test('the former Pexis Academy artwork is gone from the site', () => {
 
 test('the page shell links the icons, and the header and footer carry the wordmark', () => {
   const base = read('src/components/Head.astro').toString();
-  for (const layout of ['Base', 'Notes']) assert.match(read(`src/layouts/${layout}.astro`).toString(), /<Head \{title\} \{description\}/, layout);
+  for (const layout of ['Base', 'Notes', 'Home']) assert.match(read(`src/layouts/${layout}.astro`).toString(), /<Head \{title\} \{description\}/, layout);
   for (const icon of ['/favicon-32.png', '/icon-192.png', '/apple-touch-icon.png']) assert.ok(base.includes(`href="${icon}"`), icon);
   assert.ok(!existsSync(new URL('public/favicon.svg', root)));
   for (const shell of ['src/components/SiteHeader.astro', 'src/components/SiteFooter.astro']) {

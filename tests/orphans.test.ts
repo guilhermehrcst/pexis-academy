@@ -17,8 +17,9 @@ const imported = new Set(sources.flatMap((p) => importsOf(p).map((spec) => spec.
 
 /** Kept on purpose, unused in V0.1: the curated course images wait for a visual decision (spec §2.2).
  *  staging (V0.4 Gate B): records verified but not authorised for publication; no page may import it
- *  (tests/staging.test.ts checks that), so it is unused by the site by design. */
-const EXCEPTIONS = new Set(['resource-images', 'staging']);
+ *  (tests/staging.test.ts checks that), so it is unused by the site by design.
+ *  extensions: the shapes later notebook tools must take. The test below holds it to types that nothing uses. */
+const EXCEPTIONS = new Set(['resource-images', 'staging', 'extensions']);
 
 test('every component is used', () => {
   for (const path of walk('src/components')) {
@@ -32,6 +33,12 @@ test('every module in src/lib is used, but for the declared exceptions', () => {
     const name = path.split('/').pop()!.replace(/\.ts$/, '');
     assert.ok(imported.has(name) || EXCEPTIONS.has(name), `orphan module ${path}`);
   }
+});
+
+test('the contracts for later notebook tools stay contracts: types alone, used by nothing', () => {
+  const code = read('src/lib/notes/extensions.ts').replace(/^\s*(\/\/|\/\*\*).*$/gm, '');
+  assert.doesNotMatch(code, /\b(const|let|var|function|class|enum)\b/);
+  assert.ok(!imported.has('extensions'), 'something uses a tool that does not exist');
 });
 
 test('every global token is read somewhere', () => {

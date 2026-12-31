@@ -1,93 +1,49 @@
 ---
-// "O que você quer estudar?" on the Home (V2.3.1), after the Prolingo reference: the six areas of the taxonomy as
-// tall cards, slightly turned in turn, each over the picture the owner chose for its area (src/lib/area-images.ts),
-// with a panel at its foot showing only the area name, linked to the full subjects index.
-// The pictures show in their own colours: the files are the owner's, untouched, and nothing in this file filters,
-// blurs, blends, fades or covers them (tests/home-areas.test.ts keeps it so). What keeps the text legible, whatever the
-// picture, is the panel: near-white and almost opaque. The pictures are decorative, hidden from assistive tech. The paths above are wide cards that are links; these are
-// tall cards linking to their matching area in /materias/, which keeps the full subject links (AreaList.astro).
-// verify-dist reads each [data-area] element (an article): nothing inside it may be an article.
+// The six areas of knowledge on the Home, as a list to be read, each with its line (the Traço). On a wide screen one drawing
+// beside the list becomes the area pointed at, as in the courses of Notes+ (src/scripts/home/page.ts). Each area leads to
+// its place in /materias/, where every subject is; Technology to its own page.
+import Traco from './notes/Traco.astro';
 import { routes } from '../lib/routes';
-import { Image } from 'astro:assets';
-import { AREA_TONE as TONE } from '../lib/area-signs';
-import { areaImages } from '../lib/area-images';
-import { AREA_ORDER, AREAS } from '../lib/taxonomy';
-import { pt as t } from '../i18n/pt';
-const areas = AREA_ORDER.map((id) => ({ id, label: AREAS[id].label }));
+import { AREA_ORDER, AREAS, SUBJECTS, type SubjectId } from '../lib/taxonomy';
+
+const areas = AREA_ORDER.map((id) => ({ id, label: AREAS[id].label, subjects: (Object.keys(SUBJECTS) as SubjectId[]).filter((s) => SUBJECTS[s].area === id).map((s) => SUBJECTS[s].label) }));
 ---
-<ul class="areas" role="list">
-  {areas.map((area, i) => (
-    <li class:list={[`turn-${i % 3}`]}>
-      <article class:list={['area', `tone-${TONE[area.id]}`]} data-area={area.id}>
-        <div class="art" aria-hidden="true" style={areaImages[area.id].ground ? `background: ${areaImages[area.id].ground}` : undefined}>
-          <Image src={areaImages[area.id].src} alt="" widths={[420, 640, 860]} sizes="(min-width: 1152px) 372px, (min-width: 640px) 33vw, 70vw" loading="lazy" decoding="async" style={`object-fit: ${areaImages[area.id].fit}; object-position: ${areaImages[area.id].position}`} data-area-image />
-        </div>
-        <div class="panel">
-          <h3 class="name"><a href={area.id === 'tecnologia' ? routes.subject('tecnologia') : `${routes.subjectIndex}#area-${area.id}`}>{area.label}</a></h3>
-        </div>
+<div class="areas">
+  <div class="list">
+    {areas.map((area) => (
+      <article class="area" data-area={area.id}>
+        <div class="small"><Traco id={area.id} /></div>
+        <h3><a href={area.id === 'tecnologia' ? routes.subject('tecnologia') : `${routes.subjectIndex}#area-${area.id}`}>{area.label}</a></h3>
+        {area.subjects.length > 1 && <p>{new Intl.ListFormat('pt-BR').format(area.subjects)}</p>}
       </article>
-    </li>
-  ))}
-</ul>
-<p class="swipe" aria-hidden="true">{t.home.areas.swipe} <span>→</span></p>
+    ))}
+  </div>
+  <div class="big" data-area-art><Traco id="matematica" live /></div>
+</div>
 
 <style>
-  /* A phone: a sideways row of tall cards. A tablet and up: three columns, two rows. */
-  .areas { display: grid; grid-auto-flow: column; grid-auto-columns: 70%; gap: var(--space-4); margin-inline: calc(-1 * var(--gutter)); padding: var(--space-3) var(--gutter) var(--space-4); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
-  .areas::-webkit-scrollbar { display: none; }
-  .areas > li { scroll-snap-align: start; }
-  @media (min-width: 640px) {
-    .areas { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6) var(--space-5); margin-inline: 0; padding: var(--space-2) 0 0; overflow: visible; }
+  .areas { display: grid; align-items: center; gap: var(--space-8); }
+  .area { position: relative; display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); align-items: center; column-gap: var(--space-5); padding-block: var(--space-4); border-top: 1px solid var(--rule); }
+  .area:last-child { border-bottom: 1px solid var(--rule); }
+  .small { grid-row: span 2; }
+  .area > :not(.small) { grid-column: 2; }
+  h3:last-child { grid-row: span 2; }
+  h3 { font-size: clamp(1.375rem, 1.1rem + 1.2vw, 2.125rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; }
+  h3 a { text-decoration: none; }
+  h3 a::after { content: ''; position: absolute; inset: 0; }
+  h3 a:focus-visible { outline: none; }
+  .area:has(a:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 6px; }
+  .area p { color: var(--muted); font-size: 0.9375rem; line-height: 1.5; }
+  .big { display: none; }
+  @media (min-width: 900px) {
+    .areas { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
+    .area { grid-template-columns: minmax(0, 1fr); }
+    .area > :not(.small) { grid-column: 1; }
+    .small { display: none; }
+    .big { display: block; }
   }
-
-  .tone-sky { --ground: var(--sky-deep); }
-  .tone-blush { --ground: var(--blush-deep); }
-  .tone-sage { --ground: var(--sage-deep); }
-  .tone-cream { --ground: var(--cream-deep); }
-  .tone-peach { --ground: var(--peach-deep); }
-  .tone-sand { --ground: var(--sand-deep); }
-
-  /* A card turned a little, the way the reference lays its photographs; it straightens under the pointer and
-     when a link inside it has focus. */
-  .area {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    min-height: 20rem;
-    overflow: hidden;
-    border-radius: 28px;
-    background: var(--ground);
-    box-shadow: 0 18px 36px -28px rgb(24 34 48 / 0.55);
-    transition: rotate var(--t-ui) var(--ease), translate var(--t-ui) var(--ease);
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    h3 { transition: transform var(--motion-panel) var(--ease-enter); }
+    .area:hover h3 { transform: translateX(10px); }
   }
-  /* Upright, as the reference's cards: a portrait proportion on a tablet, near square on a wide screen, where
-     three columns are wide enough. The turn is slight: a hint of the reference, never a tilt to read through. */
-  @media (min-width: 640px) {
-    .area { aspect-ratio: 5 / 6; min-height: 0; }
-    .turn-0 .area { rotate: -0.6deg; }
-    .turn-2 .area { rotate: 0.6deg; }
-    .area:hover, .area:focus-within { rotate: 0deg; translate: 0 -3px; }
-  }
-  /* The picture fills the card behind the panel (it paints first, the panel is positioned after it), at full
-     opacity and in its own colours; its subject is placed in the upper part, which the panel leaves free
-     (object-position, per picture, in src/lib/area-images.ts). A wide one is shown whole (contain), over the flat
-     ground of its own file. The card's ground shows only while a picture loads. */
-  .art { position: absolute; inset: 0; }
-  .art :global(img) { display: block; width: 100%; height: 100%; }
-  /* The panel holds only the area name. The full list of subjects lives on /materias/. */
-  .panel {
-    position: relative;
-    margin: auto var(--space-3) var(--space-3);
-    padding: var(--space-4) var(--space-5);
-    border-radius: 18px;
-    background: color-mix(in srgb, var(--panel-glass) 96%, transparent);
-  }
-  .name { font-family: var(--sans); font-size: 1.375rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
-  .name a { display: block; color: inherit; text-decoration: none; }
-  .name a:hover { color: var(--action); }
-  .name a:focus-visible { outline-offset: 4px; }
-  @media (min-width: 1024px) { .area { aspect-ratio: 1; } }
-  .swipe { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); font-size: 0.8125rem; font-weight: 560; color: var(--muted); }
-  @media (min-width: 640px) { .swipe { display: none; } }
 </style>

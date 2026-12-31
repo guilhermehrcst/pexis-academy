@@ -8,6 +8,7 @@ import '@fontsource-variable/source-serif-4/wght-italic.css';
 import '@fontsource-variable/jetbrains-mono/wght.css';
 import '../styles/global.css';
 import '../styles/notes.css';
+import '../styles/editor.css';
 import '../styles/study.css';
 import sansLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import serifLatin from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url';
@@ -59,6 +60,7 @@ const mark = (href: string) => ({ 'aria-current': href === path ? ('page' as con
   <!-- Inline and first: read from the stylesheet it arrives too late one time in three, and the browser gives the transition up. -->
   <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
   <Head {title} {description} />
+  <link rel="manifest" href="/notes/manifest.webmanifest">
   <link rel="preload" href={sansLatin} as="font" type="font/woff2" crossorigin>
   {editorial && <link rel="preload" href={serifLatin} as="font" type="font/woff2" crossorigin>}
 </head>
