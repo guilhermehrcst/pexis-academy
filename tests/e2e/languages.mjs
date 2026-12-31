@@ -32,11 +32,11 @@ export const languages = ({ scenario, fresh, at }) => {
             assert.deepEqual(await lang(page), [code, code === 'ar' ? 'rtl' : 'ltr', code]);
             const plain = (s) => s.replaceAll('\u200E', '').replace(/\s+/g, ' ').trim();
             assert.equal(plain(await page.locator('h1 .sr-only').textContent()), plain(words(code, 'home')['hero.full']), code);
-            assert.equal(plain(await page.locator('.edu-footer h2').first().textContent()), plain(words(code, 'footer')['title.learn']), code);
+            assert.equal(plain(await page.locator('.edu-footer h2').first().textContent()), plain(words(code, 'footer')['title.explore']), code);
             assert.equal(await page.locator('[data-lang-name]').textContent(), LANGUAGES.find((l) => l.code === code).name);
           }
           await page.evaluate(() => localStorage.setItem('paulex.lang', 'de'));
-          for (const [path, part, key, where] of [['/notes/', 'notes', 'finder.cursos', '.nt-side'], ['/notes/dados/', 'settings', 'page.lead', 'main'], ['/cursos/', 'courses', 'catalogue.lead', 'main']]) {
+          for (const [path, part, key, where] of [['/notes/', 'notes', 'finder.cursos', '.nt-side'], ['/notes/dados/', 'settings', 'page.lead', 'main'], ['/cursos/', 'courses', 'catalogue.lead', 'main'], ['/biblioteca/', 'library', 'page.lead', 'main'], ['/museu/', 'museum', 'page.lead', 'main'], ['/notes/flashcards/', 'notes', 'cards.lead', 'main']]) {
             await page.goto(at(path));
             await shown(page);
             assert.ok((await page.locator(where).first().textContent()).includes(words('de', part)[key]), `${path} ${key}`);

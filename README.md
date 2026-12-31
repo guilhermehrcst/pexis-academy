@@ -20,6 +20,8 @@ Design and plan: `docs/superpowers/specs/2026-10-11-pexis-academy-v01-design.md`
 | `/materias/` | All areas and subjects ("Explorar") |
 | `/materias/{matematica,portugues,redacao,fisica,quimica,biologia,historia,geografia,filosofia,sociologia,ingles,espanhol}/` | Subjects |
 | `/cursos/`, `/cursos/assistir/` | Courses and videos: the catalogue with the student's library, and the player of YouTube with the notebook beside it ([docs/videos.md](docs/videos.md)) |
+| `/biblioteca/` | Library: 96 works checked at the source, each with who made it and its terms; three can be read and annotated here |
+| `/museu/` | Museum: six exhibitions with models to move, 24 objects and their sources |
 | `/buscar/` | Search: a full directory, filtered in the browser by text and by five facets (path, subject, institution, language, format); a resource result opens its page at the resource (`#recurso-<id>`) |
 | `/sobre/` | Commitments, curation rules, verification, independence |
 | `/ajuda/` | Frequently asked questions |
@@ -29,10 +31,13 @@ Design and plan: `docs/superpowers/specs/2026-10-11-pexis-academy-v01-design.md`
 | `/notes/desafios/`, `/notes/simulado/`, `/notes/revisao/`, `/notes/foco/` | Challenges, mock exam (not official, no TRI score), review, focus session |
 | `/notes/anotacoes/` | Pages of notes (`#<id>` is the open one) |
 | `/notes/planejamento/`, `/notes/comecar/` | The week; objective and hours |
-| `/notes/laboratorio/`, `/notes/biblioteca/` | Nine models to move; formula sheets and external reading |
+| `/notes/laboratorio/`, `/notes/biblioteca/` | Nine models to move; what the student kept, formula sheets and lists |
+| `/notes/flashcards/`, `/notes/progresso/` | Cards the student writes, with spaced review; progress, counted from what was done here |
 | `/notes/dados/`, `/notes/sistema/` | Stored data; the design system, live |
 
 `/pt/` and the former `/courses/*`, `/pt/cursos/*` routes redirect (a page that refreshes to its destination, `noindex`: GitHub Pages cannot send HTTP redirects). `/resume/` and `/pt/curriculo/` are gone and answer with the 404.
+
+How the environments fit together, and where each old address went: [docs/architecture.md](docs/architecture.md).
 
 Every URL comes from `src/lib/routes.ts`, derived from `src/lib/taxonomy.ts`. Pages never write an internal path by hand.
 
@@ -45,7 +50,7 @@ npm ci
 npm run dev       # http://localhost:4321
 npm test          # unit tests (tests/**/*.test.{ts,mjs}, Node's test runner)
 npx astro check   # types
-npm run build     # astro build + original verifier + Pages base rewrite + independent final verifier
+npm run build     # runtimes + astro build + offline workers + original verifier + Pages base rewrite + independent final verifier
 npm run e2e       # after a build: browser journey, fault injection, layout sweep (needs Playwright + Chromium installed on the machine; not run by CI)
 ```
 
