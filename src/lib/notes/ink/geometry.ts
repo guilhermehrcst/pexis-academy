@@ -213,7 +213,7 @@ const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 export const markerFirst = (list: readonly Stroke[]): Stroke[] => [...list.filter((s) => s.tool === 'marker'), ...list.filter((s) => s.tool !== 'marker')];
 export function strokeSvg(s: Stroke, color: string): string {
   const paint = `stroke="${color}" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
-  if (s.tool === 'text') { const [ax, ay, bx, by] = [s.points[0]!, s.points[1]!, s.points[STRIDE]!, s.points[STRIDE + 1]!]; return `<text x="${n2(ax)}" y="${n2(ay)}" font-size="${n2(s.width)}" font-family="Geist, Helvetica, Arial, sans-serif" fill="${color}" opacity="${n2(s.opacity)}" transform="rotate(${n2((Math.atan2(by - ay, bx - ax) * 180) / Math.PI)} ${n2(ax)} ${n2(ay)})">${esc(s.text ?? '')}</text>`; }
+  if (s.tool === 'text') { const [ax, ay, bx, by] = [s.points[0]!, s.points[1]!, s.points[STRIDE]!, s.points[STRIDE + 1]!]; return `<text x="${n2(ax)}" y="${n2(ay)}" font-size="${n2(s.width)}" font-family="Google Sans Flex, Helvetica, Arial, sans-serif" fill="${color}" opacity="${n2(s.opacity)}" transform="rotate(${n2((Math.atan2(by - ay, bx - ax) * 180) / Math.PI)} ${n2(ax)} ${n2(ay)})">${esc(s.text ?? '')}</text>`; }
   const q = samples(s);
   if (q.length === 3) return `<circle cx="${n2(q[0]!)}" cy="${n2(q[1]!)}" r="${n2(q[2]! / 2)}" fill="${color}" opacity="${n2(s.opacity)}"/>`;
   if (steady(s)) { let d = ''; for (let i = 0; i < q.length; i += 3) d += `${i ? 'L' : 'M'}${n2(q[i]!)} ${n2(q[i + 1]!)}`; return `<path d="${d}" stroke-width="${n2(q[2]!)}" opacity="${n2(s.opacity)}" ${paint}/>`; }

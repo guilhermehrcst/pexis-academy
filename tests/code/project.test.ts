@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addFile, addFolder, badName, badPath, cleanPath, foldersOf, freePath, LIMITS, mend, move, newProject, remove, search } from '../../src/lib/code/project.ts';
+import { addFile, addFolder, badName, badPath, cleanPath, foldersOf, freePath, isUntouched, LIMITS, mend, move, newProject, remove, search, type Project } from '../../src/lib/code/project.ts';
 import { memory, shelf } from '../../src/lib/code/shelf.ts';
 import { LANGUAGES } from '../../src/lib/code/languages.ts';
 
@@ -72,4 +72,15 @@ test('the shelf: an older copy never replaces a newer one, nor brings back what 
 test('every language starts with a file of its own, and only what runs has a runtime', () => {
   for (const l of LANGUAGES) { const p = newProject(l.id, 'x'); assert.ok(p.files.some((f) => f.path === p.main && f.text), l.id); assert.equal(l.runs, l.runtimes.length > 0, l.id); }
   assert.deepEqual(LANGUAGES.filter((l) => l.runs).map((l) => l.id), ['python', 'lua', 'javascript', 'typescript', 'web', 'sql']);
+});
+test('only a project nobody touched is given again to who asks for a new one', () => {
+  const fresh = () => newProject('python', 'Novo projeto');
+  const touched: [string, (p: Project) => void][] = [
+    ['a letter', (p) => { p.files[0]!.text += ' '; }], ['a name', (p) => { p.name = 'Meu'; }], ['a file', (p) => { addFile(p, { path: 'b.py', text: '' }); }], ['a folder', (p) => { p.folders.push('x'); }],
+    ['an input', (p) => { p.input = '1'; }], ['a limit', (p) => { p.settings.seconds = 30; }], ['tables', (p) => { p.db = new ArrayBuffer(1); }], ['an exercise', (p) => { p.task = 'x'; }],
+    ['a lesson', (p) => { p.link = { path: '/notes/aulas/funcoes/', title: 'x' }; }], ['another file of the same size', (p) => { p.files[0]!.path = 'outro.py'; }], ['another language', (p) => { p.language = 'lua'; }],
+  ];
+  assert.ok(isUntouched(fresh(), fresh()));
+  assert.ok(isUntouched({ ...fresh(), rev: 4, updatedAt: 1, open: [], active: null }, fresh()), 'having been opened is not having been touched');
+  for (const [what, touch] of touched) { const p = fresh(); touch(p); assert.ok(!isUntouched(p, fresh()), what); }
 });

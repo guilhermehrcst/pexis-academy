@@ -55,7 +55,13 @@ export const groups = ({ scenario, fresh, at }) => {
         await page.locator('.fc-write [name="front"]').fill('   ');
         await page.locator('.fc-write [name="back"]').fill('só um lado');
         await page.getByRole('button', { name: 'Criar cartão' }).click();
-        await page.getByText('Escreva a pergunta e a resposta.').waitFor();
+        // Said in the page, beside the field that lacks it, and the field has the focus; the other says nothing.
+        const front = page.locator('.fc-write [name="front"]');
+        await page.locator('.fc-write .fc-wrong', { hasText: 'Escreva a pergunta.' }).waitFor();
+        assert.deepEqual([await front.getAttribute('aria-invalid'), await front.evaluate((el) => el === document.activeElement), await page.getByText('Escreva a resposta.').isVisible()], ['true', true, false]);
+        await page.locator('.fc-write [name="back"]').fill(''); await page.getByRole('button', { name: 'Criar cartão' }).click();
+        await page.getByText('Escreva a resposta.').waitFor();
+        await front.fill('agora sim'); assert.equal(await page.getByText('Escreva a pergunta.').isVisible(), false, 'it goes as soon as there is something');
         assert.equal((await cardsOf(page)).length, 2);
         await page.reload();
         await page.locator('.fc-subjects').getByRole('button', { name: 'Química' }).click();
@@ -117,6 +123,41 @@ export const groups = ({ scenario, fresh, at }) => {
         assert.match(await page.locator('[data-kept]').innerText(), /Dom Casmurro[\s\S]*salvo[\s\S]*Cursos/);
         await page.locator('[data-kept]').getByRole('link', { name: /Dom Casmurro/ }).click();
         await page.waitForURL('**/biblioteca/?obra=dom-casmurro');
+        await context.close();
+      });
+
+      await scenario('each name is of one thing: Aulas are written here, and what it says of each area of Cursos is what is there', async () => {
+        const context = await fresh({ reducedMotion: 'reduce' });
+        const page = await context.newPage();
+        await page.goto(at('/notes/cursos/'));
+        assert.equal(await page.locator('h1').innerText(), 'Aulas');
+        const doors = await page.locator('a.cs-item[href*="disciplina="]').evaluateAll((all) => all.map((a) => [a.href, Number(/(\d+) curso/.exec(a.textContent)[1])]));
+        assert.equal(doors.length, 6);
+        for (const [href, count] of doors) {
+          await page.goto(href);
+          await page.locator('[data-answer] [data-card]:visible, [data-found] :visible').first().waitFor().catch(() => {});
+          assert.equal(await page.locator('.library [data-kind="cursos"]:visible').count(), count, href);
+        }
+        await context.close();
+      });
+
+      await scenario('who studies is told in what editorial state it is: the lesson, the exam, its result, and the exercise of PCode', async () => {
+        const context = await fresh({ reducedMotion: 'reduce' });
+        const page = await context.newPage();
+        const said = page.locator('details[data-editorial="unreviewed"]');
+        await page.goto(at('/notes/aulas/porcentagem/'));
+        await said.locator('summary').click();
+        assert.match(await said.innerText(), /ainda sem revisão de um professor[\s\S]*apoio de IA[\s\S]*não cita fontes[\s\S]*29 de dezembro de 2026/);
+        await page.goto(at('/notes/simulado/'));
+        await said.waitFor();
+        await page.getByRole('button', { name: 'Começar', exact: true }).click();
+        await page.getByRole('button', { name: 'Entregar prova' }).click();
+        await page.getByRole('button', { name: 'Sim, entregar' }).click();
+        await page.getByText('Correção comentada').waitFor();
+        assert.equal(await said.count(), 1);
+        await page.goto(at('/code/#exercicio=lua-greet'));
+        await said.waitFor({ timeout: 20_000 });
+        assert.doesNotMatch(await said.innerText(), /revisado por/);
         await context.close();
       });
 

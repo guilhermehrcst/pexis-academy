@@ -1,0 +1,16 @@
+---
+// The editorial state of what the page shows (src/content/editorial.ts). The scripts write the same with src/scripts/study/status.ts.
+import Icon from './notes/Icon.astro';
+import type { Editorial } from '../lib/editorial/status';
+import { wordsOf } from '../lib/editorial/words';
+import w from '../locales/pt-BR/editorial.json';
+interface Props { of: Editorial; open?: boolean }
+const { of, open = false } = Astro.props;
+const { line, more } = wordsOf(of);
+---
+<details class="rv" data-editorial={of.state} open={open}>
+  <summary><Icon name="info" />{line}</summary>
+  <p>{more.join(' ')}</p>
+  {of.sources.length > 0 && <p>{w.sources}</p>}
+  {of.sources.length > 0 && <ul>{of.sources.map((s) => <li><a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a></li>)}</ul>}
+</details>

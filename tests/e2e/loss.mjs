@@ -14,6 +14,8 @@ const full = (page) => page.evaluate(() => {
   IDBObjectStore.prototype.put = () => { throw new DOMException('full', 'QuotaExceededError'); };
 });
 const room = (page) => page.evaluate(() => window.room());
+/** As a person closes it. Closed by force, a tab of Firefox loses what was written in pagehide even where no code of ours runs. */
+const closed = async (page) => { const gone = page.waitForEvent('close', { timeout: 15_000 }); await page.close({ runBeforeUnload: true }); await gone; };
 const journals = (page) => page.evaluate(() => Object.keys(localStorage).filter((k) => /journal/.test(k)));
 const newPage = async (page, at, title) => {
   await page.goto(at('/notes/anotacoes/'));
@@ -75,7 +77,7 @@ export const losses = ({ scenario, fresh, at, sites }) => ({
       const context = await fresh(); const page = await context.newPage();
       await newPage(page, at, 'Interrompida'); await saved(page);
       const address = page.url();
-      await full(page); await page.keyboard.type('última frase'); await page.close({ runBeforeUnload: false });
+      await full(page); await page.keyboard.type('última frase'); await closed(page);
       const again = await context.newPage(); await shutWhen(again, 'paulex-notes');
       await again.goto(at('/sobre/')); assert.equal((await journals(again)).length, 1); await shut(again, true);
       await again.goto(address); await again.getByText('está guardado à parte').waitFor();
@@ -86,6 +88,17 @@ export const losses = ({ scenario, fresh, at, sites }) => ({
       await context.close();
     });
     const desk = { viewport: { width: 1440, height: 900 } };
+    await scenario('what was not kept is written down in each of the two events a page may leave with', async () => {
+      for (const event of ['beforeunload', 'pagehide']) for (const place of ['notes', 'code']) {
+        const context = await fresh(desk); const page = await context.newPage();
+        if (place === 'notes') { await newPage(page, at, 'Saída'); await page.keyboard.type('antes'); await saved(page); await full(page); await page.keyboard.type(' depois'); }
+        else { await page.goto(at('/code/#linguagem=python')); await codeReady(page); await code(page, 'a = 1'); await kept(page); await full(page); await code(page, 'a = 2'); }
+        assert.deepEqual(await journals(page), [], `${place}: nothing is written down before`);
+        await page.evaluate((e) => { dispatchEvent(new Event(e)); }, event);
+        assert.equal((await journals(page)).length, 1, `${place}: ${event}`);
+        await context.close();
+      }
+    });
     await scenario('PCode without room: the project stays open, and is kept by itself when there is room', async () => {
       const context = await fresh(desk); const page = await context.newPage();
       await page.goto(at('/code/#linguagem=python')); await codeReady(page);
@@ -106,7 +119,7 @@ export const losses = ({ scenario, fresh, at, sites }) => ({
       const address = page.url();
       const other = await context.newPage();
       await other.goto(at('/code/#linguagem=lua')); await codeReady(other); await code(other, 'b = 1'); await kept(other);
-      await full(page); await page.bringToFront(); await code(page, 'a = 2'); await page.close();
+      await full(page); await page.bringToFront(); await code(page, 'a = 2'); await closed(page);
       await other.bringToFront(); await code(other, 'b = 2'); await kept(other); await other.waitForTimeout(800);
       assert.equal((await journals(other)).length, 1);
       await other.close();

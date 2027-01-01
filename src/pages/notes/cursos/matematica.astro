@@ -1,12 +1,15 @@
 ---
 // The Matemática course: modules and lessons. The drawing becomes the lesson pointed at, and travels to it.
 import Notes from '../../../layouts/Notes.astro';
+import EditorialStatus from '../../../components/EditorialStatus.astro';
+import { LESSON_STATUS } from '../../../content/editorial';
+import { together } from '../../../lib/editorial/status';
 import Traco from '../../../components/notes/Traco.astro';
 import { lessonOf, LESSONS, QUESTIONS } from '../../../content/study/index';
 import { MATH_MODULES } from '../../../lib/notes/course';
 import { routes } from '../../../lib/routes';
 ---
-<Notes title="Curso de Matemática | Notes+ | Paulex Edu" here="Matemática" trail={[[routes.notesCourses, 'Cursos']]} description="Curso gratuito de Matemática em quatro módulos: números, álgebra, espaço e forma, dados e chance, com aulas interativas e desafios.">
+<Notes title="Curso de Matemática | Notes+ | Paulex Edu" here="Matemática" trail={[[routes.notesCourses, 'Aulas']]} description="Curso gratuito de Matemática em quatro módulos: números, álgebra, espaço e forma, dados e chance, com aulas interativas e desafios.">
   <header class="nt-title"><h1>Matemática</h1><p class="nt-lead">{LESSONS.length} aulas e {QUESTIONS.length} desafios. Siga a ordem ou entre por onde precisar.</p></header>
   <div class="cs" data-hue="matematica">
     <div>
@@ -28,7 +31,7 @@ import { routes } from '../../../lib/routes';
       <p data-shape-text lang="pt-BR">{lessonOf('aritmetica').summary}</p>
     </div>
   </div>
-  <p class="nt-muted">Conteúdo piloto, escrito com apoio de IA e conferido por testes automáticos. Ainda não passou por revisão de um professor.</p>
+  <EditorialStatus of={together(Object.values(LESSON_STATUS))} />
 </Notes>
 <script>
   import '../../../scripts/notes/courses';

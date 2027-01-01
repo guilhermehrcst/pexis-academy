@@ -2,23 +2,18 @@
 // What every page of the site says about itself, in one place: the public shell (Base.astro) and Notes+
 // (Notes.astro) share it, so neither can drift on privacy (the Content-Security-Policy), theme or metadata.
 import { pt as t } from '../i18n/pt';
+import { policyOf, type PageKind } from '../lib/policy';
 
 interface Props {
   title: string; description: string; noindex?: boolean;
-  /** Only the page that plays videos: the player of YouTube may be framed. */
-  player?: boolean;
-  /** Only the Home: one video, in the player of YouTube that keeps no cookie before it plays. */
-  pinned?: boolean;
+  /** What the page does, which decides what it may load (src/lib/policy.ts). */
+  kind?: PageKind;
   /** The origin of the search of videos, when there is one (src/lib/video/origin.ts). */
   api?: string;
-  /** Only the library: it asks this site for the books kept here, and nobody else. */
-  own?: boolean;
-  /** Only PCode: it has icons of its own, asks for its own runtimes, on this site, and no frame of another address may open in it. */
-  code?: boolean;
 }
-const { title, description, noindex = false, player = false, pinned = false, api = '', own = false, code = false } = Astro.props;
-const policy = [`connect-src ${api || (code || own ? "'self'" : "'none'")}`, "object-src 'none'", "base-uri 'self'", "form-action 'self'", ...(player ? ['frame-src https://www.youtube-nocookie.com https://www.youtube.com'] : pinned ? ['frame-src https://www.youtube-nocookie.com'] : code ? ["frame-src 'none'"] : [])].join('; ');
-const icons = code ? '/code' : '';
+const { title, description, noindex = false, kind = 'plain', api = '' } = Astro.props;
+const policy = policyOf(kind, api);
+const icons = kind === 'code' ? '/code' : '';
 const site = Astro.site ?? new URL('https://guilhermehrcst.github.io');
 const canonical = new URL(Astro.url.pathname, site).href;
 ---

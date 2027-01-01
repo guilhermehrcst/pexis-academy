@@ -1,14 +1,14 @@
 ---
 // PCode: write and run programs in this browser. An environment of its own: the start screen is here, complete before any script; the
 // workspace is drawn over it by src/scripts/code/main.ts when a project is asked for (src/scripts/code/start.ts).
-import '@fontsource-variable/google-sans-flex/opsz.css';
+import '../../styles/ui-font.css';
 import '@fontsource-variable/source-serif-4/wght.css';
 import '@fontsource-variable/source-serif-4/wght-italic.css';
 import '@fontsource-variable/jetbrains-mono/wght.css';
 import '../../styles/global.css';
 import '../../styles/notes.css';
 import '../../styles/pcode.css';
-import sansLatin from '@fontsource-variable/google-sans-flex/files/google-sans-flex-latin-opsz-normal.woff2?url';
+import sansLatin from '../../assets/fonts/google-sans-flex-ui.woff2?url';
 import Head from '../../components/Head.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
 import PCodeMark from '../../components/PCodeMark.astro';
@@ -29,10 +29,10 @@ const ways = [
 ] as const;
 ---
 <!doctype html>
-<html lang={t.htmlLang} data-notes data-pcode>
+<html lang={t.htmlLang} data-notes data-pcode data-filters>
 <head>
+  <Head title={w.title} description={w.description} kind="code" />
   <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <Head title={w.title} description={w.description} code />
   <link rel="manifest" href="/code/manifest.webmanifest">
   <link rel="preload" href={sansLatin} as="font" type="font/woff2" crossorigin>
 </head>

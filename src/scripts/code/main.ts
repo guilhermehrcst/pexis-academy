@@ -4,9 +4,10 @@ import type { AlgorithmId } from '../../lib/code/algorithms.ts';
 import { fileAddress, type Ask } from '../../lib/code/address.ts';
 import type { Version, Why as Moment } from '../../lib/code/history.ts';
 import { JOURNAL, journalOf, mendFrom, readJournal } from '../../lib/code/journal.ts';
-import { explain } from '../../lib/code/explain.ts';
+import { diagnosis, endingOf, isFailure, panelAfter, type Ending } from '../../lib/code/ending.ts';
+import { explain, type Help } from '../../lib/code/explain.ts';
 import { LANGUAGES, languageOf, syntaxOf, WEB_START, type LanguageId } from '../../lib/code/languages.ts';
-import { addFile, fileAt, freePath, LIMITS, nameOf, newId, newProject, search, type Project } from '../../lib/code/project.ts';
+import { addFile, fileAt, freePath, isUntouched, LIMITS, nameOf, newId, newProject, search, type Project } from '../../lib/code/project.ts';
 import type { Problem, Said } from '../../lib/code/protocol.ts';
 import type { Summary } from '../../lib/code/shelf.ts';
 import { BACKUP_BYTES, readBackup, readZip, writeZip, ZipError, type Kept } from '../../lib/code/zip.ts';
@@ -45,7 +46,12 @@ const body = root.querySelector<HTMLElement>('[data-code-body]')!;
         it, a wide window is a narrow one. Only a wide one remembers what was open. */
 type Room = 'wide' | 'tight' | 'phone';
 type View = 'files' | 'editor' | 'console' | 'preview' | 'settings';
-const roomOf = (): Room => (body.clientWidth < 600 ? 'phone' : body.clientWidth < 880 ? 'tight' : 'wide');
+/** A phone on its side is wide and has no height: with the console under it the editor had none left. One thing at a time there too.
+ *  The keyboard of a tablet takes height as well, and is no reason to change the room under who writes: then only a turn of it is. */
+let short = innerHeight < 480;
+let lastWidth = innerWidth;
+const measure = (): void => { if (innerWidth !== lastWidth || !document.activeElement?.matches('input, textarea, [contenteditable="true"]')) short = innerHeight < 480; lastWidth = innerWidth; };
+const roomOf = (): Room => (body.clientWidth < 600 || short ? 'phone' : body.clientWidth < 880 ? 'tight' : 'wide');
 let room: Room = roomOf();
 const shownNow = { side: prefs.sideOpen, right: false, results: prefs.resultsOpen };
 let view: View = 'editor';
@@ -113,7 +119,9 @@ function keep(): Promise<boolean> {
   });
   return work;
 }
-addEventListener('pagehide', () => {
+// Both: Firefox closes a tab without waiting for what was written in the second, and a phone may never fire the first. A page that
+// stays after all keeps the project right away, and then the note goes.
+for (const leaving of ['beforeunload', 'pagehide']) addEventListener(leaving, () => {
   if (!dirty && !writing) return;
   try { localStorage.setItem(`${JOURNAL}:${project.id}`, journalOf(project)); } catch { /* Too big: the last half second is lost, not the project. */ }
   void keep();
@@ -140,6 +148,7 @@ async function recover(): Promise<void> {
 
 /* ---- The parts of the page. */
 const crumbs = h('nav', { class: 'cl-crumbs', 'aria-label': msg('editor.path') });
+const where = h('div', { class: 'cl-where' }, crumbs);
 const tabs = h('div', { class: 'cl-tabs', role: 'group', 'aria-label': msg('editor.tabs') });
 const panes = h('div', { class: 'cl-panes' });
 const nothing = h('div', { class: 'cl-nothing', hidden: true }, h('h2', {}, msg('editor.none')), h('p', { class: 'nt-muted' }, msg('editor.noneText')));
@@ -268,25 +277,30 @@ const engine = new Engine({
   state(s) { if (testing === null || s === 'loading' || s === 'running' || s === 'stopping') state(s); },
   loading(share) { runButton.style.setProperty('--share', String(share)); const text = msg('state.loadingShare', { share: intl.number(share, { style: 'percent' }) }); pill.textContent = text; runButton.lastElementChild!.textContent = text; },
   said(m) { if (testing) testing(m); else hear(m); },
+  checked(list) { if (!testing) wrongTypes(list); },
 });
 /** What the button of running says is what the engine is doing. How a run ended stays on it for a moment, and in the bar below. */
 let after = 0;
+/** What the compiler found comes before what the program writes, as in a terminal: the run that follows is not an answer to it. */
+const wrongTypes = (list: readonly Problem[]): void => { const wrong = list.filter((p) => p.error); if (wrong.length) consoleLog.write('err', `${msg('panel.types')}\n${wrong.slice(0, 20).map((p) => `${diagnosis(p)}\n`).join('')}`); };
 const STATE = { unloaded: 'state.unloaded', loading: 'state.loading', ready: 'state.ready', running: 'state.running', stopping: 'state.stopping', done: 'state.done', error: 'state.error', limit: 'state.limit', stopped: 'state.stopped' } as const satisfies Record<State, string>;
-function state(s: State | 'edit'): void {
+function state(s: State | 'edit', as: Ending | null = null): void {
   pill.dataset['state'] = s;
-  pill.textContent = s === 'edit' ? msg('state.edit') : `${msg('state.local')}: ${msg(STATE[s]).toLocaleLowerCase()}`;
+  if (as) pill.dataset['ending'] = as; else delete pill.dataset['ending'];
+  const now = s === 'edit' ? '' : as ? msg(`ending.${as}`) : msg(STATE[s]);
+  pill.textContent = s === 'edit' ? msg('state.edit') : `${msg('state.local')}: ${now.charAt(0).toLocaleLowerCase()}${now.slice(1)}`;
   clearTimeout(after);
   const ended = s === 'done' || s === 'error' || s === 'limit' || s === 'stopped';
-  const [name, text]: [IconId, string] = s === 'loading' ? ['play', msg('state.loading')] : s === 'running' ? ['play', msg('state.running')] : s === 'stopping' ? ['stop', msg('state.stopping')] : s === 'done' ? ['check', msg('state.done')] : s === 'error' || s === 'limit' ? ['warn', msg('state.error')] : ['play', msg('bar.run')];
+  const [name, text]: [IconId, string] = s === 'loading' ? ['play', msg('state.loading')] : s === 'running' ? ['play', msg('state.running')] : s === 'stopping' ? ['stop', msg('state.stopping')] : as === 'types' ? ['warn', msg('ending.types')] : s === 'done' ? ['check', msg('state.done')] : s === 'error' || s === 'limit' ? ['warn', msg('state.error')] : ['play', msg('bar.run')];
   runButton.dataset['state'] = s;
+  if (as) runButton.dataset['ending'] = as; else delete runButton.dataset['ending'];
   runButton.style.setProperty('--share', s === 'loading' ? '0' : '1');
   runButton.replaceChildren(icon(name), h('span', {}, text));
   dressRun();
   if (ended) after = window.setTimeout(idle, 1600);
 }
-function idle(): void { clearTimeout(after); runButton.dataset['state'] = 'ready'; runButton.replaceChildren(icon('play'), h('span', {}, msg('bar.run'))); }
-function hear(m: Said): void { const what = show(m, consoleLog, outputLog); if (what === 'rich') { rich = true; if (tabNow() !== 'output') results('output'); } }
-let rich = false;
+function idle(): void { clearTimeout(after); runButton.dataset['state'] = 'ready'; delete runButton.dataset['ending']; runButton.replaceChildren(icon('play'), h('span', {}, msg('bar.run'))); }
+function hear(m: Said): void { const what = show(m, consoleLog, outputLog); if (what === 'rich' && tabNow() !== 'output') results('output'); }
 /** A language that cannot run here has no button that says it can. */
 const dressRun = (): void => {
   const { runs } = spoken();
@@ -319,35 +333,43 @@ async function run(): Promise<void> {
   if (!project.main || !fileAt(project, project.main)) { toast(msg('why.noMain')); return; }
   if (project.language === 'web') { await look(); return; }
   busy(true);
-  rich = false;
   void remember('run');
   foldConsole(); outputLog.clear();
   consoleLog.write('note', `${msg('panel.asked', { main: project.main })}\n`);
   said = []; editing.mark(said); problems();
   openResults();
-  if (project.language === 'sql') results('output'); else if (tabNow() !== 'output') results('console');
+  // A table or a chart opens the output when it comes (hear): until then there is nothing in it to see.
+  if (tabNow() !== 'output') results('console');
   const ran = project;
   const o = await engine.run({ language: ran.language, owner: ran.id, files: structuredClone(ran.files), main: ran.main, input: ran.input, seconds: ran.settings.seconds, db: ran.language === 'sql' && ran.settings.keepDb && ran.db ? ran.db.slice(0) : null });
   busy(false);
   if (ran !== project) return;
+  const end = endingOf(ran.language, o);
+  state(o.state, end);
+  const to = panelAfter(end, tabNow(), outputLog.empty());
   const why = whyText(o);
   if (why) consoleLog.write('err', `${why}\n`);
   if (o.detail && o.why === 'broken') consoleLog.write('note', `${o.detail.slice(0, 300)}\n`);
   const help = o.error && o.why !== 'link' ? helpFor(`${o.error.name}: ${o.error.message}`) : null;
-  if (help) consoleLog.write('note', `${help}\n`);
-  if (!o.why || o.state === 'limit') consoleLog.write('note', `${msg(o.state === 'limit' ? 'panel.endedCut' : o.error ? 'panel.endedWrong' : 'panel.ended', { time: seconds(o.ms) })}\n`);
+  if (help) consoleLog.write('note', `${help.text}\n`);
+  if (help?.id === 'eof') consoleLog.block(h('p', { class: 'cl-way' }, h('button', { type: 'button', class: 'nt-btn', onclick: () => { results('input', true); input.focus(); } }, msg('panel.toInput'))), true);
+  if (end === 'types') consoleLog.write('note', `${msg('panel.typesRan')}\n`);
+  const last = ENDED[end];
+  if (last) consoleLog.write('note', `${msg(last, { time: seconds(o.ms) })}\n`);
+  if (isFailure(end) || end === 'stopped') outputLog.block(h('p', { class: 'cl-way', role: 'note' }, h('span', {}, `${msg('panel.unfinished')} `), h('button', { type: 'button', class: 'nt-btn', onclick: () => results('console', true) }, msg('panel.toConsole'))));
   said = [...o.problems, ...(o.error && o.why !== 'link' ? [{ ...o.error, message: `${o.error.name}: ${o.error.message}`, code: '', error: true }] : []), ...(o.link ? [{ message: why!, path: o.link.path, line: o.link.line, column: null, code: '', error: true }] : [])];
   editing.mark(said); problems();
-  if (o.state === 'error' && !rich && ran.language !== 'sql') results(o.why === 'compile' ? 'problems' : 'console');
+  if (to) results(to);
   if (o.error && o.why !== 'link') void shelf.slip({ language: ran.language, name: o.error.name, message: o.error.message, project: ran.id, path: o.error.path, line: o.error.line }).then(() => { if (sideNow === 'tasks') void drawSide(); }, () => {});
   if (ran.language === 'sql' && ran.settings.keepDb && o.db) { ran.db = o.db; touch(); }
   void aboutRuntime();
 }
-const helpFor = (message: string): string | null => { const e = explain(project.language, message); return e && msg('panel.why', { text: msg(`help.${e.id}`, { what: e.what }) }); };
+const ENDED: Partial<Record<Ending, 'panel.ended' | 'panel.endedTypes' | 'panel.endedSyntax' | 'panel.endedWrong' | 'panel.endedCut'>> = { done: 'panel.ended', types: 'panel.endedTypes', syntax: 'panel.endedSyntax', failed: 'panel.endedWrong', time: 'panel.endedCut', output: 'panel.endedCut' };
+const helpFor = (message: string): { id: Help; text: string } | null => { const e = explain(project.language, message); return e && { id: e.id, text: msg('panel.why', { text: msg(`help.${e.id}`, { what: e.what }) }) }; };
 function problems(): void {
   // What a run said of a line, and what the grammar says of it now, are one problem.
   const all = [...said, ...[...flaws.values()].flat().filter((f) => fileAt(project, f.path!) && !said.some((s) => s.path === f.path && s.line === f.line))];
-  problemList.replaceChildren(...all.slice(0, 200).map((p) => problemItem(p, go, p.error ? helpFor(p.message) : null)));
+  problemList.replaceChildren(...all.slice(0, 200).map((p) => problemItem(p, go, p.error ? helpFor(p.message)?.text ?? null : null)));
   problemEmpty.hidden = all.length > 0;
   flawCount.textContent = all.length ? msg('state.flaws', { count: all.length }) : msg('state.noFlaws');
   flawButton.dataset['kind'] = all.some((p) => p.error) ? 'error' : all.length ? 'warning' : 'none';
@@ -364,12 +386,12 @@ async function pages(): Promise<Preview> {
     project: () => project, engine, isLive: prefs.live, live(on) { prefs.live = on; keepPrefs(); if (on) void run(); },
     began() { foldConsole(); outputLog.clear(); said = []; editing.mark(said); problems(); state('loading'); },
     said(m) {
-      if (m.is === 'fault') { said = [...said, { ...m.error, message: `${m.error.name}: ${m.error.message}`, code: '', error: true }].slice(0, 50); editing.mark(said); problems(); state('error'); void shelf.slip({ language: 'web', name: m.error.name, message: m.error.message, project: project.id, path: m.error.path, line: m.error.line }).catch(() => {}); }
-      else if (m.is === 'shown') { if (pill.dataset['state'] !== 'error') state('done'); } else hear(m);
+      if (m.is === 'fault') { said = [...said, { ...m.error, message: `${m.error.name}: ${m.error.message}`, code: '', error: true }].slice(0, 50); editing.mark(said); problems(); state('error', 'failed'); results('console'); void shelf.slip({ language: 'web', name: m.error.name, message: m.error.message, project: project.id, path: m.error.path, line: m.error.line }).catch(() => {}); }
+      else if (m.is === 'shown') { if (pill.dataset['state'] === 'error') return; const end = endingOf('web', { state: 'done', why: null, error: null, problems: said, unread: false }); state('done', end); if (end === 'types') consoleLog.write('note', `${msg('panel.typesRan')}\n`); } else hear(m);
     },
     ended(ok, wrong, list) {
-      if (!ok) { state('error'); const text = wrong ? msg(`why.link.${wrong.why}` as Parameters<typeof msg>[0], { path: wrong.path, name: wrong.what }) : msg('why.broken'); consoleLog.write('err', `${text}\n`); said = wrong ? [{ message: text, path: wrong.path, line: wrong.line, column: null, code: '', error: true }] : []; }
-      else { state('running'); said = [...list]; }
+      if (!ok) { state('error', wrong ? 'link' : 'unavailable'); results('console'); const text = wrong ? msg(`why.link.${wrong.why}` as Parameters<typeof msg>[0], { path: wrong.path, name: wrong.what }) : msg('why.broken'); consoleLog.write('err', `${text}\n`); said = wrong ? [{ message: text, path: wrong.path, line: wrong.line, column: null, code: '', error: true }] : []; }
+      else { state('running'); said = [...list]; wrongTypes(list); if (list.some((p) => p.error)) results('console'); }
       editing.mark(said); problems();
     },
   });
@@ -379,7 +401,7 @@ async function look(): Promise<void> {
   looking = true;
   void remember('run');
   right('preview', true);
-  try { await (await pages()).show(); } catch (e) { state('error'); const why = (e as { why?: string }).why; consoleLog.write('err', `${msg(why === 'network' || why === 'altered' || why === 'insecure' ? `why.${why}` : 'why.broken')}\n`); }
+  try { await (await pages()).show(); } catch (e) { state('error', 'unavailable'); results('console'); const why = (e as { why?: string }).why; consoleLog.write('err', `${msg(why === 'network' || why === 'altered' || why === 'insecure' ? `why.${why}` : 'why.broken')}\n`); }
 }
 
 /* ---- Results. */
@@ -470,7 +492,7 @@ async function drawSide(): Promise<void> {
 async function openExample(id: string, link: Project['link'] = null): Promise<boolean> {
   const l = await lessonsOf();
   const e = l.EXAMPLES.find((x) => x.id === id);
-  return e ? start({ ...newProject(e.language, l.exampleTitle(e), e.files), input: e.input ?? '', link }) : false;
+  return e ? begin({ ...newProject(e.language, l.exampleTitle(e), e.files), input: e.input ?? '', link }) : false;
 }
 async function openTask(id: string, link: Project['link'] = null): Promise<boolean> {
   const l = await lessonsOf();
@@ -499,6 +521,16 @@ const chooseNew = (from: HTMLElement, more: Partial<Project> = {}): void => { me
 /** Before another project takes the place of this one. What could not be kept is only here: then this one stays. */
 async function part(): Promise<boolean> { while (await keep()) if (!dirty) return true; toast(msg('save.stay'), { label: msg('project.export'), run: exportZip }); return false; }
 async function start(p: Project): Promise<boolean> { if (!await part()) return false; put(p); dirty = true; await keep(); if (sideNow === 'projects') void listProjects(); return true; }
+/** Starts a project an address or a list asks for, or opens the one that began the same way and nobody touched: asking twice does not
+ *  leave two. What belongs to a lesson is found by its lesson (enter), and not here. */
+async function begin(p: Project): Promise<boolean> {
+  if (!p.link) {
+    await keep();
+    const alike = (await shelf.list().catch((): Summary[] => [])).filter((s) => s.language === p.language && s.name === p.name && !s.task && !s.link && s.files === p.files.length);
+    for (const s of alike.slice(0, 20)) { const was = await shelf.get(s.id).catch(() => null); if (was && isUntouched(was, p)) return openProject(was.id); }
+  }
+  return start(p);
+}
 async function openProject(id: string): Promise<boolean> {
   if (id === project.id && project.rev) { void keep(); return true; }
   if (!await part()) return false;
@@ -865,13 +897,15 @@ const toggleSide = (): void => { if (room === 'phone') side(sideNow, true); else
 /* ---- The page. */
 const symbol = h('button', { type: 'button', class: 'nt-btn nt-quiet cl-mark', 'aria-label': msg('bar.places'), title: msg('bar.places'), 'aria-haspopup': 'menu', onclick: () => menu([
   { label: msg('bar.home'), icon: 'pcode', run: () => { location.hash = ''; } },
+  // On the narrowest screens the name of the project has the place of this button.
+  ...(askButton.offsetWidth ? [] : [{ label: msg('quick.all'), icon: 'search', run: () => ask(false) } satisfies Item]),
   ...ENVIRONMENTS.filter((e) => e.id !== 'code').map((e, i): Item => ({ label: e.name ?? msg(`place.${e.id as 'courses'}`), icon: e.icon, line: i === 0, run: () => { void keep().then(() => location.assign(url(e.href))); } })),
 ], { from: symbol, label: msg('bar.places') }) }, icon('pcode'), h('b', { translate: 'no' }, 'PCode'));
 const askButton = h('button', { type: 'button', class: 'cl-ask', 'aria-label': msg('quick.all'), 'aria-keyshortcuts': mac ? 'Meta+K' : 'Control+K', onclick: () => ask(false) }, icon('search'), h('span', {}, msg('quick.all')), h('kbd', { 'data-key': key('Ctrl K') }));
 const tuneButton = button(msg('bar.settings'), 'tune', () => side('settings', true));
 tuneButton.classList.add('cl-tune'); full.classList.add('cl-full'); rightToggle.classList.add('cl-aside');
 const top = h('div', { class: 'cl-top', role: 'toolbar', 'aria-label': msg('bar.tools') }, symbol, back, nameButton, h('span', { class: 'cl-gap' }), askButton, h('span', { class: 'cl-gap' }), speaks, runButton, stopButton, notesButton, tuneButton, full, rightToggle);
-const centre = h('section', { class: 'cl-centre', 'aria-label': msg('bar.editor') }, h('div', { class: 'cl-tabs-bar' }, tabs, splitButton, editMenu), crumbs, panes, picture, nothing, keys, handle('results', msg('side.panelHeight')), resultPanel);
+const centre = h('section', { class: 'cl-centre', 'aria-label': msg('bar.editor') }, h('div', { class: 'cl-tabs-bar' }, tabs, splitButton, editMenu), where, panes, picture, nothing, keys, handle('results', msg('side.panelHeight')), resultPanel);
 body.replaceChildren(h('h1', { class: 'sr-only', translate: 'no' }, 'PCode'), top, h('div', { class: 'cl-work' }, h('div', { class: 'cl-rail' }, sideTabs), sideBar, handle('side', msg('side.width')), centre, handle('right', msg('side.rightWidth')), rightBar, veil), h('div', { class: 'cl-status' }, saved, flawButton, h('span', { class: 'cl-gap' }), runtime, position, speech, pill), nav, zipPick);
 const notes = beside({ root, subject: () => ({ id: `codigo-${project.id}`, draft: { title: msg('notes.title', { name: project.name }) } }) });
 dress();
@@ -902,8 +936,13 @@ addEventListener('keydown', (e) => {
 const seenView = window.visualViewport;
 const fit = (): void => { const typing = seenView && innerHeight - seenView.height > 120; body.style.setProperty('--cl-tall', typing ? `${Math.max(220, seenView.height + seenView.offsetTop - body.getBoundingClientRect().top)}px` : ''); body.toggleAttribute('data-typing', Boolean(typing)); };
 seenView?.addEventListener('resize', fit);
+/** The language is beside Executar; where the bar has no place for it, over the code. */
+const seat = (): void => { if (body.clientWidth < 480) { if (speaks.parentElement !== where) where.append(speaks); } else if (speaks.parentElement !== top) runButton.before(speaks); };
+seat();
 new ResizeObserver(() => {
+  measure();
   const now = roomOf();
+  if (body.clientWidth) seat();
   if (now === room || !body.clientWidth) return;
   const was = room;
   room = now;
@@ -926,11 +965,11 @@ export async function enter(ask: Ask): Promise<boolean> {
     if (ask.kind === 'task') return openTask(ask.id, ask.link);
     if (ask.kind === 'example') return openExample(ask.id, ask.link);
     if (ask.kind === 'trail') { await openPart(ask.part); return true; }
-    if (ask.kind === 'none') return false;
+    if (ask.kind === 'none' || ask.kind === 'unknown') return false;
     const { link } = ask;
     const was = link && (await shelf.list().catch((): Summary[] => [])).find((s) => s.link === link.path);
     if (was) return openProject(was.id);
-    return start(link ? { ...newProject(ask.language ?? 'python', link.title || msg('project.new')), link } : newProject(ask.language ?? 'python', msg('project.new')));
+    return begin(link ? { ...newProject(ask.language ?? 'python', link.title || msg('project.new')), link } : newProject(ask.language ?? 'python', msg('project.new')));
   })();
   // Seen when each part has its place (pcode.css), and not while they find it. A tab nobody looks at draws no frame: it does not wait.
   if (!('ready' in body.dataset)) await Promise.race([new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))), new Promise((r) => setTimeout(r, 120))]);

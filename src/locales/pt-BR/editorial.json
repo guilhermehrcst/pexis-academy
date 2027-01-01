@@ -1,0 +1,12 @@
+{
+ "state.preparing": "Conteúdo em elaboração",
+ "state.unreviewed": "Conteúdo ainda sem revisão de um professor",
+ "state.reviewed": "Conteúdo revisado por {name}",
+ "reviewedMore": "{name}, {role}, revisou este conteúdo em {date}.",
+ "assisted": "Foi escrito com apoio de IA.",
+ "tested": "Testes automáticos conferem as respostas a cada publicação, mas não avaliam a explicação.",
+ "doubt": "Se algo parecer errado, confira em outra fonte ou pergunte a um professor.",
+ "sources": "Fontes:",
+ "noSources": "O texto não cita fontes.",
+ "updated": "Última alteração do texto: {date}."
+}

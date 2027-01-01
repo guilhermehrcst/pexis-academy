@@ -28,18 +28,26 @@ async function put(id: string, how: (card: Card | null) => Card | null): Promise
 async function read(): Promise<void> { cards = await (await library).cards(); }
 
 /* ---- Writing. */
-const side = (name: string, label: string, value = ''): HTMLElement => h('label', { class: 'st-field' }, h('span', {}, label), h('textarea', { name, rows: '3', maxlength: String(SIDE), required: true }, value));
+let sides = 0;
+const side = (name: 'front' | 'back', label: string, value = ''): HTMLElement => {
+  const wrong = h('span', { class: 'fc-wrong', id: `fc-${name}-${++sides}`, hidden: true }, msg(`cards.empty.${name}`));
+  const box = h('textarea', { name, rows: '3', maxlength: String(SIDE), 'aria-required': 'true', 'aria-describedby': wrong.id, oninput: () => { if (box.value.trim()) tell(box, false); } }, value);
+  return h('label', { class: 'st-field' }, h('span', {}, label), box, wrong);
+};
+/** What is missing is said beside the field, in the page: what the browser says by itself is in its own language, and gone in a moment. */
+function tell(box: HTMLElement, wrong: boolean): void { box.setAttribute('aria-invalid', String(wrong)); document.getElementById(box.getAttribute('aria-describedby')!)!.hidden = !wrong; }
 function chooser(value: SubjectId | null): HTMLElement {
   const select = h('select', { name: 'subject' }, h('option', { value: '' }, msg('cards.noSubject')), [...names.options].map((o) => h('option', { value: o.value }, o.textContent!)));
   select.value = value ?? '';
   return h('label', { class: 'st-field' }, h('span', {}, msg('cards.subject')), select);
 }
 function form(card: Card | null, done: () => void): HTMLFormElement {
-  const el: HTMLFormElement = h('form', { class: 'fc-form', onsubmit: async (e: Event) => {
+  const el: HTMLFormElement = h('form', { class: 'fc-form', novalidate: true, onsubmit: async (e: Event) => {
     e.preventDefault();
     const data = new FormData(el);
     const [front, back] = [String(data.get('front')).trim(), String(data.get('back')).trim()];
-    if (!front || !back) { (el.elements.namedItem(front ? 'back' : 'front') as HTMLElement).focus(); toast(msg('cards.empty')); return; }
+    for (const [name, text] of [['back', back], ['front', front]] as const) { const box = el.elements.namedItem(name) as HTMLElement; tell(box, !text); if (!text) box.focus(); }
+    if (!front || !back) return;
     const about = (String(data.get('subject')) || null) as SubjectId | null;
     const now = Date.now();
     const next = card ? null : newCard(front, back, about, now);

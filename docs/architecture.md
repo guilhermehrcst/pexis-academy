@@ -23,6 +23,18 @@ Every value read from an address is one of a closed list or is dropped. Unknown 
 - **Storage did not change version.** Flashcards are records `card:<id>` in the existing `prefs` store, and are in the backup. Kept works are items beside the kept courses and videos.
 - **The video search is off.** `services/youtube-api` is not deployed and the site names no address for it. It waits for a decision about limits and abuse ([videos.md](videos.md)).
 
+## One name, one thing
+
+| Name | What it is | Where |
+| --- | --- | --- |
+| Cursos | Courses and videos of others, to find and to open | `/cursos/` |
+| Aulas | The lessons written here, with their challenges. Its page also says which areas have none, and leads to Cursos for them | `/notes/cursos/`, `/notes/aulas/<lesson>/` (the addresses did not change) |
+| Biblioteca | Works of reference, to read or to open at their source | `/biblioteca/` |
+| Meus materiais | The list of what the student kept, from Cursos and from Biblioteca. It shows nothing that was not kept: it is no second catalogue | `/notes/biblioteca/` (the address did not change, and what was kept is the same) |
+| Videoaulas | Videos of others, one by one. Notes+ leads to where they are found, and has no list of its own | `/cursos/?tipo=videoaula` |
+| Salvos, Favoritos, Estudar mais tarde | Three marks of the student on one and the same thing: kept; kept and liked; kept for another day | On the cards; listed in Cursos, Biblioteca and Meus materiais |
+| Favoritas | Pages of one's own notes, marked | `/notes/anotacoes/` |
+
 ## From the old addresses to the new
 
 No page that was published answers 404 because of this architecture.

@@ -1,14 +1,14 @@
 ---
 // The Home's shell. It wears the design system of Notes+ (src/styles/notes.css, scoped to data-home and data-notes) because the
-// product is what it presents; the catalogue's pages keep Base.astro. Geist and Source Serif 4 are OFL and self-hosted.
-import '@fontsource-variable/geist/wght.css';
+// product is what it presents; the catalogue's pages keep Base.astro. Google Sans Flex and Source Serif 4 are OFL and self-hosted.
+import '../styles/ui-font.css';
 import '@fontsource-variable/source-serif-4/wght.css';
 import '@fontsource-variable/jetbrains-mono/wght.css';
 import '../styles/global.css';
 import '../styles/notes.css';
 import '../styles/study.css';
 import '../styles/home.css';
-import sansLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import sansLatin from '../assets/fonts/google-sans-flex-ui.woff2?url';
 import Head from '../components/Head.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
@@ -20,7 +20,7 @@ const { title, description } = Astro.props;
 <!doctype html>
 <html lang={t.htmlLang} data-home>
 <head>
-  <Head {title} {description} pinned />
+  <Head {title} {description} kind="home" />
   <link rel="preload" href={sansLatin} as="font" type="font/woff2" crossorigin>
 </head>
 <body>

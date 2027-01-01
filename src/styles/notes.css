@@ -1,7 +1,7 @@
 /* Notes+: the design system. Loaded by the Notes+ shell (src/layouts/Notes.astro) and by the
    Home (src/layouts/Home.astro), which shows the product with its own classes and shares its type.
    Its colours are the ones of every page (tokens.css): white and graphite are the workspace and greys its surfaces, so nothing
-   of the frame is coloured; colour is content and names an area of knowledge ([data-hue]). Geist operates, Source Serif 4
+   of the frame is coloured; colour is content and names an area of knowledge ([data-hue]). Google Sans Flex operates, Source Serif 4
    teaches, JetBrains Mono is code. */
 
 :root [data-tone='light'],
@@ -14,7 +14,7 @@
   --scrim: rgb(13 13 13 / 0.32);
   --lift: 0 1px 2px rgb(13 13 13 / 0.05), 0 12px 32px -12px rgb(13 13 13 / 0.18);
 
-  --font-ui: 'Geist Variable', 'Geist', system-ui, sans-serif;
+  --font-ui: 'Google Sans Flex Variable', 'Google Sans Flex', system-ui, sans-serif;
   --font-editorial: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, serif;
   --font-code: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
 
@@ -124,6 +124,7 @@
 .nt-crumbs [aria-current] { color: var(--text-primary); }
 .nt-page { width: 100%; max-width: calc(66rem + 2 * var(--gutter)); margin-inline: auto; padding: var(--space-4) var(--gutter) var(--space-8); display: grid; align-content: start; gap: var(--space-7); }
 :root[data-drawing] [data-draws], :root[data-drawing] [data-draws] ~ .nt-foot { visibility: hidden; }
+:root[data-drawing] [data-draws]::before { content: 'Abrindo…'; position: absolute; visibility: visible; color: var(--text-secondary); animation: opening 1ms 400ms both; }
 .nt-page > * { min-width: 0; }
 .nt-lead { max-width: 58ch; font-size: 1.0625rem; line-height: 1.6; color: var(--text-secondary); }
 .nt-foot { padding: var(--space-5) var(--gutter); font-size: 0.8125rem; color: var(--text-muted); max-width: 72ch; }
@@ -396,6 +397,11 @@
 .pl-verdict strong { font-family: var(--font-ui); font-weight: 600; font-size: 1.0625rem; }
 .pl-verdict[data-ok='true'] strong { color: var(--success); }
 .pl-verdict[data-ok='false'] strong { color: var(--error); }
+/* The editorial state of a content: one line, and what it means for who opens it. */
+.rv { font-size: 0.875rem; color: var(--text-secondary); }
+.rv summary { min-height: 44px; display: inline-flex; align-items: center; gap: var(--space-2); cursor: pointer; }
+.rv summary .ico { width: 1.125rem; height: 1.125rem; flex: none; }
+.rv :is(p, ul) { max-width: 62ch; margin: 0 0 var(--space-3); }
 .pl-past { font-size: 0.875rem; color: var(--text-muted); }
 .pl-past summary { min-height: 44px; display: inline-flex; align-items: center; cursor: pointer; }
 .pl-past ul { list-style: none; padding: 0; }
@@ -434,6 +440,7 @@
 .lb-kept h3 { font-family: var(--font-ui); font-size: 1rem; font-weight: 600; letter-spacing: 0; }
 
 /* ---- Flashcards ------------------------------------------------------------------------------------- */
+.fc-wrong { color: var(--error); font-size: 0.875rem; } .fc-form textarea[aria-invalid="true"] { border-color: var(--error); }
 .fc-write, .fc-form { display: grid; gap: var(--space-4); }
 .fc-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
 .st textarea { width: 100%; min-height: 6.5rem; padding: var(--space-3); font: inherit; line-height: 1.45; color: var(--text-primary); background: var(--background); border: 1px solid var(--interactive-border); border-radius: var(--radius); resize: vertical; field-sizing: content; max-height: 24rem; }
@@ -537,6 +544,8 @@
 
 /* One of its places asked for by name (/notes/?view=…): the start is not shown on the way there. */
 :root[data-notes][data-wait] .nt-main { visibility: hidden; }
+:root[data-notes][data-wait] .nt-main::before { content: 'Abrindo…'; position: absolute; padding: 24px; visibility: visible; color: var(--text-secondary); animation: opening 1ms 400ms both; }
+@keyframes opening { from { opacity: 0; } }
 /* The opt-in itself (@view-transition) is inline in the head of Notes.astro. */
 /* ---- Between pages --------------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: no-preference) {

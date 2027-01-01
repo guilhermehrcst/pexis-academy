@@ -44,7 +44,7 @@
 .cl-run:is([data-state='running'], [data-state='stopping']) { cursor: default; }
 .cl-run[data-state='done'] .ico { color: var(--success); }
 .cl-run:is([data-state='error'], [data-state='limit']) .ico { color: var(--error); }
-.cl-run[data-state='stopped'] .ico { color: var(--warning); }
+.cl-run:is([data-state='stopped'], [data-ending='types']) .ico { color: var(--warning); }
 .cl-stop[aria-disabled='true'] { opacity: 0.4; cursor: default; }
 .cl .cl-stop:not([aria-disabled='true']) { color: var(--error); }
 .cl-status { flex: none; display: flex; align-items: center; gap: 16px; height: 24px; padding: 0 10px; font-size: 0.75rem; color: var(--text-secondary); background: var(--pcode-sidebar); border-top: 1px solid var(--border); white-space: nowrap; overflow: hidden; }
@@ -62,7 +62,7 @@
 .cl-state:is([data-state='ready'], [data-state='done'])::before { background: var(--success); border-color: var(--success); }
 .cl-state:is([data-state='running'], [data-state='loading'], [data-state='stopping'])::before { background: var(--pcode-accent); border-color: var(--pcode-accent); }
 .cl-state:is([data-state='error'], [data-state='limit'])::before { background: var(--error); border-color: var(--error); border-radius: 1px; }
-.cl-state[data-state='stopped']::before { background: var(--warning); border-color: var(--warning); border-radius: 1px; }
+.cl-state:is([data-state='stopped'], [data-ending='types'])::before { background: var(--warning); border-color: var(--warning); border-radius: 1px; }
 
 /* ---- Where everything is: activities, their section, the editor over the results, and the panel of support. */
 .cl-work { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 44px 0 0 minmax(0, 1fr) 0 0; }
@@ -183,7 +183,9 @@
 .cl-tab-close { width: 26px; display: grid; place-items: center; }
 .cl .cl-tab-close .ico { width: 0.75rem; height: 0.75rem; }
 @media (hover: hover) { .cl-tab:not([data-here], :hover, :focus-within) .cl-tab-close { opacity: 0; } }
-.cl-crumbs { flex: none; display: flex; gap: 5px; padding: 3px 14px; overflow: hidden; font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; background: var(--pcode-editor); }
+.cl-where { flex: none; display: flex; align-items: center; background: var(--pcode-editor); }
+.cl .cl-where .cl-speaks { flex: none; margin-inline-end: 6px; color: var(--text-secondary); background-color: transparent; border-color: transparent; }
+.cl-crumbs { flex: 1; min-width: 0; display: flex; gap: 5px; padding: 3px 14px; overflow: hidden; font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; background: var(--pcode-editor); }
 .cl-crumbs span + span::before { content: '/'; margin-inline-end: 5px; color: var(--interactive-border); }
 .cl-panes { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
 .cl-panes[data-split] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -215,6 +217,7 @@
 .cl-log-body > [data-kind='note'] { color: var(--text-muted); }
 .cl-log-body > [data-kind='echo'] { color: var(--pcode-accent); }
 .cl-place { padding: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; cursor: pointer; }
+.cl-way { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-block: 6px; font-family: var(--font-ui); color: var(--text-secondary); white-space: normal; } .cl-way[hidden] { display: none; }
 .cl-hollow { color: var(--text-muted); }
 .cl-log figure { margin: 6px 0 14px; max-width: 42rem; }
 .cl-log figcaption { font-family: var(--font-ui); font-weight: 600; margin-bottom: 4px; }
@@ -367,13 +370,21 @@
 .cl[data-room='phone'][data-view='editor'] .cl-results, .cl[data-room='phone'][data-view='console'] .cl-centre > :not(.cl-results) { display: none; }
 .cl[data-room='phone'][data-view='console'] .cl-results { flex: 1; height: auto; }
 .cl[data-room='phone'] .cl-top { min-height: 48px; padding-inline: 4px; }
-.cl[data-room='phone'] .cl-top > :is(.cl-speaks, .cl-tune, .cl-full, .cl-aside, .cl-stop[aria-disabled='true']) { display: none; }
+.cl[data-room='phone'] .cl-top > :is(.cl-tune, .cl-full, .cl-aside, .cl-stop[aria-disabled='true']) { display: none; }
 .cl[data-room='phone'] .cl-ask { flex: none; width: 40px; justify-content: center; padding: 0; background: none; border-color: transparent; } .cl[data-room='phone'] .cl-ask :is(span, kbd) { display: none; } .cl[data-room='phone'] .cl-ask .ico { width: 1.125rem; height: 1.125rem; }
 .cl[data-room='phone'] .cl-name { flex: 0 1 auto; padding-inline: 6px; } .cl[data-room='phone'] .cl-gap:not(:first-of-type) { display: none; }
 .cl[data-room='phone'] .cl-run { min-width: 7rem; padding-inline: 8px; }
+/* The name of what is being written matters more than a second door to the search: below this it is in the menu of the symbol. */
+@media (max-width: 359px) { .cl .cl-top > :is(.cl-ask, .cl-gap) { display: none; } .cl[data-room='phone'] .cl-run { min-width: 6.25rem; } .cl[data-room='phone'] .cl-name { flex: 1; } }
+/* A phone on its side: the height is for the code. */
+@media (max-height: 479px) {
+  .cl[data-room='phone'] .cl-top { min-height: 42px; }
+  .cl-where:not(:has(.cl-speaks)) { display: none; }
+  .cl-nav button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; font-size: 0.75rem; }
+}
 @media (max-width: 899px) { .cl-ls.ls[data-notes='open'] .ls-panel { height: 62dvh; } .cl-ls.ls[data-notes='open'] .ls-body.cl { padding-bottom: 0; } }
 /* With the keyboard of the device open, what is being typed keeps the room. */
 .cl[data-typing]:not([data-view='console']) .cl-results { height: 36px; }
-.cl[data-typing]:not([data-view='console']) .cl-results > [role='tabpanel'], .cl[data-typing]:not([data-room='phone']) .cl-status, .cl[data-typing] .cl-crumbs { display: none; }
+.cl[data-typing]:not([data-view='console']) .cl-results > [role='tabpanel'], .cl[data-typing]:not([data-room='phone']) .cl-status, .cl[data-typing] .cl-where { display: none; }
 @media (forced-colors: active) { .cl-tab[data-here], .cl-row[data-here], .cl-tablist button[aria-selected='true'] { outline: 2px solid Highlight; outline-offset: -2px; } }
 .cl :is(pre, code, textarea, .cl-log-body) { font-variant-ligatures: var(--cl-ligatures, contextual); }

@@ -2,7 +2,7 @@
 // The shell of the courses and of the library: a header and a sidebar that stay, and the page that scrolls between them. The parts and their behaviour
 // are the ones of Notes+ (notes.css, src/scripts/notes/frame.ts); the type is the one of the catalogue. Every place is a link with an
 // address of its own; without JavaScript the sidebar is there, and only what this browser remembers is missing.
-import '@fontsource-variable/google-sans-flex/opsz.css';
+import '../styles/ui-font.css';
 import '@fontsource-variable/source-serif-4/wght.css';
 import '@fontsource-variable/source-serif-4/wght-italic.css';
 import '@fontsource-variable/jetbrains-mono/wght.css';
@@ -10,7 +10,7 @@ import '../styles/global.css';
 import '../styles/notes.css';
 import '../styles/study.css';
 import '../styles/learn.css';
-import sansLatin from '@fontsource-variable/google-sans-flex/files/google-sans-flex-latin-opsz-normal.woff2?url';
+import sansLatin from '../assets/fonts/google-sans-flex-ui.woff2?url';
 import editorialLatin from '../assets/fonts/newsreader-titles.woff2?url';
 import Head from '../components/Head.astro';
 import BrandMark from '../components/BrandMark.astro';
@@ -77,10 +77,10 @@ const shown: Group[] = groups ?? [
 const doors = headerDoors();
 ---
 <!doctype html>
-<html lang={t.htmlLang} data-notes data-learn>
+<html lang={t.htmlLang} data-notes data-learn data-filters={player ? undefined : ''}>
 <head>
+  <Head {title} {description} kind={player ? 'player' : own ? 'library' : 'courses'} api={area === 'courses' ? __VIDEO_API__ : ''} />
   <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <Head {title} {description} {player} {own} api={area === 'courses' ? __VIDEO_API__ : ''} />
   <link rel="preload" href={sansLatin} as="font" type="font/woff2" crossorigin>
   {/* The titles of the library (src/styles/editorial.css). The courses do not use it, so they do not ask for it. */}
   {area === 'library' && <link rel="preload" href={editorialLatin} as="font" type="font/woff2" crossorigin>}

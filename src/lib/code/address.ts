@@ -6,6 +6,8 @@ import { isOwnPage, type Link } from './project.ts';
 
 export type Ask =
   | { kind: 'none' }
+  /** The address asks for something PCode does not have: the student is told what, and nothing is made in its place. */
+  | { kind: 'unknown'; what: 'language' | 'part' | 'place'; value: string }
   | { kind: 'project'; id: string; path: string | null }
   | { kind: 'task'; id: string; link: Link | null }
   | { kind: 'example'; id: string; link: Link | null }
@@ -27,9 +29,15 @@ export function readAddress(hash: string, search = ''): Ask {
   if (task) return { kind: 'task', id: task, link };
   const example = q.get('exemplo');
   if (example) return { kind: 'example', id: example, link };
-  const part = TRAIL.find((p) => p.id === q.get('trilha'));
+  const trail = q.get('trilha');
+  const part = TRAIL.find((p) => p.id === trail);
   if (part) return { kind: 'trail', part: part.id };
-  const language = LANGUAGES.find((l) => l.id === q.get('linguagem'))?.id ?? null;
-  return language || link ? { kind: 'new', language, link } : { kind: 'none' };
+  if (trail) return { kind: 'unknown', what: 'part', value: trail.slice(0, 40) };
+  const asked = q.get('linguagem');
+  const language = LANGUAGES.find((l) => l.id === asked?.trim().toLowerCase())?.id ?? null;
+  if (asked && !language) return { kind: 'unknown', what: 'language', value: asked.slice(0, 40) };
+  if (language || link) return { kind: 'new', language, link };
+  // What comes after a ? may be of whoever shared the link. After the #, it is for PCode; #main is the way past the header.
+  return text && text !== 'main' ? { kind: 'unknown', what: 'place', value: text.slice(0, 40) } : { kind: 'none' };
 }
 export const fileAddress = (project: string, path: string): string => `/code/#${new URLSearchParams({ projeto: project, arquivo: path })}`;

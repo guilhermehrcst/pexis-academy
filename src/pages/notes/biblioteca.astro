@@ -1,19 +1,22 @@
 ---
-// The student's own library: what was kept of the works, courses and videos of Paulex Edu (src/scripts/notes/kept.ts), and the summary
-// sheets, lists and exams to have at hand. The collection itself is in /biblioteca/.
+// Meus materiais: what the student kept of the works, courses and videos of Paulex Edu (src/scripts/notes/kept.ts), and the summary
+// sheets of the lessons. The works are in /biblioteca/ and the courses, lists and exams in /cursos/: neither is listed again here.
 import Notes from '../../layouts/Notes.astro';
+import EditorialStatus from '../../components/EditorialStatus.astro';
+import { LESSON_STATUS } from '../../content/editorial';
+import { together } from '../../lib/editorial/status';
 import Icon from '../../components/notes/Icon.astro';
 import Traco from '../../components/notes/Traco.astro';
-import Outside from '../../components/notes/Outside.astro';
 import { LESSONS } from '../../content/study/index';
 import { publishedResources } from '../../lib/learning-resources';
+import { queryOf } from '../../lib/learn/state';
 import { WORKS } from '../../lib/library/works';
 import { routes } from '../../lib/routes';
 import n from '../../locales/pt-BR/notes.json';
 
 const of = (...formats: string[]) => publishedResources.filter((r) => formats.includes(r.format));
 ---
-<Notes editorial title="Biblioteca | Notes+ | Paulex Edu" here="Biblioteca" heading="Biblioteca" lead={n['library.lead']} description="Biblioteca do Notes+: fichas de resumo de Matemática, listas de exercícios, provas anteriores e trilhas de instituições conferidas na fonte.">
+<Notes editorial title="Meus materiais | Notes+ | Paulex Edu" here="Meus materiais" heading="Meus materiais" lead={n['library.lead']} description="O que você salvou na Biblioteca e nos Cursos da Paulex Edu, reunido, e as fichas de resumo das aulas de Matemática.">
   <section class="ws-part" aria-labelledby="guardado">
     <h2 id="guardado">{n['kept.title']}</h2>
     <div class="lb-mine" data-kept><p class="nt-muted lb-soon">{n['kept.none']}</p><div class="nt-row"><a class="nt-btn" href={routes.library}>{n['kept.goWorks']}</a><a class="nt-btn" href={routes.courses}>{n['kept.goCourses']}</a></div></div>
@@ -28,12 +31,17 @@ const of = (...formats: string[]) => publishedResources.filter((r) => formats.in
         <div class="lb-sheet-body"><div class="ls-read"><ul lang="pt-BR">{l.recap.map((r) => <li>{r}</li>)}</ul></div><a href={routes.lesson(l.id)}>Abrir a aula de {l.title}</a></div>
       </details>
     ))}
+    <EditorialStatus of={together(Object.values(LESSON_STATUS))} />
   </section>
-  <section class="ws-part"><h2>{n['kept.collection']}</h2><p>{n['kept.collectionWhy']}</p><p><a class="nt-btn" href={routes.library}>{n['kept.openCollection']}</a></p></section>
-  <section class="ws-part"><h2>Listas de exercícios</h2><Outside resources={of('practice', 'simulator')} /></section>
-  <section class="ws-part"><h2>Provas anteriores</h2><Outside resources={of('past-exam')} /></section>
-  <section class="ws-part"><h2>Trilhas</h2><Outside resources={of('track')} /></section>
-  <p class="nt-muted">Listas, provas e trilhas são de outras instituições e abrem no site delas. <a href={routes.library}>Ver todos os materiais com filtros</a></p>
+  <section class="ws-part">
+    <h2>{n['kept.collection']}</h2>
+    <p>{n['kept.collectionWhy']}</p>
+    <div class="nt-row">
+      <a class="nt-btn" href={routes.library}>{n['kept.openCollection']}</a>
+      <a class="nt-btn" href={`${routes.courses}${queryOf({ place: 'materiais' })}`}>Listas e provas</a>
+      <a class="nt-btn" href={`${routes.courses}${queryOf({ place: 'trilhas' })}`}>Trilhas</a>
+    </div>
+  </section>
 </Notes>
 <script>
   import '../../scripts/notes/kept';

@@ -3,6 +3,8 @@
 import { QUESTIONS, TOPIC_LABEL } from '../../content/study/index.ts';
 import { finishExam, isExpired, pickQuestions, scoreByTopic, startExam } from '../../lib/study/exam.ts';
 import { TOPIC_IDS, type ActiveExam, type Answer, type ExamResult } from '../../lib/study/types.ts';
+import { LESSON_STATUS } from '../../content/editorial.ts';
+import { statusNote } from './status.ts';
 import { banner, dateTime, h, meter, saveWarning, store, url } from './app.ts';
 import { answerInput, explanationBox } from './quiz.ts';
 import { msg } from '../../i18n/words/notes.ts';
@@ -56,6 +58,7 @@ function showSetup(): void {
       h('div', { class: 'st-row' }, h('label', { class: 'st-field' }, h('span', {}, msg('exam.tamanho')), count), h('label', { class: 'st-field' }, h('span', {}, msg('exam.tempo')), time)),
       error,
       h('p', { class: 'st-muted st-small' }, msg('exam.questoesPropriasDaPaulexEdu')),
+      statusNote(...Object.values(LESSON_STATUS)),
       h('div', { class: 'st-row' }, h('button', { class: 'st-btn st-primary', type: 'submit' }, msg('exam.comecar')))),
     past.length ? h('section', { class: 'st-section' }, h('h2', {}, msg('exam.simuladosAnteriores')), h('ul', { class: 'st-list' }, past.slice(0, 10).map((r) => h('li', {},
       h('a', { href: `${url('/notes/simulado/')}?r=${r.id}` }, msg('exam.simuladoDe', { when: dateTime(r.finishedAt) })),
@@ -114,11 +117,14 @@ function showRunning(focus: boolean): void {
 
 function showResult(result: ExamResult): void {
   const correct = result.items.filter((i) => i.correct).length;
+  const asked = scoreByTopic(result, QUESTIONS).map((t) => t.topic);
   root.replaceChildren(
     h('div', { class: 'st-panel' },
       h('h2', { tabindex: '-1' }, msg('exam.resultadoDeCertas', { correct, count: result.items.length })),
       h('p', { class: 'st-muted' }, msg(result.timedOut ? 'exam.timedOut' : 'exam.delivered', { when: dateTime(result.finishedAt) })),
-      h('div', { class: 'st-row' }, h('a', { class: 'st-btn st-primary', href: url('/notes/simulado/') }, msg('exam.novoSimulado')), h('a', { class: 'st-btn', href: url('/notes/revisao/') }, msg('exam.revisarErradas')))),
+      h('div', { class: 'st-row' }, h('a', { class: 'st-btn st-primary', href: url('/notes/simulado/') }, msg('exam.novoSimulado')), h('a', { class: 'st-btn', href: url('/notes/revisao/') }, msg('exam.revisarErradas'))),
+      // Of the subjects that were asked, and of no other.
+      asked.length ? statusNote(...asked.map((t) => LESSON_STATUS[t])) : null),
     h('section', { class: 'st-section' }, h('h2', {}, msg('exam.desempenhoPorAssunto')),
       h('ul', { class: 'st-list' }, scoreByTopic(result, QUESTIONS).map((t) => h('li', {}, h('span', { class: 'st-grow' }, TOPIC_LABEL[t.topic], meter(msg('exam.acertosEm', { topic: TOPIC_LABEL[t.topic] }), t.correct, t.total)), h('span', {}, msg('labs.of', { n: t.correct, total: t.total })))))),
     h('section', { class: 'st-section' }, h('h2', {}, msg('exam.correcaoComentada')),

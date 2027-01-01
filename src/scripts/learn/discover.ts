@@ -4,7 +4,7 @@
 import { INTERESTS, MINE, isMine, isStart, matches, PATHS, queryOf, readState, related, toggled, type Facets, type PlaceId, type State, type ThemeId } from '../../lib/learn/state.ts';
 import { addressOf, clock, hashOf, readAddress, searchAddress } from '../../lib/video/address.ts';
 import { finished, going, isDone, latest, nameOf, partOf, shows, type Item, type View } from '../../lib/video/items.ts';
-import { coverUrl } from '../../lib/video/covers.ts';
+import { coverSet, coverUrl } from '../../lib/video/covers.ts';
 import { h, store, url } from '../study/app.ts';
 import { icon } from '../notes/dom.ts';
 import { reduced } from '../notes/motion.ts';
@@ -55,8 +55,7 @@ export function drawCard(of: { kind: 'video' | 'playlist'; id: string; title: st
   cover.removeAttribute('data-hue');
   cover.querySelector('.line')?.remove();
   const image = cover.querySelector('img')!;
-  image.removeAttribute('srcset');
-  if (of.cover) image.src = coverUrl(of.cover); else image.remove();
+  if (of.cover) { image.srcset = coverSet(of.cover); image.src = coverUrl(of.cover); } else image.remove();
   const link = el.querySelector<HTMLAnchorElement>('.title a')!;
   link.removeAttribute('lang');
   link.textContent = of.title;

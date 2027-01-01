@@ -3,11 +3,11 @@
 import { CATEGORIES, WORKS, workPath } from '../../lib/library/works';
 import { queryOf } from '../../lib/library/state';
 import { routes } from '../../lib/routes';
-import { normalize } from '../../lib/search-normalize';
+import { inPortuguese, normalize } from '../../lib/search-normalize';
 import b from '../../locales/pt-BR/library.json';
 const plain = (text: string) => normalize(text).replace(/[^\p{L}\p{N}+#]+/gu, ' ').trim();
 ---
 <template data-suggest>
   {CATEGORIES.map((c) => <li role="option" data-go={`${routes.library}${queryOf({ category: c })}`} data-words={plain(b[`category.${c}`])}><b>{b[`category.${c}`]}</b><small><span>{b['work.subjects']}</span></small></li>)}
-  {WORKS.map((w) => <li role="option" data-go={workPath(w.id)} data-words={plain(`${w.title} ${w.by}`)}><b translate="no">{w.title}</b><small><span>{b[`one.${w.format}`]}</span> · <span translate="no">{w.by}</span></small></li>)}
+  {WORKS.map((w) => <li role="option" data-go={workPath(w.id)} data-words={plain(`${w.title} ${inPortuguese(w.title)} ${w.by}`)}><b translate="no">{w.title}</b><small><span>{b[`one.${w.format}`]}</span> · <span translate="no">{w.by}</span></small></li>)}
 </template>

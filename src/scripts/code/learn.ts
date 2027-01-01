@@ -13,7 +13,9 @@ import type { IconId } from '../../lib/notes/icons.ts';
 import { intl } from '../../i18n/core.ts';
 import { msg } from '../../i18n/words/code.ts';
 import { msg as say } from '../../i18n/words/tasks.ts';
+import { PCODE_STATUS } from '../../content/editorial.ts';
 import { h } from '../study/app.ts';
+import { statusNote } from '../study/status.ts';
 import { icon } from '../notes/dom.ts';
 import { appear } from '../notes/motion.ts';
 import { toast } from '../notes/store.ts';
@@ -94,7 +96,7 @@ export async function lessonPanel(el: HTMLElement, id: Part['id'], shelf: Shelf,
     h('h3', {}, say('trail.read')), h('ul', { role: 'list' }, ...EXAMPLES.filter((e) => part.examples.includes(e.id)).map((e) => row('code', () => opens.example(e.id), exampleTitle(e)))),
     h('h3', {}, say('trail.try')), h('p', { class: 'cl-say' }, say(`trail.${id}.try`)),
     h('h3', {}, say('trail.solve')), h('ul', { role: 'list' }, ...TASKS.filter((t) => part.tasks.includes(t.id)).map((t) => row(solved.has(t.id) ? 'check' : 'task', () => opens.task(t.id), titleOf(t), small(solved.has(t.id) ? msg('learn.done') : msg(`learn.level${t.level}`))))),
-    h('div', { class: 'nt-row' }, step(TRAIL[at - 1], say('trail.back'), ''), step(TRAIL[at + 1], say('trail.next'), 'nt-solid'))));
+    h('div', { class: 'nt-row' }, step(TRAIL[at - 1], say('trail.back'), ''), step(TRAIL[at + 1], say('trail.next'), 'nt-solid')), statusNote(PCODE_STATUS)));
 }
 
 export function reference(el: HTMLElement, language: LanguageId, topic?: string): void {
@@ -172,7 +174,7 @@ export function taskPanel(el: HTMLElement, { task, run, next, review, day, plan,
     hints, more,
     h('label', { class: 'cl-plan' }, h('span', {}, msg('task.plan')), when),
     h('details', {}, h('summary', {}, msg('task.why')), h('p', {}, k('why')), h('h3', {}, msg('task.whyTitle')), h('pre', { translate: 'no' }, h('code', {}, task.answer))),
-    h('p', { class: 'nt-muted nt-small' }, msg('task.proof'))));
+    h('p', { class: 'nt-muted nt-small' }, msg('task.proof')), statusNote(PCODE_STATUS)));
   dress();
   return { test, stale: () => { if (verdict.textContent && !go.disabled) { verdict.textContent = msg('task.changed'); delete verdict.dataset['ok']; } } };
 }

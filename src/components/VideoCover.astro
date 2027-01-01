@@ -4,15 +4,18 @@
 // Behind it is the drawn cover of its area, which is all there is when the picture does not come. Decorative: the title is its name.
 import { areaOf } from '../lib/learning-resources';
 import { pathOf, traco } from '../lib/notes/traco';
-import { coverUrl, type Pick } from '../lib/video/team';
+import { coverSet, coverUrl, type Pick } from '../lib/video/team';
 
 interface Props { pick: Pick; sizes?: string | undefined; /** The sign of a video, over the picture. */ play?: boolean }
 const { pick, sizes = '(min-width: 1100px) 22rem, (min-width: 560px) 45vw, 90vw', play = true } = Astro.props;
+// On a dense screen a browser takes the next size up, which here is 1280: for a card of 360 pixels, four times the bytes of 640 for what
+// the eye does not see. So up to the widest of such screens it is told the width at which 640 is enough.
+const dense = '(min-resolution: 2.5dppx) and (max-width: 2000px) 213px, (min-resolution: 1.5dppx) and (max-width: 2000px) 320px';
 const area = areaOf(pick);
 ---
 <div class="cover video-thumbnail" data-hue={area} aria-hidden="true">
   <svg class="line" viewBox="0 0 200 200" focusable="false"><path d={pathOf(traco(area ?? 'biblioteca'))} /></svg>
-  <img src={coverUrl(pick.cover)} srcset={pick.wide ? `${coverUrl(pick.cover)} 320w, ${coverUrl(pick.cover, 'large')} 1280w` : undefined} {sizes} alt="" width="320" height="180" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+  <img src={coverUrl(pick.cover)} srcset={coverSet(pick.cover, pick.wide)} sizes={`${dense}, ${sizes}`} alt="" width="320" height="180" loading="lazy" decoding="async" referrerpolicy="no-referrer">
   {play && <svg class="play" viewBox="0 0 24 24" focusable="false"><path d="M8 5.5C11.6 7.6 15.2 9.8 18.6 12C15.2 14.2 11.6 16.4 8 18.5Z" /></svg>}
 </div>
 

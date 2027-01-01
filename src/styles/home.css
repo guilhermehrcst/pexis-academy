@@ -10,7 +10,7 @@
 
 /* ---- Hero ------------------------------------------------------------------------------------------ */
 .hero { display: grid; justify-items: center; padding: clamp(2.5rem, 1.25rem + 4vw, 5rem) var(--gutter) 0; text-align: center; }
-.promise { font-size: clamp(2.75rem, 14.5vw, 4.5rem); font-weight: 600; letter-spacing: -0.05em; line-height: 1; }
+.promise { font-size: clamp(2.75rem, 14.5vw, 4.5rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1; }
 .promise-line { display: flex; flex-direction: column; align-items: center; gap: 0.2em; }
 .promise-words { display: grid; justify-items: center; }
 .promise-word { position: relative; grid-area: 1 / 1; white-space: nowrap; }
@@ -96,7 +96,8 @@
 .demo-ink { width: 100%; max-width: 15rem; overflow: visible; fill: none; stroke: var(--pen-royal); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .demo-ink :is(path:nth-child(3), path:nth-child(4)) { stroke: var(--pen-carmine); }
 .demo-math { padding: var(--space-3) var(--space-4); background: var(--surface); border-radius: var(--radius-control); }
-.demo-window .ls-formula { padding: 0; background: none; }
+/* A picture of a page: nothing in it scrolls. */
+.demo-window .ls-formula { padding: 0; background: none; overflow: hidden; }
 .demo-window .ls-read .ls-formula { padding: var(--space-4) var(--space-5); background: var(--surface); }
 .demo-window .pl { max-width: 40rem; }
 .demo-window .st-panel { padding: clamp(16px, 2vw, 24px); }
@@ -210,6 +211,8 @@
 .save[aria-pressed='true'] { color: var(--text-primary); }
 .save[aria-pressed='true'] .ico { fill: currentColor; }
 @media (hover: hover) { .save:hover { color: var(--text-primary); } }
+/* Its place is kept until the script comes: a title that fits beside nothing may not fit beside it, and the page would go down. */
+:root[data-theme] .save[hidden] { display: inline-flex !important; visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     /* The window arrives with the scroll, never instead of it. */
@@ -224,7 +227,9 @@
 #biblioteca, #museu, #pcode, #areas, #trilhas { content-visibility: auto; contain-intrinsic-block-size: auto var(--waits); padding-bottom: 8px; margin-bottom: -8px; }
 #biblioteca { --waits: 550px; } #museu { --waits: 1560px; } #pcode { --waits: 965px; } #areas { --waits: 525px; } #trilhas { --waits: 1425px; }
 @media (min-width: 700px) { #biblioteca { --waits: 355px; } #museu { --waits: 1325px; } #areas { --waits: 450px; } }
-@media (min-width: 1000px) { #biblioteca { --waits: 400px; } #museu { --waits: 1060px; } #pcode { --waits: 665px; } #areas { --waits: 600px; } #trilhas { --waits: 815px; } }
+@media (min-width: 1000px) { #biblioteca { --waits: 340px; } #museu { --waits: 906px; } #pcode { --waits: 644px; } #areas { --waits: 542px; } #trilhas { --waits: 773px; } }
+/* Measured (tests/e2e/notes.mjs). Safari does not hold the page still when one of these turns out taller than it was said to be. */
+@media (min-width: 1200px) { #biblioteca { --waits: 407px; } #museu { --waits: 1094px; } #pcode { --waits: 660px; } #areas { --waits: 614px; } #trilhas { --waits: 815px; } }
 
 /* ---- The end ---------------------------------------------------------------------------------------- */
 .closing { display: grid; justify-items: center; gap: clamp(1.75rem, 1.25rem + 2vw, 3rem); padding-block: clamp(5rem, 3rem + 7vw, 10rem) clamp(5rem, 3rem + 9vw, 11rem); text-align: center; }

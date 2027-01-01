@@ -2,6 +2,8 @@
 // A lesson. All of the theory, the solved examples and a static figure are in the page and read without
 // script; the script adds the model to move, the challenges, the notes beside the text and the quiet mode.
 import Notes from '../../../layouts/Notes.astro';
+import EditorialStatus from '../../../components/EditorialStatus.astro';
+import { LESSON_STATUS } from '../../../content/editorial';
 import Formula from '../../../components/notes/Formula.astro';
 import Icon from '../../../components/notes/Icon.astro';
 import Traco from '../../../components/notes/Traco.astro';
@@ -25,7 +27,7 @@ const chapters: [string, string][] = [
   ['experimente', 'Experimente'], ['exemplos', 'Exemplos resolvidos'], ['resumo', 'Resumo'], ['desafios', 'Desafios da aula'],
 ];
 ---
-<Notes title={`${lesson.title} | Notes+ | Paulex Edu`} here={lesson.title} trail={[[routes.notesCourses, 'Cursos'], [routes.notesMath, 'Matemática']]} description={`${lesson.summary} Aula interativa com exemplos resolvidos e desafios.`} fit="bleed" editorial>
+<Notes title={`${lesson.title} | Notes+ | Paulex Edu`} here={lesson.title} trail={[[routes.notesCourses, 'Aulas'], [routes.notesMath, 'Matemática']]} description={`${lesson.summary} Aula interativa com exemplos resolvidos e desafios.`} fit="bleed" editorial>
   <Fragment slot="actions">
     <button class="nt-btn nt-quiet" type="button" data-calm-toggle aria-pressed="false" hidden><Icon name="focus" /><span>Foco</span></button>
     <button class="nt-btn" type="button" data-notes-toggle aria-expanded="false" aria-controls="anotacoes-da-aula" hidden><Icon name="notes" />Anotar</button>
@@ -37,6 +39,7 @@ const chapters: [string, string][] = [
           <h1 lang="pt-BR">{lesson.title}</h1>
           <p class="nt-lead" lang="pt-BR">{lesson.summary}</p>
           {lesson.prerequisites.length > 0 && <p class="nt-muted">Ajuda ter visto: {lesson.prerequisites.map((p, i) => <Fragment>{i > 0 && ', '}<a href={routes.lesson(p)} lang="pt-BR">{lessonOf(p).title}</a></Fragment>)}.</p>}
+          <EditorialStatus of={LESSON_STATUS[id]} />
         </div>
         <Traco id={id} shared />
       </header>

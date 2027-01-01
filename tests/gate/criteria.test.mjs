@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { grade, LIMITS, median, within, WORDS } from './criteria.mjs';
+import { flaws, grade, LIMITS, median, within, WORDS } from './criteria.mjs';
 import { gates, scenarios } from './quality.mjs';
 
 const c = (critical, ok) => ({ id: 'x', critical, ok });
@@ -25,10 +25,16 @@ test('the median leaves out what is not a number', () => {
 });
 test('the gates read only what the checks wrote: with nothing there, nothing is approved', () => {
   const none = gates('/nowhere-at-all');
-  assert.deepEqual(none.map((g) => g.name), ['Visual', 'Funcional', 'Desempenho', 'Segurança', 'Editorial']);
+  assert.deepEqual(none.map((g) => g.name), ['Engineering', 'Design', 'Performance', 'Accessibility', 'Security', 'Education']);
   assert.ok(none.every((g) => g.word === WORDS.unknown), none.map((g) => g.word).join());
 });
 test('a run of scenarios that did not reach its end is not known; one that failed is not right', () => {
   assert.equal(scenarios('ok  a\nok  b\n'), null);
   assert.deepEqual(scenarios('ok  a\n\n1 scenarios passed, 0 failed, 0 browser problems\nok  b\nFAIL c\n\n1 scenarios passed, 1 failed, 2 browser problems\n'), { passed: 2, failed: 1, problems: 2, names: ['a', 'b'] });
+});
+test('a flaw in a package that was not read counts as one that reaches the student', () => {
+  assert.equal(flaws(null), null);
+  assert.equal(flaws({}), null);
+  const audit = { vulnerabilities: { domutils: { severity: 'high' }, sucrase: { severity: 'critical' }, other: { severity: 'low' } } };
+  assert.deepEqual(flaws(audit), { reach: ['sucrase', 'other'], grave: ['sucrase'], build: ['domutils'] });
 });

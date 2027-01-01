@@ -25,7 +25,10 @@ test('an address asks for one known thing, or for nothing', () => {
   assert.deepEqual(readAddress('#linguagem=lua'), { kind: 'new', language: 'lua', link: null });
   assert.deepEqual(readAddress('#trilha=tables'), { kind: 'trail', part: 'tables' });
   assert.deepEqual(readAddress('', '?exercicio=lua-even'), { kind: 'task', id: 'lua-even', link: null }, 'an older address');
-  for (const nothing of ['', '#', '#x', '#linguagem=cobol', '#trilha=../x', '#projeto=<b>', '#constructor=1']) assert.deepEqual(readAddress(nothing), { kind: 'none' }, nothing);
+  for (const nothing of ['', '#', '#main']) assert.deepEqual(readAddress(nothing), { kind: 'none' }, nothing);
+  assert.deepEqual(readAddress('', '?utm_source=x'), { kind: 'none' }, 'what others add to a link is not a question');
+  assert.deepEqual(readAddress('#linguagem=Python'), { kind: 'new', language: 'python', link: null });
+  for (const [hash, what, value] of [['#linguagem=cobol', 'language', 'cobol'], ['#linguagem=constructor', 'language', 'constructor'], [`#linguagem=cobol&de=${encodeURIComponent('/notes/aulas/funcoes/')}`, 'language', 'cobol'], ['#trilha=../x', 'part', '../x'], ['#x', 'place', 'x'], ['#projeto=<b>', 'place', 'projeto=<b>'], ['#constructor=1', 'place', 'constructor=1']] as const) assert.deepEqual(readAddress(hash), { kind: 'unknown', what, value }, hash);
   const from = (path: string) => { const a = readAddress(`#${new URLSearchParams({ linguagem: 'lua', de: path, titulo: 'x'.repeat(500) })}`); return a.kind === 'new' ? a.link : null; };
   assert.equal(from('/cursos/assistir/#v=a&list=b')?.title.length, 120);
   for (const out of ['https://evil.example/', '//evil.example/', '/notes//evil.example', 'javascript:alert(1)', '/\\evil.example', '/outro/', '/notes/"><b>']) assert.equal(from(out), null, out);

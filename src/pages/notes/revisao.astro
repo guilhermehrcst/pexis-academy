@@ -1,9 +1,13 @@
 ---
 import Notes from '../../layouts/Notes.astro';
+import EditorialStatus from '../../components/EditorialStatus.astro';
+import { LESSON_STATUS } from '../../content/editorial';
+import { together } from '../../lib/editorial/status';
 import { REVIEW_INTERVALS } from '../../lib/study/review';
 ---
 <Notes editorial draws title="Revisão | Notes+ | Paulex Edu" here="Revisão" heading="Revisão" lead="O que vale a pena rever agora, e por quê." description="Revisão espaçada com regras transparentes: questões vencidas, questões erradas e os assuntos de Matemática que pedem atenção.">
   <div class="st" data-review></div>
+  <EditorialStatus of={together(Object.values(LESSON_STATUS))} />
   <section class="st-section">
     <h2>Regras da revisão</h2>
     <div class="ls-read">

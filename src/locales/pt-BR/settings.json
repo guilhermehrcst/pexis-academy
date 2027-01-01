@@ -52,7 +52,7 @@
  "data.projetosEntregues": "O arquivo {name} foi entregue ao navegador para baixar. Confira se ele chegou e guarde-o fora deste aparelho.",
  "data.projetosJunto": "Os projetos do PCode são apagados junto.",
  "page.outside": "O que vem de fora",
- "page.outsideLead": "O Paulex Edu usa serviços de outras empresas só nestes casos. Cada uma segue as próprias regras de privacidade.",
+ "page.outsideLead": "A Paulex Edu usa serviços de outras empresas só nestes casos. Cada uma segue as próprias regras de privacidade.",
  "page.outsideHost": "Hospedagem: as páginas são entregues pelo GitHub Pages, que recebe o endereço IP de quem visita.",
  "page.outsideCovers": "Capas das videoaulas: vêm do YouTube quando os cartões se aproximam da tela, no início e nos cursos. O YouTube recebe seu endereço IP e dados do navegador; a página em que você está não é informada.",
  "page.outsidePlayer": "Player do YouTube: só carrega quando você aperta Assistir. A partir daí, o YouTube recebe dados do seu navegador, pode guardar informações nele e pode exibir anúncios. O andamento e as anotações ficam só aqui.",

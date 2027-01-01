@@ -6,11 +6,14 @@ import { frame } from './frame.ts';
 import { openFinder } from './finder.ts';
 import { msg } from '../../i18n/words/notes.ts';
 import { offline } from '../offline.ts';
+import { scrollable } from '../scrollable.ts';
 
 const { closeDrawer } = frame({
   within: '/notes/',
   names: { fold: msg('shell.recolherBarraLateral'), unfold: msg('shell.abrirBarraLateral'), side: msg('shell.barraLateral'), menu: msg('shell.menu') },
 });
+
+scrollable(document.querySelectorAll<HTMLElement>('.ls-formula'), () => msg('shell.formula'));
 
 /* ---- Recent pages. */
 const recent = document.querySelector<HTMLElement>('[data-recent]')!;

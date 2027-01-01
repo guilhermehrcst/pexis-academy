@@ -53,7 +53,7 @@ export function paint(ctx: CanvasRenderingContext2D, s: Pick<Stroke, 'tool'>, co
   pattern.setTransform(new DOMMatrix([0.6, 0, 0, 0.6, 0, 0]));
   return pattern;
 }
-export const FONT = '"Geist Variable", Geist, Helvetica, Arial, sans-serif';
+export const FONT = '"Google Sans Flex Variable", "Google Sans Flex", Helvetica, Arial, sans-serif';
 export function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke, color: string): void {
   ctx.globalAlpha = s.opacity;
   if (s.tool === 'text') {

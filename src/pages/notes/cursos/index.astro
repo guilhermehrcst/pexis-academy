@@ -1,10 +1,12 @@
 ---
-// The visual library of courses: the one written here first, then the catalogue's, by area of knowledge.
+// Aulas: what is taught here, in Notes+. The courses of other institutions are in /cursos/, and this page leads to them by area: it does
+// not list them again.
 import Notes from '../../../layouts/Notes.astro';
 import Traco from '../../../components/notes/Traco.astro';
-import Outside from '../../../components/notes/Outside.astro';
 import { LESSONS } from '../../../content/study/index';
-import { areaOf, publishedResources } from '../../../lib/learning-resources';
+import { facetsOf } from '../../../lib/learn/catalogue';
+import { publishedResources } from '../../../lib/learning-resources';
+import { queryOf } from '../../../lib/learn/state';
 import { MATH_MODULES } from '../../../lib/notes/course';
 import { routes } from '../../../lib/routes';
 import { AREAS, type AreaId } from '../../../lib/taxonomy';
@@ -13,12 +15,11 @@ const ABOUT: Record<AreaId, string> = {
   matematica: 'Contar, medir e provar.', linguagens: 'Ler, escrever e ser entendido.', natureza: 'Como o mundo funciona, da célula à estrela.',
   humanas: 'Sociedades, lugares e ideias.', idiomas: 'Outras línguas, outras conversas.', tecnologia: 'Programar, analisar dados e construir.',
 };
-const courses = publishedResources.filter((r) => r.format === 'course' || r.format === 'track');
-const areas = (Object.keys(AREAS) as AreaId[]).map((id) => ({ id, list: courses.filter((r) => areaOf(r) === id) })).filter((a) => a.list.length);
-const mixed = courses.filter((r) => areaOf(r) === null);
+const courses = publishedResources.filter((r) => facetsOf(r).kind === 'cursos');
+const areas = (Object.keys(AREAS) as AreaId[]).map((id) => ({ id, list: courses.filter((r) => facetsOf(r).themes.includes(id)) })).filter((a) => a.list.length);
 ---
-<Notes title="Cursos | Notes+ | Paulex Edu" here="Cursos" description="Biblioteca de cursos do Notes+ por área do conhecimento: o curso próprio de Matemática e cursos de instituições conferidos na fonte.">
-  <header class="nt-title"><h1>Cursos</h1><p class="nt-lead">Um curso feito aqui, com aulas para manipular, e cursos de outras instituições, conferidos na fonte.</p></header>
+<Notes title="Aulas | Notes+ | Paulex Edu" here="Aulas" description="As aulas interativas do Notes+, com desafios e fichas de resumo, e o caminho para os cursos de outras instituições, por área.">
+  <header class="nt-title"><h1>Aulas</h1><p class="nt-lead">As aulas feitas aqui, para ler, manipular e praticar. Os cursos de outras instituições ficam em <a href={routes.courses}>Cursos</a>.</p></header>
   <div class="cs">
     <div>
       <section class="cs-area" data-hue="matematica" aria-labelledby="curso-proprio">
@@ -29,20 +30,22 @@ const mixed = courses.filter((r) => areaOf(r) === null);
           <span class="cs-end" data-progress={LESSONS.map((l) => l.id).join(' ')}></span>
         </a>
       </section>
-      {areas.map(({ id, list }) => (
-        <section class="cs-area" aria-labelledby={`area-${id}`} data-hue={id} data-shape={id} data-about={ABOUT[id]}>
-          <header><Traco id={id} /><h2 id={`area-${id}`}>{AREAS[id].label}</h2></header>
-          <Outside resources={list} />
-        </section>
-      ))}
-      {mixed.length > 0 && <section class="cs-area" aria-labelledby="area-varias"><h2 id="area-varias">Várias matérias</h2><Outside resources={mixed} /></section>}
+      <section class="cs-area" aria-labelledby="outras-instituicoes">
+        <h2 id="outras-instituicoes">Cursos de outras instituições, por área</h2>
+        {areas.map(({ id, list }) => (
+          <a class="cs-item" href={`${routes.courses}${queryOf({ place: 'cursos', theme: id })}`} data-hue={id} data-shape={id} data-about={ABOUT[id]}>
+            <strong>{AREAS[id].label}</strong>
+            <span>{list.length === 1 ? '1 curso no catálogo' : `${list.length} cursos no catálogo`}</span>
+          </a>
+        ))}
+      </section>
     </div>
     <div class="cs-art" data-hue="matematica">
       <Traco id="matematica" live shared />
       <p data-shape-text>{ABOUT.matematica}</p>
     </div>
   </div>
-  <p class="nt-muted">Os cursos de outras instituições acontecem no site delas e não entram no seu progresso aqui. <a href={routes.courses}>Ver o catálogo completo com filtros</a></p>
+  <p class="nt-muted">Os cursos de outras instituições acontecem no site delas e não entram no seu progresso aqui.</p>
 </Notes>
 <script>
   import '../../../scripts/notes/courses';

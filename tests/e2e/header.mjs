@@ -97,20 +97,24 @@ export const header = ({ scenario, fresh, at }) => ({
         await small.waitForURL('**/biblioteca/');
         await phone.close();
       }),
-      scenario('the institutional footer is the Home\'s; elsewhere the header\'s menu holds the theme, the policies and the licences', async () => {
+      scenario('the institutional footer is the Home\'s; on every page the header\'s menu holds the theme, the policies and the licences', async () => {
         const context = await fresh({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
         const page = await context.newPage();
         const open = () => page.locator('.site-menu[open]').count();
         for (const path of ['/', '/cursos/', '/cursos/assistir/', '/biblioteca/', '/museu/', '/notes/', '/code/', '/sobre/', '/materias/fisica/']) {
           await page.goto(at(path));
           assert.equal(await page.locator('.edu-footer').count(), path === '/' ? 1 : 0, path);
-          assert.equal(await page.locator('[data-site-menu]').count(), ['/', '/notes/', '/code/'].includes(path) ? 0 : 1, path);
+          assert.equal(await page.locator('[data-site-menu]').count(), path === '/notes/' ? 0 : 1, path);
         }
         const summary = page.locator('[data-site-menu] > summary');
-        await page.goto(at('/museu/'));
-        await summary.click();
-        await page.locator('.site-pop [data-theme-set=dark]').click();
-        assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
+        for (const [path, theme] of [['/', 'light'], ['/museu/', 'dark']]) {
+          await page.goto(at(path));
+          await summary.click();
+          await page.locator(`.site-pop [data-theme-set=${theme}]`).click();
+          assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), theme);
+          // Every control of a page says the same.
+          assert.deepEqual([...new Set(await page.locator('[data-theme-set][aria-pressed=true]').evaluateAll((all) => all.map((b) => b.dataset.themeSet)))], [theme], path);
+        }
         await page.keyboard.press('Escape');
         assert.equal(await open(), 0, 'Escape closes it');
         await summary.click();

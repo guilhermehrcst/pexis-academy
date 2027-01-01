@@ -68,7 +68,8 @@ async function open(run: (w: Workspace) => Promise<boolean>): Promise<void> {
     work.querySelector('[data-code-opening]')?.remove();
     if (found) return;
     // A project of another browser, or one that was deleted.
-    if (readAddress(location.hash, location.search).kind !== 'none') toast(msg('home.missing'));
+    const ask = readAddress(location.hash, location.search);
+    if (ask.kind === 'task') toast(msg('home.unknownTask', { what: ask.id.slice(0, 40) })); else if (ask.kind === 'example') toast(msg('home.unknownExample', { what: ask.id.slice(0, 40) })); else if (ask.kind !== 'none') toast(msg('home.missing'));
   } catch (e) {
     // The part that did not come is asked for again the next time.
     opened = null;
@@ -81,12 +82,14 @@ async function open(run: (w: Workspace) => Promise<boolean>): Promise<void> {
   await drawHome();
   show('home');
 }
+const UNKNOWN = { language: 'home.unknownLanguage', part: 'home.unknownPart', place: 'home.unknownPlace' } as const;
 /** What the address asks for, now or after it changed. */
 async function follow(): Promise<void> {
   const ask = readAddress(location.hash, location.search);
-  if (ask.kind !== 'none') { await open((w) => w.enter(ask)); return; }
+  if (ask.kind !== 'none' && ask.kind !== 'unknown') { await open((w) => w.enter(ask)); return; }
   // #main is the way past the header, not a place to go.
   if (location.hash === '#main') return;
+  if (ask.kind === 'unknown') { history.replaceState(null, '', location.pathname); toast(msg(UNKNOWN[ask.what], { what: ask.value })); }
   if (opened) await opened.then((w) => w.leave(), () => {});
   await drawHome();
   show('home');

@@ -3,7 +3,7 @@
    Colour comes from the pictures; ours only marks the room (data-hue) and what a model draws. */
 /* What is drawn has the colour of the thing, in either theme: space, the planets, an engraved wheel, a basket. Measured in tests/museum/colours.test.ts. */
 :root[data-museum] {
-  --space: #000; --star: #fff; --faint-star: #c8c8c8; --orbit: #555; --rock: #a3a3a3;
+  --space: #000; --star: #fff; --faint-star: #c8c8c8; --orbit: #555; --rock: #a3a3a3; --engraving-paper: #e9e6df;
   --of-venus: #e9c46a; --of-terra: #4f7df0; --of-marte: #e2653f; --of-jupiter: #d9a679; --of-saturno: #e6cf9a; --of-urano: #8fd6e6; --of-netuno: #5b7fe8;
   /* What the notices of Notes+ move by (src/scripts/notes/motion.ts). */
   --motion-fast: var(--motion-micro); --motion-normal: var(--motion-micro); --motion-panel: var(--motion-part); --ease-enter: var(--ease-out);
@@ -16,6 +16,8 @@
 .mu h4 { font-size: 1.1875rem; }
 .mu .ico { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 :root[data-museum][data-wait] .mu { visibility: hidden; }
+:root[data-museum][data-wait] .mu::before { content: 'Abrindo…'; position: absolute; padding-block: 24px; visibility: visible; color: var(--text-secondary); animation: opening 1ms 400ms both; }
+@keyframes opening { from { opacity: 0; } }
 /* A room asked for by its address: the pictures of the hall do not come before its own. */
 :root[data-museum][data-wait] .mu-plan img { display: none; }
 
@@ -46,7 +48,7 @@
 .mu-plan a { display: block; position: absolute; inset: 0; overflow: hidden; color: inherit; text-decoration: none; }
 .mu-plan a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -6px; }
 .mu-plan :is(img, svg.mu-art) { width: 100%; height: 100%; object-fit: cover; transition: scale 700ms var(--ease-out); }
-.mu-plan [data-at='historia-computacao'] img { object-position: 50% 24%; } .mu-plan [data-at='dinossauros'] img { object-position: 40% 30%; } .mu-plan [data-at='aviacao-brasileira'] img { object-position: 50% 22%; }
+.mu-plan [data-at='historia-computacao'] img { object-position: 50% 6%; mix-blend-mode: multiply; } .mu-plan [data-at='historia-computacao'] a { background: var(--engraving-paper); isolation: isolate; } .mu-plan [data-at='dinossauros'] img { object-position: 40% 30%; } .mu-plan [data-at='aviacao-brasileira'] img { object-position: 50% 22%; }
 .mu-plan [data-at='sistema-solar'] img { object-position: 60% 50%; }
 @media (hover: hover) { .mu-plan a:hover :is(img, .mu-art) { scale: 1.035; } .mu-plan a:hover .mu-tag b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; } }
 .mu-tag { position: absolute; inset-inline-start: 14px; bottom: 14px; display: grid; gap: 2px; max-width: calc(100% - 28px); padding: 9px 14px 10px; color: var(--text-primary); background: var(--background); }
@@ -195,6 +197,7 @@ svg.mu-art ellipse { fill: none; stroke: var(--pen-carmine); stroke-width: 1; ve
 }
 @media (max-width: 719.9px) {
   .mu-open h1, .mu-open p, .mu-depts > :is(h2, dl), .mu-text h3, .mu-text section > div { grid-column: 1 / -1; }
+  .mu-plan svg.mu-art { padding-bottom: 94px; }
   .mu .mu-plan { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: 's s' 'c c' 'l a' 'd d' 'v v' 'h r'; grid-template-rows: 17rem 14rem 14rem 14rem 15rem 7.5rem; } .mu-tag { inset-inline-start: 10px; bottom: 10px; max-width: calc(100% - 20px); padding: 8px 11px; } .mu-plan pre.mu-art { font-size: 0.8125rem; padding-inline: 14px 0; }
   .mu-head { display: flex; flex-direction: column; } .mu-head h2 { align-self: start; } .mu-ideas { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mu-face { align-self: stretch; order: -1; margin-inline: calc(-1 * var(--side)); min-height: 15rem; max-height: 22rem; } .mu-face img { max-height: 22rem !important; }
   .mu-time li { grid-template-columns: 6.5rem minmax(0, 1fr); gap: 12px; } .mu-time :is(b, p) { grid-column: auto; } .mu-time b { font-size: 1.5rem; }
