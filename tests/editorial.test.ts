@@ -29,7 +29,9 @@ test('the font cut for the titles has every letter they are written with', () =>
 
 test('only the museum and the library take it', () => {
   const users = under('src').filter((f) => /editorial\.css'|class="editorial-heading"/.test(read(f)));
-  assert.deepEqual(users.sort(), ['src/components/museum/Room.astro', 'src/pages/biblioteca/index.astro', 'src/pages/museu/index.astro']);
+  const places = ['src/pages/biblioteca/index.astro', 'src/pages/museu/index.astro'];
+  assert.deepEqual(users.filter((f) => !f.startsWith('src/components/museum/')).sort(), places);
+  assert.ok(users.length > places.length);
   for (const f of ['src/layouts/Learn.astro', 'src/layouts/Notes.astro', 'src/layouts/Home.astro', 'src/pages/code/index.astro', 'src/pages/cursos/assistir.astro']) assert.doesNotMatch(read(f), /fontsource-variable\/newsreader/, f);
 });
 

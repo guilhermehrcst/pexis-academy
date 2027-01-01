@@ -1,0 +1,9 @@
+---
+// What can be done with a room or a page: a page of the notebook about it, and its address. It waits for the script.
+import Icon from '../notes/Icon.astro';
+import m from '../../locales/pt-BR/museum.json';
+---
+<div class="mu-doing" data-doing hidden>
+  <button class="mu-btn" type="button" data-note><Icon name="pencil" /><span>{m['room.note']}</span></button>
+  <button class="mu-btn" type="button" data-share><Icon name="link" /><span>{m['room.share']}</span></button>
+</div>

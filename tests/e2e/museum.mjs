@@ -124,12 +124,47 @@ export const groups = ({ scenario, fresh, at }) => {
         assert.equal((await pagesOf(page)).length, 1);
         await context.close();
       });
+      await scenario('museum: a volume is read page by page: links, arrows, the address, going back, and where a page does not exist', async () => {
+        const { context, page } = await open('/museu/');
+        const leaf = () => page.locator('[data-page]:visible').getAttribute('data-page');
+        assert.equal(await page.locator('[data-page]:visible').count(), 0);
+        await page.locator('.vo-door a').click();
+        assert.match(page.url(), /\/museu\/\?volume=mentes$/); assert.equal(await leaf(), '1');
+        assert.ok(await page.locator('.mu-plan').isHidden());
+        await page.locator('.vo-start').click();
+        assert.match(page.url(), /\?volume=mentes&pagina=2$/);
+        assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Índice'); assert.match(await page.title(), /^Índice \| Museu/);
+        await page.locator('.vo-contents a').first().click(); assert.equal(await leaf(), '3');
+        await page.keyboard.press('ArrowRight'); assert.equal(await leaf(), '4');
+        // In a field the arrows are the field's.
+        await page.locator('[data-in="wind"]').focus(); await page.keyboard.press('ArrowRight'); assert.equal(await leaf(), '4');
+        await page.goBack(); assert.equal(await leaf(), '3');
+        await page.locator('.vo-room a').click(); assert.equal(await room(page).getAttribute('data-room'), 'aviacao-brasileira'); assert.equal(await page.locator('[data-page]:visible').count(), 0);
+        await page.goBack(); assert.equal(await leaf(), '3');
+        for (const [asked, n] of [['?volume=mentes&pagina=99', '1'], ['?volume=mentes&pagina=5', '5'], ['#mentes-4', '4']]) { await page.goto(at('/sobre/')); await page.goto(at(`/museu/${asked}`)); await page.locator('[data-live]').waitFor(); assert.equal(await leaf(), n, asked); }
+        await page.goto(at('/museu/?volume=outro')); await page.locator('[data-live]').waitFor();
+        assert.ok(await page.locator('[data-gone]').isVisible()); assert.ok(await page.locator('.mu-plan').isVisible());
+        await context.close();
+      });
+      await scenario('museum: the race against the wind: in time, late, held; and the flight of the page is not played to who asked for less motion', async () => {
+        const { context, page } = await open('/museu/?volume=mentes&pagina=4');
+        const says = (k) => page.locator(`[data-page]:visible [data-tells="${k}"]`).innerText();
+        await page.locator('[data-page="4"] [data-desk]').waitFor();
+        assert.equal(await says('fate'), 'Chega a tempo');
+        await page.locator('[data-wind-of="21.6"]').click();
+        assert.equal(await says('needed'), '35,2 km/h'); assert.equal(await says('fate'), 'Chega tarde');
+        await page.locator('[data-in="air"]').fill('20'); assert.equal(await says('fate'), 'Não consegue voltar'); assert.equal(await says('back'), '–');
+        await page.locator('[data-wind-of="0"]').click(); await page.locator('[data-in="air"]').fill('22'); assert.equal(await says('total'), '30,0 min'); assert.equal(await says('fate'), 'Chega a tempo');
+        await page.locator('[data-fly]').click(); assert.equal(await page.evaluate(() => document.querySelector('[data-ship]').getAnimations().length), 0);
+        await context.close();
+      });
       await scenario('museum: without script every room, label and table is there, and the doors lead to them', async () => {
         const context = await fresh({ viewport: { width: 1200, height: 900 }, javaScriptEnabled: false });
         const page = await context.newPage();
         await page.goto(at('/museu/'));
         assert.equal(await page.locator('[data-room]:visible').count(), ROOMS.length);
-        assert.equal(await page.locator('[data-desk]:visible, [data-doing]:visible').count(), 0, 'no control that would do nothing');
+        assert.equal(await page.locator('[data-page]:visible').count(), 5, 'and every page of the volume');
+        assert.equal(await page.locator('[data-desk]:visible, [data-doing]:visible, [data-rail]:visible').count(), 0, 'no control that would do nothing');
         assert.ok(await page.locator('[data-object] dl:visible').count() >= 24);
         assert.equal(await page.locator('.mu-plan a').first().getAttribute('href').then((h) => h.replace(/^\/pexis-academy/, '')), '/museu/?exposicao=sistema-solar#sistema-solar');
         await context.close();

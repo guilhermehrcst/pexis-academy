@@ -13,7 +13,7 @@ import { pt as t } from '../i18n/pt';
 const index = buildSearchIndex();
 const options = facetOptions(publishedResources);
 const f = t.search.filters;
-const kinds: SearchKind[] = ['ambiente', 'recurso', 'video', 'trilha', 'obra', 'exposicao', 'objeto', 'objetivo', 'area', 'materia', 'notes'];
+const kinds: SearchKind[] = ['ambiente', 'recurso', 'video', 'trilha', 'obra', 'exposicao', 'pessoa', 'objeto', 'objetivo', 'area', 'materia', 'notes'];
 const groups = kinds.map((kind) => ({ kind, label: t.search.groups[kind], entries: index.filter((e) => e.kind === kind) }));
 ---
 <div class="wrap search" data-search>

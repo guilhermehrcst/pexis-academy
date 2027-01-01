@@ -1,0 +1,16 @@
+---
+// The volume in the hall: its cover, open at the first page.
+import type { CoverPage, Volume } from '../../../lib/museum/volumes';
+import { placeOf } from '../../../lib/museum/state';
+import { routes } from '../../../lib/routes';
+import m from '../../../locales/pt-BR/museum.json';
+interface Props { volume: Volume }
+const { volume: v } = Astro.props;
+const cover = v.pages[0] as CoverPage;
+---
+<section class="vo-door" data-hue={v.hue} aria-labelledby={`${v.id}-porta`}>
+  <a href={`${routes.museum}${placeOf({ volume: v.id, page: 1 })}#${v.id}-1`}>
+    <div class="vo-lines" aria-hidden="true" data-engraving={cover.portrait.src}></div>
+    <span class="vo-door-says"><small>{m['volume.name'].replace('{number}', String(v.number))}</small><h2 class="editorial-heading" id={`${v.id}-porta`}>{v.title}</h2><span>{m['volume.door']}</span></span>
+  </a>
+</section>

@@ -1,0 +1,17 @@
+---
+// A portrait in lines. The file is a mask, so the lines have the colour of the page and change with the theme. It says whose photograph it was engraved from.
+import { EXHIBITIONS, objectOf } from '../../../lib/museum/exhibitions';
+import { queryOf } from '../../../lib/museum/state';
+import { routes } from '../../../lib/routes';
+import type { Portrait } from '../../../lib/museum/volumes';
+import m from '../../../locales/pt-BR/museum.json';
+interface Props { portrait: Portrait; cover?: boolean }
+const { portrait: p, cover = false } = Astro.props;
+const from = objectOf(p.of);
+const room = EXHIBITIONS.find((e) => e.objects.includes(p.of))!;
+const source = /publicada em (.+)$/i.exec(from.credit)?.[1] ?? from.credit;
+---
+{cover
+  ? <div class="vo-lines" role="img" aria-label={p.alt} data-engraving={p.src}></div>
+  : <figure class="vo-portrait"><div class="vo-paper"><div class="vo-lines" role="img" aria-label={p.alt} data-engraving={p.src}></div></div>
+      <figcaption>{m['volume.engraved'].replace('{source}', source).replace('{licence}', m[`licence.${from.licence}`])} <a href={`${routes.museum}${queryOf({ exhibition: room.id, object: p.of })}#${room.id}`}>{m['volume.original']}</a></figcaption></figure>}

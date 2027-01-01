@@ -1,0 +1,17 @@
+---
+// The cover: one colour, the title, and a person made of the lines that cross the page.
+import Engraving from './Engraving.astro';
+import type { CoverPage, Volume } from '../../../lib/museum/volumes';
+import m from '../../../locales/pt-BR/museum.json';
+interface Props { id: string; volume: Volume; page: CoverPage; next: string }
+const { id, volume, page, next } = Astro.props;
+---
+<div class="vo-front">
+  <Engraving portrait={page.portrait} cover />
+  <div class="vo-front-says">
+    <p class="vo-number">{m['volume.name'].replace('{number}', String(volume.number))}</p>
+    <h2 class="editorial-heading" id={`${id}-titulo`} tabindex="-1" data-page-title>{page.title}</h2>
+    <p class="vo-front-lead">{page.lead}</p>
+    <a class="vo-start" href={next} data-leaf="next">{m['volume.start']}</a>
+  </div>
+</div>

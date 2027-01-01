@@ -1,0 +1,50 @@
+---
+// A volume of the museum (src/lib/museum/volumes.ts): its pages one after the other, each with the way to the page before and after. With script one
+// is seen at a time (src/scripts/museum/rooms.ts); without it, they are read in sequence. What changes from a kind of page to another is its leaf.
+import Icon from '../../notes/Icon.astro';
+import Contents from './Contents.astro';
+import Front from './Front.astro';
+import Plate from './Plate.astro';
+import Profile from './Profile.astro';
+import Timeline from './Timeline.astro';
+import { SOURCES } from '../../../lib/museum/exhibitions';
+import { placeOf } from '../../../lib/museum/state';
+import { readFor, type Volume } from '../../../lib/museum/volumes';
+import { routes } from '../../../lib/routes';
+import { pt as t } from '../../../i18n/pt';
+import m from '../../../locales/pt-BR/museum.json';
+interface Props { volume: Volume }
+const { volume: v } = Astro.props;
+const count = v.pages.length;
+const to = (page: number) => `${routes.museum}${placeOf({ volume: v.id, page })}#${v.id}-${page}`;
+const placed = (n: number) => m['volume.place'].replace('{page}', String(n)).replace('{count}', String(count));
+const index = v.pages.findIndex((p) => p.kind === 'index') + 1;
+---
+<div class="vo" data-volume={v.id}>
+  {v.pages.map((p, i) => {
+    const n = i + 1;
+    const id = `${v.id}-${n}`;
+    const read = readFor(p);
+    return (
+      <article class="vo-page" id={id} data-page={n} data-kind={p.kind} data-hue={p.kind === 'cover' ? v.hue : 'hue' in p ? p.hue : undefined} aria-labelledby={`${id}-titulo`}>
+        {p.kind === 'cover' && <Front {id} volume={v} page={p} next={to(2)} />}
+        {p.kind === 'index' && <Contents {id} volume={v} page={p} {to} />}
+        {p.kind === 'profile' && <Profile {id} page={p} />}
+        {p.kind === 'plate' && <Plate {id} page={p} />}
+        {p.kind === 'timeline' && <Timeline {id} page={p} />}
+        {read.length > 0 && (
+          <section class="vo-sources" aria-labelledby={`${id}-fontes`}>
+            <h3 id={`${id}-fontes`}>{m['room.sources']}</h3>
+            <ol>{read.map((s) => <li id={`${id}-fonte-${s}`}><a href={SOURCES[s].url} target="_blank" rel="noopener noreferrer">{SOURCES[s].name}<span class="sr-only"> ({t.resource.newTab})</span></a></li>)}</ol>
+            <p>{m['room.sourcesWhy']}</p>
+          </section>
+        )}
+        <nav class="vo-turn" aria-label={`${m['volume.pages']}, ${placed(n).toLowerCase()}`}>
+          {n > 1 ? <a href={to(n - 1)} rel="prev" data-leaf="previous" aria-label={`${m['volume.previous']}: ${v.pages[i - 1]!.title}`}><Icon name="back" /><span>{v.pages[i - 1]!.title}</span></a> : <a href={routes.museum} data-back><Icon name="back" /><span>{m['volume.back']}</span></a>}
+          <a class="vo-folio" href={to(index)} aria-label={`${placed(n)}. ${m['volume.index']}`}><b>{n}</b><span>{count}</span></a>
+          {n < count ? <a href={to(n + 1)} rel="next" data-leaf="next" aria-label={`${m['volume.next']}: ${v.pages[i + 1]!.title}`}><span>{v.pages[i + 1]!.title}</span><Icon name="back" /></a> : <a href={routes.museum} data-leaf="end"><span>{m['volume.back']}</span><Icon name="back" /></a>}
+        </nav>
+      </article>
+    );
+  })}
+</div>

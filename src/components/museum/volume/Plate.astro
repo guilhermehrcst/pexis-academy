@@ -1,0 +1,13 @@
+---
+// A page of science: a drawing that answers, what it teaches, and what it leaves out.
+import Parts from './Parts.astro';
+import Wind from './Wind.astro';
+import { readFor, type PlatePage } from '../../../lib/museum/volumes';
+import Doing from '../Doing.astro';
+interface Props { id: string; page: PlatePage }
+const { id, page: p } = Astro.props;
+---
+<header class="vo-head"><h2 class="editorial-heading" id={`${id}-titulo`} tabindex="-1" data-page-title>{p.title}</h2><p class="vo-lead">{p.lead}</p><Doing /></header>
+{p.model === 'wind' && <Wind />}
+<div class="vo-two"><Parts {id} sections={p.sections} read={readFor(p)} /></div>
+<p class="mu-limits">{p.limits}</p>
