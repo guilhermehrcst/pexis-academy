@@ -1,0 +1,13 @@
+---
+// The last picture of the Home, over "O conhecimento transforma." (src/lib/home/neural.ts). What is built with the page is the still:
+// some hundreds of its lines, in the six colours of the areas. Where WebGL 2 can draw it whole, src/scripts/home/neural.ts takes its
+// place. It says nothing that is not in the words beside it, so it is not read aloud.
+import { beads, STILL, strands } from '../../lib/home/neural';
+import { AREA_ORDER } from '../../lib/taxonomy';
+---
+<div class="neural-flow" data-neural aria-hidden="true">
+  <svg viewBox={`0 0 ${STILL.width} ${STILL.height}`} preserveAspectRatio="xMidYMid slice" focusable="false">
+    {strands().map((d, flow) => <path data-hue={AREA_ORDER[flow]} d={d} />)}
+    <path class="beads" d={beads()} />
+  </svg>
+</div>

@@ -9,7 +9,6 @@ import { linesOf } from '../src/scripts/notes/ink/tools.ts';
 import { hueOf, hueOfTag } from '../src/lib/notes/hue.ts';
 import { areaShares } from '../src/lib/learning-library.ts';
 import { publishedResources } from '../src/lib/learning-resources.ts';
-import { WEAVE, weave } from '../src/lib/home/weave.ts';
 import { token } from './tokens.ts';
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -76,13 +75,6 @@ test('the line of a path is counted from its resources', () => {
   assert.ok(shares.length === AREA_ORDER.length && shares.every(({ count }) => count > 0));
   assert.ok(shares.reduce((n, { count }) => n + count, 0) <= publishedResources.length);
   assert.deepEqual(areaShares([]), []);
-});
-
-test('the closing picture has one line per area, inside its frame', () => {
-  const lines = weave();
-  assert.deepEqual(lines.map(({ area }) => area), [...AREA_ORDER]);
-  assert.equal(new Set(lines.map(({ d }) => d)).size, lines.length);
-  for (const { d } of lines) for (const y of d.replace(/H[\d.]+/, '').split(/[MC ]+/).slice(1).filter((_, i) => i % 2)) assert.ok(Number(y) >= 0 && Number(y) <= WEAVE.height);
 });
 
 test('corners come from one scale', () => {

@@ -807,6 +807,10 @@ function checkHome(path, html, resources) {
   const areas = sectionOf(html, /<section\b[^>]*\sid="areas"/);
   if (!areas) fail(path, 'section#areas missing');
   else checkHomeAreaCards(path, areas);
+  // The network of the end comes with the page as a still, in the six colours, and is not read aloud; its script is asked for later.
+  const end = sectionOf(html, /<section\b[^>]*\sid="comecar"/) ?? '';
+  if (!/<div class="neural-flow" data-neural aria-hidden="true">/.test(end) || new Set(attrs(end, /<path data-hue="([^"]+)"/g)).size !== HOME_AREAS.length) fail(path, '#comecar: the still of the network is missing');
+  if (/_astro\/neural\.[^"]*\.js/.test(html)) fail(path, 'the network is asked for before it is near');
   const plain = main.replace(/<[^>]+>/g, ' ');
   // Nor a feature the product does not have (V0.2 brief): no tutor, no saved progress, no Academy certificate.
   const claim = /parceir|patroc[ií]n|apoiad|endoss|oficial da pexis|tutor|progresso salvo|salvamos|certificado da (pexis|academy)/i.exec(plain);

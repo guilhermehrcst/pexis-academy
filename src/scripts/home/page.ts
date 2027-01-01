@@ -1,7 +1,7 @@
 // What answers on the Home besides the title, the demonstration and the disciplines: the courses that come in, PCode, the three routes,
-// and the six lines of the end. Each is optional: without script everything is in its place, still. Nothing is stored here and nothing
+// and the network of the end. Each is optional: without script everything is in its place, still. Nothing is stored here and nothing
 // is sent.
-import { first } from './seen.ts';
+import { first, still } from './seen.ts';
 
 // The courses come in one after the other. How long and how far apart is said where they are laid out (src/styles/home.css).
 const row = document.querySelector<HTMLElement>('[data-courses]')!;
@@ -32,9 +32,17 @@ for (const route of ready.querySelectorAll<HTMLElement>('.route')) {
   });
 }
 
-// The six lines of the end come from the left and go on together.
-const INK: KeyframeAnimationOptions = { duration: 1500, easing: 'cubic-bezier(0.6, 0, 0.2, 1)' };
-for (const line of document.querySelectorAll<SVGPathElement>('path[data-ink]')) first(line, [line], () => {
-  const long = Math.ceil(line.getTotalLength());
-  line.animate([{ strokeDasharray: long, strokeDashoffset: long }, { strokeDasharray: long, strokeDashoffset: 0 }], INK);
-});
+// The network of the end is drawn by a script of its own, which comes when its place is near. Until then, and wherever it cannot be drawn,
+// there is the still that came with the page. Only what is below the window waits to be played, so nothing already seen disappears.
+const neural = document.querySelector<HTMLElement>('[data-neural]')!;
+const drawing = neural.querySelector('svg')!;
+const show = (): void => { drawing.style.visibility = ''; };
+if (!still.matches && neural.getBoundingClientRect().top >= innerHeight) drawing.style.visibility = 'hidden';
+const near = new IntersectionObserver((entries) => {
+  if (!entries.at(-1)!.isIntersecting) return;
+  near.disconnect();
+  // A slow connection does not leave the place empty.
+  const late = setTimeout(show, 4000);
+  import('./neural.ts').then(({ start }) => start(neural, drawing.style.visibility === 'hidden')).catch(show).finally(() => clearTimeout(late));
+}, { rootMargin: '100% 0px' });
+near.observe(neural);
