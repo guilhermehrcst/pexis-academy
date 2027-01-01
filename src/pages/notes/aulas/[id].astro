@@ -1,7 +1,6 @@
 ---
 // A lesson. All of the theory, the solved examples and a static figure are in the page and read without
 // script; the script adds the model to move, the challenges, the notes beside the text and the quiet mode.
-import InPortuguese from '../../../components/InPortuguese.astro';
 import Notes from '../../../layouts/Notes.astro';
 import Formula from '../../../components/notes/Formula.astro';
 import Icon from '../../../components/notes/Icon.astro';
@@ -37,7 +36,6 @@ const chapters: [string, string][] = [
         <div class="ws-say">
           <h1 lang="pt-BR">{lesson.title}</h1>
           <p class="nt-lead" lang="pt-BR">{lesson.summary}</p>
-          <InPortuguese />
           {lesson.prerequisites.length > 0 && <p class="nt-muted">Ajuda ter visto: {lesson.prerequisites.map((p, i) => <Fragment>{i > 0 && ', '}<a href={routes.lesson(p)} lang="pt-BR">{lessonOf(p).title}</a></Fragment>)}.</p>}
         </div>
         <Traco id={id} shared />

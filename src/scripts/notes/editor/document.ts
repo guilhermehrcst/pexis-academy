@@ -26,7 +26,6 @@ import { choose, type Choice } from './insert.ts';
 import { closePop, menu, pop, put, type Pop } from './pop.ts';
 import type { Timeline } from './timeline.ts';
 import { msg } from '../../../i18n/words/editor.ts';
-import { language } from '../../../i18n/core.ts';
 
 const N = schema.nodes as Record<string, NodeType>;
 const M = schema.marks as Record<string, MarkType>;
@@ -443,7 +442,7 @@ export function createDocument(root: HTMLElement, first: DocNode, host: Document
   ];
   const view: EditorView = new EditorView({ mount: h('div', { class: 'ed-doc' }) }, {
     state: EditorState.create({ doc: read(first), plugins }),
-    attributes: { class: 'ed-doc', role: 'textbox', 'aria-multiline': 'true', 'aria-label': msg('document.conteudoDaPagina'), lang: language === 'pt-BR' ? language : '' },
+    attributes: { class: 'ed-doc', role: 'textbox', 'aria-multiline': 'true', 'aria-label': msg('document.conteudoDaPagina'), lang: 'pt-BR' },
     nodeViews: Object.fromEntries(Object.entries({ ...BLOCKS, ...host.blocks }).map(([name, make]) => [name, (node, v, pos) => {
       const made = make(node, v, pos);
       if (node.isInline || !made.dom) return made;

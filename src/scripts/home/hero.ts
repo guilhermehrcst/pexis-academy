@@ -1,77 +1,68 @@
-// Plays the Home's title (src/components/home/HeroTitle.astro), one word at a time. Each word is a handful of short animations that
-// end; between them nothing runs. It stands still off screen, in a hidden tab, when paused, and for whoever asks for less motion.
-import { penOf, TURN, WORDS } from '../../lib/home/hero.ts';
-import { language, ready } from '../../i18n/core.ts';
-import { msg } from '../../i18n/words/home.ts';
+// Plays the Home's title (src/components/home/HeroTitle.astro): "Aprenda" takes its colours, gives its place to the two other words and
+// comes back. At rest the title is the page as it was built, with its first word there: what plays is laid over it and nothing is
+// left behind, so a pass that ends, is cut short or never begins leaves the sentence whole. (Before, a rule hid the three words and a
+// chain of animations showed one: stopped between two, it left "sem limites." alone.) It plays once when it is first seen, and again
+// when it is pointed at or come back to.
+import { PASS, penOf, TURN, WORDS } from '../../lib/home/hero.ts';
+import { still } from './chips.ts';
 
-// The letters are taken apart only once the page is in its reader's language.
-await ready;
 const root = document.querySelector<HTMLElement>('[data-hero]')!;
-const button = document.querySelector<HTMLButtonElement>('[data-hero-play]')!;
-const still = matchMedia('(prefers-reduced-motion: reduce)');
 const OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
-
-/** Letters as they are read. In Arabic and Hindi they are joined to each other, so the word is one piece. */
-const whole = ['ar', 'hi'].includes(language);
-const pieces = (text: string): string[] => (whole ? [text] : typeof Intl.Segmenter === 'function' ? [...new Intl.Segmenter(language, { granularity: 'grapheme' }).segment(text)].map((s) => s.segment) : [...text]);
+/** How long the first word is read before it moves. */
+const HOLD = 500;
 
 const words = WORDS.map((word) => {
   const el = root.querySelector<HTMLElement>(`[data-word="${word.id}"]`)!;
   const box = el.querySelector<HTMLElement>('[data-letters]')!;
-  const letters = pieces(box.textContent.trim()).map((letter) => Object.assign(document.createElement('span'), { textContent: letter }));
+  const letters = [...box.textContent.trim()].map((letter) => Object.assign(document.createElement('span'), { textContent: letter }));
   box.replaceChildren(...letters);
   return { word, el, letters, line: el.querySelector('path')! };
 });
 
 let on: Animation[] = [];
-let wanted = !still.matches;
+let timer = 0;
 let seen = false;
-let begun = false;
+/** One animation for each thing that moves, all as long as the whole, so that no two speak of the same thing. */
+function track(el: Element, frames: (Keyframe & { at: number })[]): void {
+  const list = frames.map(({ at, ...k }) => ({ ...k, offset: at / PASS }) as Keyframe);
+  if (frames[0]!.at > 0) list.unshift({ ...list[0], offset: 0, easing: 'linear' });
+  if (frames.at(-1)!.at < PASS) list.push({ ...list.at(-1), offset: 1 });
+  on.push(el.animate(list, { duration: PASS }));
+}
+const here = { opacity: 1, transform: 'none' };
+const below = { opacity: 0, transform: 'translateY(0.16em)' };
+const above = { opacity: 0, transform: 'translateY(-0.12em)' };
 
-function turn(i: number, first = false): void {
-  const { word, el, letters, line } = words[i]!;
-  // A word that is already there does not arrive again.
-  const skip = first ? TURN.arrives : 0;
-  const play = (target: Element, frames: Keyframe[], at: number, duration: number, easing = OUT) => { const a = target.animate(frames, { delay: at - skip, duration, easing, fill: 'both' }); on.push(a); return a; };
-  const old = on;
-  on = [];
-  play(el, first ? [{ opacity: 1 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(0.16em)' }, { opacity: 1, transform: 'none' }], 0, TURN.arrives);
-  letters.forEach((letter, n) => {
-    const colour = `var(--pen-${penOf(word, n, letters.length)})`;
-    const start = TURN.colours + n * TURN.letter;
-    const back = TURN.rests + n * 30;
-    const long = back + 380 - start;
-    play(letter, [{ color: 'inherit', easing: 'ease-out' }, { color: colour, offset: TURN.lasts / long }, { color: colour, offset: (back - start) / long, easing: 'ease-in-out' }, { color: 'inherit' }], start, long, 'linear');
+function rest(): void { clearTimeout(timer); for (const a of on) a.cancel(); on = []; }
+function play(): void {
+  if (still.matches || document.hidden || on.some((a) => a.playState === 'running')) return;
+  rest();
+  const { turns } = TURN;
+  words.forEach(({ word, el, letters, line }, i) => {
+    // When this word is there: the first one twice, from the beginning and to the end.
+    const stays = i ? [{ from: turns[i]!, to: turns[i + 1]! }] : [{ from: turns[0], to: turns[1] }, { from: turns[3], to: PASS }];
+    track(el, stays.flatMap(({ from, to }) => [
+      ...(from ? [{ ...below, at: from, easing: OUT }, { ...here, at: from + TURN.arrives }] : [{ ...here, at: 0 }]),
+      ...(to < PASS ? [{ ...here, at: to, easing: 'ease-in' }, { ...above, at: to + TURN.leaves }] : []),
+    ]));
+    letters.forEach((letter, n) => track(letter, stays.flatMap(({ from, to }) => {
+      const colour = `var(--pen-${penOf(word, n, letters.length)})`;
+      const start = from + TURN.colours + n * TURN.letter;
+      // A word leaves in its colours; only the one that stays goes back to ink.
+      const back = to < PASS ? to + TURN.leaves : PASS - TURN.fades;
+      return [{ color: 'inherit', at: start, easing: 'ease-out' }, { color: colour, at: start + TURN.lasts }, { color: colour, at: back, easing: 'ease-in-out' }, { color: 'inherit', at: Math.min(PASS, back + TURN.fades) }];
+    })));
+    // The line is there with the first word, and is drawn under each that arrives. A round end does not show before its line begins.
+    track(line, stays.flatMap(({ from, to }) => [
+      ...(from ? [{ opacity: 0, strokeDashoffset: 1, at: from + TURN.colours }, { opacity: 1, strokeDashoffset: 1, at: from + TURN.colours + 10, easing: 'cubic-bezier(0.6, 0, 0.2, 1)' }] : []),
+      { opacity: 1, strokeDashoffset: 0, at: from ? from + TURN.colours + TURN.line : 0 },
+      ...(to < PASS ? [{ opacity: 1, strokeDashoffset: 0, at: to + TURN.leaves }, { opacity: 0, strokeDashoffset: 1, at: to + TURN.leaves + 10 }] : []),
+    ]));
   });
-  play(line, [{ opacity: 0, strokeDashoffset: 1 }, { opacity: 1, offset: 0.02 }, { opacity: 1, strokeDashoffset: 0 }], TURN.colours, TURN.line, 'cubic-bezier(0.6, 0, 0.2, 1)');
-  play(line, [{ opacity: 1 }, { opacity: 0 }], TURN.rests + 120, 360, 'ease-out').effect!.updateTiming({ fill: 'forwards' });
-  const leave = play(el, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-0.12em)' }], TURN.leaves, TURN.ends - TURN.leaves, 'ease-in');
-  leave.effect!.updateTiming({ fill: 'forwards' });
-  leave.onfinish = () => turn((i + 1) % words.length);
-  // What the last word left behind goes once this one has begun.
-  for (const a of old) a.cancel();
-  run();
 }
 
-function run(): void {
-  const go = wanted && seen && !document.hidden;
-  if (go && !begun) { begun = true; root.toggleAttribute('data-live', true); turn(0, true); return; }
-  for (const a of on) if (a.playState !== 'finished') { if (go) a.play(); else a.pause(); }
-}
-function want(yes: boolean): void {
-  wanted = yes;
-  button.setAttribute('aria-label', yes ? msg('page.pausarAAnimacao') : msg('page.reproduzirAAnimacao'));
-  button.toggleAttribute('data-paused', !yes);
-  run();
-}
-/** With less motion: the first sentence, still, and nothing to pause. */
-function settle(): void {
-  button.hidden = still.matches;
-  if (still.matches) { for (const a of on) { a.onfinish = null; a.cancel(); } on = []; begun = false; root.removeAttribute('data-live'); }
-  want(!still.matches);
-}
-
-button.addEventListener('click', () => want(!wanted));
-still.addEventListener('change', settle);
-document.addEventListener('visibilitychange', run);
-void document.fonts.ready.then(() => { settle(); new IntersectionObserver(([entry]) => { seen = entry!.isIntersecting; run(); }, { threshold: 0.4 }).observe(root); });
+root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') play(); });
+/** Plays when it can be seen and motion is welcome; both can change with the page open. */
+function begin(): void { rest(); if (seen && !still.matches) timer = window.setTimeout(play, HOLD); }
+still.addEventListener('change', begin);
+void document.fonts.ready.then(() => new IntersectionObserver((entries) => { seen = entries.at(-1)!.isIntersecting; begin(); }, { threshold: 0.4 }).observe(root));

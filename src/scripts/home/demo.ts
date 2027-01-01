@@ -1,9 +1,9 @@
-// Plays the Home's demonstration (src/components/home/Demo.astro). Every moving part is one Web Animation as long as
-// the whole story, so pausing, opening a scene and starting over only set one time. Transforms and opacity run on the
-// compositor; nothing here draws frame by frame. It stands still off screen, in a hidden tab, when paused, and for whoever asks
-// for less motion, who opens the scenes one by one. It reads and writes no storage.
-import { from, gesture, INK, LEGS, px, py, READINGS, SCENES, sceneAt, tilted, TOTAL, TRIANGLE } from '../../lib/home/demo.ts';
-import { msg } from '../../i18n/words/home.ts';
+// Plays the Home's demonstration (src/components/home/Demo.astro), one scene at a time. What moves inside the window is one Web
+// Animation for each part, as long as the whole story, so opening a scene only sets one time; transforms and opacity run on the
+// compositor and nothing here draws frame by frame. The first scene plays by itself when the window is seen, for less than five
+// seconds, and the others when they are asked for; each ends with everything in its place, and nothing runs until the next. Out of
+// sight or in a hidden tab it waits. For whoever asks for less motion a scene is shown as it ends. It reads and writes no storage.
+import { from, gesture, INK, LEGS, px, py, READINGS, SCENES, tilted, TOTAL, TRIANGLE } from '../../lib/home/demo.ts';
 
 type Frame = Keyframe & { at: number };
 const MOVE = 'cubic-bezier(0.4, 0, 0.1, 1)';
@@ -40,35 +40,6 @@ function build(): void {
   const now = time();
   for (const a of playing) a.cancel();
   playing = [];
-
-  // Which page is open, and what it is called in the sidebar. A page belongs to a scene, but the lesson, where three happen.
-  const pages: [string, number][] = [['planejamento', 0], ['aula', from('aulas')], ['desafios', from('desafios')], ['laboratorio', from('laboratorio')], ['revisao', from('revisao')], ['progresso', from('progresso')]];
-  const until = (i: number) => pages[i + 1]?.[1] ?? TOTAL;
-  pages.forEach(([name, at], i) => {
-    const open: Frame[] = i ? [{ opacity: 0, transform: 'translateY(10px)', at, easing: ENTER }, { opacity: 1, transform: 'none', at: at + 420 }] : [{ opacity: 1, transform: 'none', at }];
-    if (until(i) < TOTAL) open.push({ opacity: 1, transform: 'none', at: until(i), easing: 'ease-out' }, { opacity: 0, transform: 'none', at: until(i) + 140 });
-    track(view(name), open);
-  });
-  // The place of the page in the sidebar; a phone has its tabs instead.
-  const list = root.querySelector<HTMLElement>('.demo-places')!;
-  const pill = part('pill');
-  if (list.offsetParent) {
-    const top = (name: string) => ({ transform: `translateY(${(place(name).getBoundingClientRect().top - list.getBoundingClientRect().top) / scale()}px)` });
-    pill.style.height = `${place('aula').offsetHeight}px`;
-    track(pill, [{ ...top(pages[0]![0]), at: 0 }, ...pages.slice(1).flatMap(([name, at], i) => change(at - 100, 300, top(pages[i]![0]), top(name)))]);
-  }
-  for (const tab of root.querySelectorAll<HTMLElement>('.nt-tabs [data-at]')) {
-    const mine = (i: number) => (tab.dataset['at']!.split(' ').includes(pages[i]![0]) ? 1 : 0.66);
-    track(tab, pages.flatMap(([, at], i): Frame[] => [{ opacity: mine(i), at }, { opacity: mine(i), at: until(i) - 1 }]));
-  }
-
-  // The wall: the colour of a tool opens both ways from its place in the row.
-  const wide = wall.getBoundingClientRect();
-  floods.forEach((flood, i) => {
-    const box = scenes[i]!.getBoundingClientRect();
-    flood.style.transformOrigin = `${((box.left + box.width / 2 - wide.left) / wide.width) * 100}% 50%`;
-    if (i) track(flood, change(SCENES[i]!.at, 700, { transform: 'scaleX(0)' }, { transform: 'none' }, MOVE));
-  });
 
   // The week fills itself, one day after the other, when it is asked to.
   root.querySelectorAll('[data-task]').forEach((task, i) => track(task, change(1700 + i * 170, 380, { opacity: 0, transform: 'translateY(-12px)' }, { opacity: 1, transform: 'none' })));
@@ -190,7 +161,7 @@ function build(): void {
   const stops: [number, number, [number, number]][] = [ // leaves, arrives, where
     [500, 1400, spot('gerar')], [4100, 5100, spot('tarefa')], [6200, 6900, start], [8200, 8950, spot('anotar')], [9700, 10400, start],
     [written[0]!.at - 400, written[0]!.at - 20, written[0]!.where], [written.at(-1)!.at + 200, written.at(-1)!.at + 800, start],
-    [chart + 900, grabbed - 160, held(px(moments[0]!.x), py(moments[0]!.y))], [21950, 22420, spot('desafios')], [23400, 24300, spot('opcao', 0.12)], [24700, 25500, spot('responder')],
+    [chart + 900, grabbed - 160, held(px(moments[0]!.x), py(moments[0]!.y))], [22120, 22480, spot('desafios')], [23400, 24300, spot('opcao', 0.12)], [24700, 25500, spot('responder')],
     [27000, 27800, spot('laboratorio')], [28500, 29400, legA(0)], [LEGS[1].at, LEGS[1].at + 160, legA(1)], [30300, 31000, legB(1)], [LEGS[2].at, LEGS[2].at + 160, legB(2)],
     [32400, 33200, spot('revisao')], [34000, 34750, spot('vencidas')], [35350, 36200, [spot('opcao-b', 0.12)[0], spot('opcao-b')[1] + due]], [37000, 37800, spot('progresso')], [38300, 39100, start],
   ];
@@ -209,65 +180,97 @@ function build(): void {
   track(part('hand').firstElementChild!, press);
 
   root.toggleAttribute('data-ready', true);
-  bars.forEach((bar, i) => track(bar, change(SCENES[i]!.at, (SCENES[i + 1]?.at ?? TOTAL) - SCENES[i]!.at, { transform: 'scaleX(0)' }, { transform: 'none' }, 'linear')));
-  seek(now);
-}
-
-const controls = root.querySelector<HTMLElement>('[data-demo-controls]')!;
-const button = root.querySelector<HTMLButtonElement>('[data-demo-play]')!;
-const scenes = [...controls.querySelectorAll<HTMLButtonElement>('[data-demo-scene]')];
-const bars = scenes.map((s) => s.querySelector('i')!);
-const wall = root.querySelector<HTMLElement>('[data-demo-wall]')!;
-const floods = [...root.querySelectorAll<HTMLElement>('[data-flood]')];
-const says = [...root.querySelectorAll<HTMLElement>('[data-demo-says]')];
-
-let wanted = !still.matches;
-let seen = false;
-let shown = -1;
-let timer = 0;
-const time = (): number => Number(playing[0]?.currentTime ?? 0);
-/** Where a scene has everything in it: what is shown to whoever asked for no motion. */
-const told = (i: number): number => (SCENES[i + 1]?.at ?? TOTAL) - 400;
-
-function show(): void {
-  const i = sceneAt(time());
-  if (i === shown) return;
-  shown = i;
-  scenes.forEach((s, n) => { if (n === i) s.setAttribute('aria-current', 'step'); else s.removeAttribute('aria-current'); });
-  says.forEach((line, n) => { line.hidden = n !== i; });
-  wall.dataset['hue'] = SCENES[i]!.hue;
-}
-function seek(ms: number): void { for (const a of playing) a.currentTime = ms; show(); run(); }
-/** Runs only when it is wanted and can be seen. */
-function run(): void {
-  const on = wanted && seen && !document.hidden;
-  root.toggleAttribute('data-playing', on);
-  for (const a of playing) if (on) a.play(); else a.pause();
-  // Played to the end, an animation would go back to its own start by itself: all of them are taken there together.
-  window.clearInterval(timer);
-  if (on) timer = window.setInterval(() => { if (time() >= TOTAL - 1) seek(0); else show(); }, 120);
-}
-function want(on: boolean): void {
-  wanted = on;
-  button.setAttribute('aria-label', on ? msg('demo.pausarADemonstracao') : msg('demo.reproduzirADemonstracao'));
-  root.toggleAttribute('data-paused', !on);
+  bars.forEach((bar, i) => track(bar, change(SCENES[i]!.at, SCENES[i]!.until - SCENES[i]!.at, { transform: 'scaleX(0)' }, { transform: 'none' }, 'linear')));
+  mark(false);
+  for (const a of playing) a.currentTime = now;
   run();
 }
 
-button.addEventListener('click', () => want(!wanted));
-// Opened by hand, a scene is shown at its most telling moment to whoever asked for no motion, from its start otherwise.
-scenes.forEach((s, i) => s.addEventListener('click', () => {
-  if (still.matches) { want(false); seek(told(i)); } else { seek(SCENES[i]!.at); want(true); }
-}));
-still.addEventListener('change', () => want(!still.matches));
+const controls = root.querySelector<HTMLElement>('[data-demo-controls]')!;
+const scenes = [...controls.querySelectorAll<HTMLButtonElement>('[data-demo-scene]')];
+const bars = scenes.map((s) => s.querySelector('i')!);
+const wall = root.querySelector<HTMLElement>('[data-demo-wall]')!;
+const paint = root.querySelector<HTMLElement>('[data-demo-paint]')!;
+const says = [...root.querySelectorAll<HTMLElement>('[data-demo-says]')];
+/** The page of Notes+ each scene is on: three happen in the lesson. */
+const PAGES = ['planejamento', 'aula', 'aula', 'aula', 'desafios', 'laboratorio', 'revisao', 'progresso'];
+
+let shown = 0;
+/** The scene was told to its end. */
+let told = false;
+let seen = false;
+let timer = 0;
+const time = (): number => Number(playing[0]?.currentTime ?? 0);
+
+/** The place of the page in the sidebar; a phone has its tabs instead. */
+function mark(moves: boolean): void {
+  const list = root.querySelector<HTMLElement>('.demo-places')!;
+  const pill = part('pill');
+  for (const tab of root.querySelectorAll<HTMLElement>('.nt-tabs [data-at]')) tab.toggleAttribute('data-on', tab.dataset['at']!.split(' ').includes(PAGES[shown]!));
+  if (!list.offsetParent) return;
+  const from = getComputedStyle(pill).transform;
+  const here = place(PAGES[shown]!);
+  pill.style.height = `${here.offsetHeight}px`;
+  pill.style.transform = `translateY(${(here.getBoundingClientRect().top - list.getBoundingClientRect().top) / scale()}px)`;
+  if (moves) pill.animate([{ transform: from }, { transform: pill.style.transform }], { duration: 300, easing: ENTER });
+}
+/** The wall takes the colour of the tool, opening both ways from its place in the row. */
+function colour(i: number): void {
+  const { hue } = SCENES[i]!;
+  if (wall.dataset['hue'] === hue) return;
+  wall.dataset['hue'] = hue;
+  const sheet = document.createElement('i');
+  sheet.dataset['hue'] = hue;
+  paint.append(sheet);
+  if (still.matches) { paint.replaceChildren(sheet); return; }
+  const [box, wide] = [scenes[i]!.getBoundingClientRect(), wall.getBoundingClientRect()];
+  sheet.style.transformOrigin = `${((box.left + box.width / 2 - wide.left) / wide.width) * 100}% 50%`;
+  sheet.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 600, easing: MOVE }).onfinish = () => { while (sheet.previousSibling) sheet.previousSibling.remove(); };
+}
+function open(i: number): void {
+  const before = shown;
+  shown = i;
+  scenes.forEach((s, n) => { if (n === i) s.setAttribute('aria-current', 'step'); else s.removeAttribute('aria-current'); });
+  says.forEach((line, n) => { line.hidden = n !== i; });
+  colour(i);
+  const [old, page] = [view(PAGES[before]!), view(PAGES[i]!)];
+  old.toggleAttribute('data-on', false);
+  page.toggleAttribute('data-on', true);
+  mark(!still.matches);
+  told = still.matches;
+  for (const a of playing) a.currentTime = still.matches ? SCENES[i]!.until : SCENES[i]!.at;
+  // The next scene of the same page begins where this one ends; any other is a page that arrives, and the hand with it.
+  if (!still.matches && !(old === page && i === before + 1)) {
+    if (old !== page) old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease-out' });
+    page.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: ENTER });
+    part('hand').animate([{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1 }], { duration: 420 });
+  }
+  run();
+}
+/** Runs only to the end of its scene, and only when it can be seen. The end is a state and not a time compared: an animation's own
+ *  clock may stop a hair before the moment it was given, and would go on ending for ever. */
+function run(): void {
+  window.clearTimeout(timer);
+  const on = !told && seen && !document.hidden && !still.matches;
+  root.toggleAttribute('data-playing', on);
+  for (const a of playing) if (on) a.play(); else a.pause();
+  if (on) timer = window.setTimeout(end, Math.max(0, SCENES[shown]!.until - time()));
+}
+function end(): void {
+  told = true;
+  run();
+  for (const a of playing) a.currentTime = SCENES[shown]!.until;
+}
+
+scenes.forEach((s, i) => s.addEventListener('click', () => open(i)));
+still.addEventListener('change', () => open(shown));
 document.addEventListener('visibilitychange', run);
-new IntersectionObserver(([entry]) => { seen = entry!.isIntersecting; run(); }, { threshold: 0.25 }).observe(frame);
+new IntersectionObserver((entries) => { seen = entries.at(-1)!.isIntersecting; run(); }, { threshold: 0.25 }).observe(frame);
 
 controls.hidden = false;
-button.hidden = false;
 let width = 0;
 // The text's own width decides where things are: measured after the fonts, and again whenever the window's changes.
 void document.fonts.ready.then(() => {
-  want(wanted);
-  new ResizeObserver(() => { if (frame.offsetWidth !== width) { const first = !width; width = frame.offsetWidth; build(); if (first && still.matches) seek(told(0)); } }).observe(frame);
+  scenes[0]!.setAttribute('aria-current', 'step');
+  new ResizeObserver(() => { if (frame.offsetWidth !== width) { const first = !width; width = frame.offsetWidth; build(); if (first && still.matches) open(0); } }).observe(frame);
 });

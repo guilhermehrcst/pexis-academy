@@ -101,7 +101,6 @@ export interface Dict {
       primary: string;
       secondary: string;
       /** The title's animation can always be stopped. */
-      pause: string;
     };
     closing: { heading: string; action: string };
     objectives: { items: Record<PathId, string>; facts: (resources: number, tracks?: number) => string };

@@ -5,7 +5,6 @@ import { h } from '../../study/app.ts';
 import { mathElement } from '../dom.ts';
 import { pop } from './pop.ts';
 import { msg } from '../../../i18n/words/editor.ts';
-import { language } from '../../../i18n/core.ts';
 
 let katex: Promise<typeof import('./katex.ts')> | null = null;
 /** Draws into the element. Never throws: what cannot be read says so. */
@@ -33,7 +32,7 @@ const SAMPLES: readonly [string, string][] = [
 /** Writes a formula beside where it will be, drawing it at each letter. */
 export function askFormula(box: () => DOMRect, tex: string, display: boolean, done: (tex: string, syntax: string) => void, leave: () => void): void {
   const preview = h('div', { class: 'ed-math', 'aria-live': 'polite' });
-  const field = h('textarea', { rows: display ? 3 : 1, 'aria-label': msg('document.formula'), placeholder: `3/4, x^2, ${language === 'pt-BR' ? 'raiz' : 'sqrt'}(16), \\frac{3}{4}`, spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off', maxlength: display ? '5000' : '2000' });
+  const field = h('textarea', { rows: display ? 3 : 1, 'aria-label': msg('document.formula'), placeholder: `3/4, x^2, raiz(16), \\frac{3}{4}`, spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off', maxlength: display ? '5000' : '2000' });
   field.value = tex;
   let kept = false;
   const draw = () => void drawFormula(preview, field.value, syntaxOf(field.value), display);

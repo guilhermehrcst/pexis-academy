@@ -109,8 +109,5 @@ const SIGNS = {
 export const ICONS = { ...SET, ...OURS, ...SIGNS } as const;
 export type IconId = keyof typeof ICONS;
 
-/** Signs that point along the line of reading: they turn around where it runs from right to left (global.css). */
-const TURNS: ReadonlySet<string> = new Set<IconId>(['back', 'next', 'side', 'undo', 'redo', 'fold', 'list', 'task', 'quote', 'comment', 'before', 'after', 'outside', 'aside']);
-
 /** The attributes of an icon's path in a 24 box. 4.4 on the 64 grid is the 1.65 of the others. */
-export const pen = (name: IconId): Record<string, string> => ({ d: ICONS[name], ...((name in SET || name in OURS) && { transform: 'scale(0.375)', 'stroke-width': '4.4' }), ...(TURNS.has(name) && { 'data-turns': '' }) });
+export const pen = (name: IconId): Record<string, string> => ({ d: ICONS[name], ...((name in SET || name in OURS) && { transform: 'scale(0.375)', 'stroke-width': '4.4' }) });

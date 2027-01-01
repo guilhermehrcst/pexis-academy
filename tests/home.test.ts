@@ -10,7 +10,7 @@ import { libraryOf } from '../src/lib/libraries.ts';
 import { GATEB_NEW_RESOURCES } from '../src/lib/staging-gateb.ts';
 import { COMMITMENT_DRAWINGS } from '../src/lib/home/drawings.ts';
 import { areaHref } from '../src/lib/home/levels.ts';
-import { CYCLE, WORDS } from '../src/lib/home/hero.ts';
+import { BRIEF, PASS, WORDS } from '../src/lib/home/hero.ts';
 import { TEAM } from '../src/lib/video/team.ts';
 import { pt } from '../src/i18n/pt.ts';
 
@@ -115,18 +115,19 @@ test('the Home keeps its promise: one title, read whole whatever moves, and no c
   assert.match(title, /aria-hidden="true"/);
   assert.equal((title.match(/<h1\b/g) ?? []).length, 1);
   assert.deepEqual(WORDS.map((w) => w.text), ['Aprenda', 'Explore', 'Descubra']);
-  assert.ok(CYCLE >= 8000 && CYCLE <= 10000, 'a cycle takes eight to ten seconds');
+  assert.ok(BRIEF <= 5000 && PASS <= BRIEF, 'the words take their turns in less than five seconds, and then stand still');
   const copy = JSON.stringify(pt.home);
   assert.doesNotMatch(copy, /Em português · Fontes oficiais/i, 'not every course is in Portuguese nor every source official');
   assert.doesNotMatch(copy, /patroc[ií]n|parceir[oa]s? oficia|endoss/i);
   assert.ok(pt.home.curation.commitments.some((c) => /Independência/.test(c.title)));
 });
 
-test('the Home is six things in one order, and what left it has a place of its own', () => {
+test('the Home is nine things in one order, and what left it has a place of its own', () => {
   for (const file of ['HeroDemo', 'LearningPath', 'ProductWindow', 'HomePaths', 'HomeAreas', 'OfficialSources', 'home/Ecosystem']) assert.ok(!existsSync(new URL(`../src/components/${file}.astro`, import.meta.url)), file);
   const page = read('src/pages/index.astro');
   const order = [...page.matchAll(/<section class="[^"]*\bblock\b[^"]*" id="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(order, ['cursos', 'biblioteca', 'museu', 'areas', 'trilhas']);
+  assert.deepEqual(order, ['notas', 'cursos', 'biblioteca', 'museu', 'pcode', 'areas', 'trilhas']);
+  assert.match(page, /<section class="wrap screening" id="video"[\s\S]*id="notas"/, 'the pinned video comes under the title, before Notes+');
   assert.match(page, /<section class="wrap closing" id="comecar"/, 'and the closing after them, kept by the owner');
   // The questions are in the help area and the commitments in the institutional one, both reached from every footer.
   assert.match(read('src/pages/ajuda/index.astro'), /t\.home\.faq\.items\.map/);

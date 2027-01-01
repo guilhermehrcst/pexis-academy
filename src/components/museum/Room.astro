@@ -1,7 +1,6 @@
 ---
 // One exhibition: its picture, something to try, the text with where each part was read, the timeline, the objects and where to go on.
 import Icon from '../notes/Icon.astro';
-import InPortuguese from '../InPortuguese.astro';
 import Atom from './Atom.astro';
 import Balloon from './Balloon.astro';
 import Cover from './Cover.astro';
@@ -48,7 +47,6 @@ const others = EXHIBITIONS.filter((x) => e.near.includes(x.id));
   </section>
 
   <div class="mu-text">
-    <InPortuguese />
     {e.sections.map((s) => (
       <section>
         <h3 lang="pt-BR">{s.title}</h3>

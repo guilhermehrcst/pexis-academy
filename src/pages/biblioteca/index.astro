@@ -5,7 +5,6 @@
 import Learn, { type Group } from '../../layouts/Learn.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import Icon from '../../components/notes/Icon.astro';
-import InPortuguese from '../../components/InPortuguese.astro';
 import WorkCard from '../../components/library/WorkCard.astro';
 import WorkSuggestions from '../../components/library/WorkSuggestions.astro';
 import { CATEGORIES, FORMATS, HUE_OF, shelfOf, SOURCES, WORKS, type CategoryId, type SourceId } from '../../lib/library/works';
@@ -49,7 +48,6 @@ const here = WORKS.filter((w) => w.file);
     <header class="wk-top" data-opening>
       <h1 data-page-title>{b['page.name']}</h1>
       <p>{b['page.lead']}</p>
-      <InPortuguese />
       <noscript><p class="lh-note">{b['page.noscript']}</p></noscript>
     </header>
 

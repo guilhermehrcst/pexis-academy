@@ -1,7 +1,7 @@
 /* The courses (src/layouts/Learn.astro), over the frame of Notes+: the header, the sidebar as wide as its names, and what the scripts
    draw on the cards. The type is the one of the catalogue; inside the notes it is the one of Notes+. */
 :root[data-learn] {
-  --font-ui: 'Google Sans Flex Variable', 'Google Sans Flex', var(--script, system-ui), system-ui, sans-serif;
+  --font-ui: 'Google Sans Flex Variable', 'Google Sans Flex', system-ui, sans-serif;
   --side: 256px;
   --rail: 68px;
   --head: 64px;
@@ -67,7 +67,6 @@
 .lh-body .nt-side-label { padding: 4px 12px 6px; font-size: 0.875rem; font-weight: 600; color: var(--text-primary); }
 .lh-body .nt-side nav + nav { padding-top: 16px; border-top: 1px solid var(--border); }
 .lh-body .nt-side .lh-source { gap: 12px; padding-inline: 8px; }
-.lh-body .nt-side-foot { padding-top: 8px; }
 .lh-drawer { display: none; }
 [data-over] .lh-drawer { display: flex; justify-content: flex-end; }
 @media (hover: hover) and (pointer: fine) and (min-width: 1100px) { .lh-body .nt-side .nt-item { min-height: 40px; } }
@@ -90,7 +89,6 @@
 .lc-state .ico { width: 16px; height: 16px; color: var(--success); }
 .lc-bar { position: absolute; inset: auto 0 0; z-index: 1; height: 4px; background: rgb(25 25 25 / 0.55); }
 .lc-bar i { display: block; height: 100%; transform-origin: 0 50%; background: var(--brand-yellow); transition: transform var(--motion-part) var(--ease-out); }
-[dir='rtl'] .lc-bar i { transform-origin: 100% 50%; }
 .lc-blank { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: 12px; background: var(--surface); color: var(--text-muted); overflow: hidden; }
 .lc-blank .ico { width: 32px; height: 32px; }
 .lc-blank img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

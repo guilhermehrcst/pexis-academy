@@ -68,8 +68,8 @@ test('no hex colour outside :root, but the theme-color meta, which equals --pape
     if (path.endsWith('tokens.css')) continue;
     // Notes+ keeps the seven pens it had before, in its two blocks, pinned in tests/notes/design.test.ts.
     if (path.endsWith('/notes.css')) text = text.replace(/:root(?:\[data-notes\]|\[data-theme='dark'\]\[data-notes\]|\[data-notes\]\[data-theme='dark'\])\s*\{[\s\S]*?\n\}/g, '');
-    // PCode has colours of its own, in its two blocks, measured in tests/code/colours.test.ts.
-    if (path.endsWith('/pcode.css')) text = text.replace(/:root\[data-notes\]\[data-pcode\](?:\[data-theme='dark'\])? \{[\s\S]*?\n\}/g, '');
+    // PCode has colours of its own, measured in tests/code/colours.test.ts.
+    if (path.endsWith('/pcode-colours.css')) continue;
     // The museum has the colours of what it draws, in one block, measured in tests/museum/colours.test.ts.
     if (path.endsWith('/museum.css')) text = text.replace(/:root\[data-museum\] \{[\s\S]*?\n\}/, '');
     const theme = /<meta name="theme-color" content="(#[0-9a-f]{6})">/i.exec(text);

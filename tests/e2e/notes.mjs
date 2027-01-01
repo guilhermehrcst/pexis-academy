@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { languages } from './languages.mjs';
+import { header } from './header.mjs';
 import { newPage, old, pagesOf, saved, groups as notebook } from './editor.mjs';
 import { groups as handwriting } from './ink.mjs';
 import { groups as outside } from './keeping.mjs';
@@ -48,8 +48,8 @@ const browser = await engine.launch({ env: { ...process.env, LANG: 'C.UTF-8' } }
 const problems = [];
 /** Where YouTube is part of the page (video.mjs). Everywhere else a request to another site is a problem, except the pictures of the covers. */
 const withPlayer = new Set();
-/** WebKit does not count as used a module that import() takes. And what Firefox says of the double of the player, of the test tool itself and of a measure that only Chromium has. */
-const notOurs = (m, context) => (ENGINE === 'webkit' && /was preloaded using link preload but not used/.test(m.text())) || ENGINE === 'firefox' && (/scroll-linked positioning effect|downloadable font: download failed .* status=2152398850/.test(m.text()) || /file: "(chrome:\/\/juggler|debugger eval code)/.test(m.text()) || (withPlayer.has(context) && /https:\/\/www\.youtube(-nocookie)?\.com\//.test(m.text())));
+/** WebKit does not count as used a module that import() takes. And what Firefox says of the double of the player, of two of the permissions it is given (the ones YouTube asks for), of the test tool itself and of a measure that only Chromium has. */
+const notOurs = (m, context) => (ENGINE === 'webkit' && /was preloaded using link preload but not used/.test(m.text())) || ENGINE === 'firefox' && (/scroll-linked positioning effect|Feature Policy: Skipping unsupported feature name|downloadable font: download failed .* status=2152398850/.test(m.text()) || /file: "(chrome:\/\/juggler|debugger eval code)/.test(m.text()) || (withPlayer.has(context) && /https:\/\/www\.youtube(-nocookie)?\.com\//.test(m.text())));
 // What Firefox and WebKit say of the closed frame a program runs in: it has no sheet of style to wait for; Pyodide tries whether it may import a
 // data: address, and the policy of the frame says no; the runtimes are compiled with the older of two ways to tell errors.
 const inTheFrame = /Service Worker is disabled because the context is sandboxed|^Refused to load data:text\/javascript, because|Layout was forced before[\s\S]*about:srcdoc|blocked a script \(script-src-elem\) at data:text\/javascript, from[\s\S]*about:srcdoc|WebAssembly exception handling 'try' instruction is deprecated|unreachable code after return statement"? \{file: "blob:null/;
@@ -707,26 +707,50 @@ async function faults() {
 
 // ---- The Home: it presents the product and leads to it, and keeps nothing.
 async function home() {
-  await scenario('Home: the demonstration plays only in sight, pauses, opens a scene, and keeps nothing', async () => {
+  await scenario('Home: the demonstration plays its first scene by itself, in less than five seconds; another is played when it is asked for, and rests', async () => {
     const context = await fresh({ viewport: { width: 1280, height: 800 } });
     const page = await context.newPage();
     await page.goto(at('/'));
-    const at0 = () => page.evaluate(() => Math.max(0, ...document.getAnimations().filter((a) => a.effect.getComputedTiming().duration === 42500).map((a) => Number(a.currentTime))));
-    await page.locator('[data-demo]').scrollIntoViewIfNeeded();
+    assert.equal(await page.getByRole('button', { name: /pausar|reproduzir/i }).count(), 0, 'nothing decorative has a control of media');
+    const demo = page.locator('[data-demo]');
+    const where = () => page.evaluate(() => Math.max(0, ...document.getAnimations().filter((a) => a.effect.getComputedTiming().duration > 40000).map((a) => Number(a.currentTime))));
+    const running = () => page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && a.effect.target?.closest('[data-demo]')).length);
+    const rested = () => page.waitForFunction(() => !document.querySelector('[data-demo]').hasAttribute('data-playing'), null, { timeout: 12000 });
+    const frames = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    await demo.scrollIntoViewIfNeeded();
     await page.waitForFunction(() => document.querySelector('[data-demo]').hasAttribute('data-playing'));
-    const first = await at0();
-    await page.waitForFunction((t) => document.getAnimations().some((a) => a.effect.getComputedTiming().duration === 42500 && Number(a.currentTime) > t + 200), first);
-    await page.locator('#comecar').scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => !document.querySelector('[data-demo]').hasAttribute('data-playing'));
-    // Styles stop the animation on the next frame, not in the middle of this one.
-    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
-    const stopped = await at0();
-    await page.waitForTimeout(250);
-    assert.equal(await at0(), stopped, 'out of sight, nothing runs');
-    await page.locator('[data-demo-scene]').nth(4).click();
+    await rested();
+    await frames();
+    const end = await where();
+    assert.ok(end > 0 && end < 5000, `it told its scene and stopped: ${end}`);
+    assert.equal(await running(), 0, 'at rest nothing runs');
+    assert.equal(await page.locator('.demo-view[data-on]').getAttribute('data-view'), 'planejamento', 'and the next scene waits to be asked for');
+    // Asked for: it plays from its beginning, waits out of sight where it was, goes on, and rests at its end.
+    await page.locator('[data-demo-scene="4"]').click();
+    await page.waitForFunction(() => document.querySelector('[data-demo]').hasAttribute('data-playing'));
     assert.match(await page.locator('.demo-says').innerText(), /desafio/i);
-    await page.locator('[data-demo-play]').click();
-    assert.equal(await page.locator('[data-demo-play]').getAttribute('aria-label'), 'Reproduzir a demonstração');
+    assert.equal(await page.locator('.demo-view[data-on]').getAttribute('data-view'), 'desafios');
+    await page.locator('#comecar').scrollIntoViewIfNeeded();
+    await rested();
+    await frames();
+    const stopped = await where();
+    await page.waitForTimeout(250);
+    assert.equal(await where(), stopped, 'out of sight, nothing runs');
+    await demo.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector('[data-demo]').hasAttribute('data-playing'));
+    await rested();
+    assert.ok(await where() > stopped);
+    assert.equal(await page.locator('[data-demo-paint] i').count(), 1, 'one sheet of colour is left');
+    // Every scene comes to its end. One did not: a clock that stopped a hair before its time was ended again and again.
+    for (const i of [1, 2, 3, 5, 6, 7]) {
+      await page.locator(`[data-demo-scene="${i}"]`).click();
+      await rested();
+      assert.equal(await running(), 0, `scene ${i} rests`);
+    }
+    // Pressed one after the other, quickly: the last one is what is shown, whole.
+    for (const i of [1, 6, 3, 7]) await page.locator(`[data-demo-scene="${i}"]`).click();
+    assert.deepEqual(await page.locator('.demo-view[data-on]').evaluateAll((l) => l.map((v) => v.dataset.view)), ['progresso']);
+    assert.equal(await page.locator('[data-demo-says]:visible').count(), 1);
     assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie]), [0, 0, '']);
     await context.close();
   });
@@ -735,7 +759,7 @@ async function home() {
     const context = await fresh({ viewport: { width: 820, height: 1180 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
     await page.goto(at('/'));
-    await page.locator('[data-demo-play]').waitFor();
+    await page.locator('[data-demo-scene]').first().waitFor();
     await page.waitForTimeout(300);
     assert.equal(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length), 0);
     const seen = new Set();
@@ -748,7 +772,139 @@ async function home() {
     await context.close();
   });
 
-  await scenario('Home: the title takes turns without moving the page, stops out of sight and when paused', async () => {
+  await scenario('Home: less motion asked for with the page open stills it at once and hides nothing; taken back, it moves again, without a reload', async () => {
+    const context = await fresh({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    const moving = () => page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length);
+    const waiting = () => page.evaluate(() => [...document.querySelectorAll('main [style*="visibility"]')].filter((el) => el.style.visibility === 'hidden' && !el.matches('[data-row-arrows]')).length);
+    const title = () => page.evaluate(() => [...document.querySelectorAll('.promise *')].some((el) => el.getAnimations().some((a) => a.playState === 'running')));
+    await page.goto(at('/'));
+    await page.locator('[data-demo-scene][aria-current]').waitFor();
+    await page.waitForTimeout(1200);
+    assert.deepEqual([await moving(), await waiting()], [0, 0]);
+    assert.equal(await page.locator('.demo-says > span:visible').first().innerText(), await page.locator('[data-demo-says]').first().innerText());
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.waitForFunction(() => [...document.querySelectorAll('.promise *')].some((el) => el.getAnimations().some((a) => a.playState === 'running')));
+    assert.ok(await waiting() > 0, 'the drawings below wait to be seen');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+    assert.deepEqual([await title(), await waiting()], [false, 0], 'nothing that was waiting to be drawn stays hidden');
+    await page.locator('[data-demo]').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    assert.equal(await moving(), 0);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.waitForFunction(() => document.querySelector('[data-demo]').hasAttribute('data-playing'));
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.waitForFunction(() => !document.querySelector('[data-demo]').hasAttribute('data-playing') && document.getAnimations().every((a) => a.playState !== 'running'));
+    await context.close();
+  });
+
+  await scenario('Home: a word is always there beside "sem limites.", at every moment of the title, and where it is cut short', async () => {
+    const context = await fresh({ viewport: { width: 1280, height: 800 } });
+    const page = await context.newPage();
+    await page.goto(at('/'));
+    await page.waitForFunction(() => document.querySelectorAll('.promise-word').length === 3 && [...document.querySelectorAll('.promise-word')].every((w) => w.getAnimations().length === 1));
+    // The whole pass, one frame after the other, with the clock in our hand. Two words that change places are seen as one over the other.
+    const seen = await page.evaluate(() => {
+      const title = document.querySelector('.promise');
+      const moving = title.getAnimations({ subtree: true });
+      for (const a of moving) a.pause();
+      const words = [...document.querySelectorAll('.promise-word')];
+      const fixed = title.querySelector('.promise-line').lastElementChild;
+      const place = () => JSON.stringify([fixed, title, document.querySelector('.hero-lead')].map((el) => { const r = el.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }));
+      const first = place();
+      const long = moving[0].effect.getComputedTiming().duration;
+      const out = { long, least: 1, moved: 0, full: new Set() };
+      for (let t = 0; t < long; t += 1000 / 60) {
+        for (const a of moving) a.currentTime = t;
+        const each = words.map((w) => Number(getComputedStyle(w).opacity));
+        out.least = Math.min(out.least, 1 - each.reduce((left, o) => left * (1 - o), 1));
+        each.forEach((o, i) => { if (o === 1) out.full.add(words[i].dataset.word); });
+        if (place() !== first) out.moved++;
+      }
+      // Cut short between two words, as when less motion is asked for: what is left is the sentence.
+      for (const a of moving) a.currentTime = 1150 + 130;
+      for (const a of moving) a.cancel();
+      return { ...out, full: [...out.full], rest: words.map((w) => getComputedStyle(w).opacity).join() };
+    });
+    assert.ok(seen.long <= 5000, 'brief');
+    assert.ok(seen.least > 0.7, `never an empty place: ${seen.least}`);
+    assert.deepEqual([seen.full, seen.moved, seen.rest], [['aprenda', 'explore', 'descubra'], 0, '1,0,0']);
+    await context.close();
+    // Scripts that do not come, or none at all: the title as it was built, with its line.
+    for (const options of [{ javaScriptEnabled: false }, {}]) {
+      const still = await fresh({ viewport: { width: 1280, height: 800 }, ...options });
+      if (!('javaScriptEnabled' in options)) await still.route('**/*.js', (route) => route.fulfill({ contentType: 'text/javascript', body: '' }));
+      const quiet = await still.newPage();
+      await quiet.goto(at('/'));
+      assert.deepEqual(await quiet.locator('.promise-word').evaluateAll((all) => all.map((w) => [w.dataset.word, getComputedStyle(w).opacity])), [['aprenda', '1'], ['explore', '0'], ['descubra', '0']]);
+      await still.close();
+    }
+  });
+
+  await scenario('Home: the pinned video asks nothing of YouTube but its picture until it is pressed, and then plays in its own place', async () => {
+    const context = await fresh({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+    withPlayer.add(context);
+    const asked = [];
+    await context.route(/^https:\/\/(www\.)?(youtube|youtube-nocookie)\.com\//, (route) => { asked.push([route.request().url(), route.request().headers().referer]); return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>player</title>' }); });
+    const page = await context.newPage();
+    await page.goto(at('/'));
+    const play = page.getByRole('button', { name: /^Assistir ao vídeo: Can You Hear The Music\?$/ });
+    await play.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    assert.deepEqual([asked, await page.locator('iframe').count()], [[], 0]);
+    const box = await page.locator('[data-pinned]').boundingBox();
+    assert.ok(Math.abs(box.width / box.height - 16 / 9) < 0.01, '16:9');
+    const below = await page.locator('#notas').boundingBox();
+    await play.focus();
+    await page.keyboard.press('Space');
+    const frame = page.locator('[data-pinned] iframe');
+    await frame.waitFor();
+    assert.match(await frame.getAttribute('src'), /^https:\/\/www\.youtube-nocookie\.com\/embed\/ClFyG_x2-9k\?autoplay=1&playsinline=1/);
+    assert.equal(await frame.getAttribute('title'), 'Can You Hear The Music?');
+    assert.ok(await frame.evaluate((el) => document.activeElement === el), 'the keyboard goes on inside the player');
+    assert.deepEqual([await frame.boundingBox(), await page.locator('#notas').boundingBox()], [box, below], 'nothing moves');
+    for (let i = 0; i < 40 && !asked.length; i++) await page.waitForTimeout(50);
+    assert.equal(asked.length, 1, 'the player, once');
+    assert.equal(asked[0][1], `${new URL(at('/')).origin}/`, 'it is told which site shows it, and not which page');
+    assert.ok(!asked.some(([url]) => /googleapis/.test(url)));
+    await context.close();
+    // Without script it is a link to where the video is.
+    const plain = await fresh({ javaScriptEnabled: false });
+    const page2 = await plain.newPage();
+    await page2.goto(at('/'));
+    assert.equal(await page2.locator('[data-pinned-play]').getAttribute('href'), 'https://youtu.be/ClFyG_x2-9k');
+    await plain.close();
+  });
+
+  await scenario('Home: PCode shows one of its own examples, and what it says there is what PCode answers; no runtime comes before', async () => {
+    const context = await fresh({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    const asked = [];
+    page.on('request', (r) => asked.push(r.url()));
+    await page.goto(at('/'));
+    const shown = page.locator('[data-pcode-panel]');
+    await shown.scrollIntoViewIfNeeded();
+    const code = (await shown.locator('pre .line').allTextContents()).join('').trimEnd();
+    const answer = (await shown.locator('.out p').evaluateAll((all) => all.slice(1).map((p) => [p.firstElementChild.textContent, p.lastChild.textContent].join('\t'))));
+    assert.deepEqual(asked.filter((url) => /\/code\/|wasm|pyodide|editor/i.test(url)), [], 'the Home asks for nothing of PCode');
+    await shown.getByRole('link', { name: 'Abrir PCode' }).click();
+    await page.waitForURL('**/code/');
+    await page.waitForLoadState('networkidle');
+    await page.goto('about:blank');
+    await page.goto(at('/code/#exemplo=lua.conditions'));
+    await page.locator('.cm-content').first().waitFor({ timeout: 20000 });
+    assert.equal((await page.locator('.cm-line').allTextContents()).join('\n').trimEnd(), code);
+    await page.locator('.cl-run').click();
+    await page.locator('.cl-state[data-state=done]').waitFor({ timeout: 40000 });
+    await page.waitForFunction(() => /vale rever/.test(document.querySelector('.cl-log').textContent));
+    const said = await page.locator('.cl-log > .cl-log-body').first().evaluate((el) => el.textContent);
+    for (const line of answer) assert.ok(said.replace(/\s+/g, ' ').includes(line.replace(/\s+/g, ' ')), `${line} in ${said}`);
+    assert.equal(answer.length, 4);
+    await context.close();
+  });
+
+  await scenario('Home: the title takes its turns once, without moving the page, and rests; pointed at, it plays again', async () => {
     const context = await fresh({ viewport: { width: 1280, height: 800 } });
     const page = await context.newPage();
     await page.addInitScript(() => { window.__shift = 0; new PerformanceObserver((list) => { for (const e of list.getEntries()) window.__shift += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
@@ -756,16 +912,20 @@ async function home() {
     assert.equal((await page.locator('h1 .sr-only').textContent()).trim(), 'Aprenda sem limites.');
     const top = await page.locator('.hero-lead').boundingBox();
     const shown = () => page.evaluate(() => [...document.querySelectorAll('.promise-word')].filter((w) => Number(getComputedStyle(w).opacity) > 0.9).map((w) => w.dataset.word).join());
-    const words = new Set();
-    for (const end = Date.now() + 9500; words.size < 3 && Date.now() < end;) { const word = await shown(); if (word) words.add(word); await page.waitForTimeout(120); }
-    assert.equal(words.size, 3, [...words].join(' '));
-    assert.ok([...words].every((w) => !w.includes(',')), 'one word at a time');
+    const running = () => page.evaluate(() => [...document.querySelectorAll('.promise *, .promise')].flatMap((el) => el.getAnimations()).filter((a) => a.playState === 'running').length);
+    const turns = async () => {
+      const words = [];
+      for (const end = Date.now() + 9000; Date.now() < end;) { const word = await shown(); if (word && words.at(-1) !== word) words.push(word); if (words.length > 3 && !(await running())) break; await page.waitForTimeout(80); }
+      return words;
+    };
+    assert.deepEqual(await turns(), ['aprenda', 'explore', 'descubra', 'aprenda'], 'one word at a time, and back to the first');
+    assert.equal(await running(), 0);
+    await page.waitForTimeout(1500);
+    assert.equal(await running(), 0, 'it does not begin again by itself');
     assert.deepEqual(await page.locator('.hero-lead').boundingBox(), top, 'what is under the title stays where it is');
     assert.ok(await page.evaluate(() => window.__shift) < 0.02);
-    await page.locator('[data-hero-play]').click();
-    const running = () => page.evaluate(() => [...document.querySelectorAll('.promise *, .promise')].flatMap((el) => el.getAnimations()).filter((a) => a.playState === 'running').length);
-    assert.equal(await running(), 0, 'paused');
-    await page.locator('[data-hero-play]').click();
+    await page.mouse.move(640, 700);
+    await page.locator('.promise-line').hover();
     await page.waitForFunction(() => [...document.querySelectorAll('.promise *, .promise')].some((el) => el.getAnimations().some((a) => a.playState === 'running')));
     await page.locator('#comecar').scrollIntoViewIfNeeded();
     await page.waitForFunction(() => ![...document.querySelectorAll('.promise *, .promise')].some((el) => el.getAnimations().some((a) => a.playState === 'running')));
@@ -848,7 +1008,7 @@ async function home() {
     assert.ok(!(await page.locator('[data-demo-controls]').isVisible()));
     assert.ok(await page.locator('.demo-view[data-view=planejamento] .demo-h1').isVisible());
     // No button that does nothing, and what the buttons would show is here: the levels, and what each step holds.
-    for (const control of ['[data-hero-play]', '[data-row-filter]', '[data-row-arrows]', '[data-levels]', '[data-route-more]']) assert.equal(await page.locator(control).locator('visible=true').count(), 0, control);
+    for (const control of ['[data-row-filter]', '[data-row-arrows]', '[data-levels]', '[data-route-more]']) assert.equal(await page.locator(control).locator('visible=true').count(), 0, control);
     assert.equal(await page.locator('[data-level-of]:visible').count(), 6);
     assert.equal(await page.locator('.route .note:visible').count(), await page.locator('.route li').count());
     // The navigation is part of the page.
@@ -893,7 +1053,7 @@ async function sizes() {
 
 // Each group has its own browser contexts, so they do not see each other.
 // `npm run e2e -- home faults` runs only those; with no name, all.
-const groups = { ...habits({ scenario, fresh, at }), ...works({ scenario, fresh, at }), ...rooms({ scenario, fresh, at }), ...pcode({ scenario, fresh, at, problems }), journey, ...notebook({ scenario, fresh, at, problems }), ...handwriting({ scenario, fresh, at }), ...outside({ scenario, fresh, at, connection }), ...languages({ scenario, fresh, at }), ...videos({ scenario, fresh, at, outside: withPlayer }), shell, faults, home, sizes };
+const groups = { ...habits({ scenario, fresh, at }), ...works({ scenario, fresh, at }), ...rooms({ scenario, fresh, at }), ...pcode({ scenario, fresh, at, problems }), journey, ...notebook({ scenario, fresh, at, problems }), ...handwriting({ scenario, fresh, at }), ...outside({ scenario, fresh, at, connection }), ...header({ scenario, fresh, at }), ...videos({ scenario, fresh, at, outside: withPlayer }), shell, faults, home, sizes };
 const chosen = process.argv.slice(2);
 for (const name of chosen) assert.ok(name in groups, `no group ${name}: ${Object.keys(groups).join(', ')}`);
 const runs = (name) => !chosen.length || chosen.includes(name);

@@ -235,7 +235,6 @@ export const pt: Dict = {
       searchSubmit: 'Buscar',
       primary: 'Explorar cursos',
       secondary: 'Abrir Notes+',
-      pause: 'Pausar a animação',
     },
     closing: { heading: 'O conhecimento transforma.', action: 'Começar a aprender' },
     areas: {

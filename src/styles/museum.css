@@ -24,7 +24,6 @@
 @media (hover: hover) { .mu-btn:hover:not(:disabled, .mu-solid) { background: var(--hover); } }
 .mu-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 0.9375rem; font-weight: 550; color: var(--link); text-decoration: none; }
 .mu-link:hover, .mu-onward a:hover { text-decoration: underline; }
-[dir='rtl'] .mu-link .ico { transform: scaleX(-1); }
 
 /* ---- The hall. */
 .mu-open { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; gap: 12px 24px; padding-block: clamp(28px, 5vw, 72px) clamp(20px, 3vw, 40px); }
@@ -52,7 +51,6 @@
 .mu-tag b { font-family: var(--serif); font-size: clamp(1.1875rem, 1rem + 0.7vw, 1.625rem); font-weight: 480; line-height: 1.12; letter-spacing: -0.015em; }
 .mu-tag small { font-size: 0.8125rem; line-height: 1.35; color: var(--text-muted); }
 .mu-plan [data-closed] .mu-tag { inset: 0 auto auto 0; padding: 16px 18px; background: none; }
-[dir='rtl'] .mu-plan [data-closed] .mu-tag { inset: 0 0 auto auto; }
 .mu-plan [data-closed] .mu-tag b { font-size: 1.1875rem; color: var(--text-secondary); }
 pre.mu-art { display: grid; align-content: center; height: 100%; margin: 0; padding: 0 clamp(18px, 2.4vw, 40px) 64px; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: clamp(1rem, 1.75vw, 1.75rem); line-height: 1.4; color: var(--pen-violet); background: var(--wash-violet); overflow: hidden; transform-origin: 0 50%; transition: scale 700ms var(--ease-out); }
 svg.mu-art { padding: 6% 10% 22%; background: var(--wash-carmine); }

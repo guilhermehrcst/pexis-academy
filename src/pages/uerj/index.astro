@@ -1,7 +1,6 @@
 ---
 // /uerj/: the UERJ's own process (spec §6.3). Understand the exam and plan from the official rules, then
 // make the past questions of the Revista do Vestibular the spine of the preparation.
-import InPortuguese from '../../components/InPortuguese.astro';
 import Base from '../../layouts/Base.astro';
 import PageIntro from '../../components/PageIntro.astro';
 import TrackSection from '../../components/TrackSection.astro';
@@ -24,7 +23,6 @@ const [examAnchors] = anchorPlan(routes.objective('uerj'), [exams?.resources ?? 
 
   <TrackSection id="entenda" title={g.entenda.title}>
     <div class="prose">
-      <InPortuguese />
       {g.entenda.body.map((p) => <p lang="pt-BR">{p}</p>)}
       <SourceNote source="uerj-faq" />
     </div>

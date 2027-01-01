@@ -2,7 +2,7 @@
 // card is pointed at; a level leaves only the areas that have something for it. Nothing here repeats by itself, and nothing is stored.
 import { DISCIPLINES, type Stroke } from '../../lib/home/disciplines.ts';
 import type { AreaId } from '../../lib/taxonomy.ts';
-import { filterChips, still } from './chips.ts';
+import { filterChips, first, still } from './chips.ts';
 
 const root = document.querySelector<HTMLElement>('[data-learn]')!;
 const cards = [...root.querySelectorAll<HTMLElement>('.discipline')];
@@ -24,18 +24,12 @@ function draw(card: HTMLElement): void {
   running.set(card, [...card.querySelectorAll<SVGPathElement>('path[data-stroke]')].map((path, i) => {
     const s = strokes[i]!;
     if (s.from) path.style.transformOrigin = `${s.from[0]}px ${s.from[1]}px`;
-    path.style.visibility = '';
     return path.animate(frames(s), { delay: s.at, duration: s.lasts, easing: s.how ? GROW : DRAW, fill: 'backwards' });
   }));
 }
 
 // Only the ones still below the window wait to be drawn, so nothing already seen disappears.
-if (!still.matches) {
-  const seen = new IntersectionObserver((entries) => {
-    for (const { target, isIntersecting } of entries) if (isIntersecting) { seen.unobserve(target); draw(target as HTMLElement); }
-  }, { threshold: 0.35 });
-  for (const card of cards) if (card.getBoundingClientRect().top > innerHeight) { for (const p of card.querySelectorAll<SVGPathElement>('path')) p.style.visibility = 'hidden'; seen.observe(card); }
-}
+for (const card of cards) first(card, [...card.querySelectorAll<SVGPathElement>('path')], () => draw(card));
 for (const card of cards) {
   card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') draw(card); });
   card.addEventListener('focusin', () => draw(card));

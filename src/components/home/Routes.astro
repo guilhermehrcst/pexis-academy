@@ -116,7 +116,6 @@ const y = (i: number) => (i % 2 ? 32 : 12);
     .route { grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 3rem); align-items: center; }
     .line { position: absolute; inset: 0 0 auto; width: 100%; height: 66px; fill: none; }
     .line path { stroke: var(--hue); stroke-width: 4; stroke-linecap: round; }
-    :global([dir='rtl']) .line { transform: scaleX(-1); }
     ol { grid-template-columns: repeat(var(--stops), minmax(0, 1fr)); align-items: start; }
     li { display: grid; justify-items: center; gap: 6px; padding-inline: 8px; text-align: center; }
     /* 66 px of height for 44 of the grid. */

@@ -2,7 +2,6 @@
 // and the theme that opens from its button. Notes+ (shell.ts) and the courses (src/scripts/learn/) share it.
 import { SPRINGS } from '../../lib/notes/spring.ts';
 import { reduced, slide, springs, unfold } from './motion.ts';
-import { way } from '../../i18n/core.ts';
 
 export interface FrameOptions {
   /** Its pages: an address that has this in it. */
@@ -65,7 +64,7 @@ export function frame({ within, names }: FrameOptions): Frame {
 
   /** 0 closed, 1 open. */
   const drawer = springs([0], SPRINGS.panel, ([p]) => {
-    side.style.transform = `translateX(${way * (p! - 1) * 104}%)`;
+    side.style.transform = `translateX(${(p! - 1) * 104}%)`;
     scrim.style.opacity = String(Math.min(1, Math.max(0, p!)));
   }, () => { if (drawer.values[0]! < 0.5) finishClose(); }, 0.002);
   let closing = false;
@@ -126,11 +125,11 @@ export function frame({ within, names }: FrameOptions): Frame {
     let last = { x: down.clientX, t: down.timeStamp, v: 0 };
     let dragging = false;
     const move = (e: PointerEvent) => {
-      const dx = way * (e.clientX - down.clientX);
+      const dx = e.clientX - down.clientX;
       if (!dragging && dx > -8) return;
       dragging = true;
       const dt = Math.max(1, e.timeStamp - last.t);
-      last = { x: e.clientX, t: e.timeStamp, v: (way * (e.clientX - last.x) / width / dt) * 1000 };
+      last = { x: e.clientX, t: e.timeStamp, v: ((e.clientX - last.x) / width / dt) * 1000 };
       drawer.set([Math.min(1, 1 + (dx + 8) / width)]);
     };
     const up = () => {

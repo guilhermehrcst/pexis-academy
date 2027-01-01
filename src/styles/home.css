@@ -18,36 +18,28 @@
 .promise-word + .promise-word { opacity: 0; }
 .promise-word svg { position: absolute; left: 2%; top: 0.98em; width: 96%; height: 0.17em; overflow: visible; }
 .promise-word path { fill: none; stroke: var(--hue); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; }
-.promise[data-live] :is(.promise-word, path) { opacity: 0; }
-/* Where the verb closes the sentence. */
-.promise-line:is(:lang(ja), :lang(ko), :lang(hi), :lang(tr)) { flex-direction: column-reverse; }
 @media (min-width: 700px) {
   .promise { font-size: clamp(3.75rem, 8.1vw, 6.75rem); }
   .promise-line { flex-direction: row; justify-content: center; gap: 0.24em; }
   .promise-words { justify-items: end; }
-  .promise-line:is(:lang(ja), :lang(ko), :lang(hi), :lang(tr)) { flex-direction: row-reverse; }
-  .promise-line:is(:lang(ja), :lang(ko), :lang(hi), :lang(tr)) .promise-words { justify-items: start; }
 }
 .hero-lead { text-wrap: balance; margin-top: clamp(1.5rem, 1.2rem + 1vw, 2.25rem); max-width: 40ch; color: var(--text-secondary); font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem); line-height: 1.45; }
 .hero-ways { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-3); margin-top: clamp(1.25rem, 1rem + 0.8vw, 1.75rem); }
-.hero-ways svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.hero-ways button { color: var(--text-muted); }
 /* What a script is about to show has its place from the first paint, so nothing moves when it comes (public/theme.js sets data-theme
    before that). Without script none of it is there, and it takes no room. */
 :root[data-theme] :is(.demo-controls, .chips)[hidden] { display: block !important; visibility: hidden; }
-:root[data-theme] :is(.chips, .arrows, .demo-foot button)[hidden] { display: flex !important; visibility: hidden; }
-@media (prefers-reduced-motion: no-preference) { :root[data-theme] .hero-ways button[hidden] { display: inline-flex !important; visibility: hidden; } }
-@media (min-width: 700px) { .hero-ways { position: relative; width: fit-content; margin-inline: auto; } .hero-ways button { position: absolute; inset-inline-start: calc(100% + var(--space-2)); } }
+:root[data-theme] :is(.chips, .arrows)[hidden] { display: flex !important; visibility: hidden; }
 @media (max-width: 479px) { .hero-ways { gap: 8px; } .hero-ways .big-btn { padding-inline: 1.0625rem; } }
-.hero-ways button:not([data-paused]) .is-play, .hero-ways [data-paused] .is-pause { display: none; }
+
+/* ---- The pinned video (src/components/home/Pinned.astro) ------------------------------------------- */
+.screening { padding-top: clamp(2rem, 1.25rem + 2.4vw, 3.5rem); }
 
 /* ---- The demonstration ---------------------------------------------------------------------------- */
-.demo { width: 100%; max-width: 78rem; margin-top: clamp(2rem, 1.25rem + 2.4vw, 3.5rem); }
+.demo { width: 100%; }
 /* The wall holds the eight tools, which are the controls, and takes the colour of the one being shown. */
 .demo-wall { --rim: clamp(8px, 1.6vw, 22px); position: relative; padding: 0 var(--rim) var(--rim); color: var(--hue-on); background: var(--hue); border-radius: clamp(24px, 2.6vw, 36px); overflow: hidden; isolation: isolate; }
 .demo-paint { position: absolute; inset: 0; z-index: -1; }
 .demo-paint i { position: absolute; inset: 0; background: var(--hue); }
-.demo-paint i + i { transform: scaleX(0); }
 .demo-window.nt { position: relative; height: 41rem; display: flex; flex-direction: column; text-align: start; color: var(--text-primary); background: var(--background); border: 0; border-radius: 18px; box-shadow: var(--lift); cursor: default; user-select: none; -webkit-user-select: none; }
 .demo-window :is(ul, ol) { list-style: none; padding: 0; }
 .demo-window :is(.nt-item, .nt-btn, .pl-option) { cursor: inherit; pointer-events: none; }
@@ -62,7 +54,7 @@
 .demo-h2 { font-size: clamp(1.25rem, 1.1rem + 0.4vw, 1.5rem); letter-spacing: -0.02em; }
 .demo-h3 { font-size: 1.0625rem; letter-spacing: -0.01em; }
 .demo-view { position: absolute; inset: 0; background: var(--background); }
-.demo-view:not([data-view='planejamento']) { opacity: 0; }
+.demo-view:not([data-on]) { opacity: 0; }
 .demo-window .nt-bar { padding-inline: clamp(16px, 3vw, 36px); font-size: 0.8125rem; }
 .demo-trail { flex: 1; color: var(--text-muted); }
 .demo-trail i { font-style: normal; margin-inline: 4px; }
@@ -116,7 +108,8 @@
 .demo-radio { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border: 1.5px solid var(--text-muted); border-radius: 50%; }
 .demo-radio i { width: 12px; height: 12px; border-radius: 50%; background: var(--primary); transform: scale(0); }
 .demo-window .nt-tabs span { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 56px; font-size: 0.6875rem; font-weight: 500; }
-.demo-window .nt-tabs span:not([data-at]) { opacity: 0.66; }
+.demo-window .nt-tabs span { opacity: 0.66; transition: opacity var(--motion-part) var(--ease-out); }
+.demo-window .nt-tabs [data-on] { opacity: 1; }
 .demo-window .nt-tabs { padding-bottom: 0; border-radius: 0 0 17px 17px; }
 .demo-hand { position: absolute; left: 0; top: 0; z-index: 5; width: 26px; height: 26px; margin: -3px 0 0 -5px; will-change: transform; }
 .demo-hand svg { overflow: visible; fill: var(--primary); stroke: var(--background); stroke-width: 1.5; stroke-linejoin: round; transform-origin: 20% 15%; }
@@ -133,12 +126,9 @@
 .demo-bar { position: absolute; inset: auto 14% 6px; height: 3px; border-radius: 3px; overflow: hidden; opacity: 0; }
 .demo-controls [aria-current] .demo-bar { opacity: 1; }
 .demo-bar i { display: block; height: 100%; background: currentColor; transform: scaleX(0); transform-origin: left; }
-[dir='rtl'] .demo-bar i { transform-origin: right; }
 /* A long word breaks inside its day, as it does in Notes+. */
 .demo .ws-week li > * { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
 .demo-foot { display: flex; align-items: center; justify-content: center; gap: var(--space-3); min-height: 3.5rem; margin-top: var(--space-3); }
-.demo-foot svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.demo:not([data-paused]) .is-play, .demo[data-paused] .is-pause { display: none; }
 .demo-says { color: var(--text-secondary); text-align: start; text-wrap: balance; }
 .demo-example { color: var(--text-muted); }
 

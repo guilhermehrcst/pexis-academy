@@ -48,3 +48,4 @@ declare const process: {
   readonly stderr: { write(text: string): boolean };
   exit(code?: number): never;
 };
+declare module 'node:vm' { export function runInNewContext(code: string, context: object): unknown }

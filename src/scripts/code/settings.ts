@@ -9,7 +9,7 @@ import { takeProjects } from './data.ts';
 import { keepPrefs, LINES, prefs, SIZES } from './prefs.ts';
 
 export interface SettingUses { project(): Project; /** The look of the editor changed. */ dress(): void; touched(): void; /** What was written is kept before it is taken away. */ keep(): Promise<void>; reset(): void; size(): number; speak(id: LanguageId): void }
-/** `choices`: the theme and the language, which are of the whole site. */
+/** `choices`: the theme, which is of the whole site. */
 export function settingsView(el: HTMLElement, choices: HTMLElement, uses: SettingUses): void {
   const project = uses.project();
   const changed = (): void => { keepPrefs(); uses.dress(); };

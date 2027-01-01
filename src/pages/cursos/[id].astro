@@ -4,7 +4,6 @@
 // verified facts, the summary read at the source, the modules only as the source lists them, one action
 // to the source, and related courses from the catalogue (same paths). A video is a link to YouTube,
 // never an embed: the page makes no request to a third party. No presentation, no page.
-import InPortuguese from '../../components/InPortuguese.astro';
 import Base from '../../layouts/Base.astro';
 import PageIntro from '../../components/PageIntro.astro';
 import CourseThumb from '../../components/CourseThumb.astro';
@@ -53,7 +52,6 @@ const description = p.summary.length > 157 ? `${p.summary.slice(0, 156).replace(
     </div>
     <section class="summary" aria-labelledby="resumo-title">
       <h2 id="resumo-title">{c.summary}</h2>
-      <InPortuguese />
       <p lang="pt-BR">{p.summary}</p>
       {p.modules && (
         <>

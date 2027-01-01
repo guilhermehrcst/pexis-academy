@@ -16,7 +16,6 @@ import Head from '../components/Head.astro';
 import BrandMark from '../components/BrandMark.astro';
 import Icon from '../components/notes/Icon.astro';
 import ThemePill from '../components/ThemePill.astro';
-import LangPicker from '../components/LangPicker.astro';
 import CourseAvatar from '../components/CourseAvatar.astro';
 import Suggestions from '../components/learn/Suggestions.astro';
 import { routes } from '../lib/routes';
@@ -123,7 +122,6 @@ const doors = headerDoors();
           <ul role="list">{doors.filter((d) => d.id !== area).map((d) => <li><a class="nt-item" href={d.href} title={d.label} translate={d.id === 'code' ? 'no' : undefined}><Icon name={d.icon} /><span>{d.label}</span></a></li>)}</ul>
         </nav>
       </div>
-      <div class="nt-side-foot"><LangPicker class="nt-lang" /></div>
     </div>
     <div class="nt-main">
       <nav class="sr-only" aria-label={t.breadcrumb.label} data-breadcrumb>

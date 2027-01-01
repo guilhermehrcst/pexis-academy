@@ -14,7 +14,6 @@ import SiteHeader from '../../components/SiteHeader.astro';
 import PCodeMark from '../../components/PCodeMark.astro';
 import Icon from '../../components/notes/Icon.astro';
 import ThemePill from '../../components/ThemePill.astro';
-import LangPicker from '../../components/LangPicker.astro';
 import { LANGUAGES } from '../../lib/code/languages';
 import { pt as t } from '../../i18n/pt';
 import w from '../../locales/pt-BR/code.json';
@@ -84,8 +83,8 @@ const first = ['py.math', 'lua.game', 'js.list', 'web.counter', 'sql.join'] as c
       <div data-notes-editor></div>
     </section>
   </div>
-  {/* The choices of appearance and language, which the workspace puts among its settings. */}
-  <div hidden data-code-choices><ThemePill class="nt-themes" /><LangPicker class="nt-lang" /></div>
+  {/* The choice of appearance, which the workspace puts among its settings. */}
+  <div hidden data-code-choices><ThemePill class="nt-themes" /></div>
 </body>
 </html>
 <script>

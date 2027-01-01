@@ -1,7 +1,7 @@
 ---
-// The Home presents Paulex Edu as a place to learn, with Notes+ at its centre. In order: the promise and the product at work; courses
-// and lessons, with the search; six books of the library and three rooms of the museum; the six disciplines and the six levels, in one place; three ready routes; and the six colours
-// that come together and go on. What Paulex Edu promises is
+// The Home presents Paulex Edu as a place to learn. In order: the promise; the pinned video; Notes+ at work; courses and lessons, with
+// the search; six books of the library; three rooms of the museum; PCode; the six disciplines and the six levels, in one place; three
+// ready routes; and the six colours that come together and go on. What Paulex Edu promises is
 // in /sobre/ and the questions are in /ajuda/, both a link away in the footer. Courses are listed only in #cursos, a small
 // editorial sample of the published library and of the playlists the team chose (src/lib/home-featured.ts), never a copy.
 // Everything is readable without script.
@@ -9,6 +9,8 @@ import Home from '../layouts/Home.astro';
 import Demo from '../components/home/Demo.astro';
 import Disciplines from '../components/home/Disciplines.astro';
 import HeroTitle from '../components/home/HeroTitle.astro';
+import PCode from '../components/home/PCode.astro';
+import Pinned from '../components/home/Pinned.astro';
 import Rooms from '../components/home/Rooms.astro';
 import Routes from '../components/home/Routes.astro';
 import Shelf from '../components/home/Shelf.astro';
@@ -43,10 +45,23 @@ const areas = AREA_ORDER.filter((id) => courses.some(({ resource }) => areaOf(re
     <div class="hero-ways">
       <a class="nt-btn nt-solid big-btn" href={routes.courses}>{h.primary}</a>
       <a class="nt-btn big-btn" href={routes.notes}>{h.secondary}</a>
-      <button class="nt-btn nt-quiet nt-square" type="button" data-hero-play aria-label={h.pause} hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path class="is-pause" d="M8.5 6v12M15.5 6v12" /><path class="is-play" d="M8 5.5C11.6 7.6 15.2 9.8 18.6 12C15.2 14.2 11.6 16.4 8 18.5Z" /></svg></button>
+    </div>
+  </div>
+
+  <section class="wrap screening" id="video" aria-labelledby="video-title">
+    <Pinned />
+  </section>
+
+  <section class="wrap block" id="notas" aria-labelledby="notas-title">
+    <div class="head head-way">
+      <div>
+        <h2 id="notas-title">{w['notes.title']}</h2>
+        <p class="lead">{w['notes.lead']}</p>
+      </div>
+      <a class="nt-btn big-btn" href={routes.notes}>{w['notes.open']}</a>
     </div>
     <Demo />
-  </div>
+  </section>
 
   <section class="wrap block" id="cursos" aria-labelledby="cursos-title">
     <div class="head head-find">
@@ -101,6 +116,10 @@ const areas = AREA_ORDER.filter((id) => courses.some(({ resource }) => areaOf(re
     <Rooms />
   </section>
 
+  <section class="wrap block" id="pcode" aria-labelledby="pcode-title">
+    <PCode />
+  </section>
+
   <section class="wrap block" id="areas" aria-labelledby="areas-title">
     <div class="head">
       <h2 id="areas-title">{t.home.areas.heading}</h2>
@@ -125,6 +144,7 @@ const areas = AREA_ORDER.filter((id) => courses.some(({ resource }) => areaOf(re
 </Home>
 <script>
   import '../scripts/home/hero';
+  import '../scripts/home/video';
   import '../scripts/home/demo';
   import '../scripts/home/areas';
   import '../scripts/home/page';

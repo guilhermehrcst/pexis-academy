@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { from, gesture, LEGS, READINGS, SCENES, sceneAt, TOTAL } from '../src/lib/home/demo.ts';
+import { from, gesture, LEGS, READINGS, SCENES, TOTAL } from '../src/lib/home/demo.ts';
+import { BRIEF } from '../src/lib/home/hero.ts';
 import { DISCIPLINES } from '../src/lib/home/disciplines.ts';
 import { AREA_ORDER } from '../src/lib/taxonomy.ts';
 import { DB_NAME } from '../src/lib/notes/db.ts';
@@ -14,10 +15,8 @@ const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.ur
 test('the eight scenes of the brief, in order, inside the length of the film', () => {
   assert.deepEqual(SCENES.map((s) => s.id), ['planejamento', 'aulas', 'anotacoes', 'graficos', 'desafios', 'laboratorio', 'revisao', 'progresso']);
   assert.equal(SCENES[0]!.at, 0);
-  SCENES.forEach((s, i) => assert.ok((SCENES[i + 1]?.at ?? TOTAL) - s.at >= 1500, `${s.id} lasts long enough to be read`));
-  assert.equal(sceneAt(0), 0);
-  assert.equal(sceneAt(TOTAL), 7);
-  for (const [i, s] of SCENES.entries()) assert.equal(sceneAt(s.at), i);
+  for (const [i, s] of SCENES.entries()) assert.ok(s.until > s.at && s.until < (SCENES[i + 1]?.at ?? TOTAL), `${s.id} ends before the next begins`);
+  assert.ok(SCENES[0]!.until <= BRIEF, 'the one that plays by itself is brief');
 });
 
 test('the graph shown is true: every reading is the curve whose vertex the hand holds', () => {
@@ -55,7 +54,7 @@ test('each discipline has its own drawing, over within the time a drawing has', 
 
 test('nothing of the Home\'s script is stored or sent; it stops out of sight and for reduced motion', () => {
   const files = readdirSync(new URL('../src/scripts/home/', import.meta.url)).map((f) => `src/scripts/home/${f}`);
-  assert.deepEqual(files.map((f) => f.split('/').at(-1)).sort(), ['areas.ts', 'chips.ts', 'demo.ts', 'hero.ts', 'kept.ts', 'page.ts'], 'every script of the Home is held to this');
+  assert.deepEqual(files.map((f) => f.split('/').at(-1)).sort(), ['areas.ts', 'chips.ts', 'demo.ts', 'hero.ts', 'kept.ts', 'page.ts', 'video.ts'], 'every script of the Home is held to this');
   for (const file of files) {
     const code = read(file);
     // One of them knows of the library: it asks whether there is one, and what is kept goes through the scripts of the courses, which
@@ -66,18 +65,18 @@ test('nothing of the Home\'s script is stored or sent; it stops out of sight and
       assert.deepEqual([...code.matchAll(/^import (?!type)[^;]*from '([^']+)'/gm)].map((m) => m[1]), ['./chips.ts'], 'nothing of the library comes with the page');
       assert.ok(code.includes(`const LIBRARY = '${DB_NAME}'`), 'the library it asks about is the one there is');
     }
-    // Its own question, or the one of the script beside it.
-    assert.match(code, /prefers-reduced-motion: reduce|import \{[^}]*\bstill\b[^}]*\} from '\.\/chips\.ts'/, file);
+    // Its own question, or the one of the script beside it. The pinned video moves nothing.
+    if (file.endsWith('/video.ts')) assert.doesNotMatch(code, /\.animate\(|smooth|setTimeout/, file);
+    else assert.match(code, /prefers-reduced-motion: reduce|import \{[^}]*\bstill\b[^}]*\} from '\.\/chips\.ts'/, file);
     assert.doesNotMatch(code, /'wheel'|'touchmove'|(?:window|document\.\w+)\.scroll|(?<![.\w])scroll(?:To|By)\(/, `${file} never takes the scroll of the page`);
-    if (!/(hero|demo)\.ts$/.test(file)) assert.doesNotMatch(code, /setInterval|iterations: Infinity/, `${file} has no loop`);
+    assert.doesNotMatch(code, /setInterval|iterations: Infinity/, `${file} has no loop`);
   }
-  // What goes on by itself stops out of sight and in a hidden tab, and can be paused.
+  // What plays by itself is brief (WCAG 2.2.2), waits to be seen, and so needs no button to be stopped.
   for (const file of ['src/scripts/home/hero.ts', 'src/scripts/home/demo.ts']) {
     assert.match(read(file), /IntersectionObserver/, file);
-    assert.match(read(file), /visibilitychange/, file);
+    assert.match(read(file), /document\.hidden/, file);
   }
-  assert.match(read('src/pages/index.astro'), /<button[^>]*data-hero-play/);
-  assert.match(read('src/components/home/Demo.astro'), /<button[^>]*data-demo-play/);
+  for (const file of ['src/pages/index.astro', 'src/components/home/Demo.astro', 'src/components/home/HeroTitle.astro']) assert.doesNotMatch(read(file), /data-(?:hero|demo)-play|[Pp]ausar/, file);
   const css = read('src/styles/home.css');
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|rgb\(/i, 'every colour is a token');
   for (const block of css.matchAll(/animation-timeline: view\(\);/g)) assert.ok(css.lastIndexOf('prefers-reduced-motion: no-preference', block.index) > 0);

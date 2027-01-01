@@ -1,7 +1,6 @@
 ---
 // What Paulex Edu is, how resources are chosen and verified, and its independence (spec §6.3).
 // No reporting channel until the product owner names one (plan §0.2, Q4); no personal data.
-import InPortuguese from '../../components/InPortuguese.astro';
 import Base from '../../layouts/Base.astro';
 import PageIntro from '../../components/PageIntro.astro';
 import { VERIFIED_ON } from '../../lib/learning-resources';
@@ -41,7 +40,7 @@ const drawings: CommitmentId[] = ['acesso', 'fonte', 'independencia'];
     <p class="proof"><time datetime={VERIFIED_ON}>{promises.verified(formatDate(VERIFIED_ON))}</time></p>
   </section>
 
-  <div class="wrap"><InPortuguese /><div class="prose" lang="pt-BR">
+  <div class="wrap"><div class="prose" lang="pt-BR">
     <p class="intro">{a.intro}</p>
 
     <section id="metodologia" aria-labelledby="metodologia-title">

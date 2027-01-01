@@ -1,6 +1,5 @@
 // Tabs as they are expected to be: one stop for the Tab key, and arrows from one to the next.
 import type { IconId } from '../../lib/notes/icons.ts';
-import { way } from '../../i18n/core.ts';
 import { h } from '../study/app.ts';
 import { icon } from '../notes/dom.ts';
 
@@ -9,7 +8,7 @@ export function tabList<T extends string>(label: string, list: readonly (readonl
   el.addEventListener('keydown', (e) => {
     const all = [...el.querySelectorAll<HTMLElement>('[role="tab"]:not([hidden])')];
     const at = all.indexOf(document.activeElement as HTMLElement);
-    const to = { ArrowRight: at + way, ArrowLeft: at - way, ...(upright ? { ArrowDown: at + 1, ArrowUp: at - 1 } : {}), Home: 0, End: all.length - 1 }[e.key];
+    const to = { ArrowRight: at + 1, ArrowLeft: at - 1, ...(upright ? { ArrowDown: at + 1, ArrowUp: at - 1 } : {}), Home: 0, End: all.length - 1 }[e.key];
     if (to === undefined || at < 0) return;
     e.preventDefault();
     const next = all[(to + all.length) % all.length]!;

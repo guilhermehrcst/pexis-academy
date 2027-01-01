@@ -4,15 +4,9 @@
 // The lists below are written out by hand on purpose. They repeat what src/lib/routes.ts derives, so an
 // accidental change there is caught here by an independent path (spec R10), not confirmed by it.
 import { createHash } from 'node:crypto';
-import { readFileSync as readFile, existsSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
-/** What a reader gets: a page without the keys src/middleware.ts leaves beside its texts (scripts/verify-i18n.mjs reads those). */
-const readFileSync = (file, encoding) => {
-  const text = readFile(file, encoding);
-  return String(file).endsWith('.html') && typeof text === 'string' ? text.replace(/<!--t:.*?-->/gs, '').replace(/\sdata-t='[^']*'/g, '') : text;
-};
-
 
 const DIST = new URL('../dist/', import.meta.url).pathname;
 const SITE = 'https://guilhermehrcst.github.io';
@@ -123,18 +117,23 @@ const READ_AT = {
 };
 
 /** YouTube, the one service outside the site. Its links are these addresses, each on its page and nowhere else. */
+/** The video pinned on the Home, read from its record. */
+const PINNED = /id: '([\w-]{11})'.*?channel: '(https:\/\/www\.youtube\.com\/@[\w-]+)'/.exec(readFileSync(new URL('../src/lib/home/video.ts', import.meta.url), 'utf8'));
 const VIDEO_LINKS = {
+  '/': [`https://youtu.be/${PINNED[1]}`, PINNED[2]],
   '/cursos/': ['https://www.youtube.com/results?search_query=videoaula'],
   '/notes/dados/': ['https://www.youtube.com/t/terms', 'https://policies.google.com/privacy'],
   '/cursos/assistir/': ['https://www.youtube.com/t/terms', 'https://policies.google.com/privacy', 'https://www.youtube.com/'],
 };
 /** What the team chose, read from its record: the playlists that open here, and the videos whose picture stands for one. */
-const TEAM_RECORD = readFile(new URL('../src/lib/video/team.ts', import.meta.url), 'utf8');
+const TEAM_RECORD = readFileSync(new URL('../src/lib/video/team.ts', import.meta.url), 'utf8');
 const TEAM_LISTS = new Set([...TEAM_RECORD.matchAll(/^ {2}list\(\{ id: '([\w-]{12,64})'/gm)].map((m) => m[1]));
 const TEAM_COVERS = new Set([...TEAM_RECORD.matchAll(/\scover: '([\w-]{11})'/g)].map((m) => m[1]));
 /** The one picture that may come from outside: the author's own for something the team chose, at two sizes, asked for only near the
  *  screen, without saying from which page, and with nothing to announce because the title is beside it. On these pages alone. */
 const COVER_PAGES = new Set(['/', '/cursos/', '/cursos/assistir/']);
+/** And the picture of the pinned video, on the Home. */
+const isPinned = (url) => new RegExp(`^https://i\\.ytimg\\.com/vi/${PINNED[1]}/(?:sddefault|hq720)\\.jpg$`).test(url);
 const isCover = (url) => { const m = /^https:\/\/i\.ytimg\.com\/vi\/([\w-]{11})\/(?:mqdefault|hq720)\.jpg$/.exec(url); return m !== null && TEAM_COVERS.has(m[1]); };
 const coversOf = (tag) => [/\ssrc="([^"]*)"/.exec(tag)?.[1] ?? '', ...(/\ssrcset="([^"]*)"/.exec(tag)?.[1] ?? '').split(',').map((c) => c.trim().split(/\s+/)[0]).filter(Boolean)];
 /** Where a page of a video starts: the address after the # is a playlist of the team, not an element of the page. */
@@ -142,14 +141,16 @@ const opensHere = (href) => { const m = /^\/cursos\/assistir\/#lista=([\w-]+)$/.
 /** Where the PCode starts a project: the same, with one of its languages. */
 const startsHere = (href) => /^\/code\/#linguagem=(python|lua|javascript|typescript|web|sql)$/.test(href);
 
-/** Pages that may run JavaScript of their own, beside the header's and the language's (which every page of the catalogue
+/** Pages that may run JavaScript of their own, beside the header's (which every page of the catalogue
  *  carries). Every other page is complete, static HTML (spec §7). */
 const SCRIPT_PAGES = new Set(['/', '/buscar/', '/museu/']);
 
-/** The one classic script, in the head of every page: the theme and the language, chosen before the first paint. */
+/** The one classic script, in the head of every page: the theme, chosen before the first paint. */
 const THEME_TAG = '<script src="/theme.js"></script>';
 const CSP = `<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">`;
 /** The page of a video may also frame YouTube's player, and nothing else. */
+/** On the Home one video plays: the player that keeps no cookie before it, and nothing else of YouTube. */
+const HOME_CSP = CSP.replace(`form-action 'self'`, `form-action 'self'; frame-src https://www.youtube-nocookie.com`);
 const PLAYER_CSP = CSP.replace(`form-action 'self'`, `form-action 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com`);
 /** The PCode asks this site for its runtimes, and frames nothing that has an address: programs run in frames written in place
  *  (srcdoc), of an origin that is nobody's, with a stricter policy of their own (src/lib/code/frame.ts). */
@@ -158,7 +159,7 @@ const CODE_CSP = CSP.replace("connect-src 'none'", "connect-src 'self'").replace
 const LIBRARY_CSP = CSP.replace("connect-src 'none'", "connect-src 'self'");
 /** What runs each language (scripts/runtimes.mjs): code of others that names the network, never read by a page as a script and only run
  *  inside those frames. Each file is the reviewed one, byte by byte. */
-const RUNTIMES = new Map(Object.values(JSON.parse(readFile(new URL('../src/lib/code/runtimes.json', import.meta.url), 'utf8'))).flatMap((r) => r.files).map((f) => [`/code/runtimes/${f.path}`, f.sha256]));
+const RUNTIMES = new Map(Object.values(JSON.parse(readFileSync(new URL('../src/lib/code/runtimes.json', import.meta.url), 'utf8'))).flatMap((r) => r.files).map((f) => [`/code/runtimes/${f.path}`, f.sha256]));
 /** Nothing the site ships may open a connection, set a cookie or load further code from elsewhere. */
 const NETWORK = /\bfetch\s*\(|\b(XMLHttpRequest|sendBeacon|WebSocket|EventSource|RTCPeerConnection|importScripts)\b|document\.cookie/;
 
@@ -213,8 +214,9 @@ function checkImages(path, html) {
 function checkThirdParty(path, html) {
   for (const [tag, src] of html.matchAll(/<(?:script|img|source|video|iframe)[^>]*\ssrc="([^"]+)"[^>]*>/g)) {
     if (src.startsWith('/')) continue;
-    if (!tag.startsWith('<img') || !COVER_PAGES.has(path) || !coversOf(tag).every(isCover)) fail(path, `external resource ${src}`);
-    else if (!/\sloading="lazy"/.test(tag) || !/\sreferrerpolicy="no-referrer"/.test(tag) || !/\salt(?:=""|(?=[\s>]))/.test(tag)) fail(path, `the picture of a video is lazy, without a referrer and decorative: ${src}`);
+    if (!tag.startsWith('<img') || !COVER_PAGES.has(path) || !coversOf(tag).every((c) => isCover(c) || (path === '/' && isPinned(c)))) fail(path, `external resource ${src}`);
+    // The pinned one is in the first screen: it is not lazy.
+    else if ((!/\sloading="lazy"/.test(tag) && !isPinned(src)) || !/\sreferrerpolicy="no-referrer"/.test(tag) || !/\salt(?:=""|(?=[\s>]))/.test(tag)) fail(path, `the picture of a video is lazy, without a referrer and decorative: ${src}`);
   }
   for (const m of html.matchAll(/<link\b([^>]*)>/g)) {
     const rel = /rel="([^"]+)"/.exec(m[1])?.[1] ?? '';
@@ -260,7 +262,7 @@ function checkLinks(path, html) {
 function checkScripts(path, document) {
   const head = document.slice(0, document.indexOf('</head>'));
   if (head.split(THEME_TAG).length !== 2 || document.split(THEME_TAG).length !== 2) fail(path, 'the theme script is in the head, once');
-  if (!head.includes({ '/cursos/assistir/': PLAYER_CSP, [CODE_PAGE]: CODE_CSP, '/biblioteca/': LIBRARY_CSP }[path] ?? CSP)) fail(path, 'the page forbids connections (Content-Security-Policy)');
+  if (!head.includes({ '/': HOME_CSP, '/cursos/assistir/': PLAYER_CSP, [CODE_PAGE]: CODE_CSP, '/biblioteca/': LIBRARY_CSP }[path] ?? CSP)) fail(path, 'the page forbids connections (Content-Security-Policy)');
   const html = document.replace(THEME_TAG, '');
   // Every script is a first-party module (inlined or from /_astro/). A page may run the header's placement
   // script (Global Navigation hotfix) on every page, and the search page its own: nothing else.
@@ -272,26 +274,25 @@ function checkScripts(path, document) {
     return src ? (existsSync(fileFor(src)) ? readFileSync(fileFor(src), 'utf8') : '') : inline;
   });
   if (scripts.length !== (html.match(/<script\b/g) ?? []).length) fail(path, 'a script tag is not closed');
-  // Notes+: the shell, the choice of language, and at most one of the page.
+  // Notes+: the shell, and at most one of the page.
   if (NOTES_PAGES.includes(path)) {
-    if (scripts.length < 2 || scripts.length > 3) fail(path, `expected the shell, the language and at most one module of the page, found ${scripts.length}`);
+    if (scripts.length < 1 || scripts.length > 2) fail(path, `expected the shell and at most one module of the page, found ${scripts.length}`);
     return;
   }
-  // PCode: the header, the language, and the door to the workspace, which brings the rest when a project is asked for.
+  // PCode: the header, and the door to the workspace, which brings the rest when a project is asked for.
   if (path === CODE_PAGE) {
-    if (scripts.length !== 3) fail(path, `expected the header, the language and the module of the page, found ${scripts.length}`);
+    if (scripts.length !== 2) fail(path, `expected the header and the module of the page, found ${scripts.length}`);
     return;
   }
-  // The courses area: the language, and the module of the page with its shell. What they keep, they keep in this browser (Notes+'s own
+  // The courses area: the module of the page with its shell. What they keep, they keep in this browser (Notes+'s own
   // store); that none reaches for the network is asked of every file of dist, at the end.
   if (LEARN_PAGES.includes(path)) {
-    if (scripts.length !== 2) fail(path, `expected the language and the module of the page, found ${scripts.length}`);
+    if (scripts.length !== 1) fail(path, `expected the module of the page, found ${scripts.length}`);
     // What brings the player is in the module of the page that plays, and in no other script of the site.
     if (scripts.some((code) => /youtube\.com\/iframe_api/.test(code)) !== (path === '/cursos/assistir/')) fail(path, 'the player belongs to the page of a video');
     return;
   }
-  // Everywhere else: the header, the language, and only on the Home and the search one of the page. They keep nothing but the
-  // language chosen and reach nowhere: what the language brings is a file of this site.
+  // Everywhere else: the header, and only on the Home and the search one of the page. They keep nothing and reach nowhere.
   const ofHeader = scripts.filter((code) => /data-scrolled/.test(code));
   if (ofHeader.length !== 1) fail(path, `expected one header script, found ${ofHeader.length}`);
   for (const code of ofHeader) {
@@ -301,8 +302,8 @@ function checkScripts(path, document) {
   // The Home may ask whether this browser has a library, once, and nothing else of it.
   const asked = (code) => (path === '/' ? code.replace(/\bindexedDB\.databases\(\)/, '') : code);
   for (const code of scripts.map(asked)) if (NETWORK.test(code) || /\b(sessionStorage|indexedDB)\b/.test(code)) fail(path, 'a script of the catalogue reaches for the network or for storage');
-  const others = scripts.length - 2;
-  if (others !== (SCRIPT_PAGES.has(path) ? 1 : 0)) fail(path, `expected ${SCRIPT_PAGES.has(path) ? 'one module' : 'no module'} of the page beside the header's and the language's, found ${others}`);
+  const others = scripts.length - 1;
+  if (others !== (SCRIPT_PAGES.has(path) ? 1 : 0)) fail(path, `expected ${SCRIPT_PAGES.has(path) ? 'one module' : 'no module'} of the page beside the header's, found ${others}`);
 }
 
 /* Accessibility, structurally (spec §7): what can be read from the HTML without a browser. */
@@ -369,8 +370,8 @@ function checkHead(path, html) {
   seenTitles.push([path, title]);
   seenDescriptions.push([path, description]);
 }
-/** What a page waits for before it paints: its stylesheets, as they travel. The faces of another script are never among them (they
- *  come with their language, src/i18n/files.ts); 186 KB of them once held back the first word of every page. */
+/** What a page waits for before it paints: its stylesheets, as they travel. 186 KB of faces nobody asked for once held
+ *  back the first word of every page. */
 const SHEETS_KB = 40;
 /** The page with the editor and formulas beside a video. */
 const WATCH_KB = 50;
@@ -379,7 +380,6 @@ function checkSheets(path, html) {
   let total = 0;
   for (const [, href] of html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)) {
     const css = readFileSync(join(DIST, href), 'utf8');
-    if (/@font-face[^}]*noto-sans-/.test(css)) fail(path, `${href} holds back the page with the faces of another script`);
     if (!sheetWeight.has(href)) sheetWeight.set(href, gzipSync(css).length);
     total += sheetWeight.get(href);
   }
@@ -492,13 +492,13 @@ function checkLearnShell(path, html) {
 }
 
 const ICON_FILES = ['/favicon.svg', '/favicon-32.png', '/icon-192.png', '/apple-touch-icon.png'];
-/** The appearance and the language can be chosen, once, by controls that wait for their scripts. */
+/** The appearance can be chosen, once, by a control that waits for its script. */
 function checkChoices(path, html) {
   const themes = [...html.matchAll(/<button\b[^>]*\sdata-theme-set="([^"]+)"/g)].map((m) => m[1]);
   if (themes.join() !== 'auto,light,dark') fail(path, `the theme is the system's, light or dark: ${themes}`);
-  if (!/<div\b[^>]*\sdata-theme-pill[^>]*\shidden[\s>]/.test(html) || !/<div\b[^>]*\sdata-lang[^>]*\shidden[\s>]/.test(html)) fail(path, 'the theme and the language wait for their scripts');
-  const codes = attrs(html, /<li\b[^>]*\srole="option"[^>]*\sdata-code="([^"]+)"/g);
-  if (codes.join() !== 'pt-BR,en,es,zh-Hans,zh-Hant,hi,ar,fr,de,it,ja,ko,ru,id,tr') fail(path, `the fifteen languages: ${codes}`);
+  if (!/<div\b[^>]*\sdata-theme-pill[^>]*\shidden[\s>]/.test(html)) fail(path, 'the theme waits for its script');
+  // The interface is in Portuguese and only in Portuguese: nothing on a page offers, brings or remembers another language.
+  if (/\sdata-lang[\s>=]|\shreflang=|\sdir="rtl"|<!--t:|\sdata-t='/.test(html)) fail(path, 'something of the other languages is left');
 }
 const SYMBOL = readFileSync(new URL('../src/assets/brand/paulex-edu.svg', import.meta.url), 'utf8').match(/\sd="[^"]+"/g);
 const showsSymbol = (html) => { const svg = /<svg class="neural"[\s\S]*?<\/svg>/.exec(html)?.[0] ?? ''; return JSON.stringify(svg.match(/\sd="[^"]+"/g)) === JSON.stringify(SYMBOL); };
@@ -708,11 +708,20 @@ function checkHome(path, html, resources) {
   if (!hero.includes('href="/notes/"') || !hero.includes('href="/cursos/"')) fail(path, 'the hero offers Notes+ and the course library');
   // The demonstration: the product drawn in its own parts, for sight only (a sentence says it for assistive tech), with
   // nothing in it that can be focused or read as this page's headings, and said to hold example data.
-  const demo = /<figure\b[^>]*\sdata-demo[\s>=][\s\S]*?<\/figure>/.exec(hero)?.[0] ?? '';
+  const demo = /<figure\b[^>]*\sdata-demo[\s>=][\s\S]*?<\/figure>/.exec(sectionOf(html, /<section\b[^>]*\sid="notas"/) ?? '')?.[0] ?? '';
   const drawn = /<div\b[^>]*class="demo-window[^"]*"[^>]*>[\s\S]*?(?=<div\b[^>]*class="demo-foot)/.exec(demo)?.[0] ?? '';
   if (!/^<div\b[^>]*\saria-hidden="true"/.test(drawn) || /<(a|button|input|textarea|select|video|iframe)\b|tabindex=|contenteditable|<h[1-6][\s>]/.test(drawn)) fail(path, 'the demonstration is decorative: hidden, nothing focusable, no heading');
   if (!/<figcaption\b/.test(demo) || !/Dados de exemplo/.test(demo)) fail(path, 'the demonstration is described, and says that its data is an example');
-  if (!/<button\b[^>]*\sdata-demo-play/.test(demo) || (demo.match(/<button\b[^>]*\sdata-demo-scene/g) ?? []).length !== 8) fail(path, 'the demonstration can be paused, and its eight scenes opened');
+  if ((demo.match(/<button\b[^>]*\sdata-demo-scene/g) ?? []).length !== 8) fail(path, 'the eight scenes of the demonstration can be opened');
+  if (/data-(?:hero|demo)-play|Pausar a/.test(html)) fail(path, 'what is decorative is brief and has no controls of media');
+  // The pinned video: its picture, its name and the way to where it is. Its player comes only when it is asked for.
+  const video = sectionOf(html, /<section\b[^>]*\sid="video"/) ?? '';
+  if (hrefsIn(video).join() !== [`https://youtu.be/${PINNED[1]}`, PINNED[2], `https://youtu.be/${PINNED[1]}`].join()) fail(path, `the pinned video leads to ${hrefsIn(video).join(',')}`);
+  if (!video.includes(`data-pinned="${PINNED[1]}"`) || (video.match(/<img\b/g) ?? []).length !== 1) fail(path, 'the pinned video is one picture, which its script opens');
+  // PCode is shown, not run: a picture with one of its examples, the way to it, and nothing of its runtimes or of its editor.
+  const pcode = sectionOf(html, /<section\b[^>]*\sid="pcode"/) ?? '';
+  if (hrefsIn(pcode).join() !== '/code/' || !/\srole="img" aria-label="[^"]{40,}"/.test(pcode)) fail(path, 'PCode is described, and its one link opens it');
+  if (/notes\/code\/|pyodide|wasm|codemirror/i.test(html)) fail(path, 'no runtime of PCode is asked for by the Home');
   // Featured courses and lessons: three or four published courses of the library, as its own cards, playlists of the team beside
   // them, and the way to all. A playlist opens on this site, beside the notes; its page checks that it is one the team chose.
   const courses = sectionOf(html, /<section\b[^>]*\sid="cursos"/) ?? '';
@@ -769,7 +778,7 @@ function checkHome(path, html, resources) {
 
   // The order is fixed and closed: no section joins without a written reason (Home V1).
   const sections = attrs(main, /<section\b[^>]*\sid="([^"]+)"/g);
-  if (JSON.stringify(sections) !== JSON.stringify(['cursos', 'biblioteca', 'museu', 'areas', 'trilhas', 'comecar'])) fail(path, `Home sections ${sections.join(',')}`);
+  if (JSON.stringify(sections) !== JSON.stringify(['video', 'notas', 'cursos', 'biblioteca', 'museu', 'pcode', 'areas', 'trilhas', 'comecar'])) fail(path, `Home sections ${sections.join(',')}`);
   if (main.search(/<h1[\s>]/) > main.search(/<section\b/)) fail(path, 'the hero (with the h1) comes first');
   if ((main.match(/<section\b/g) ?? []).length !== sections.length) fail(path, 'every Home section has an id');
 }
@@ -1295,7 +1304,7 @@ for (const f of files.filter((f) => /\.(html|css|js)$/.test(f))) {
     for (const cand of m[1].split(',')) {
       const url = cand.trim().split(/\s+/)[0];
       if (url.startsWith('/_astro/')) refs.push(url);
-      else if (url && !(f.endsWith('.html') && isCover(url))) fail(f, `srcset candidate outside /_astro/: ${url}`);
+      else if (url && !(f.endsWith('.html') && (isCover(url) || (f === fileFor('/') && isPinned(url))))) fail(f, `srcset candidate outside /_astro/: ${url}`);
     }
   }
   for (const ref of refs) {
@@ -1349,17 +1358,17 @@ for (const f of files.filter((f) => /\.(html|css|js)$/.test(f))) {
 /** The one script that may ask the network, and only for this site's own files: it is what opens Notes+ without a
  *  connection. Its lists are data, each file in dist; its code is the reviewed one, letter by letter. A change
  *  to src/offline/sw.js is read again, against the points below, before its fingerprint is replaced here. */
-const OFFLINE_CODE = '652029986dcccffad163d1c9435b6e351c0afce0912f42c19222903ce489c856';
+const OFFLINE_CODE = '5c06ab9002f2aabaf5e824c0a22d7c5c799f99a12cf1f856574a447a970975b2';
 function checkOffline(name, text, scope, pages) {
   const lists = {};
-  const code = text.replace(`const PREFIX = 'paulex-${scope}-';`, 'const PREFIX = _;').replace(/^const (VERSION|PAGES|CORE|LATER|RUNTIMES|WORDS) = (.*);$/gm, (_m, key, value) => { lists[key] = JSON.parse(value.replace(/^'(.*)'$/, '"$1"')); return `const ${key} = _;`; });
+  const code = text.replace(`const PREFIX = 'paulex-${scope}-';`, 'const PREFIX = _;').replace(/^const (VERSION|PAGES|CORE|LATER|RUNTIMES) = (.*);$/gm, (_m, key, value) => { lists[key] = JSON.parse(value.replace(/^'(.*)'$/, '"$1"')); return `const ${key} = _;`; });
   const print = createHash('sha256').update(code).digest('hex');
   if (print !== OFFLINE_CODE) fail(name, `the code is not the reviewed one: ${print}`);
   // What the review looked for, so that a careless replacement of the fingerprint is still caught.
   if (/\b(XMLHttpRequest|WebSocket|EventSource|importScripts|indexedDB|postMessage|sendBeacon|eval|Function)\b|https?:/.test(code)) fail(name, 'it does more than serve files');
   if ((code.match(/\bfetch\s*\(/g) ?? []).length !== 3 || !code.includes("if (request.method !== 'GET' || url.origin !== self.location.origin) return;")) fail(name, 'it asks only for what this site asked of itself');
   if (!/^[0-9a-f]{12}$/.test(lists.VERSION)) fail(name, 'its version');
-  for (const path of [...lists.PAGES, ...lists.CORE, ...lists.LATER, ...lists.RUNTIMES.flat(), ...Object.values(lists.WORDS).flat()]) {
+  for (const path of [...lists.PAGES, ...lists.CORE, ...lists.LATER, ...lists.RUNTIMES.flat()]) {
     const at = new URL(path, `https://x/${scope}/`).pathname;
     if (!/^\.\.?\//.test(path) || !existsSync(fileFor(at))) fail(name, `${path} is not in dist`);
   }
@@ -1371,7 +1380,7 @@ function checkOffline(name, text, scope, pages) {
 /* The runtimes: all of them, only them, and as reviewed. */
 for (const [path, sha256] of RUNTIMES) {
   if (!existsSync(join(DIST, path))) fail(path, 'a runtime of the PCode is missing');
-  else if (createHash('sha256').update(readFile(join(DIST, path))).digest('hex') !== sha256) fail(path, 'not the runtime that was reviewed');
+  else if (createHash('sha256').update(readFileSync(join(DIST, path))).digest('hex') !== sha256) fail(path, 'not the runtime that was reviewed');
 }
 for (const f of files) { const name = '/' + relative(DIST, f).split(sep).join('/'); if (name.startsWith('/code/runtimes/') && !RUNTIMES.has(name)) fail(name, 'a file among the runtimes that nobody reviewed'); }
 

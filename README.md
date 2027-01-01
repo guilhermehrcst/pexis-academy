@@ -62,9 +62,9 @@ The live public URL is **https://guilhermehrcst.github.io/pexis-academy/**. The 
 
 Do not remove either verifier, add a second Pages base prefix or rename the repo to fix the old `guilhermehrcst.github.io` URL. GitHub Pages' old account-root URL is **not** this project's current publication address. No resources are published by this fix; the L003 editorial approval gates remain unchanged.
 
-## Languages
+## Texts
 
-The interface in 15 languages, the lessons in Portuguese: [docs/i18n.md](docs/i18n.md).
+Brazilian Portuguese, and where each text is written: [docs/texts.md](docs/texts.md).
 
 ## Content model
 
@@ -82,7 +82,7 @@ All content is typed TypeScript, validated at build time.
 - `src/lib/study/`: grading, review, planner, exam, timer, statistics, validation and storage. Pure, tested in `tests/study/`.
 - `src/lib/notes/`: the pure half of Notes+: springs, the Traço, formulas, page model and storage, simulations, search. Tested in `tests/notes/`.
 - `src/scripts/notes/`, `src/scripts/study/`: the pages' behaviour; it renders text as text, never as HTML.
-- `src/i18n/pt.ts`: interface copy (V0.1 is Portuguese only; the typed shape is kept for a future `/en/`).
+- `src/i18n/pt.ts`: what the pages of the catalogue say.
 
 ### Add a resource
 
@@ -112,7 +112,7 @@ Each topic needs a source (`TopicSourceId`), and is published only after it was 
 - every resource is an item of a resource list, with one outbound link that says it opens in a new tab;
 - page-specific structure (the Home's sections, the ENEM and UERJ sections, subject pages, technology tracks, the search directory);
 - JavaScript only where listed above, no network APIs or cookies in any shipped script, no third-party requests, no secrets, and no trace of the former personal site;
-- the theme and language controls on every page, and a key for every text of the interface (`scripts/verify-i18n.mjs`).
+- the theme control on every page, and nothing left of other languages.
 
 Its lists (routes, redirects, hosts) are written by hand on purpose: they are an independent barrier against a mistake in `src/lib/routes.ts`, and tests keep the copies equal where they mirror data.
 

@@ -1,0 +1,21 @@
+/* The colours of PCode, by their own names: the whole environment wears them (pcode.css), and so does the picture of it on the Home
+   (src/components/home/PCode.astro). Contrast is measured: tests/code/colours.test.ts. */
+[data-pcode] {
+  --pcode-background: #ffffff; --pcode-editor: #ffffff; --pcode-sidebar: #f5f5f5; --pcode-surface: #f0f0f0; --pcode-border: #e0e0e0;
+  --pcode-text: #191919; --pcode-text-secondary: #666666; --pcode-accent: #7855c9; --pcode-accent-text: #6242af; --pcode-selection: #ede7fa;
+  /* The accent as a thin line or a ring of focus. In the dark theme #7855c9 has 2.9:1 over the side bar, and a line needs 3:1. */
+  --pcode-line: #7855c9;
+  --pcode-control: #8a8a8a; --pcode-raised: #ffffff; --pcode-hover: #ebebeb;
+  --pcode-syntax-comment: #4f6649; --pcode-syntax-keyword: #6242af; --pcode-syntax-string: #3a6b2b; --pcode-syntax-function: #7a5a00; --pcode-syntax-number: #a04a16; --pcode-syntax-type: #1d6a80; --pcode-syntax-variable: #2b2b2b;
+  /* What says that a program ended well, the button that runs under the pointer, and the blue of Paulex Edu in the header of the start
+     screen; the same in both themes. */
+  --pcode-done: #147447; --pcode-accent-hover: #6747b5; --pcode-edu-hover: #1c44b0;
+}
+[data-theme='dark'][data-pcode], [data-theme='dark'] [data-pcode] {
+  --pcode-background: #191919; --pcode-editor: #1e1e1e; --pcode-sidebar: #242424; --pcode-surface: #292929; --pcode-border: #353535;
+  --pcode-text: #f4f4f4; --pcode-text-secondary: #a3a3a3; --pcode-accent: #7855c9; --pcode-accent-text: #c7b2ff; --pcode-selection: #36303f;
+  --pcode-line: #a98fe6;
+  --pcode-control: #7a7a7a; --pcode-raised: #292929; --pcode-hover: #2e2e2e;
+  /* The comment asked for, #7b9675, has 3.9:1 over a selection: this is the same green, lighter. */
+  --pcode-syntax-comment: #8aa583; --pcode-syntax-keyword: #c3a5ee; --pcode-syntax-string: #a9c99a; --pcode-syntax-function: #e2c68d; --pcode-syntax-number: #e5a97d; --pcode-syntax-type: #8ac7d8; --pcode-syntax-variable: #d4d4d4;
+}

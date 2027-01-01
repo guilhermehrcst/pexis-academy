@@ -9,7 +9,7 @@ const VIDEOS = ['aaaaaaaaaa1', 'bbbbbbbbbb2', 'cccccccccc3'];
 const API = 'https://www.youtube.com/iframe_api';
 
 /** The pictures of the covers: the one thing the catalogue asks of another site. */
-export const isCover = (r) => /^https:\/\/i\.ytimg\.com\/vi\/[\w-]{11}\/(mqdefault|hq720)\.jpg$/.test(r.url()) && r.resourceType() === 'image';
+export const isCover = (r) => /^https:\/\/i\.ytimg\.com\/vi\/[\w-]{11}\/(mqdefault|sddefault|hq720)\.jpg$/.test(r.url()) && r.resourceType() === 'image';
 export const covers = (context) => context.route('https://i.ytimg.com/**', (route) => route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#4a5568"/></svg>' }));
 
 /** In the page: window.YT, with time that runs as the clock does, times the speed. */
@@ -416,11 +416,9 @@ export const groups = ({ scenario, fresh, at, outside }) => {
         }
       });
 
-      await scenario('video: by the keyboard alone, and in Arabic from right to left', async () => {
+      await scenario('video: by the keyboard alone', async () => {
         const { context, page } = await watching();
-        await context.addInitScript(() => { try { localStorage.setItem('paulex.lang', 'ar'); } catch { /* no storage */ } });
         await page.goto(at(`/cursos/assistir/#v=${VIDEOS[0]}`));
-        await page.waitForFunction(() => document.documentElement.dir === 'rtl');
         // Hidden until the script of the page is there, and what is hidden takes no focus.
         await page.locator('[data-start]').waitFor();
         await page.locator('[data-start]').focus();
@@ -430,7 +428,6 @@ export const groups = ({ scenario, fresh, at, outside }) => {
         await page.keyboard.press('Space');
         await page.locator('[data-controls][data-playing=false]').waitFor();
         assert.ok(await page.evaluate(() => document.querySelector('.nt-main').scrollWidth <= document.querySelector('.nt-main').clientWidth));
-        assert.equal(await page.locator('[data-start], [data-toggle-play]').last().evaluate((el) => /[\u0600-\u06ff]/.test(el.getAttribute('aria-label'))), true);
         await context.close();
       });
 

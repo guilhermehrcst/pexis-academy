@@ -7,7 +7,6 @@
 .wk-quiet { max-width: 66ch; font-size: 0.9375rem; line-height: 1.5; color: var(--text-muted); }
 .wk-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 0.9375rem; font-weight: 550; color: var(--link); text-decoration: none; }
 .wk-link .ico { width: 18px; height: 18px; }
-[dir='rtl'] .wk-link .ico { transform: scaleX(-1); }
 
 .wk-bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; margin-inline: calc(-1 * var(--learn-side)); padding: 8px var(--learn-side); background: var(--paper); }
 .wk-chips { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }

@@ -1,40 +1,23 @@
 /* PCode (src/pages/code/index.astro): its colours and the start screen. The workspace is in code.css, which comes with it
    (src/scripts/code/main.ts). */
 
-/* ---- The colours of PCode. They take the places of the ones of tokens.css, so every part Paulex Edu already has (buttons, menus,
-        windows, the notes beside) wears them here and nowhere else. Violet is a line, a selection and the button that runs.
-        Contrast is measured: tests/code/colours.test.ts. */
-:root[data-notes][data-pcode] {
-  --pcode-background: #ffffff; --pcode-editor: #ffffff; --pcode-sidebar: #f5f5f5; --pcode-surface: #f0f0f0; --pcode-border: #e0e0e0;
-  --pcode-text: #191919; --pcode-text-secondary: #666666; --pcode-accent: #7855c9; --pcode-accent-text: #6242af; --pcode-selection: #ede7fa;
-  /* The accent as a thin line or a ring of focus. In the dark theme #7855c9 has 2.9:1 over the side bar, and a line needs 3:1. */
-  --pcode-line: #7855c9;
-  --pcode-control: #8a8a8a; --pcode-raised: #ffffff; --pcode-hover: #ebebeb;
-  --pcode-syntax-comment: #4f6649; --pcode-syntax-keyword: #6242af; --pcode-syntax-string: #3a6b2b; --pcode-syntax-function: #7a5a00; --pcode-syntax-number: #a04a16; --pcode-syntax-type: #1d6a80; --pcode-syntax-variable: #2b2b2b;
+@import './pcode-colours.css';
 
+/* ---- The colours of PCode (pcode-colours.css). They take the places of the ones of tokens.css, so every part Paulex Edu already has (buttons, menus,
+        windows, the notes beside) wears them here and nowhere else. Violet is a line, a selection and the button that runs. */
+:root[data-notes][data-pcode] {
   --background: var(--pcode-background); --surface: var(--pcode-sidebar); --surface-alternative: var(--pcode-sidebar); --surface-elevated: var(--pcode-raised); --sidebar: var(--pcode-sidebar);
   --text-primary: var(--pcode-text); --text-secondary: var(--pcode-text-secondary); --text-muted: var(--pcode-text-secondary);
   --border: var(--pcode-border); --interactive-border: var(--pcode-control); --hover: var(--pcode-hover); --active: var(--pcode-selection);
   --focus-ring: var(--pcode-line); --primary: var(--pcode-line); --link: var(--pcode-accent-text);
-  --button-primary: var(--pcode-accent); --button-primary-hover: #6747b5;
-  /* What says that a program ended well, and the blue of Paulex Edu in the header of the start screen; the same in both themes. */
-  --pcode-done: #147447; --pcode-edu-hover: #1c44b0;
+  --button-primary: var(--pcode-accent); --button-primary-hover: var(--pcode-accent-hover);
 
-  --font-ui: 'Google Sans Flex Variable', var(--script, system-ui), system-ui, sans-serif;
+  --font-ui: 'Google Sans Flex Variable', system-ui, sans-serif;
   --radius: 6px; --radius-lg: 10px;
   --motion-hover: 100ms; --motion-select: 120ms; --motion-tab: 140ms; --motion-menu: 160ms; --motion-open: 200ms; --motion-fold: 220ms; --motion-dialog: 240ms;
   --motion-fast: var(--motion-select); --motion-normal: var(--motion-menu); --motion-panel: var(--motion-dialog);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
 }
-:root[data-notes][data-pcode][data-theme='dark'] {
-  --pcode-background: #191919; --pcode-editor: #1e1e1e; --pcode-sidebar: #242424; --pcode-surface: #292929; --pcode-border: #353535;
-  --pcode-text: #f4f4f4; --pcode-text-secondary: #a3a3a3; --pcode-accent: #7855c9; --pcode-accent-text: #c7b2ff; --pcode-selection: #36303f;
-  --pcode-line: #a98fe6;
-  --pcode-control: #7a7a7a; --pcode-raised: #292929; --pcode-hover: #2e2e2e;
-  /* The comment asked for, #7b9675, has 3.9:1 over a selection: this is the same green, lighter. */
-  --pcode-syntax-comment: #8aa583; --pcode-syntax-keyword: #c3a5ee; --pcode-syntax-string: #a9c99a; --pcode-syntax-function: #e2c68d; --pcode-syntax-number: #e5a97d; --pcode-syntax-type: #8ac7d8; --pcode-syntax-variable: #d4d4d4;
-}
-
 /* ---- The start screen: an ordinary page, which scrolls as one. */
 :root[data-pcode]:not(:has([data-code-root]:not([hidden]))) { height: auto; overflow: visible; overscroll-behavior: auto; }
 :root[data-pcode][data-wait] [data-code-home] { visibility: hidden; }

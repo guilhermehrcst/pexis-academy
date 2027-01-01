@@ -1,30 +1,11 @@
-// Before the first paint: the theme (light, dark or the system's) and the language of the interface, so that no page flashes or
-// changes under the reader. Keeps only those choices (and the Notes+ sidebar's), in this browser. No network.
+// Before the first paint: the theme (light, dark or the system's), so that no page flashes or changes under the reader. Keeps only
+// that choice (and the Notes+ sidebar's), in this browser. No network.
 (function () {
   var root = document.documentElement;
   var read = function (key) { try { return localStorage.getItem(key); } catch (e) { return null; } };
 
-  // ---- Language: the one chosen, else the first the browser asks for that exists, else pt-BR. The same list as
-  // src/i18n/languages.ts. Search engines get the page as it is published.
-  var CODES = ['pt-BR', 'en', 'es', 'zh-Hans', 'zh-Hant', 'hi', 'ar', 'fr', 'de', 'it', 'ja', 'ko', 'ru', 'id', 'tr'];
-  var match = function (tag) {
-    tag = String(tag).toLowerCase();
-    if (/^zh\b/.test(tag)) return /hant|-(tw|hk|mo)\b/.test(tag) ? 'zh-Hant' : 'zh-Hans';
-    var short = tag.split('-')[0];
-    if (short === 'pt') return 'pt-BR';
-    if (short === 'in') return 'id';
-    return CODES.indexOf(short) > 0 ? short : null;
-  };
-  var language = read('paulex.lang');
-  if (CODES.indexOf(language) < 0) {
-    language = null;
-    if (!/bot|crawl|spider/i.test(navigator.userAgent)) for (var i = 0, asked = navigator.languages || [navigator.language]; i < asked.length && !language; i++) language = match(asked[i]);
-    language = language || 'pt-BR';
-  }
-  root.lang = language;
-  root.dir = language === 'ar' ? 'rtl' : 'ltr';
-  // The page is built in pt-BR: another language is put in place before it is seen (src/i18n/core.ts), or soon given up.
-  if (language !== 'pt-BR') { root.setAttribute('data-words', ''); setTimeout(function () { root.removeAttribute('data-words'); }, 3000); }
+  // The interface had other languages until January of 2027: what was chosen then means nothing now.
+  try { localStorage.removeItem('paulex.lang'); } catch (e) { /* no storage, nothing kept */ }
 
   // A page of the courses or of the museum asked for with a filter is seen filtered, not whole and then less (src/scripts/learn/discover.ts), and a
   // project of PCode without its start screen first (src/scripts/code/start.ts).

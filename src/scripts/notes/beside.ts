@@ -1,7 +1,6 @@
 // The notes beside what is being studied: a lesson of Notes+ (lesson.ts) or a video (src/scripts/learn/watch.ts). A column whose
 // width the reader chooses, or a sheet on a narrow screen, with the page of the notebook that belongs to it.
 import { SPRINGS } from '../../lib/notes/spring.ts';
-import { way } from '../../i18n/core.ts';
 import { msg } from '../../i18n/words/notes.ts';
 import { h, url } from '../study/app.ts';
 import { load, openEditor, type Editor, type OpenOptions } from './editor/open.ts';
@@ -95,15 +94,15 @@ export function beside({ root, subject, waiting, more }: BesideOptions): Beside 
   const panelWidth = () => Number.parseFloat(getComputedStyle(root).gridTemplateColumns.split(' ').at(-1)!);
   split.addEventListener('pointerdown', (e) => {
     split.setPointerCapture(e.pointerId);
-    const start = panelWidth() + way * e.clientX;
-    const move = (m: PointerEvent) => width(start - way * m.clientX, false);
+    const start = panelWidth() + e.clientX;
+    const move = (m: PointerEvent) => width(start - m.clientX, false);
     const up = () => { split.removeEventListener('pointermove', move); width(panelWidth(), true); };
     split.addEventListener('pointermove', move);
     split.addEventListener('lostpointercapture', up, { once: true });
   });
   split.addEventListener('keydown', (e) => {
     const d = { ArrowLeft: 32, ArrowRight: -32 }[e.key];
-    if (d) { e.preventDefault(); width(panelWidth() + way * d, true); }
+    if (d) { e.preventDefault(); width(panelWidth() + d, true); }
   });
   try { const saved = Number(localStorage.getItem('paulex.notes.width')); if (saved) width(saved, false); } catch { /* default width */ }
 
