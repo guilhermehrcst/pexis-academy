@@ -72,6 +72,8 @@ export function log(empty: string, go: Goto): Log {
   const cut = h('p', { class: 'nt-muted nt-small', hidden: true }, msg('panel.cut'));
   const before = h('div', { class: 'cl-log-past' });
   const el = h('div', { class: 'cl-log', tabindex: '0' }, before, hollow, cut, body);
+  /** What leads to another panel is not what the program wrote: it is not copied with it. */
+  const written = (): string => { const ways = [...body.querySelectorAll<HTMLElement>('.cl-way')]; for (const w of ways) w.hidden = true; const text = body.innerText; for (const w of ways) w.hidden = false; return text; };
   let waiting: [string, string][] = [];
   let frame = 0;
   let size = 0;
@@ -103,13 +105,13 @@ export function log(empty: string, go: Goto): Log {
     fold(title) {
       if (frame) { cancelAnimationFrame(frame); flush(); }
       if (body.firstChild) {
-        before.append(h('details', {}, h('summary', {}, title), h('div', { class: 'cl-log-body', translate: 'no' }, body.innerText.slice(-20_000))));
+        before.append(h('details', {}, h('summary', {}, title), h('div', { class: 'cl-log-body', translate: 'no' }, written().slice(-20_000))));
         while (before.children.length > 20) before.firstChild!.remove();
       }
       body.replaceChildren(); size = 0; last = null; cut.hidden = true;
     },
     clear() { before.replaceChildren(); waiting = []; cancelAnimationFrame(frame); frame = 0; body.replaceChildren(); size = 0; last = null; hollow.hidden = false; cut.hidden = true; },
-    text: () => { if (frame) { cancelAnimationFrame(frame); flush(); } return body.innerText; },
+    text: () => { if (frame) { cancelAnimationFrame(frame); flush(); } return written(); },
     empty: () => !body.firstChild && !waiting.length,
   };
 }

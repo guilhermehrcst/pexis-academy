@@ -12,7 +12,7 @@ import { filesOf, sizeOf, type LoadError } from './files.ts';
 export type State = 'unloaded' | 'loading' | 'ready' | 'running' | 'stopping' | 'done' | 'stopped' | 'error' | 'limit';
 export type Why = 'time' | 'output' | 'compile' | 'link' | 'broken' | LoadError['why'];
 export interface Job { language: LanguageId; owner: string; files: readonly CodeFile[]; main: string; input: string; seconds: number; db: ArrayBuffer | null }
-export interface Outcome { state: Exclude<State, 'unloaded' | 'loading' | 'ready' | 'running' | 'stopping'>; why: Why | null; error: Fault | null; link: LinkError | null; problems: Problem[]; ms: number; /** What a runtime that broke said, in its own words. */ detail: string; db: ArrayBuffer | null }
+export interface Outcome { state: Exclude<State, 'unloaded' | 'loading' | 'ready' | 'running' | 'stopping'>; why: Why | null; error: Fault | null; link: LinkError | null; problems: Problem[]; ms: number; /** JavaScript the browser could not read: the error has no place of its own. */ unread: boolean; /** What a runtime that broke said, in its own words. */ detail: string; db: ArrayBuffer | null }
 const LOADING_MS = 90_000;
 const OUTPUT = 400_000;
 const REST = 3000;
@@ -72,7 +72,7 @@ const BOX_FILE: Partial<Record<RuntimeId, string>> = { python: 'python.js', lua:
 /** These start slowly and serve many runs; the others are new for each. */
 const LASTS: readonly RuntimeId[] = ['python', 'typescript'];
 
-export interface Hears { state?(state: State): void; loading?(share: number): void; said?(m: Said): void }
+export interface Hears { state?(state: State): void; loading?(share: number): void; said?(m: Said): void; /** What the compiler found, before the program runs. */ checked?(problems: readonly Problem[]): void }
 export const versions = new Map<RuntimeId, string>();
 
 export class Engine {
@@ -137,6 +137,7 @@ export class Engine {
         if (gone.signal.aborted) return;
         if (!made) { halt('error', 'broken'); return; }
         ({ problems } = made);
+        this.#hears.checked?.(problems);
         for (const f of made.files) maps.set(f.path, f.mappings);
         const by = new Map(made.files.map((f) => [f.path, f.text]));
         texts = texts.map((f) => ({ path: f.path, text: by.get(f.path) ?? f.text }));
@@ -177,9 +178,10 @@ export class Engine {
     this.#now = null;
     // Where JavaScript could not be read, browsers do not say the line; the grammar does.
     let { error } = end;
+    const unread = error?.name === 'SyntaxError' && !error.path && (job.language === 'javascript' || job.language === 'typescript');
     if (error?.name === 'SyntaxError' && !error.path) { const f = job.files.filter((x) => /\.(js|mjs|ts)$/.test(x.path)).flatMap((x) => flawsOf(x.path, x.text, x.path.endsWith('.ts'), 1))[0]; if (f) error = { ...error, path: f.path, line: f.line, column: f.column }; }
     this.#to(end.state);
-    return { ...end, error, link: links, problems, ms, detail, db };
+    return { ...end, error, unread, link: links, problems, ms, detail, db };
   }
   /** The TypeScript of a page: the same compiler, and what the browser offers. */
   async page(files: { path: string; text: string }[]): Promise<Extract<Said, { is: 'compiled' }> | null> {

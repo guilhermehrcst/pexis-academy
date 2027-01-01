@@ -142,6 +142,14 @@ export function newProject(language: LanguageId, name: string, files: readonly (
   return { id: newId(), name: name.slice(0, LIMITS.title), language, main, files: all.map(([path, text]) => ({ path, text })), folders: [], input: '', settings: { seconds: 10, keepDb: false }, task: null, link: null, db: null, open: [main], active: main, createdAt: now, updatedAt: now, rev: 0 };
 }
 
+/** Whether a project is still just as it began, so that asking for it again opens it instead of making another one. The smallest sign of
+ *  the student (a name, a letter, a file, an input, a setting, a lesson it belongs to) makes it theirs, and then it is never taken. */
+export function isUntouched(p: Project, fresh: Project): boolean {
+  return p.language === fresh.language && p.name === fresh.name && p.main === fresh.main && p.input === fresh.input && !p.task && !p.link && !p.db && !p.folders.length
+    && p.settings.seconds === fresh.settings.seconds && p.settings.keepDb === fresh.settings.keepDb
+    && p.files.length === fresh.files.length && fresh.files.every((f) => { const g = fileAt(p, f.path); return g !== undefined && !g.bytes && g.text === f.text; });
+}
+
 export interface Hit { path: string; line: number; column: number; text: string }
 export function search(p: Pick<Project, 'files'>, words: string, most = 200): Hit[] {
   const asked = words.toLocaleLowerCase();

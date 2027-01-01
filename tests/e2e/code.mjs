@@ -68,6 +68,57 @@ export const groups = ({ scenario, fresh, at, problems }) => {
       assert.deepEqual(await page.locator('.cl-table table').first().locator('tr').allInnerTexts(), ['nome\tdez', 'b\t20', 'a\t10']);
       await says('sql', 'select * from nada;', /no such table: nada/, 'error');
     });
+    /** The panel in front, and what is written in it. */
+    const front = async () => ({ tab: await page.locator('.cl-results [role=tab][aria-selected=true]').getAttribute('data-tab'), text: await page.locator('.cl-results > [role=tabpanel]:not([hidden])').innerText() });
+    const ending = () => page.locator('.cl-state').getAttribute('data-ending');
+    await scenario('a run that fails shows its message without a tab being changed, in every language', async () => {
+      const failures = [
+        ['sql', 'SELECT * FROM nao_existe;', 'error', 'failed', /no such table: nao_existe/], ['sql', 'selec 1;', 'error', 'syntax', /syntax error/],
+        // The rows that came before the mistake had opened the output.
+        ['sql', 'SELECT 1 AS um;\nSELECT * FROM nao_existe;', 'error', 'failed', /no such table: nao_existe/],
+        ['python', 'print(x)', 'error', 'failed', /NameError/], ['python', 'if True\n  pass', 'error', 'syntax', /SyntaxError/], ['lua', 'local t\nprint(t.x)', 'error', 'failed', /nil value/], ['lua', 'if x the', 'error', 'syntax', /expected/],
+        ['javascript', 'null.x;', 'error', 'failed', /TypeError/], ['javascript', 'const = 1;', 'error', 'syntax', /SyntaxError/], ['javascript', 'JSON.parse("{");', 'error', 'failed', /SyntaxError/], ['javascript', 'import "./nada.js";', 'error', 'link', /nada\.js/],
+        ['typescript', 'const a: = 1;', 'error', 'syntax', /principal\.ts:1:\d+ TS1\d{3}: /], ['typescript', 'const a: any = null;\na.b.c;', 'error', 'failed', /TypeError/],
+      ];
+      for (const [language, text, state, as, says] of failures) {
+        await pick(page, language); await write(page, text);
+        // What was open before does not matter: a failure is never left behind another tab.
+        await page.locator('.cl-results [data-tab=output]').click();
+        await run(page, state);
+        const now = await front();
+        assert.equal(now.tab, 'console', `${language}: ${text}`); assert.match(now.text, says); assert.equal(await ending(), as, `${language}: ${text}`);
+        await page.locator('.cl-results [data-tab=output]').click();
+        assert.match((await front()).text, /parou antes do fim/, 'the output does not pass for a complete one');
+        await page.locator('.cl-results .cl-way button').last().click();
+        assert.equal((await front()).tab, 'console');
+      }
+    });
+    await scenario('SQL that gives no rows is not an empty output; SQL that gives them is', async () => {
+      await pick(page, 'sql'); await write(page, 'CREATE TABLE a (b);');
+      await run(page); assert.equal((await front()).tab, 'console'); assert.match((await front()).text, /Execução concluída/); assert.equal(await ending(), 'done');
+      await write(page, 'SELECT 7 AS sete;'); await run(page);
+      assert.equal((await front()).tab, 'output'); assert.match((await front()).text, /sete/); assert.doesNotMatch((await front()).text, /parou antes/);
+    });
+    await scenario('a program that reads more than there is is told where its lines are written, and taken there', async () => {
+      await pick(page, 'python'); await write(page, 'nome = input()\nprint("Oi,", nome)');
+      const said = await run(page, 'error');
+      assert.match(said, /EOFError: EOF when reading a line/); assert.match(said, /aba Entrada/);
+      await page.locator('.cl-results > [role=tabpanel]:not([hidden]) .cl-way button').click();
+      assert.equal((await front()).tab, 'input');
+      await page.keyboard.type('Ana');
+      assert.match(await run(page), /Oi, Ana/);
+      await page.locator('.cl-input textarea').evaluate((el) => { el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); });
+    });
+    await scenario('a type that is wrong is told before the program writes, with its place, and never ends as if all were well', async () => {
+      await pick(page, 'typescript'); await write(page, 'let idade: number = 1;\nidade = "dez";\nconsole.log("rodou", idade);');
+      const said = await run(page);
+      assert.match(said, /principal\.ts:2:1 TS2322: /); assert.ok(said.indexOf('TS2322') < said.indexOf('rodou dez'), said); assert.match(said, /executado mesmo assim/); assert.match(said, /com erros de tipo/); assert.doesNotMatch(said, /Execução concluída/);
+      assert.equal(await ending(), 'types'); assert.match(await page.locator('.cl-state').innerText(), /erros de tipo/i);
+      await page.locator('.cl-log .cl-place').last().click();
+      assert.equal(await page.locator('.cl-log .cl-place').last().innerText(), 'principal.ts:2:1');
+      await write(page, 'const a: number = 1;\nconsole.log(a);');
+      assert.match(await run(page), /Execução concluída/); assert.equal(await ending(), 'done');
+    });
     await scenario('a loop without end stops: when asked to, and by itself; the page answers meanwhile', async () => {
       await pick(page, 'python'); await write(page, 'while True:\n    pass');
       await page.locator('.cl-run').click(); await state(page, 'running');
@@ -275,6 +326,33 @@ export const groups = ({ scenario, fresh, at, problems }) => {
       await page.evaluate(() => { location.hash = ''; location.hash = 'linguagem=lua'; location.hash = 'linguagem=sql'; });
       await page.locator('.cl-speaks').waitFor(); await page.waitForTimeout(700);
       assert.ok(await page.locator('.cm-content').first().isVisible()); assert.equal(await page.locator('.cl-speaks').inputValue(), 'sql');
+      await context.close();
+    });
+    await scenario('an address that asks for a language opens the project nobody touched, and never takes one that is someone\'s', async () => {
+      const context = await fresh(desk); const page = await context.newPage();
+      const count = () => page.evaluate(() => new Promise((done) => { const r = indexedDB.open('paulex-code'); r.onsuccess = () => { const q = r.result.transaction('summaries').objectStore('summaries').count(); q.onsuccess = () => { r.result.close(); done(q.result); }; }; }));
+      const visit = async (on, hash) => { await on.goto(at('/code/')); await on.locator('[data-code-home][data-ready]').waitFor(); await on.goto(at(`/code/${hash}`)); await ready(on); await kept(on); return new URL(on.url()).hash; };
+      const first = await visit(page, '#linguagem=lua');
+      assert.equal(await visit(page, '#linguagem=lua'), first); await page.reload(); await ready(page); assert.equal(await count(), 1);
+      const other = await context.newPage();
+      assert.equal(await visit(other, '#linguagem=lua'), first, 'another tab'); assert.equal(await count(), 1); await other.close();
+      await write(page, 'print("meu")'); await kept(page); await page.locator('.cl-saved[data-state=saved]').waitFor();
+      await page.waitForTimeout(700);
+      const second = await visit(page, '#linguagem=lua');
+      assert.notEqual(second, first); assert.equal(await count(), 2); assert.doesNotMatch(await page.locator('.cm-content').first().innerText(), /meu/);
+      await page.goto(at(`/code/${first}`)); await page.getByText('print("meu")').first().waitFor();
+      const shown = await visit(page, '#exemplo=py.modules');
+      assert.equal(await visit(page, '#exemplo=py.modules'), shown); assert.equal(await count(), 3);
+      await context.close();
+    });
+    await scenario('an address that asks for what there is not says what, makes nothing, and leaves the start screen', async () => {
+      const context = await fresh(desk); const page = await context.newPage();
+      for (const [hash, says] of [['#linguagem=cobol', /cobol/], ['#trilha=nada', /trilha “nada”/], ['#exercicio=nada', /exercício “nada”/], ['#exemplo=nada', /exemplo “nada”/], ['#linguagem=%3Cimg%20src%3Dx%3E', /<img src=x>/], ['#zzz', /não leva a nada/]]) {
+        await page.goto('about:blank'); await page.goto(at(`/code/${hash}`));
+        await page.getByText(says).first().waitFor(); await page.locator('[data-code-home]').waitFor({ state: 'visible' });
+        assert.equal(new URL(page.url()).hash, ''); assert.equal(await page.locator('[data-start-recent] li').count(), 0, hash);
+      }
+      assert.equal(await page.locator('img[src=x]').count(), 0);
       await context.close();
     });
     await scenario('what changed since the last run is marked beside the lines and on the tab, and a run takes the marks away', async () => {
