@@ -46,7 +46,7 @@ export function gates(dir) {
     { name: 'Visual', criteria: [
       one('Cores, contraste, cantos e ícones seguem os tokens', true, unitsOk, unitsSaid),
       one('Regras de acessibilidade automáticas (axe), nos dois temas', true, axe.length ? axe.every((m) => m[1] === '0') : null, axe.length ? `${axe.reduce((n, m) => n + Number(m[1]), 0)} violações em ${axe.reduce((n, m) => n + Number(m[2]), 0)} estados` : none),
-      one('Nada mais largo que a tela', true, rows.length ? rows.every((r) => r.over === undefined ? true : r.over <= 0) && ran('chromium') : null, rows.length ? 'perfis medidos e cenários de tamanho' : none),
+      one('Nada mais largo que a tela', true, rows.length ? rows.some((r) => typeof r.over !== 'number') ? null : rows.every((r) => r.over <= 0) : null, rows.length ? 'perfis medidos e cenários de tamanho' : none),
       one('Visto em aparelhos físicos', false, null, 'só telas simuladas'),
     ] },
     { name: 'Funcional', criteria: [
