@@ -7,6 +7,8 @@ interface Props {
   title: string; description: string; noindex?: boolean;
   /** Only the page that plays videos: the player of YouTube may be framed. */
   player?: boolean;
+  /** Only the Home: one video, in the player of YouTube that keeps no cookie before it plays. */
+  pinned?: boolean;
   /** The origin of the search of videos, when there is one (src/lib/video/origin.ts). */
   api?: string;
   /** Only the library: it asks this site for the books kept here, and nobody else. */
@@ -14,8 +16,8 @@ interface Props {
   /** Only PCode: it has icons of its own, asks for its own runtimes, on this site, and no frame of another address may open in it. */
   code?: boolean;
 }
-const { title, description, noindex = false, player = false, api = '', own = false, code = false } = Astro.props;
-const policy = [`connect-src ${api || (code || own ? "'self'" : "'none'")}`, "object-src 'none'", "base-uri 'self'", "form-action 'self'", ...(player ? ['frame-src https://www.youtube-nocookie.com https://www.youtube.com'] : code ? ["frame-src 'none'"] : [])].join('; ');
+const { title, description, noindex = false, player = false, pinned = false, api = '', own = false, code = false } = Astro.props;
+const policy = [`connect-src ${api || (code || own ? "'self'" : "'none'")}`, "object-src 'none'", "base-uri 'self'", "form-action 'self'", ...(player ? ['frame-src https://www.youtube-nocookie.com https://www.youtube.com'] : pinned ? ['frame-src https://www.youtube-nocookie.com'] : code ? ["frame-src 'none'"] : [])].join('; ');
 const icons = code ? '/code' : '';
 const site = Astro.site ?? new URL('https://guilhermehrcst.github.io');
 const canonical = new URL(Astro.url.pathname, site).href;

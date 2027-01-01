@@ -14,7 +14,7 @@ import { library, onChange, toast } from '../notes/store.ts';
 import { change, readItems, share } from './kept.ts';
 import { frame } from './shell.ts';
 import { openTube, type Trouble, type Tube } from './tube.ts';
-import { language } from '../../i18n/core.ts';
+import { intl } from '../../i18n/core.ts';
 import { msg } from '../../i18n/words/learn.ts';
 
 const root = document.querySelector<HTMLElement>('[data-watch]')!;
@@ -87,7 +87,7 @@ function drawLessons(): void {
   $('[data-lessons-count]').textContent = ids.length ? msg('watch.progress', { done: ids.filter((id) => done.has(id)).length, count: ids.length }) : '';
   if (ol.children.length !== ids.length || [...ol.children].some((li, i) => (li as HTMLElement).dataset['video'] !== ids[i])) ol.replaceChildren(...ids.map((id, i) => h('li', { 'data-video': id },
     h('button', { type: 'button', onclick: () => goTo(id) },
-      h('span', { class: 'lw-thumb', 'aria-hidden': 'true' }, h('img', { alt: '', width: '120', height: '68', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', src: coverUrl(id) })),
+      h('span', { class: 'lw-thumb video-thumbnail', 'aria-hidden': 'true' }, h('img', { alt: '', width: '120', height: '68', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', src: coverUrl(id) })),
       h('span', { class: 'lw-lesson' }, h('b', {}, msg('watch.lesson', { count: i + 1 })), h('span', { 'data-name': true }), h('small', {}))))));
   [...ol.children].forEach((li, i) => {
     const id = ids[i]!;
@@ -232,7 +232,7 @@ async function begin(which: string | null, at: number): Promise<void> {
   root.setAttribute('data-opening', '');
   $('[data-start-text]').textContent = msg('watch.loading');
   says.textContent = msg('watch.loading');
-  await openTube($('[data-player]'), { video: which, list, at }, language.slice(0, 2), {
+  await openTube($('[data-player]'), { video: which, list, at }, 'pt', {
     ready(made) {
       tube = made;
       const inside = made.frame();
@@ -244,7 +244,7 @@ async function begin(which: string | null, at: number): Promise<void> {
       $('[data-notice]').hidden = true;
       says.textContent = '';
       const speed = $<HTMLSelectElement>('[data-speed]');
-      speed.replaceChildren(...made.speeds().map((r) => h('option', { value: String(r) }, `${r.toLocaleString(language)}×`)));
+      speed.replaceChildren(...made.speeds().map((r) => h('option', { value: String(r) }, `${intl.number(r)}×`)));
       speed.value = String(made.speed());
       void library.then((lib) => lib.pref<number>('speed')).then((r) => { if (r && r !== 1 && made.speeds().includes(r)) made.setSpeed(r); }).catch(() => {});
       $('[data-toggle-play]').focus({ preventScroll: true });

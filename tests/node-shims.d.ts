@@ -22,7 +22,7 @@ declare module 'node:fs' {
   export function readFileSync(path: URL | string, encoding: 'utf8'): string;
   export function readFileSync(path: URL | string): Uint8Array & { toString(): string };
   export function existsSync(path: URL | string): boolean;
-  export function readdirSync(path: URL | string): string[];
+  export function readdirSync(path: URL | string, options?: { recursive?: boolean }): string[];
   export function statSync(path: URL | string): { isDirectory(): boolean; readonly size: number };
   export function writeFileSync(path: URL | string, text: string): void;
   export function copyFileSync(from: URL | string, to: URL | string): void;
@@ -48,3 +48,4 @@ declare const process: {
   readonly stderr: { write(text: string): boolean };
   exit(code?: number): never;
 };
+declare module 'node:vm' { export function runInNewContext(code: string, context: object): unknown }

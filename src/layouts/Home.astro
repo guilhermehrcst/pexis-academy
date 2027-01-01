@@ -3,6 +3,7 @@
 // product is what it presents; the catalogue's pages keep Base.astro. Geist and Source Serif 4 are OFL and self-hosted.
 import '@fontsource-variable/geist/wght.css';
 import '@fontsource-variable/source-serif-4/wght.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
 import '../styles/global.css';
 import '../styles/notes.css';
 import '../styles/study.css';
@@ -19,7 +20,7 @@ const { title, description } = Astro.props;
 <!doctype html>
 <html lang={t.htmlLang} data-home>
 <head>
-  <Head {title} {description} />
+  <Head {title} {description} pinned />
   <link rel="preload" href={sansLatin} as="font" type="font/woff2" crossorigin>
 </head>
 <body>

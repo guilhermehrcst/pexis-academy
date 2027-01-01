@@ -62,9 +62,9 @@ The live public URL is **https://guilhermehrcst.github.io/pexis-academy/**. The 
 
 Do not remove either verifier, add a second Pages base prefix or rename the repo to fix the old `guilhermehrcst.github.io` URL. GitHub Pages' old account-root URL is **not** this project's current publication address. No resources are published by this fix; the L003 editorial approval gates remain unchanged.
 
-## Languages
+## Texts
 
-The interface in 15 languages, the lessons in Portuguese: [docs/i18n.md](docs/i18n.md).
+Brazilian Portuguese, and where each text is written: [docs/texts.md](docs/texts.md).
 
 ## Content model
 
@@ -82,7 +82,7 @@ All content is typed TypeScript, validated at build time.
 - `src/lib/study/`: grading, review, planner, exam, timer, statistics, validation and storage. Pure, tested in `tests/study/`.
 - `src/lib/notes/`: the pure half of Notes+: springs, the Traço, formulas, page model and storage, simulations, search. Tested in `tests/notes/`.
 - `src/scripts/notes/`, `src/scripts/study/`: the pages' behaviour; it renders text as text, never as HTML.
-- `src/i18n/pt.ts`: interface copy (V0.1 is Portuguese only; the typed shape is kept for a future `/en/`).
+- `src/i18n/pt.ts`: what the pages of the catalogue say.
 
 ### Add a resource
 
@@ -112,7 +112,7 @@ Each topic needs a source (`TopicSourceId`), and is published only after it was 
 - every resource is an item of a resource list, with one outbound link that says it opens in a new tab;
 - page-specific structure (the Home's sections, the ENEM and UERJ sections, subject pages, technology tracks, the search directory);
 - JavaScript only where listed above, no network APIs or cookies in any shipped script, no third-party requests, no secrets, and no trace of the former personal site;
-- the theme and language controls on every page, and a key for every text of the interface (`scripts/verify-i18n.mjs`).
+- the theme control on every page, and nothing left of other languages.
 
 Its lists (routes, redirects, hosts) are written by hand on purpose: they are an independent barrier against a mistake in `src/lib/routes.ts`, and tests keep the copies equal where they mirror data.
 
@@ -124,7 +124,7 @@ Light, dark or automatic (the system's), chosen in the footer; hairlines and spa
 
 **Tokens.** Tokens live once, in `src/styles/global.css` (the light set and the dark override); no hex code appears elsewhere. `.light-island` keeps a light ground inside the dark theme.
 
-**Fonts.** All typefaces are self-hosted under the SIL OFL 1.1. The catalogue has two: Newsreader (`@fontsource-variable/newsreader`) for headings and Google Sans Flex (`@fontsource-variable/google-sans-flex`) for text. Notes+ has its own: Geist for the interface, Source Serif 4 for lessons, JetBrains Mono for code, and small subsets of STIX Two Math (formulas) and Young Serif (its name). Their licences are published at `/licenses/`.
+**Fonts.** All typefaces are self-hosted under the SIL OFL 1.1. The catalogue has two: Newsreader (`@fontsource-variable/newsreader`) for headings and Google Sans Flex (`@fontsource-variable/google-sans-flex`) for text. The titles of the museum and of the library are in Newsreader too (`src/styles/editorial.css`), and of the pages of the workspace only the library asks for its file. Notes+ has its own: Geist for the interface, Source Serif 4 for lessons, JetBrains Mono for code, and small subsets of STIX Two Math (formulas) and Young Serif (its name). Their licences are published at `/licenses/`.
 
 **Identity.** The brand is the owner's symbol (three connected neurons, `src/assets/brand/paulex-edu.svg`) and the name "Paulex Edu" in type (`src/components/BrandMark.astro`). The symbol is drawn from that file's own points (`src/components/NeuralMark.astro`), in one colour, never mirrored; the icons are made from it (`scripts/brand-icons.mjs`) and every brand file is recorded with its hash in `src/assets/brand/manifest.json` and checked by `tests/brand.test.ts`. Notes+ keeps its own mark. The former mascot and the Pexis Academy artwork (`docs/superpowers/brand/2026-10-11-pexis-academy-identity.md`) are history.
 

@@ -38,11 +38,8 @@ test('every area has its picture: the owner\'s file, untouched, as the manifest 
   }
 });
 
-test('each area leads to its place and to each of its subjects, with a decorative drawing', () => {
-  assert.match(component, /const own = subjects\.length === 1 \? routes\.subject\(subjects\[0\]!\) : `\$\{routes\.subjectIndex\}#area-\$\{id\}`/);
-  assert.match(component, /<h3><a href=\{own\} data-area-link>\{AREAS\[id\]\.label\}<\/a><\/h3>/);
-  assert.match(component, /subjects\.map\(\(s\) => <a href=\{routes\.subject\(s\)\}>/, 'no destination was lost');
-  assert.match(component, /<svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">/, 'the drawing is decorative');
+test('each area has a decorative drawing and comes once, in the order of the brief', () => {
+  assert.match(component, /<svg class="drawing" viewBox="0 0 200 200" aria-hidden="true" focusable="false">/, 'the drawing is decorative');
   const order = /const ORDER: readonly AreaId\[\] = \[([^\]]+)\]/.exec(component)![1]!.match(/[a-z]+/g)!;
   assert.deepEqual(order, ['matematica', 'linguagens', 'natureza', 'humanas', 'tecnologia', 'idiomas'], 'the order of the brief');
   assert.deepEqual([...order].sort(), [...AREA_ORDER].sort(), 'every area once');

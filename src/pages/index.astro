@@ -1,7 +1,7 @@
 ---
-// The Home presents Paulex Edu as a place to learn, with Notes+ at its centre. In order: the promise and the product at work; courses
-// and lessons, with the search; six books of the library and three rooms of the museum; the six disciplines and the six levels, in one place; three ready routes; and the six colours
-// that come together and go on. What Paulex Edu promises is
+// The Home presents Paulex Edu as a place to learn. In order: the promise; the pinned video; Notes+ at work; courses and lessons, with
+// the search; six books of the library; three rooms of the museum; PCode; the six disciplines and the six levels, in one place; three
+// ready routes; and the six colours that come together and go on. What Paulex Edu promises is
 // in /sobre/ and the questions are in /ajuda/, both a link away in the footer. Courses are listed only in #cursos, a small
 // editorial sample of the published library and of the playlists the team chose (src/lib/home-featured.ts), never a copy.
 // Everything is readable without script.
@@ -9,32 +9,27 @@ import Home from '../layouts/Home.astro';
 import Demo from '../components/home/Demo.astro';
 import Disciplines from '../components/home/Disciplines.astro';
 import HeroTitle from '../components/home/HeroTitle.astro';
+import PCode from '../components/home/PCode.astro';
+import Pinned from '../components/home/Pinned.astro';
 import Rooms from '../components/home/Rooms.astro';
 import Routes from '../components/home/Routes.astro';
 import Shelf from '../components/home/Shelf.astro';
 import Icon from '../components/notes/Icon.astro';
 import HomeCourseFeature from '../components/HomeCourseFeature.astro';
-import VideoCard from '../components/VideoCard.astro';
-import Save from '../components/home/Save.astro';
-import { courseCards } from '../lib/course-library';
 import { featuredCourses, featuredVideos } from '../lib/home-featured';
 import { WEAVE, weave } from '../lib/home/weave';
-import { areaOf } from '../lib/learning-resources';
 import { routes } from '../lib/routes';
-import { AREA_ORDER, AREAS } from '../lib/taxonomy';
 import { pt as t } from '../i18n/pt';
 import w from '../locales/pt-BR/home.json';
 
 const c = t.pages.home;
 const h = t.home.hero;
 const k = t.home.courses;
-const cards = courseCards();
-const courses = featuredCourses().map((r) => cards.find((card) => card.resource.id === r.id)!);
+const courses = featuredCourses();
 const videos = featuredVideos();
 // One course, two playlists, and so on: the row opens with both kinds.
-const row = courses.flatMap((card, i) => [{ card }, ...videos.slice(i * 2, i * 2 + 2).map((pick) => ({ pick }))]);
+const row = courses.flatMap((course, i) => [{ course }, ...videos.slice(i * 2, i * 2 + 2).map((pick) => ({ pick }))]);
 if (row.length !== courses.length + videos.length) throw new Error('Home: a playlist is left out of the row');
-const areas = AREA_ORDER.filter((id) => courses.some(({ resource }) => areaOf(resource) === id) || videos.some((pick) => areaOf(pick) === id));
 ---
 <Home title={c.title} description={c.description}>
   <div class="hero">
@@ -43,40 +38,35 @@ const areas = AREA_ORDER.filter((id) => courses.some(({ resource }) => areaOf(re
     <div class="hero-ways">
       <a class="nt-btn nt-solid big-btn" href={routes.courses}>{h.primary}</a>
       <a class="nt-btn big-btn" href={routes.notes}>{h.secondary}</a>
-      <button class="nt-btn nt-quiet nt-square" type="button" data-hero-play aria-label={h.pause} hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path class="is-pause" d="M8.5 6v12M15.5 6v12" /><path class="is-play" d="M8 5.5C11.6 7.6 15.2 9.8 18.6 12C15.2 14.2 11.6 16.4 8 18.5Z" /></svg></button>
     </div>
-    <Demo />
   </div>
 
+  <section class="wrap screening" id="video" aria-labelledby="video-title">
+    <Pinned />
+  </section>
+
+  <section class="wrap block" id="notas" aria-labelledby="notas-title">
+    <div class="head head-way">
+      <div>
+        <h2 id="notas-title">{w['notes.title']}</h2>
+        <p class="lead">{w['notes.lead']}</p>
+      </div>
+      <a class="nt-btn big-btn" href={routes.notes}>{w['notes.open']}</a>
+    </div>
+    <Demo />
+  </section>
+
   <section class="wrap block" id="cursos" aria-labelledby="cursos-title">
-    <div class="head head-find">
+    <div class="head head-way">
       <div>
         <h2 id="cursos-title">{k.heading}</h2>
         <p class="lead">{k.lead}</p>
       </div>
-      <form class="search" action={routes.search} method="get" role="search" data-home-search>
-        <label class="sr-only" for="home-q">{h.searchLabel}</label>
-        <Icon name="search" />
-        <input id="home-q" name="q" type="search" placeholder={h.searchPlaceholder} autocomplete="off" enterkeyhint="search">
-        <button class="nt-btn nt-solid" type="submit">{h.searchSubmit}</button>
-      </form>
+      <a class="way" href={routes.courses}>{k.all}<Icon name="next" /></a>
     </div>
-    <div class="row-tools">
-      <div class="chips" role="group" aria-label={k.filter} data-row-filter hidden>
-        <button type="button" aria-pressed="true" data-show="">{k.everything}</button>
-        <button type="button" aria-pressed="false" data-show="kind:cursos">{k.courses}</button>
-        <button type="button" aria-pressed="false" data-show="kind:playlists">{k.videos}</button>
-        {areas.map((id) => <button type="button" aria-pressed="false" data-show={`area:${id}`} data-hue={id}>{AREAS[id].label}</button>)}
-      </div>
-      <div class="arrows" data-row-arrows hidden>
-        <button class="nt-btn nt-square" type="button" data-row-to="-1" aria-label={k.previous}><Icon name="back" /></button>
-        <button class="nt-btn nt-square" type="button" data-row-to="1" aria-label={k.next}><Icon name="next" /></button>
-      </div>
-    </div>
-    <ul class="courses" role="list" data-resource-list data-row>
-      {row.map((item) => 'card' in item ? <HomeCourseFeature card={item.card} /> : <VideoCard pick={item.pick} sizes="(min-width: 700px) 21rem, 80vw"><Save of={`${item.pick.kind}:${item.pick.id}`} title={item.pick.title} /></VideoCard>)}
+    <ul class="courses" role="list" data-resource-list data-courses>
+      {row.map((item) => <HomeCourseFeature {...item} />)}
     </ul>
-    <p class="after"><a class="nt-btn big-btn" href={routes.courses}>{k.all}</a></p>
   </section>
 
   <section class="wrap block" id="biblioteca" aria-labelledby="biblioteca-title">
@@ -99,6 +89,10 @@ const areas = AREA_ORDER.filter((id) => courses.some(({ resource }) => areaOf(re
       <a class="nt-btn big-btn" href={routes.museum}>{w['museum.open']}</a>
     </div>
     <Rooms />
+  </section>
+
+  <section class="wrap block" id="pcode" aria-labelledby="pcode-title">
+    <PCode />
   </section>
 
   <section class="wrap block" id="areas" aria-labelledby="areas-title">
@@ -125,6 +119,7 @@ const areas = AREA_ORDER.filter((id) => courses.some(({ resource }) => areaOf(re
 </Home>
 <script>
   import '../scripts/home/hero';
+  import '../scripts/home/video';
   import '../scripts/home/demo';
   import '../scripts/home/areas';
   import '../scripts/home/page';

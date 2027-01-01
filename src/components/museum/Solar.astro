@@ -2,10 +2,10 @@
 // The orbits as they are when the page opens; src/scripts/museum/solar.ts puts them in motion. Without it: a drawing, the sizes and the table.
 import Icon from '../notes/Icon.astro';
 import { AU, dot, orbit, PLANETS, SUN } from '../../lib/museum/solar';
-import { speaker } from '../../i18n/format';
+import { intl, words } from '../../i18n/core';
 import m from '../../locales/pt-BR/museum.json';
-const pt = speaker('pt-BR');
-const say = (key: string, value: number, digits = 0) => pt.text(m, key, { value: pt.number(value, { maximumFractionDigits: digits }) })!;
+const msg = words(m);
+const say = (key: Parameters<typeof msg>[0], value: number, digits = 0) => msg(key, { value: intl.number(value, { maximumFractionDigits: digits }) });
 const year = (d: number) => (d < 700 ? say('unit.days', d, 1) : say('unit.years', d / 365.25, 1));
 const day = (h: number, backwards?: true) => { const text = h > 99 ? say('unit.days', h / 24) : say('unit.hours', h, 1); return backwards ? m['unit.backwards'].replace('{value}', text) : text; };
 // Sizes: Jupiter is 100 tall.
@@ -55,7 +55,7 @@ const sun = (SUN.diameter * unit) / 2;
       <caption>{m['solar.table']}</caption>
       <thead><tr><th scope="col">{m['solar.planet']}</th><th scope="col">{m['solar.diameter']}</th><th scope="col">{m['solar.mass']}</th><th scope="col">{m['solar.distance']}</th><th scope="col">{m['solar.year']}</th><th scope="col">{m['solar.day']}</th><th scope="col">{m['solar.light']}</th></tr></thead>
       <tbody>{PLANETS.map((p) => (
-        <tr><th scope="row">{m[`planet.${p.id}`]}</th><td>{say('unit.km', p.diameter)}</td><td>{pt.number(p.mass, { maximumFractionDigits: 3 })}</td><td>{say('unit.mkm', p.au * AU)}</td><td>{year(p.year)}</td><td>{day(p.day, p.backwards)}</td><td>{say('unit.minutes', p.light, 1)}</td></tr>
+        <tr><th scope="row">{m[`planet.${p.id}`]}</th><td>{say('unit.km', p.diameter)}</td><td>{intl.number(p.mass, { maximumFractionDigits: 3 })}</td><td>{say('unit.mkm', p.au * AU)}</td><td>{year(p.year)}</td><td>{day(p.day, p.backwards)}</td><td>{say('unit.minutes', p.light, 1)}</td></tr>
       ))}</tbody>
     </table>
   </div>

@@ -5,25 +5,25 @@ import type { IconId } from '../notes/icons.ts';
 import { parabola } from '../notes/sim.ts';
 import type { AreaId } from '../taxonomy.ts';
 
-/** `hue`: the colour of the wall while the scene is on. It tells one tool from the next; the lesson shown is always of Matemática. */
-export interface Scene { id: string; label: string; says: string; at: number; hue: AreaId; icon: IconId }
+/** `at` and `until`: a scene plays from one to the other, and there it stays, with everything told. The first plays by itself when the
+ *  window is seen, and is brief; the others are asked for.
+ *  `hue`: the colour of the wall while the scene is on. It tells one tool from the next; the lesson shown is always of Matemática. */
+export interface Scene { id: string; label: string; says: string; at: number; until: number; hue: AreaId; icon: IconId }
 
 /** In milliseconds. The eight tools of the brief, in its order; any of them can be opened from the wall. */
 export const SCENES = [
-  { id: 'planejamento', label: 'Planejamento', says: 'Diga quanto tempo você tem e a semana se organiza.', at: 0, hue: 'matematica', icon: 'plan' },
-  { id: 'aulas', label: 'Aulas', says: 'A aula é texto para ler, com fórmulas de verdade.', at: 5600, hue: 'linguagens', icon: 'courses' },
-  { id: 'anotacoes', label: 'Anotações', says: 'Digite ou escreva à mão ao lado da aula.', at: 9200, hue: 'humanas', icon: 'notes' },
-  { id: 'graficos', label: 'Gráficos', says: 'Arraste o vértice: as raízes se juntam, somem ou se afastam.', at: 17600, hue: 'tecnologia', icon: 'graph' },
-  { id: 'desafios', label: 'Desafios', says: 'Teste a ideia com um desafio e veja a resolução.', at: 22600, hue: 'idiomas', icon: 'challenge' },
-  { id: 'laboratorio', label: 'Laboratório', says: 'Nove modelos para mexer, cada um com uma missão.', at: 28000, hue: 'natureza', icon: 'lab' },
-  { id: 'revisao', label: 'Revisão', says: 'O que você errou volta no dia certo.', at: 33400, hue: 'linguagens', icon: 'review' },
-  { id: 'progresso', label: 'Progresso', says: 'O que você fez aparece no andamento da semana.', at: 38000, hue: 'matematica', icon: 'home' },
+  { id: 'planejamento', label: 'Planejamento', says: 'Diga quanto tempo você tem e a semana se organiza.', at: 0, until: 2800, hue: 'matematica', icon: 'plan' },
+  { id: 'aulas', label: 'Aulas', says: 'A aula é texto para ler, com fórmulas de verdade.', at: 5600, until: 8150, hue: 'linguagens', icon: 'courses' },
+  { id: 'anotacoes', label: 'Anotações', says: 'Digite ou escreva à mão ao lado da aula.', at: 9200, until: 17400, hue: 'humanas', icon: 'notes' },
+  { id: 'graficos', label: 'Gráficos', says: 'Arraste o vértice: as raízes se juntam, somem ou se afastam.', at: 17600, until: 22110, hue: 'tecnologia', icon: 'graph' },
+  { id: 'desafios', label: 'Desafios', says: 'Teste a ideia com um desafio e veja a resolução.', at: 22600, until: 26300, hue: 'idiomas', icon: 'challenge' },
+  { id: 'laboratorio', label: 'Laboratório', says: 'Nove modelos para mexer, cada um com uma missão.', at: 28000, until: 32300, hue: 'natureza', icon: 'lab' },
+  { id: 'revisao', label: 'Revisão', says: 'O que você errou volta no dia certo.', at: 33400, until: 36950, hue: 'linguagens', icon: 'review' },
+  { id: 'progresso', label: 'Progresso', says: 'O que você fez aparece no andamento da semana.', at: 38000, until: 40500, hue: 'matematica', icon: 'home' },
 ] as const satisfies readonly Scene[];
 export const TOTAL = 42500;
 /** Where a scene begins, by its name: the player counts from here. */
 export const from = (id: (typeof SCENES)[number]['id']): number => SCENES.find((s) => s.id === id)!.at;
-
-export const sceneAt = (ms: number): number => Math.max(0, SCENES.findLastIndex((s) => s.at <= ms));
 
 /** The laboratory's own stage: 480 by 340, 34 to the unit (src/scripts/notes/labs.ts). */
 export const STAGE = { width: 480, height: 340, unit: 34 } as const;

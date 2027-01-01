@@ -1,8 +1,7 @@
 ---
 import { LENGTHS } from '../../lib/museum/lengths';
-import { speaker } from '../../i18n/format';
+import { intl } from '../../i18n/core';
 import m from '../../locales/pt-BR/museum.json';
-const pt = speaker('pt-BR');
 const longest = Math.max(...LENGTHS.map((l) => l.metres));
 ---
 <div class="mu-ruler" data-ruler>
@@ -13,7 +12,7 @@ const longest = Math.max(...LENGTHS.map((l) => l.metres));
   <ul role="list">
     {LENGTHS.map((l) => (
       <li style={`--long: ${((l.metres / longest) * 100).toFixed(2)}%`} data-metres={l.metres.toFixed(2)}>
-        <b translate="no">{l.name}</b> <span>{m['unit.metres'].replace('{value}', pt.number(l.metres, { maximumFractionDigits: 1 }))}</span>
+        <b translate="no">{l.name}</b> <span>{m['unit.metres'].replace('{value}', intl.number(l.metres, { maximumFractionDigits: 1 }))}</span>
         <i class="mu-bar"></i><small data-people></small>
       </li>
     ))}

@@ -101,8 +101,7 @@ const here = doorOf(path);
     .open:hover { background: var(--button-primary-hover); color: var(--button-primary-text); }
     .seek > summary:hover, .burger:hover { background: var(--hover); }
     .door:hover { color: var(--text-primary); }
-    :global([dir='ltr']) .open:hover :global(.ico), :global(html:not([dir])) .open:hover :global(.ico) { transform: translateX(3px); }
-    :global([dir='rtl']) .open:hover :global(.ico) { transform: translateX(-3px); }
+    .open:hover :global(.ico) { transform: translateX(3px); }
   }
 
   /* An environment, in the colour it has everywhere. Its line is drawn when it is pointed at, and stays where the student is. */

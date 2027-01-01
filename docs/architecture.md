@@ -1,6 +1,6 @@
 # Architecture: five environments, one site
 
-Paulex Edu is a static site (Astro, GitHub Pages). It has five environments that share the header, the palette, the 15 languages and the themes, and are otherwise separate documents.
+Paulex Edu is a static site (Astro, GitHub Pages). It has five environments that share the header, the palette and the themes, and are otherwise separate documents.
 
 | Environment | Address | What an address opens | What it may reach |
 | --- | --- | --- | --- |

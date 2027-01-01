@@ -1,7 +1,6 @@
 ---
 // /enem/: a preparation hub, not a list of courses (spec §6.3). Understand the exam from INEP, study
 // by area as INEP organises it, practise with official material, then go deeper by area.
-import InPortuguese from '../../components/InPortuguese.astro';
 import Base from '../../layouts/Base.astro';
 import PageIntro from '../../components/PageIntro.astro';
 import TrackSection from '../../components/TrackSection.astro';
@@ -33,7 +32,6 @@ const practiceSourceAnchor = practiceSource && practiceAnchors?.has(practiceSour
 
   <TrackSection id="entenda" title={g.entenda.title}>
     <div class="prose">
-      <InPortuguese />
       {g.entenda.body.map((p) => <p lang="pt-BR">{p}</p>)}
       <SourceNote source="inep-matrizes" />
     </div>

@@ -5,7 +5,7 @@ import { readAddress } from '../../lib/code/address.ts';
 import { languageOf } from '../../lib/code/languages.ts';
 import type { Summary } from '../../lib/code/shelf.ts';
 import { fold } from '../../lib/notes/find.ts';
-import { intl, ready } from '../../i18n/core.ts';
+import { intl } from '../../i18n/core.ts';
 import { msg } from '../../i18n/words/code.ts';
 import { icon } from '../notes/dom.ts';
 import { appear } from '../notes/motion.ts';
@@ -16,7 +16,6 @@ import './theme.ts';
 import { shelf } from './here.ts';
 import sheet from '../../styles/workspace.css?url';
 
-await ready;
 const page = document.documentElement;
 const home = document.querySelector<HTMLElement>('[data-code-home]')!;
 const work = document.querySelector<HTMLElement>('[data-code-root]')!;

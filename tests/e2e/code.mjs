@@ -270,7 +270,7 @@ export const groups = ({ scenario, fresh, at, problems }) => {
       await page.locator('.cl-task').waitFor();
       await context.close();
     });
-    await scenario('in every width a panel that opens is wide enough to read; in Arabic the page turns and the program does not', async () => {
+    await scenario('in every width a panel that opens is wide enough to read; a browser in another language changes nothing of the page', async () => {
       for (const [width, height] of [[390, 844], [820, 1180], [1180, 820], [1440, 900]]) {
         const { context, page } = await lab('#exercicio=lua-swap', { viewport: { width, height } });
         const box = await page.locator('.cl-task').boundingBox();
@@ -279,13 +279,11 @@ export const groups = ({ scenario, fresh, at, problems }) => {
       }
       const context = await fresh({ ...desk, locale: 'ar' }); const page = await context.newPage();
       await page.goto(at('/code/#exercicio=lua-swap')); await ready(page); await page.locator('.cl-task pre').first().waitFor();
-      assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
-      const [rail, line, pane] = await Promise.all(['.cl-rail', '.cm-line', '.cl-pane'].map((q) => page.locator(q).first().evaluate((el) => { const range = document.createRange(); range.selectNodeContents(el); return range.getBoundingClientRect().toJSON(); })));
-      assert.ok(rail.x > 1300, 'the bar is on the right');
-      assert.ok(line.x - pane.x < 90, `the program begins on the left: ${line.x} ${pane.x}`);
+      assert.deepEqual(await page.evaluate(() => [document.documentElement.lang, getComputedStyle(document.documentElement).direction]), ['pt-BR', 'ltr']);
+      assert.ok((await page.locator('.cl-rail').first().boundingBox()).x < 10, 'the bar is where it always is');
       await context.close();
     });
-    await scenario('themes and languages change in place, and the program stays', async () => {
+    await scenario('a theme changes in place, and the program stays', async () => {
       const { context, page } = await lab('#linguagem=lua');
       await write(page, 'print("fica")');
       await page.locator('.cl-tune').click();

@@ -1,97 +1,44 @@
 ---
-// "O que você quer aprender?": the six areas of knowledge and the six levels in one place. Each card is its area's colour and an
-// original drawing (src/lib/home/disciplines.ts); its name leads to the area, and each subject to its own page.
-//   A level leaves only the areas that have something published for it, and turns their links to where that is in the level's own
-// page. The numbers are counted from the catalogue (filterResources, objectiveFacts), never typed. Without script the levels
-// are a list of links under the cards; src/scripts/home/areas.ts makes the filter of them.
-import Icon from '../notes/Icon.astro';
+// "O que você quer aprender?": the six areas of knowledge. Each card is its area's colour, its name and an original drawing
+// (src/lib/home/disciplines.ts), and the whole of it leads to the catalogue with the area chosen (src/lib/learn/state.ts), where its
+// subjects and the levels are. Without script the drawing is there, whole; src/scripts/home/areas.ts makes it.
 import { DISCIPLINES } from '../../lib/home/disciplines';
-import { areaHref } from '../../lib/home/levels';
-import { HOME_PATH_ORDER } from '../../lib/home-featured';
-import { filterResources, objectiveFacts } from '../../lib/learning-library';
-import { areaOf, publishedResources } from '../../lib/learning-resources';
+import { queryOf } from '../../lib/learn/state';
 import { routes } from '../../lib/routes';
-import { superiorCopyFor } from '../../lib/superior-copy';
-import { AREAS, OBJECTIVES, PREPARING_PATHS, SUBJECTS, subjectsOf, type AreaId, type PathId } from '../../lib/taxonomy';
-import { pt as t } from '../../i18n/pt';
+import { AREAS, type AreaId } from '../../lib/taxonomy';
 
 /** The order of the brief: the colours that sit side by side are the ones furthest apart. */
 const ORDER: readonly AreaId[] = ['matematica', 'linguagens', 'natureza', 'humanas', 'tecnologia', 'idiomas'];
-const o = t.home.objectives;
-const l = t.home.levels;
-const count = (area: AreaId, path?: PathId) => filterResources(publishedResources, path ? { paths: [path] } : {}).filter((r) => areaOf(r) === area).length;
-const superior = superiorCopyFor();
 ---
-<div class="learn" data-learn>
-  <div class="chips" role="group" aria-label={l.group} data-levels hidden>
-    <button type="button" aria-pressed="true" data-level="">{l.all}</button>
-    {HOME_PATH_ORDER.map((id) => <button type="button" aria-pressed="false" data-level={id}>{OBJECTIVES[id].label}</button>)}
-  </div>
-  <ul class="disciplines" role="list">
-    {ORDER.map((id) => {
-      const subjects = subjectsOf(id);
-      const own = subjects.length === 1 ? routes.subject(subjects[0]!) : `${routes.subjectIndex}#area-${id}`;
-      const levels = HOME_PATH_ORDER.map((path) => ({ path, n: count(id, path) })).filter(({ n }) => n > 0);
-      return (
-        <li class="discipline" data-hue={id} data-area={id} data-levels-of={levels.map(({ path }) => path).join(' ')}>
-          <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">{DISCIPLINES[id].map((s, i) => <path d={s.d} data-stroke={i} pathLength="1" />)}</svg>
-          <div class="say">
-            <h3><a href={own} data-area-link>{AREAS[id].label}</a></h3>
-            {subjects.length > 1 && <p class="subjects">{subjects.map((s) => <a href={routes.subject(s)}>{SUBJECTS[s].label}</a>)}</p>}
-            {levels.map(({ path, n }) => <p class="count" data-count={path} data-href={areaHref(path, id)} hidden>{o.facts(n, 0)}</p>)}
-          </div>
-        </li>
-      );
-    })}
-  </ul>
-  <ul class="levels" role="list">
-    {HOME_PATH_ORDER.map((id) => {
-      const facts = objectiveFacts(id);
-      const preparing = PREPARING_PATHS.includes(id);
-      return (
-        <li data-level-of={id}>
-          <h3><a href={routes.objective(id)} data-path-count={preparing ? undefined : facts.resources}>{OBJECTIVES[id].label}<Icon name="next" /></a></h3>
-          <p>{id === 'ensino-superior' ? superior.objective : o.items[id]}</p>
-          <p class="fact">{preparing ? t.preparing.label : o.facts(facts.resources, facts.tracks)}</p>
-        </li>
-      );
-    })}
-  </ul>
-</div>
+<ul class="disciplines" role="list">
+  {ORDER.map((id) => (
+    <li class="discipline" data-hue={id} data-area={id}>
+      <svg class="drawing" viewBox="0 0 200 200" aria-hidden="true" focusable="false">{DISCIPLINES[id].map((s, i) => <path d={s.d} data-stroke={i} pathLength="1" />)}</svg>
+      <h3><a href={`${routes.courses}${queryOf({ theme: id })}`}>{AREAS[id].label}</a></h3>
+      <svg class="go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 17.6C10 13.9 13.6 10.3 17.4 6.7M8.6 6.9C11.6 6.6 14.5 6.5 17.5 6.6C17.6 9.5 17.5 12.4 17.2 15.4" /></svg>
+    </li>
+  ))}
+</ul>
 
 <style>
-  .chips { margin-bottom: var(--space-5); }
-  .disciplines { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  @media (min-width: 620px) { .disciplines { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
-  @media (min-width: 960px) { .disciplines { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
-  .discipline { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0 var(--space-3); min-height: clamp(8rem, 12vw, 11rem); padding: clamp(16px, 1.7vw, 24px); border-radius: 22px; color: var(--hue-on); background: var(--hue); overflow: hidden; }
-  .discipline[hidden] { display: none; }
-  .say { grid-area: 1 / 1; min-width: 0; display: grid; gap: 4px; }
-  svg { grid-area: 1 / 2; align-self: center; width: clamp(5.5rem, 10vw, 9rem); overflow: visible; fill: none; stroke: currentColor; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
-  .discipline h3 { font-size: clamp(1.5rem, 1.2rem + 0.9vw, 2rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1.05; text-wrap: balance; hyphens: auto; overflow-wrap: anywhere; }
-  /* Languages of long words. */
-  .discipline h3:is(:lang(de), :lang(ru), :lang(fr), :lang(es), :lang(ja)) { font-size: clamp(1.375rem, 1.1rem + 0.6vw, 1.625rem); }
-  .discipline h3 a { color: inherit; text-decoration: none; }
-  .discipline h3 a::after { content: ''; position: absolute; inset: 0; }
-  .discipline h3 a:focus-visible { outline: none; }
-  .discipline:has(h3 a:focus-visible) { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
-  .subjects { display: flex; flex-wrap: wrap; gap: 0 0.85em; }
-  .subjects a { position: relative; z-index: 1; display: inline-flex; align-items: center; min-height: 32px; color: inherit; font-size: 0.9375rem; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.22em; }
-  .subjects a:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; border-radius: 4px; }
-  @media (pointer: coarse) { .subjects a { min-height: 44px; } }
-  .count { color: inherit; text-decoration: none; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
-  @media (hover: hover) { .discipline h3 a:hover, .subjects a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.16em; text-decoration-color: currentColor; } }
-
-  .levels { display: grid; gap: var(--space-5); margin-top: var(--space-6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
-  /* Chosen, a level says what it holds in one line under the cards. */
-  /* With script the list waits for a level to be chosen: from the first paint, so that what is under it stays where it is. */
-  :global(:root[data-theme]) .learn:not([data-ready]) .levels li { display: none; }
-  :global(:root[data-theme]) .levels { margin-top: var(--space-5); grid-template-columns: minmax(0, 1fr); }
-  .levels li[hidden] { display: none; }
-  .levels h3 { font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
-  .levels a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--text-primary); text-underline-offset: 0.2em; text-decoration-thickness: 1.5px; }
-  .levels :global(.ico) { width: 1.25rem; height: 1.25rem; }
-  .levels p { max-width: 60ch; color: var(--text-secondary); }
-  .levels .fact { color: var(--text-muted); font-size: 0.9375rem; }
-  :global([dir='rtl']) .levels :global(.ico) { transform: scaleX(-1); }
+  .disciplines { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (min-width: 700px) { .disciplines { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .disciplines { gap: 16px; } }
+  /* Three by two, and taller only if larger letters need it: the cards of a row are as tall as each other. */
+  .discipline { --in: clamp(12px, 1.6vw, 22px); position: relative; display: grid; grid-template: 1fr auto / minmax(0, 1fr) auto; align-items: end; gap: 8px; aspect-ratio: 3 / 2; min-height: 100%; padding: var(--in); border-radius: var(--radius-lg); color: var(--hue-on); background: var(--hue); overflow: hidden; }
+  @media (min-width: 1100px) { .discipline { aspect-ratio: 5 / 3; } }
+  svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+  .drawing { grid-column: 1 / -1; align-self: start; justify-self: end; width: clamp(3.25rem, 30%, 6.75rem); overflow: visible; stroke-width: 7; }
+  h3 { min-width: 0; font-size: clamp(1rem, 0.75rem + 1.05vw, 1.5rem); font-weight: 600; letter-spacing: -0.025em; line-height: 1.12; text-wrap: balance; overflow-wrap: anywhere; }
+  h3 a { color: inherit; text-decoration: none; }
+  h3 a::after { content: ''; position: absolute; inset: 0; }
+  h3 a:focus-visible { outline: none; }
+  .discipline:has(a:focus-visible) { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+  .go { width: clamp(1.125rem, 0.9rem + 0.8vw, 1.5rem); stroke-width: 1.9; }
+  @media (prefers-reduced-motion: no-preference) {
+    .go { transition: transform var(--motion-micro) var(--ease-out); }
+    .discipline:active .go { transform: translate(3px, -3px); }
+    @media (hover: hover) { .discipline:hover .go { transform: translate(3px, -3px); } }
+  }
+  @media (hover: hover) { .discipline:hover a { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.18em; } }
 </style>

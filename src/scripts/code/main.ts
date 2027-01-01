@@ -11,7 +11,7 @@ import { readZip, writeZip, ZIP_BYTES, ZipError } from '../../lib/code/zip.ts';
 import { LESSONS } from '../../content/study/index.ts';
 import { ENVIRONMENTS } from '../../lib/environments.ts';
 import type { IconId } from '../../lib/notes/icons.ts';
-import { intl, way } from '../../i18n/core.ts';
+import { intl } from '../../i18n/core.ts';
 import { msg } from '../../i18n/words/code.ts';
 import { h, url } from '../study/app.ts';
 import { beside } from '../notes/beside.ts';
@@ -702,7 +702,7 @@ function handle(which: keyof typeof BOUNDS, label: string): HTMLElement {
   const [least, most] = BOUNDS[which];
   const el = h('div', { class: `cl-split${flat ? ' cl-split-flat' : ''}`, role: 'separator', tabindex: '0', 'aria-orientation': flat ? 'horizontal' : 'vertical', 'aria-label': label, 'aria-valuemin': String(least), 'aria-valuemax': String(most) });
   const set = (v: number): void => { prefs[which] = Math.round(Math.max(least, Math.min(most, v))); body.style.setProperty(`--cl-${which}`, `${prefs[which]}px`); el.setAttribute('aria-valuenow', String(prefs[which])); };
-  const sign = flat ? -1 : which === 'side' ? way : -way;
+  const sign = flat ? -1 : which === 'side' ? 1 : -1;
   el.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     el.setPointerCapture(e.pointerId);
@@ -744,7 +744,7 @@ function lay(asked = false): void {
   const label = shown.results ? msg('panel.hide') : msg('panel.show');
   foldResults.setAttribute('aria-label', label); foldResults.title = label; foldResults.setAttribute('aria-expanded', String(shown.results));
   dressRight();
-  if (asked && room !== 'phone') { if (shown.side) slide(sideBar, -24 * way); if (shown.right) slide(rightBar, 24 * way); }
+  if (asked && room !== 'phone') { if (shown.side) slide(sideBar, -24); if (shown.right) slide(rightBar, 24); }
   if (room === 'wide') { prefs.sideOpen = shownNow.side; prefs.resultsOpen = shownNow.results; keepPrefs(); }
 }
 /** Under a finger the keyboard of the device has no Tab and hides the signs of code. */

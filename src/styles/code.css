@@ -37,7 +37,6 @@
 /* How much of what runs the language has arrived. */
 .cl-run[data-state='loading'] { color: var(--text-primary); background: var(--pcode-selection); }
 .cl-run[data-state='loading']::before { content: ''; position: absolute; inset: auto 0 0; z-index: -1; height: 3px; background: var(--pcode-line); transform: scaleX(var(--share, 0)); transform-origin: left; transition: transform var(--motion-open) linear; }
-[dir='rtl'] .cl-run[data-state='loading']::before { transform-origin: right; }
 .cl-run:is([data-state='running'], [data-state='stopping']) { color: var(--text-primary); background: var(--pcode-selection); cursor: default; }
 .cl-run[data-state='done'] { background: var(--pcode-done); }
 .cl-run:is([data-state='error'], [data-state='limit']) { background: var(--brand-red); }
@@ -115,7 +114,6 @@
 .cl .cl-file .ico { width: 1rem; height: 1rem; color: var(--text-muted); }
 .cl-file[aria-expanded] .ico:first-child { transition: transform var(--motion-tab) var(--ease-standard); }
 .cl-file[aria-expanded='false'] .ico:first-child { transform: rotate(-90deg); }
-[dir='rtl'] .cl-file[aria-expanded='false'] .ico:first-child { transform: rotate(90deg); }
 .cl-main { display: inline-flex; }
 .cl .cl-file .cl-main .ico { width: 0.75rem; height: 0.75rem; color: var(--pcode-accent-text); }
 .cl-group { border-top: 1px solid var(--border); padding-block: 2px 8px; }
@@ -124,7 +122,6 @@
 .cl-group summary::-webkit-details-marker { display: none; }
 .cl .cl-group summary > .ico { width: 0.875rem; height: 0.875rem; color: var(--text-muted); transition: transform var(--motion-tab) var(--ease-standard); }
 .cl-group:not([open]) summary > .ico { transform: rotate(-90deg); }
-[dir='rtl'] .cl-group:not([open]) summary > .ico { transform: rotate(90deg); }
 .cl-group:not([open]) { padding-bottom: 2px; }
 .cl-group > p { padding: 2px 6px 6px; }
 .cl-group > .nt-btn { margin: 6px; }
@@ -154,8 +151,6 @@
 .cl-check { display: flex; align-items: center; gap: 8px; min-height: 26px; }
 .cl :is(input[type='checkbox'], input[type='range']) { accent-color: var(--pcode-accent); }
 .cl-settings .nt-themes { margin-bottom: 8px; background: var(--pcode-hover); border-radius: var(--radius); }
-.cl-settings .lang .pop { inset-block: calc(100% + 6px) auto; inset-inline: 0; width: auto; max-width: none; }
-.cl-settings .lang .now { width: 100%; min-height: 34px; border-radius: var(--radius); } .cl-settings .lang .name { flex: 1; text-align: start; }
 
 /* ---- The editor. */
 .cl-centre { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
@@ -196,7 +191,6 @@
 .cl-tests:not(:empty) + .nt-btn { margin-top: 8px; }
 .cl-log { overflow: auto; overscroll-behavior: contain; padding: 8px 14px 16px; }
 /* A program is written from left to right, whatever the language of the page. */
-[dir='rtl'] .cl :is(pre, .cm-content, .cl-log-body, .cl-log-body *) { text-align: left; }
 .cl-log-body { font-family: var(--font-code); font-size: 0.8125rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; direction: ltr; text-align: left; }
 .cl-log-body > [data-kind='err'] { color: var(--error); }
 .cl-log-body > [data-kind='note'] { color: var(--text-muted); }

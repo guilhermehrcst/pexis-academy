@@ -2,12 +2,11 @@
 .wk-page { padding: 0 var(--learn-side) var(--space-6); container-type: inline-size; }
 .wk-lines { position: absolute; }
 .wk-top { display: grid; gap: 10px; max-width: 46rem; padding-block: clamp(20px, 3cqi, 44px) clamp(12px, 2cqi, 24px); }
-.nt .wk-top h1 { font-family: var(--serif); font-size: clamp(2.25rem, 1.6rem + 2.6cqi, 3.75rem); font-weight: 450; line-height: 1.02; letter-spacing: -0.03em; }
+.nt .wk-top h1 { font-size: clamp(2.25rem, 1.7rem + 2.2cqi, 3.5rem); }
 .wk-top > p { max-width: 62ch; font-size: 1.0625rem; line-height: 1.5; color: var(--text-secondary); }
 .wk-quiet { max-width: 66ch; font-size: 0.9375rem; line-height: 1.5; color: var(--text-muted); }
 .wk-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 0.9375rem; font-weight: 550; color: var(--link); text-decoration: none; }
 .wk-link .ico { width: 18px; height: 18px; }
-[dir='rtl'] .wk-link .ico { transform: scaleX(-1); }
 
 .wk-bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; margin-inline: calc(-1 * var(--learn-side)); padding: 8px var(--learn-side); background: var(--paper); }
 .wk-chips { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
@@ -31,7 +30,7 @@
 .wk-fine select:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -1px; }
 
 .wk-answer { display: grid; gap: 4px; padding-block: 14px 24px; }
-.nt .wk-answer h2 { font-family: var(--serif); font-size: clamp(1.625rem, 1.35rem + 1.1cqi, 2.375rem); font-weight: 450; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.nt .wk-answer h2 { font-size: clamp(1.625rem, 1.35rem + 1.1cqi, 2.375rem); overflow-wrap: anywhere; }
 .wk-answer h2:focus, .wk-about h2:focus { outline: none; }
 .wk-answer p { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; color: var(--text-muted); }
 .wk-answer[hidden], .wk-none[hidden], .wk-answer p[hidden], .wk-shelves[hidden], .wk-cards[hidden] { display: none; }
@@ -41,7 +40,7 @@
 .wk-shelf { min-width: 0; }
 .wk-page:not([data-live]) .wk-shelf:nth-of-type(n + 5) { content-visibility: auto; contain-intrinsic-size: auto 420px; }
 .wk-shelf-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 20px; margin-bottom: 14px; }
-.nt .wk-shelf-head :is(h2, h3) { font-family: var(--serif); font-size: clamp(1.375rem, 1.2rem + 0.6cqi, 1.75rem); font-weight: 450; letter-spacing: -0.015em; }
+.nt .wk-shelf-head :is(h2, h3) { font-size: clamp(1.375rem, 1.2rem + 0.6cqi, 1.75rem); }
 .wk-shelf > .wk-quiet { margin: -6px 0 18px; }
 .wk-shelf { border-top: 1px solid var(--border); padding-top: 14px; }
 
@@ -96,7 +95,7 @@
 .wk-sheet { display: grid; gap: 24px clamp(24px, 5cqi, 72px); }
 .wk-face { width: min(100%, 13rem); }
 .wk-about { display: grid; align-content: start; justify-items: start; gap: 12px; min-width: 0; }
-.nt .wk-about h2 { max-width: 24ch; font-family: var(--serif); font-size: clamp(1.75rem, 1.4rem + 1.8cqi, 3rem); font-weight: 450; line-height: 1.08; letter-spacing: -0.025em; overflow-wrap: anywhere; }
+.nt .wk-about h2 { max-width: 24ch; font-size: clamp(1.75rem, 1.4rem + 1.8cqi, 3rem); overflow-wrap: anywhere; }
 .nt .wk-about h2[data-long] { max-width: 38ch; font-size: clamp(1.375rem, 1.2rem + 0.9cqi, 1.875rem); line-height: 1.18; }
 .wk-by { max-width: 60ch; color: var(--text-secondary); }
 .wk-note { max-width: 56ch; font-size: 1.125rem; line-height: 1.5; }

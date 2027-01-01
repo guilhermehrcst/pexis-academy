@@ -10,8 +10,10 @@
   --engraved: #191919; --ivory: #e9e2cf; --ivory-light: #f3ecd9; --ivory-edge: #b9ae91; --wicker: #8a5a2b;
 }
 .mu { --side: clamp(18px, 4vw, 64px); max-width: 100rem; margin-inline: auto; padding: 0 var(--side) clamp(48px, 8vw, 120px); }
-.mu h2, .mu h3 { font-family: var(--serif); font-weight: 450; letter-spacing: -0.02em; line-height: 1.08; }
-.mu h4 { font-size: 1.0625rem; font-weight: 600; line-height: 1.3; letter-spacing: -0.005em; }
+/* What is a title of the museum speaks in Newsreader (.editorial-heading, editorial.css); the heading of a list that is used stays in the face of
+   the site. Here, only how large each one is. */
+.mu h3 { font-family: var(--sans); font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; }
+.mu h4 { font-size: 1.1875rem; }
 .mu .ico { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 :root[data-museum][data-wait] .mu { visibility: hidden; }
 /* A room asked for by its address: the pictures of the hall do not come before its own. */
@@ -24,11 +26,10 @@
 @media (hover: hover) { .mu-btn:hover:not(:disabled, .mu-solid) { background: var(--hover); } }
 .mu-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 0.9375rem; font-weight: 550; color: var(--link); text-decoration: none; }
 .mu-link:hover, .mu-onward a:hover { text-decoration: underline; }
-[dir='rtl'] .mu-link .ico { transform: scaleX(-1); }
 
 /* ---- The hall. */
 .mu-open { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; gap: 12px 24px; padding-block: clamp(28px, 5vw, 72px) clamp(20px, 3vw, 40px); }
-.mu-open h1 { grid-column: 1 / 8; font-size: clamp(4rem, 13vw, 12rem); font-weight: 420; line-height: 0.82; letter-spacing: -0.055em; }
+.mu-open h1 { grid-column: 1 / 8; font-size: clamp(3.25rem, 1.9rem + 5.6vw, 6.5rem); }
 .mu-open p { grid-column: 8 / -1; max-width: 34ch; font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.3125rem); line-height: 1.45; color: var(--text-secondary); }
 .mu-gone { padding: 12px 0 24px; font-weight: 550; }
 
@@ -49,10 +50,9 @@
 .mu-plan [data-at='sistema-solar'] img { object-position: 60% 50%; }
 @media (hover: hover) { .mu-plan a:hover :is(img, .mu-art) { scale: 1.035; } .mu-plan a:hover .mu-tag b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; } }
 .mu-tag { position: absolute; inset-inline-start: 14px; bottom: 14px; display: grid; gap: 2px; max-width: calc(100% - 28px); padding: 9px 14px 10px; color: var(--text-primary); background: var(--background); }
-.mu-tag b { font-family: var(--serif); font-size: clamp(1.1875rem, 1rem + 0.7vw, 1.625rem); font-weight: 480; line-height: 1.12; letter-spacing: -0.015em; }
+.mu-tag b { font-size: clamp(1.1875rem, 1rem + 0.7vw, 1.625rem); }
 .mu-tag small { font-size: 0.8125rem; line-height: 1.35; color: var(--text-muted); }
 .mu-plan [data-closed] .mu-tag { inset: 0 auto auto 0; padding: 16px 18px; background: none; }
-[dir='rtl'] .mu-plan [data-closed] .mu-tag { inset: 0 0 auto auto; }
 .mu-plan [data-closed] .mu-tag b { font-size: 1.1875rem; color: var(--text-secondary); }
 pre.mu-art { display: grid; align-content: center; height: 100%; margin: 0; padding: 0 clamp(18px, 2.4vw, 40px) 64px; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: clamp(1rem, 1.75vw, 1.75rem); line-height: 1.4; color: var(--pen-violet); background: var(--wash-violet); overflow: hidden; transform-origin: 0 50%; transition: scale 700ms var(--ease-out); }
 svg.mu-art { padding: 6% 10% 22%; background: var(--wash-carmine); }
@@ -68,7 +68,7 @@ svg.mu-art ellipse { fill: none; stroke: var(--pen-carmine); stroke-width: 1; ve
 .mu-room { padding-top: 12px; } .mu-way { margin-bottom: clamp(10px, 2vw, 28px); }
 .mu:not([data-live]) .mu-room { margin-top: clamp(56px, 9vw, 140px); border-top: 3px solid var(--text-primary); }
 .mu-head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px 24px; align-items: start; padding-bottom: clamp(28px, 4vw, 56px); }
-.mu-head h2 { grid-column: 1 / 7; grid-row: 1; align-self: end; font-size: clamp(2.75rem, 7.2vw, 7rem); font-weight: 420; line-height: 0.94; letter-spacing: -0.045em; hyphens: manual; }
+.mu-head h2 { grid-column: 1 / 7; grid-row: 1; align-self: end; font-size: clamp(2.5rem, 1.6rem + 3.5vw, 4.75rem); hyphens: manual; }
 .mu-head h2:focus, .mu-object h4:focus { outline: none; }
 .mu-lead { grid-column: 1 / 6; grid-row: 2; max-width: 30ch; font-size: clamp(1.1875rem, 1rem + 0.7vw, 1.625rem); line-height: 1.35; color: var(--text-secondary); }
 .mu-doing { grid-column: 1 / 6; grid-row: 3; display: flex; flex-wrap: wrap; gap: 10px; padding-top: 10px; }
@@ -80,7 +80,7 @@ svg.mu-art ellipse { fill: none; stroke: var(--pen-carmine); stroke-width: 1; ve
 
 .mu-try { margin-inline: calc(-1 * var(--side)); padding: clamp(24px, 3.4vw, 52px) var(--side); background: var(--surface); }
 .mu-try-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 32px; margin-bottom: clamp(18px, 2.4vw, 32px); }
-.mu-try-head h3, .mu-time h3, .mu-objects h3, .mu-sources h3 { font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.75rem); }
+.mu-try-head h3, .mu-time h3, .mu-objects h3 { font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.75rem); }
 .mu-try-head p, .mu-quiet { font-size: 0.9375rem; color: var(--text-muted); }
 .mu-limits { max-width: 72ch; margin-top: clamp(18px, 2.4vw, 32px); padding-top: 14px; border-top: 1px solid var(--border); font-size: 0.9375rem; line-height: 1.55; color: var(--text-secondary); }
 
@@ -92,7 +92,7 @@ svg.mu-art ellipse { fill: none; stroke: var(--pen-carmine); stroke-width: 1; ve
 
 .mu-time ol { margin-top: 20px; display: grid; }
 .mu-time li { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 24px; align-items: baseline; padding-block: 14px; border-top: 1px solid var(--border); }
-.mu-time b { grid-column: 1 / 6; font-family: var(--serif); font-size: clamp(1.75rem, 1.2rem + 2.2vw, 3.5rem); font-weight: 420; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: lining-nums; }
+.mu-time b { grid-column: 1 / 6; font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.5rem); font-variant-numeric: lining-nums; }
 .mu-time p { grid-column: 6 / 12; max-width: 58ch; font-size: 1.0625rem; line-height: 1.5; }
 
 /* The wall: hung at different heights, as in a room. */
@@ -114,16 +114,16 @@ svg.mu-art ellipse { fill: none; stroke: var(--pen-carmine); stroke-width: 1; ve
 .mu-room[data-one] .mu-object { max-width: none; grid-template-columns: minmax(0, 1.7fr) minmax(17rem, 1fr); gap: clamp(20px, 3vw, 48px); align-items: end; }
 .mu-room[data-one] .mu-object a[data-see] { pointer-events: none; }
 .mu-room[data-one] .mu-object img { width: 100%; max-height: calc(100svh - 170px); min-height: min(20rem, 50svh); object-fit: contain; object-position: 0 50%; background: none; }
-.mu-room[data-one] .mu-object h4 { font-family: var(--serif); font-size: clamp(1.625rem, 1.3rem + 1.4vw, 2.5rem); font-weight: 450; line-height: 1.1; letter-spacing: -0.02em; }
+.mu-room[data-one] .mu-object h4 { font-size: clamp(1.625rem, 1.3rem + 1.4vw, 2.5rem); }
 .mu-room[data-one] .mu-object figcaption > p { font-size: 1.0625rem; margin-top: 8px; }
 
 .mu-onward { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 32px 40px; padding-top: clamp(48px, 7vw, 104px); }
-.mu-onward h3 { font-size: 1.375rem; margin-bottom: 8px; } .mu-onward li { display: grid; padding-block: 10px; border-top: 1px solid var(--border); } .mu-onward li a { font-weight: 550; line-height: 1.35; text-decoration: none; } .mu-onward small { font-size: 0.875rem; color: var(--text-muted); }
-.mu-sources { padding-top: clamp(40px, 6vw, 88px); } .mu-sources h3 { font-size: 1.375rem; }
+.mu-onward h3 { font-size: 1.125rem; margin-bottom: 8px; } .mu-onward li { display: grid; padding-block: 10px; border-top: 1px solid var(--border); } .mu-onward li a { font-weight: 550; line-height: 1.35; text-decoration: none; } .mu-onward small { font-size: 0.875rem; color: var(--text-muted); }
+.mu-sources { padding-top: clamp(40px, 6vw, 88px); } .mu-sources h3 { font-size: 1.125rem; }
 .mu-sources ol { margin-block: 12px; padding-inline-start: 1.6em; columns: 24rem 2; column-gap: 48px; font-size: 0.9375rem; line-height: 1.5; } .mu-sources li { padding-block: 5px; break-inside: avoid; } .mu-sources li a { color: var(--link); } .mu-sources li::marker { color: var(--text-muted); }
 .mu-sources li:target { background: var(--mark-solar); } .mu-sources p { font-size: 0.875rem; color: var(--text-muted); }
-.mu-near { padding-top: clamp(40px, 6vw, 88px); } .mu-near h3 { font-size: 1.0625rem; font-family: var(--sans); font-weight: 550; letter-spacing: 0; color: var(--text-muted); }
-.mu-near ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 0 24px; } .mu-near a { display: block; padding-block: 14px; font-family: var(--serif); font-size: clamp(1.75rem, 1.2rem + 2.2vw, 3.25rem); font-weight: 430; line-height: 1.05; letter-spacing: -0.03em; text-decoration: none; border-top: 3px solid var(--text-primary); }
+.mu-near { padding-top: clamp(40px, 6vw, 88px); } .mu-near h3 { font-size: 1.0625rem; font-weight: 550; letter-spacing: 0; color: var(--text-muted); }
+.mu-near ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 0 24px; } .mu-near a { display: block; padding-block: 14px; font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.375rem); text-decoration: none; border-top: 3px solid var(--text-primary); }
 @media (hover: hover) { .mu-near a:hover { color: var(--link); } }
 
 /* ---- What the models share. */
@@ -197,7 +197,7 @@ svg.mu-art ellipse { fill: none; stroke: var(--pen-carmine); stroke-width: 1; ve
   .mu-open h1, .mu-open p, .mu-depts > :is(h2, dl), .mu-text h3, .mu-text section > div { grid-column: 1 / -1; }
   .mu .mu-plan { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: 's s' 'c c' 'l a' 'd d' 'v v' 'h r'; grid-template-rows: 17rem 14rem 14rem 14rem 15rem 7.5rem; } .mu-tag { inset-inline-start: 10px; bottom: 10px; max-width: calc(100% - 20px); padding: 8px 11px; } .mu-plan pre.mu-art { font-size: 0.8125rem; padding-inline: 14px 0; }
   .mu-head { display: flex; flex-direction: column; } .mu-head h2 { align-self: start; } .mu-ideas { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mu-face { align-self: stretch; order: -1; margin-inline: calc(-1 * var(--side)); min-height: 15rem; max-height: 22rem; } .mu-face img { max-height: 22rem !important; }
-  .mu-time li { grid-template-columns: 6.5rem minmax(0, 1fr); gap: 12px; } .mu-time :is(b, p) { grid-column: auto; } .mu-time b { font-size: 1.75rem; }
+  .mu-time li { grid-template-columns: 6.5rem minmax(0, 1fr); gap: 12px; } .mu-time :is(b, p) { grid-column: auto; } .mu-time b { font-size: 1.5rem; }
   .mu-object, .mu-object:first-child { flex-basis: 100%; } .mu-object dl > div { grid-template-columns: 7rem minmax(0, 1fr); }
   .mu-depts dl > div { grid-template-columns: minmax(0, 1fr); } .mu-depts :is(dt, dd) { grid-column: 1; }
   .mu-wheels { gap: 8px; } .mu-column { width: 100%; min-width: 0; } .mu-foil { grid-template-columns: minmax(0, 1fr); } .mu-foil canvas, .mu-foil .mu-row { grid-row: auto; } .mu-foil .mu-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } .mu-foil .mu-facts dd { font-size: 1.75rem; }

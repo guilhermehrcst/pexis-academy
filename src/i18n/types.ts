@@ -95,20 +95,13 @@ export interface Dict {
   home: {
     hero: {
       lead: string;
-      searchLabel: string;
-      searchPlaceholder: string;
-      searchSubmit: string;
       primary: string;
       secondary: string;
-      /** The title's animation can always be stopped. */
-      pause: string;
     };
     closing: { heading: string; action: string };
     objectives: { items: Record<PathId, string>; facts: (resources: number, tracks?: number) => string };
-    courses: { heading: string; lead: string; filter: string; everything: string; courses: string; videos: string; all: string; previous: string; next: string };
+    courses: { heading: string; lead: string; all: string };
     areas: { heading: string; lead: string; subjects: (n: number) => string };
-    /** The six levels as a filter of the disciplines. */
-    levels: { group: string; all: string };
     tracks: {
       heading: string;
       lead: string;

@@ -7,7 +7,6 @@ import { clean, type Item } from '../../lib/video/items.ts';
 import { h } from '../study/app.ts';
 import { icon } from '../notes/dom.ts';
 import { change } from './kept.ts';
-import { language } from '../../i18n/core.ts';
 import { msg } from '../../i18n/words/learn.ts';
 
 type Draw = (of: { kind: 'video' | 'playlist'; id: string; title: string; by: string; cover: string | null }) => HTMLElement;
@@ -46,7 +45,7 @@ export function remote(origin: string, root: HTMLElement, draw: Draw): void {
     found.hidden = false;
     more.hidden = true;
     if (!page) list.replaceChildren(...Array.from({ length: 4 }, () => h('li', { class: 'lc-wait', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'))));
-    const answer = await api.search({ ...wanted, language: language.slice(0, 2), page });
+    const answer = await api.search({ ...wanted, language: 'pt', page });
     // Another search took its place.
     if (wanted !== last || (!answer.ok && answer.why === 'dropped')) return;
     if (!page) list.replaceChildren();

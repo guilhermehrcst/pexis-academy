@@ -421,11 +421,5 @@
  "schema.ideia": "Ideia",
  "schema.atencao": "Atenção",
  "schema.escritaAMao": "[escrita à mão]",
- "schema.pagina": "Página",
- "pages.sort": "Ordenar",
- "pages.newFolder": "Nova pasta",
- "pages.kind": "Escolher o tipo da nova página",
- "pages.search": "Buscar nas páginas",
- "pages.pick": "Escolha uma página ou comece outra",
- "pages.fromLessons": "As páginas das aulas também ficam aqui, junto das suas."
+ "schema.pagina": "Página"
 }

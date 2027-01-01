@@ -7,7 +7,7 @@ import { setAttr, type MakeBlock } from './blocks.ts';
 import { button } from './pop.ts';
 import { linesOf } from '../ink/tools.ts';
 import { msg } from '../../../i18n/words/editor.ts';
-import { intl, language } from '../../../i18n/core.ts';
+import { intl } from '../../../i18n/core.ts';
 
 const wrong = (e: string): string => { try { compile(e); return ''; } catch (x) { return x instanceof ExpressionError ? x.message : msg('graph.naoFoiPossivelLer'); } };
 
@@ -30,7 +30,7 @@ export const graphBlock: MakeBlock = (first, view, pos) => {
   const move = (dx: number, dy: number) => { const [w, t] = [now.x[1] - now.x[0], now.y[1] - now.y[0]]; set({ x: [now.x[0] - dx * w, now.x[1] - dx * w], y: [now.y[0] + dy * t, now.y[1] + dy * t] }); };
   const fields = () => {
     rows.replaceChildren(...now.exprs.map((e, i) => {
-      const input = h('input', { type: 'text', value: e, maxlength: '200', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', placeholder: `x^2, ${language === 'pt-BR' ? 'sen' : 'sin'} x, 1/x`, 'aria-label': msg('graph.funcao', { n: i + 1 }) });
+      const input = h('input', { type: 'text', value: e, maxlength: '200', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', placeholder: `x^2, sen x, 1/x`, 'aria-label': msg('graph.funcao', { n: i + 1 }) });
       const why = h('span', { class: 'ed-wrong', role: 'status' }, e ? wrong(e) : '');
       input.addEventListener('input', () => { why.textContent = input.value.trim() ? wrong(input.value) : ''; set({ exprs: now.exprs.map((x, j) => (j === i ? input.value : x)) }, 600); });
       input.addEventListener('keydown', (k) => { if (k.key === 'Enter') { k.preventDefault(); keep(); view.focus(); } });

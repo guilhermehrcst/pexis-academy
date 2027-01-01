@@ -17,7 +17,7 @@ const fill = image ? image.kind === 'photo' || (image.ratio ?? 0) >= 1.6 : false
 const area = areaOf(r);
 const duration = r.duration ? `${r.duration.value} ${t.resource.units[r.duration.unit]}` : null;
 ---
-<div class:list={['thumb', image ? (fill ? 'is-fill' : 'is-whole') : 'is-cover']} data-thumb={image ? 'image' : 'frame'} data-hue={image ? undefined : area}>
+<div class:list={['thumb video-thumbnail', image ? (fill ? 'is-fill' : 'is-whole') : 'is-cover']} data-thumb={image ? 'image' : 'frame'} data-hue={image ? undefined : area}>
   <div class="art" aria-hidden="true">
     {image ? (
       <Image
@@ -43,11 +43,8 @@ const duration = r.duration ? `${r.duration.value} ${t.resource.units[r.duration
 </div>
 
 <style>
-  .thumb { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 10px; background: var(--surface); container-type: inline-size; }
+  .thumb { position: relative; background: var(--surface); container-type: inline-size; }
   .art { position: absolute; inset: 0; }
-  .art > :global(img) { display: block; width: 100%; height: 100%; }
-  .is-fill .art > :global(img) { object-fit: cover; }
-  .is-whole { background: var(--raised); box-shadow: inset 0 0 0 1px var(--rule); }
   .is-whole .art > :global(img) { object-fit: contain; }
 
   /* The standard cover: the colour and the line of the area, the brand's name, one short line, who offers it. */
@@ -58,12 +55,9 @@ const duration = r.duration ? `${r.duration.value} ${t.resource.units[r.duration
     padding: 7cqi 7cqi 6cqi;
     background: var(--hue);
     color: var(--hue-on);
-    border-radius: inherit;
   }
   .line { position: absolute; right: 5cqi; top: 4cqi; width: 34cqi; fill: none; stroke: currentColor; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
   /* A cover is a picture: it is not turned. */
-  :global([dir='rtl']) .is-cover .art { direction: ltr; text-align: left; }
-  :global([dir='rtl']) .is-cover .art > * { text-align: left; }
   .plate, .label, .by { position: relative; }
   .plate { justify-self: start; align-self: start; font-size: clamp(0.6875rem, 3.6cqi, 0.875rem); font-weight: 700; letter-spacing: -0.01em; }
   .label {

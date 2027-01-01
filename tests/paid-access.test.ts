@@ -111,7 +111,7 @@ test('direct-link course cards expose provider conditions before the learner ope
   for (const name of ['CourseCard', 'HomeCourseFeature']) {
     const template = readFileSync(new URL(`../src/components/${name}.astro`, import.meta.url), 'utf8');
     assert.match(template, /data-access-terms/);
-    assert.match(template, /r\.accessTerms\?\.trim\(\)/);
+    assert.match(template, /r\??\.accessTerms\?\.trim\(\)/);
   }
 });
 

@@ -3,7 +3,7 @@ import { addFile, addFolder, fileAt, foldersOf, freePath, join, move, nameOf, pa
 import { extensionOf } from '../../lib/code/languages.ts';
 import { asFile, ZIP_BYTES } from '../../lib/code/zip.ts';
 import { msg } from '../../i18n/words/code.ts';
-import { intl, way } from '../../i18n/core.ts';
+import { intl } from '../../i18n/core.ts';
 import { h } from '../study/app.ts';
 import { icon } from '../notes/dom.ts';
 import { button, menu, pop, type Item } from '../notes/editor/pop.ts';
@@ -99,7 +99,7 @@ export function explorer(uses: Uses): { el: HTMLElement; draw(): void; create():
     const path = now.dataset['path']!;
     const open = now.getAttribute('aria-expanded');
     const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
-    const [into, out] = way > 0 ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight'];
+    const [into, out] = ['ArrowRight', 'ArrowLeft'];
     if (step) rows[at + step]?.focus();
     else if (e.key === 'Home') rows[0]!.focus();
     else if (e.key === 'End') rows.at(-1)!.focus();

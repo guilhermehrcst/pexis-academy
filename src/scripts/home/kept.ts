@@ -2,7 +2,7 @@
 // and the stops of a route say which ones the student opened or finished. Whoever never kept anything only gets the buttons: the
 // library itself comes when there is something in it, or when the student asks for the first thing.
 import type { Item } from '../../lib/video/items.ts';
-import { still } from './chips.ts';
+import { still } from './seen.ts';
 
 /** The name of the library (DB_NAME, src/lib/notes/db.ts), without bringing it. */
 const LIBRARY = 'paulex-notes';
