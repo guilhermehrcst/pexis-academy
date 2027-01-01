@@ -1,4 +1,4 @@
-// What the two gates ask, and how an answer becomes a word. No browser here: tests/gate/criteria.test.mjs holds it to what it says.
+// What the gates ask, and how an answer becomes a word. No browser here: tests/gate/criteria.test.mjs holds it to what it says.
 // A thing that was not measured is never approved: `null` is "not known", and it is not the same as false.
 
 /** Web Vitals, in the limits the platform set for itself (the "good" band at the 75th percentile). */
@@ -23,7 +23,7 @@ export const median = (list) => {
 /** true, false, or null when there is nothing to compare. */
 export const within = (value, limit) => (typeof value === 'number' && Number.isFinite(value) ? value <= limit : null);
 
-export const WORDS = { approved: 'Aprovado', reserved: 'Aprovado com ressalvas', refused: 'Reprovado', unknown: 'Inconclusivo' };
+export const WORDS = { approved: 'Aprovada', reserved: 'Aprovada com ressalvas', refused: 'Reprovada', unknown: 'Inconclusiva' };
 /**
  * @param {{ id: string, critical: boolean, ok: boolean | null }[]} criteria
  * A critical thing that fails refuses; a critical thing not known leaves it open; any other of the two is a reservation.
@@ -34,4 +34,16 @@ export function grade(criteria) {
   if (critical.some((c) => c.ok === false)) return WORDS.refused;
   if (!critical.length || critical.some((c) => c.ok !== true)) return WORDS.unknown;
   return criteria.every((c) => c.ok === true) ? WORDS.approved : WORDS.reserved;
+}
+
+/**
+ * Packages with a known flaw that only the build runs, over files of this repository, and of which no page carries a line. Each was read
+ * (docs/security.md, "Dependências"). One that is not here, whatever it is for, counts as if it reached the student.
+ */
+export const BUILD_ONLY = ['astro', 'svgo', 'css-select', 'css-what', 'domutils'];
+/** From what npm audit says: how many flaws, high or critical, are outside that list, and how many packages of it have one. */
+export function flaws(audit) {
+  const all = audit?.vulnerabilities; if (!all || typeof all !== 'object') return null;
+  const list = Object.entries(all).map(([name, v]) => ({ name, grave: v.severity === 'high' || v.severity === 'critical' }));
+  return { reach: list.filter((v) => !BUILD_ONLY.includes(v.name)).map((v) => v.name), grave: list.filter((v) => v.grave && !BUILD_ONLY.includes(v.name)).map((v) => v.name), build: list.filter((v) => BUILD_ONLY.includes(v.name)).map((v) => v.name) };
 }

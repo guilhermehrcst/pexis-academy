@@ -27,3 +27,14 @@ GitHub Pages lets a site send no headers of its own. So:
 - The policy holds what comes after it. It is the first thing in the head that could ask for anything, and `verify-dist` refuses a page where it is not.
 
 They would take another host, or something in front of this one. That is a decision with a cost, and it was not taken here.
+
+## Dependências
+
+The site is files: no package runs on a server of ours, and what reaches the student is what Vite put in the bundles and the runtimes of `src/lib/code/runtimes.json`, each held by its hash. Looked at on 2027-01-01 with `npm audit`:
+
+| Package | Version | Comes from | Corrected in | Why it does not reach the student |
+| --- | --- | --- | --- | --- |
+| domutils (high), css-select (high), css-what, svgo | 3.2.2, 6.0.0, 7.0.0, 4.1.0 | astro, svgo | domutils > 4.0.2, css-what 8.1.0: outside what svgo 4 accepts | They read SVG and CSS while the site is built, and only files of this repository. What is known of them is time and stack spent on hostile documents |
+| astro | 7.3.6 | direct | after 7.4.4 and 7.4.6 for its own two; the rest waits for svgo | Its own two are about tag names made from what a visitor sends, and the picture service of `@astrojs/node`. There is no such tag, no server and no adapter: `output: 'static'` |
+
+`npm audit fix --force` answers with Astro 5, two versions back, and was not run. Astro 7.5.8 was tried: the same five packages are listed, and the lock file changes in 1,770 lines, the TypeScript that PCode runs among them. It waits for svgo, or for a reason. `tests/gate/criteria.mjs` has the list (`BUILD_ONLY`): a package that is not on it counts as one that reaches the student.
