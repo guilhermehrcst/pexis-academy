@@ -165,8 +165,8 @@ export const groups = ({ scenario, fresh, at, outside }) => {
         const card = page.locator('[data-shelf=cursos] li[data-item]:visible').first();
         const title = (await card.locator('.title').innerText()).trim();
         const pick = async (name, on = card) => { await on.locator('[data-card-menu]').click(); await page.getByRole('menuitemradio', { name }).or(page.getByRole('menuitem', { name })).click(); };
-        await pick('Salvar na biblioteca');
-        await page.getByText('Salvo na sua biblioteca.').waitFor();
+        await pick('Salvar');
+        await page.getByText('Salvo. Fica em Salvos').waitFor();
         await pick('Adicionar aos favoritos');
         await page.getByText('Adicionado aos favoritos.').waitFor();
         await pick('Estudar mais tarde');
@@ -188,8 +188,8 @@ export const groups = ({ scenario, fresh, at, outside }) => {
         assert.equal((await pagesOf(page)).length, 1);
         await pick('Compartilhar', kept);
         assert.match(await page.waitForFunction(() => window.__copied).then((v) => v.jsonValue()), /^https:\/\//);
-        await pick('Salvo na biblioteca', kept);
-        await page.getByText('Sua biblioteca está vazia.').waitFor();
+        await pick('Salvo', kept);
+        await page.getByText('Nada salvo ainda.').waitFor();
         await context.close();
       });
 

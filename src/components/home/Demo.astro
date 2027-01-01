@@ -17,7 +17,7 @@ const choice = (id: string) => { const q = QUESTIONS.find((x) => x.id === id); i
 const question = choice('funcoes-5');
 const again = choice('fracoes-5');
 /** The places of the sidebar that a scene opens; on a phone, those that are behind "Mais". */
-const nav: [string, IconId, string?][] = [['Início', 'home', 'progresso'], ['Cursos', 'courses', 'aula'], ['Desafios', 'challenge', 'desafios'], ['Anotações', 'notes'], ['Planejamento', 'plan', 'planejamento'], ['Biblioteca', 'library'], ['Laboratório', 'lab', 'laboratorio']];
+const nav: [string, IconId, string?][] = [['Início', 'home', 'progresso'], ['Aulas', 'courses', 'aula'], ['Desafios', 'challenge', 'desafios'], ['Anotações', 'notes'], ['Planejamento', 'plan', 'planejamento'], ['Meus materiais', 'library'], ['Laboratório', 'lab', 'laboratorio']];
 const practice: [string, IconId, string?][] = [['Revisão', 'review', 'revisao'], ['Simulado', 'exam'], ['Sessão de foco', 'focus']];
 const week: [string, string][] = [['Segunda', 'Aula: Equações e sistemas'], ['Terça', 'Aula: Funções'], ['Quarta', 'Desafios: Funções'], ['Quinta', ''], ['Sexta', 'Revisão: Porcentagem'], ['Sábado', ''], ['Domingo', '']];
 const quadratic = lesson.sections[2]!;

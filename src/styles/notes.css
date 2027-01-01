@@ -397,6 +397,11 @@
 .pl-verdict strong { font-family: var(--font-ui); font-weight: 600; font-size: 1.0625rem; }
 .pl-verdict[data-ok='true'] strong { color: var(--success); }
 .pl-verdict[data-ok='false'] strong { color: var(--error); }
+/* The editorial state of a content: one line, and what it means for who opens it. */
+.rv { font-size: 0.875rem; color: var(--text-secondary); }
+.rv summary { min-height: 44px; display: inline-flex; align-items: center; gap: var(--space-2); cursor: pointer; }
+.rv summary .ico { width: 1.125rem; height: 1.125rem; flex: none; }
+.rv :is(p, ul) { max-width: 62ch; margin: 0 0 var(--space-3); }
 .pl-past { font-size: 0.875rem; color: var(--text-muted); }
 .pl-past summary { min-height: 44px; display: inline-flex; align-items: center; cursor: pointer; }
 .pl-past ul { list-style: none; padding: 0; }

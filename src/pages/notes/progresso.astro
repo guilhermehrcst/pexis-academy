@@ -1,10 +1,14 @@
 ---
 // Progresso: what this browser recorded, added up. Nothing is estimated, and nothing here is a grade.
 import Notes from '../../layouts/Notes.astro';
+import EditorialStatus from '../../components/EditorialStatus.astro';
+import { LESSON_STATUS } from '../../content/editorial';
+import { together } from '../../lib/editorial/status';
 import n from '../../locales/pt-BR/notes.json';
 ---
 <Notes editorial draws title="Progresso | Notes+ | Paulex Edu" here="Progresso" heading="Progresso" lead={n['progress.lead']} description={n['progress.description']}>
   <div class="nt-page" style="padding:0" data-progress></div>
+  <EditorialStatus of={together(Object.values(LESSON_STATUS))} />
 </Notes>
 <script>
   import '../../scripts/notes/progress';

@@ -120,6 +120,41 @@ export const groups = ({ scenario, fresh, at }) => {
         await context.close();
       });
 
+      await scenario('each name is of one thing: Aulas are written here, and what it says of each area of Cursos is what is there', async () => {
+        const context = await fresh({ reducedMotion: 'reduce' });
+        const page = await context.newPage();
+        await page.goto(at('/notes/cursos/'));
+        assert.equal(await page.locator('h1').innerText(), 'Aulas');
+        const doors = await page.locator('a.cs-item[href*="disciplina="]').evaluateAll((all) => all.map((a) => [a.href, Number(/(\d+) curso/.exec(a.textContent)[1])]));
+        assert.equal(doors.length, 6);
+        for (const [href, count] of doors) {
+          await page.goto(href);
+          await page.locator('[data-answer] [data-card]:visible, [data-found] :visible').first().waitFor().catch(() => {});
+          assert.equal(await page.locator('.library [data-kind="cursos"]:visible').count(), count, href);
+        }
+        await context.close();
+      });
+
+      await scenario('who studies is told in what editorial state it is: the lesson, the exam, its result, and the exercise of PCode', async () => {
+        const context = await fresh({ reducedMotion: 'reduce' });
+        const page = await context.newPage();
+        const said = page.locator('details[data-editorial="unreviewed"]');
+        await page.goto(at('/notes/aulas/porcentagem/'));
+        await said.locator('summary').click();
+        assert.match(await said.innerText(), /ainda sem revisão de um professor[\s\S]*apoio de IA[\s\S]*não cita fontes[\s\S]*29 de dezembro de 2026/);
+        await page.goto(at('/notes/simulado/'));
+        await said.waitFor();
+        await page.getByRole('button', { name: 'Começar', exact: true }).click();
+        await page.getByRole('button', { name: 'Entregar prova' }).click();
+        await page.getByRole('button', { name: 'Sim, entregar' }).click();
+        await page.getByText('Correção comentada').waitFor();
+        assert.equal(await said.count(), 1);
+        await page.goto(at('/code/#exercicio=lua-greet'));
+        await said.waitFor({ timeout: 20_000 });
+        assert.doesNotMatch(await said.innerText(), /revisado por/);
+        await context.close();
+      });
+
       await scenario('one address for each place: it leads there, keeps what follows it, and going back does not fall in it again', async () => {
         const context = await fresh({ reducedMotion: 'reduce' });
         const page = await context.newPage();

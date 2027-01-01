@@ -41,12 +41,12 @@ const { title, description, here = title.split(' | ')[0], trail = [], heading, l
 const path = Astro.url.pathname;
 const nav: [string, string, IconId][] = [
   [routes.notes, 'Início', 'home'],
-  [routes.notesCourses, 'Cursos', 'courses'],
+  [routes.notesCourses, 'Aulas', 'courses'],
   [routes.challenges, 'Desafios', 'challenge'],
   [routes.pages, 'Anotações', 'notes'],
   [`${routes.courses}${queryOf({ place: 'videoaulas' })}`, 'Videoaulas', 'video'],
   [routes.plan, 'Planejamento', 'plan'],
-  [routes.notesLibrary, 'Biblioteca', 'library'],
+  [routes.notesLibrary, 'Meus materiais', 'library'],
   [routes.lab, 'Laboratório', 'lab'],
 ];
 const practice: [string, string, IconId][] = [

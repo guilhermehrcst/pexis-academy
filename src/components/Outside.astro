@@ -1,0 +1,19 @@
+---
+// What the site asks of other companies, said once and shown where privacy is spoken of (Sobre and Seus dados). What is said of the
+// search is what this build does (src/lib/video/origin.ts).
+import w from '../locales/pt-BR/settings.json';
+import { pt as t } from '../i18n/pt';
+const search = __VIDEO_API__ ? w['page.outsideSearchOn'] : w['page.outsideSearch'];
+const away = { target: '_blank', rel: 'noopener noreferrer' };
+---
+<p>{w['page.outsideLead']}</p>
+<ul data-outside>
+  <li>{w['page.outsideHost']}</li>
+  <li>{w['page.outsideCovers']}</li>
+  <li>{w['page.outsidePlayer']}</li>
+  <li>{w['page.outsideTitles']}</li>
+  <li>{search}</li>
+  <li>{w['page.outsideSites']}</li>
+</ul>
+<p>{w['page.young']}</p>
+<p><a href="https://www.youtube.com/t/terms" {...away}>{w['page.youtubeTerms']}<span class="sr-only"> ({t.resource.newTab})</span></a><br /><a href="https://policies.google.com/privacy" {...away}>{w['page.googlePrivacy']}<span class="sr-only"> ({t.resource.newTab})</span></a></p>

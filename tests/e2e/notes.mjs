@@ -440,7 +440,7 @@ async function shell() {
     await page.waitForTimeout(300);
     await page.reload();
     await near(y);
-    await page.locator('.nt-side a[title="Cursos"]').click();
+    await page.locator('.nt-side a[title="Aulas"]').click();
     await page.waitForURL('**/notes/cursos/');
     assert.equal(await top(), 0);
     await page.goBack();
@@ -947,7 +947,7 @@ async function home() {
     assert.equal(await page.locator('[data-stop] [data-when]:visible').count(), 0);
     const id = (await keep.getAttribute('data-save'));
     await keep.click();
-    await page.getByText('Salvo na sua biblioteca.').waitFor();
+    await page.getByText('Salvo. Fica em Salvos').waitFor();
     await page.locator('.courses [data-save][aria-pressed=true]').first().waitFor();
     // The course opens on its own site, which no test may depend on.
     const stop = page.locator('[data-stop] a.name').first();

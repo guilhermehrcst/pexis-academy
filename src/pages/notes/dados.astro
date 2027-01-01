@@ -1,10 +1,7 @@
 ---
 import Notes from '../../layouts/Notes.astro';
 import w from '../../locales/pt-BR/settings.json';
-import { pt as t } from '../../i18n/pt';
-// What is said of the search is what this build does (src/lib/video/origin.ts).
-const search = __VIDEO_API__ ? w['page.outsideSearchOn'] : w['page.outsideSearch'];
-const away = { target: '_blank', rel: 'noopener noreferrer' };
+import Outside from '../../components/Outside.astro';
 ---
 <Notes editorial draws title="Seus dados | Notes+ | Paulex Edu" here="Seus dados" heading="Seus dados" lead="Você decide o que fica." description="O que o Notes+ guarda no seu navegador, o que não coleta e como apagar todo o histórico de estudos quando quiser.">
   <div class="ls-read">
@@ -14,17 +11,7 @@ const away = { target: '_blank', rel: 'noopener noreferrer' };
     <p>Não pedimos nome, e-mail, idade nem qualquer dado pessoal.</p>
     <p>{w['page.code']}</p>
     <h2>{w['page.outside']}</h2>
-    <p>{w['page.outsideLead']}</p>
-    <ul>
-      <li>{w['page.outsideHost']}</li>
-      <li>{w['page.outsideCovers']}</li>
-      <li>{w['page.outsidePlayer']}</li>
-      <li>{w['page.outsideTitles']}</li>
-      <li>{search}</li>
-      <li>{w['page.outsideSites']}</li>
-    </ul>
-    <p>{w['page.young']}</p>
-    <p><a href="https://www.youtube.com/t/terms" {...away}>{w['page.youtubeTerms']}<span class="sr-only"> ({t.resource.newTab})</span></a><br /><a href="https://policies.google.com/privacy" {...away}>{w['page.googlePrivacy']}<span class="sr-only"> ({t.resource.newTab})</span></a></p>
+    <Outside />
   </div>
   <div class="st" data-records></div>
 </Notes>

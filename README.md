@@ -2,7 +2,7 @@
 
 A Portuguese-first place to study with direction. Paulex Edu (formerly Pexis Academy; the repository and its public path keep the former name for now) has two parts. The catalogue organises courses and materials from universities, public institutions and educational platforms. **Notes+** (`/notes/`) is the personal workspace: a pilot of our own Mathematics (9 lessons with models to move, 72 challenges with hints), a page editor, a weekly plan, review, mock exams and a focus timer.
 
-Static output, built with [Astro](https://astro.build), TypeScript and hand-written CSS. No backend, no accounts, no analytics, no cookies, no third-party requests at runtime (fonts are self-hosted), and every page forbids connections by Content-Security-Policy. JavaScript runs on `/buscar/`, on the Notes+ pages, and in one small theme script (`public/theme.js`); lessons and the catalogue read without it.
+Static output, built with [Astro](https://astro.build), TypeScript and hand-written CSS. No backend, no accounts, no analytics, no cookies of ours. Fonts, programs and the runtimes of PCode are served from here. **What does come from another company is YouTube's**: the covers of the videos (`i.ytimg.com`, when a card comes near the screen, on the Home, in the courses and where videos are listed) and the player (`youtube-nocookie.com`, only after the student presses Assistir). The search of YouTube is not connected in this build. Each page's Content-Security-Policy allows only what that page needs. Every page reads without JavaScript, except what only a script can do (writing, running, playing).
 
 **What a student writes and answers** stays in their browser: the study record in `localStorage` (`paulex.study.v1`), the notes in IndexedDB (`paulex-notes`: pages, strokes, marks on PDFs, files), both versioned and validated on read. No sync; clearing site data erases it, so `/notes/dados/` makes and restores a complete copy. Notes+ opens without a connection after the first visit (`src/offline/sw.js`, the only shipped file allowed to use the network, and only to its own origin). The editor, handwriting and storage: `docs/notes-editor.md`; what only a real iPad can prove: `docs/notes-ipad.md`. Design system, motion and architecture: `docs/superpowers/specs/2026-12-29-notes-plus-design.md`; the study rules underneath: `docs/superpowers/specs/2026-12-29-paulex-edu-study-design.md`.
 
@@ -111,7 +111,7 @@ Each topic needs a source (`TopicSourceId`), and is published only after it was 
 - every internal link resolves; every external link is HTTPS, to an allowed host, in a new tab with `rel="noopener noreferrer"`;
 - every resource is an item of a resource list, with one outbound link that says it opens in a new tab;
 - page-specific structure (the Home's sections, the ENEM and UERJ sections, subject pages, technology tracks, the search directory);
-- JavaScript only where listed above, no network APIs or cookies in any shipped script, no third-party requests, no secrets, and no trace of the former personal site;
+- JavaScript only where listed above, no network APIs or cookies in any shipped script but the ones listed there by name, no address of a third party but YouTube's for covers and player, no secrets, and no trace of the former personal site;
 - the theme control on every page, and nothing left of other languages.
 
 Its lists (routes, redirects, hosts) are written by hand on purpose: they are an independent barrier against a mistake in `src/lib/routes.ts`, and tests keep the copies equal where they mirror data.

@@ -90,7 +90,7 @@ export const pt: Dict = {
     },
     ajuda: {
       title: 'Ajuda | Paulex Edu',
-      description: 'Respostas para as perguntas mais frequentes sobre a Paulex Edu: gratuidade, contas, cursos de terceiros, material do ENEM e progresso.',
+      description: 'Como usar os cursos, o Notes+, a Biblioteca, o Museu e o PCode, o que funciona sem internet, onde seus dados ficam e como levar uma cópia.',
       heading: 'Ajuda',
       lead: 'Como a Paulex Edu funciona, em respostas curtas.',
     },
@@ -337,7 +337,6 @@ export const pt: Dict = {
       body: [
         'A Paulex Edu não tem conta, cadastro, publicidade nem rastreadores, e não pede nome, e-mail ou idade.',
         'As anotações, os PDFs, os projetos do PCode e o seu progresso ficam no armazenamento deste navegador e não são enviados a ninguém. O código que você escreve roda no seu aparelho, em um ambiente isolado do resto do site.',
-        'Um vídeo do YouTube só é carregado quando você pede. A partir daí valem os termos do YouTube e a política de privacidade do Google. Links de cursos e de obras levam a sites de outras instituições, com regras próprias.',
       ],
     },
     data: {

@@ -126,6 +126,7 @@ const VIDEO_LINKS = {
   '/': [`https://youtu.be/${PINNED[1]}`, PINNED[2]],
   '/cursos/': ['https://www.youtube.com/results?search_query=videoaula'],
   '/notes/dados/': ['https://www.youtube.com/t/terms', 'https://policies.google.com/privacy'],
+  '/sobre/': ['https://www.youtube.com/t/terms', 'https://policies.google.com/privacy'],
   '/cursos/assistir/': ['https://www.youtube.com/t/terms', 'https://policies.google.com/privacy', 'https://www.youtube.com/'],
 };
 /** What the team chose, read from its record: the playlists that open here, and the videos whose picture stands for one. */
@@ -835,6 +836,19 @@ function checkHelp(path, html) {
     if (items.length < 4) fail(path, `#perguntas has ${items.length} questions`);
     for (const item of items) if (!/<summary\b[^>]*>[\s\S]*?\?[\s\S]*?<\/summary>/.test(item)) fail(path, 'a question is a <summary> ending in "?"');
   }
+  // And each part of the product, which its own list leads to.
+  for (const id of ['cursos', 'notes', 'anotacoes', 'copias', 'armazenamento', 'biblioteca', 'museu', 'pcode', 'offline', 'privacidade']) {
+    if (!/<details\b/.test(sectionOf(html, new RegExp(`<section\\b[^>]*\\sid="${id}"`)) ?? '')) fail(path, `no answer about ${id}`);
+    if (!html.includes(`href="#${id}"`)) fail(path, `nothing leads to #${id}`);
+  }
+}
+
+/** What is taught here says in what editorial state it is, and where privacy is spoken of, what comes from other companies is said. */
+function checkSaid(path, html) {
+  const taught = LESSON_PAGES.includes(path) || ['/notes/cursos/matematica/', '/notes/desafios/', '/notes/revisao/', '/notes/progresso/', '/notes/biblioteca/'].includes(path);
+  const states = [...html.matchAll(/\sdata-editorial="([a-z]+)"/g)].map(([, state]) => state);
+  if (taught && states.length !== 1) fail(path, `says its editorial state ${states.length} times`);
+  if (['/sobre/', '/notes/dados/'].includes(path) && (!html.includes('data-outside') || !/Capas das videoaulas: vêm do YouTube/.test(html))) fail(path, 'does not say what comes from YouTube');
 }
 
 /** "O que você quer aprender?": the six disciplines, each one link to the catalogue with its area chosen, and its original drawing. The
@@ -983,6 +997,7 @@ function checkProduct(path, html) {
   if (path === '/') checkHome(path, html, resources);
   if (path === '/sobre/') checkAbout(path, html);
   if (path === '/ajuda/') checkHelp(path, html);
+  checkSaid(path, html);
   // Every internal page says where it sits (V0.3): a breadcrumb from Início, through its section. The PCode and the museum are places of
   // the header, which marks them; and each room of the museum has its way back to the plan (checkMuseum).
   if (path !== CODE_PAGE && path !== '/' && path !== '/museu/') {

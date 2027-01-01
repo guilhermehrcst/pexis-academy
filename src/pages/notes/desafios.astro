@@ -1,6 +1,9 @@
 ---
 // Desafios: the bank of questions one at a time, and the official past exams, told apart.
 import Notes from '../../layouts/Notes.astro';
+import EditorialStatus from '../../components/EditorialStatus.astro';
+import { LESSON_STATUS } from '../../content/editorial';
+import { together } from '../../lib/editorial/status';
 import Outside from '../../components/notes/Outside.astro';
 import { QUESTIONS } from '../../content/study/index';
 import { publishedResources } from '../../lib/learning-resources';
@@ -23,6 +26,7 @@ const official = publishedResources.filter((r) => r.format === 'past-exam');
       <div data-challenges></div>
     </div>
   </div>
+  <EditorialStatus of={together(Object.values(LESSON_STATUS))} />
   <section class="ws-part">
     <h2>Provas</h2>
     <p>Monte um <a href={routes.mockExam}>simulado com questões do Notes+</a> ou abra as provas anteriores no site de quem as aplicou.</p>

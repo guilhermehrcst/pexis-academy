@@ -1,6 +1,8 @@
 ---
 // What Paulex Edu is, how resources are chosen and verified, and its independence (spec §6.3).
 // No reporting channel until the product owner names one (plan §0.2, Q4); no personal data.
+import Outside from '../../components/Outside.astro';
+import w from '../../locales/pt-BR/settings.json';
 import Base from '../../layouts/Base.astro';
 import PageIntro from '../../components/PageIntro.astro';
 import { VERIFIED_ON } from '../../lib/learning-resources';
@@ -69,6 +71,8 @@ const drawings: CommitmentId[] = ['acesso', 'fonte', 'independencia'];
     <section id="privacidade" aria-labelledby="privacidade-title">
       <h2 id="privacidade-title">{a.privacy.heading}</h2>
       {a.privacy.body.map((p) => <p>{p}</p>)}
+      <h3>{w['page.outside']}</h3>
+      <Outside />
     </section>
 
     <section id="dados" aria-labelledby="dados-title">
@@ -91,6 +95,8 @@ const drawings: CommitmentId[] = ['acesso', 'fonte', 'independencia'];
   .promises ul { display: grid; gap: var(--space-6); margin-top: var(--space-6); }
   @media (min-width: 800px) { .promises ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2rem, 4vw, 4rem); } }
   .promises svg { width: 4.5rem; margin-bottom: var(--space-3); overflow: visible; fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  #privacidade h3 { margin-top: var(--space-6); font-size: var(--fs-h3); }
+  #privacidade :global(ul[data-outside]) { display: grid; gap: var(--space-2); margin-block: var(--space-3); padding-left: 1.25rem; }
   .promises h3 { font-size: var(--fs-h3); }
   .promises li p { margin-top: var(--space-2); max-width: 40ch; color: var(--text-secondary); }
   .proof { margin-top: var(--space-5); color: var(--text-muted); font-size: 0.9375rem; }
