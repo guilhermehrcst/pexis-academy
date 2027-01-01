@@ -47,7 +47,7 @@
 .cl-run:is([data-state='stopped'], [data-ending='types']) .ico { color: var(--warning); }
 .cl-stop[aria-disabled='true'] { opacity: 0.4; cursor: default; }
 .cl .cl-stop:not([aria-disabled='true']) { color: var(--error); }
-.cl-status { flex: none; display: flex; align-items: center; gap: 16px; height: 24px; padding: 0 10px; font-size: 0.75rem; color: var(--text-secondary); background: var(--pcode-sidebar); border-top: 1px solid var(--border); white-space: nowrap; overflow: hidden; }
+.cl-status { container-type: inline-size; flex: none; display: flex; align-items: center; gap: 16px; height: 24px; padding: 0 10px; font-size: 0.75rem; color: var(--text-secondary); background: var(--pcode-sidebar); border-top: 1px solid var(--border); white-space: nowrap; overflow: hidden; }
 .cl-saved[data-state='failed'] { color: var(--error); }
 .cl-speech { display: inline-flex; gap: 16px; }
 .cl-speech, .cl-position { font-family: var(--font-code); font-size: 0.6875rem; }
@@ -57,6 +57,10 @@
 .cl .cl-flaws .ico { width: 0.875rem; height: 0.875rem; }
 .cl-flaws[data-kind='error'] .ico { color: var(--error); } .cl-flaws[data-kind='warning'] .ico { color: var(--warning); }
 .cl-runtime { overflow: hidden; text-overflow: ellipsis; }
+/* What the first run downloads is read whole: where the bar is short, what it already says ("not loaded") is only said aloud, and the
+   encoding and the language, which is beside the name of the file, wait for the first run. */
+@container (max-width: 1120px) { .cl-runtime[data-download] ~ .cl-state[data-state='unloaded'] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@container (max-width: 920px) { .cl-runtime[data-download] ~ .cl-speech { display: none; } }
 .cl-state { display: inline-flex; align-items: center; gap: 6px; }
 .cl-state::before { content: ''; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--interactive-border); }
 .cl-state:is([data-state='ready'], [data-state='done'])::before { background: var(--success); border-color: var(--success); }
@@ -75,6 +79,10 @@
 .cl-tablist { display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .cl-tablist button { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding-inline: 11px; font: inherit; color: var(--text-secondary); background: none; border: 0; cursor: pointer; transition: color var(--motion-hover); }
 .cl-tablist button[hidden] { display: none; }
+/* More tabs than what fits: the side where they go on fades, with an arrow. A finger goes through it to the tab. */
+.cl-tablist[data-more~='start']::before, .cl-tablist[data-more~='end']::after { position: sticky; z-index: 1; flex: none; display: grid; align-items: center; width: 26px; font-size: 1.125rem; line-height: 1; color: var(--text-primary); pointer-events: none; }
+.cl-tablist[data-more~='start']::before { content: '‹'; content: '‹' / ''; inset-inline-start: 0; margin-inline-end: -26px; background: linear-gradient(to left, transparent, var(--pcode-sidebar) 50%); }
+.cl-tablist[data-more~='end']::after { content: '›'; content: '›' / ''; inset-inline-end: 0; margin-inline-start: -26px; text-align: end; background: linear-gradient(to right, transparent, var(--pcode-sidebar) 50%); }
 .cl-tablist button:hover { color: var(--text-primary); }
 .cl-tablist button::after { content: ''; position: absolute; inset: auto 8px 0; height: 2px; background: var(--pcode-accent); transform: scaleX(0); transition: transform var(--motion-tab) var(--ease-enter); }
 .cl-tablist button[aria-selected='true'] { color: var(--text-primary); font-weight: 600; }

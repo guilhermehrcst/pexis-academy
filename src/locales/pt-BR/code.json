@@ -80,7 +80,7 @@
  "ending.stopped": "Interrompido",
  "ending.unavailable": "Runtime indisponível",
  "state.edit": "Apenas edição",
- "state.download": "A primeira execução baixa {size}. Depois disso, funciona sem conexão.",
+ "state.download": "A 1ª execução baixa {size}; depois, roda sem conexão.",
  "state.version": "Versão {version}",
  "state.flaws_one": "{count} problema",
  "state.flaws_other": "{count} problemas",
