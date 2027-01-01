@@ -13,7 +13,7 @@ const words = normalize([w.title, w.by, w.note, w.venue, SOURCES[w.source].name,
 const facts = [b[`one.${w.format}`], w.year, w.language === 'pt' ? null : b[`language.${w.language}`]].filter(Boolean);
 ---
 <li class="wk" data-work={w.id} data-item={copy ? undefined : w.key} data-copy-of={copy ? w.key : undefined} data-source={w.url} data-format={w.format} data-categories={w.categories.join(' ')} data-language={w.language} data-from={w.source} data-paths={(w.paths ?? []).join(' ')} data-words={words} data-year={w.year} data-licence={w.licence} data-venue={w.venue} data-checked={w.checked} data-file={w.file?.path} data-pages={w.file?.pages}>
-  <WorkCover title={w.title} by={w.by} format={w.format} category={w.categories[0]!} />
+  <WorkCover title={w.title} by={w.by} format={w.format} category={w.categories[0]!} language={w.language} />
   <div class="text">
     <h3 class="title"><a href={w.url} target="_blank" rel="noopener noreferrer"><span translate="no">{w.title}</span><span class="sr-only"> ({t.resource.newTab})</span></a></h3>
     <p class="by" translate="no">{w.by}</p>

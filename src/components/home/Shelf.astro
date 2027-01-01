@@ -10,7 +10,7 @@ import '../../styles/covers.css';
 ---
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">{AREA_ORDER.map((a) => <symbol id={`wk-${a}`} viewBox="0 0 200 200"><path d={pathOf(traco(a))} /></symbol>)}</svg>
 <ul class="shelf" role="list">
-  {featuredWorks().map((w) => <li><a href={`${routes.library}${queryOf({ work: w.id })}`}><WorkCover title={w.title} by={w.by} format={w.format} category={w.categories[0]!} /><span class="sr-only" translate="no">{w.title}, {w.by}</span></a></li>)}
+  {featuredWorks().map((w) => <li><a href={`${routes.library}${queryOf({ work: w.id })}`}><WorkCover title={w.title} by={w.by} format={w.format} category={w.categories[0]!} language={w.language} /><span class="sr-only" translate="no">{w.title}, {w.by}</span></a></li>)}
 </ul>
 
 <style>
