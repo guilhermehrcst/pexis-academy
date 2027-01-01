@@ -51,6 +51,15 @@ Faça cada passo nas duas versões. A coluna “Não deve mais” é o que se af
 
 E os dois que a auditoria deixou sem classe: `/buscar/?q=calculo` e `/cursos/?q=calculo` (achar *Calculus*); criar um flashcard com a frente ou o verso vazio (a mensagem tem de estar na página).
 
+Mais quatro, achados por quem corrigiu e presentes na versão publicada:
+
+| Passos | Não deve mais |
+| --- | --- |
+| PCode: executar algo que escreva 60 linhas, abrir outra aba do painel, executar de novo com erro | Deixar a mensagem abaixo do que se vê |
+| Firefox: escrever no Notes+ e no PCode e fechar a aba no mesmo instante | Perder o que foi escrito |
+| Safari, Home em 1280 px: rolar até o PCode e apertar “Abrir PCode” assim que aparece | Descer sob o dedo |
+| iPad de verdade: primeira visita ao Notes+, modo avião, abrir “Seus dados” | Vir sem estilo. **Não corrigido:** em cerca de 3% das vezes no WebKit automatizado |
+
 ## Regressões
 
 ```sh
