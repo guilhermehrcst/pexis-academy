@@ -37,6 +37,10 @@ sidebar, the bars and the navigation never take a colour (tested). Neutrals, but
 
 - **Faces.** Newsreader for display (H1, H2, names) and Google Sans Flex for text. Both are SIL OFL 1.1,
   self-hosted and preloaded.
+- **Editorial titles.** `.editorial-heading` (`src/styles/editorial.css`) is the voice of the museum and the library: Newsreader 500, -0.025em,
+  1.08, its optical size left to the size of the text. Titles, names of rooms, objects and people, chapters, dates of a timeline and collections
+  have it; menus, buttons, filters, labels, descriptions and the lists of sources do not. Only those two pages import it. Until the font comes, Georgia
+  stands in with its proportions. Nothing in Notes+, PCode, the courses or the header takes it (`tests/e2e/look.mjs`).
 - **Scale.** Fluid tokens, one continuous function of the width: `--fs-small`, `--fs-body`, `--fs-lead`,
   `--fs-h3`, `--fs-h2`, `--fs-h1` and `--fs-hero`.
 - **Display weights.** 440–460, with negative tracking.
@@ -48,6 +52,8 @@ sidebar, the bars and the navigation never take a colour (tested). Neutrals, but
 - **Container.** `.wrap`, with a max width of `--page` (72rem) plus gutters `--gutter` (16–40px).
 - **Borders.** Never put a border on `.wrap` itself, because its padding is the gutter. Use an inner
   element (fixed twice in V0.3).
+- **Thumbnails.** Every picture of a course, a playlist or a lesson is a `.video-thumbnail` (`src/styles/global.css`): 16:9, corners of
+  `--thumb-radius` (8px), no border, no shadow, and what grows stays inside it. The covers of the library and the pictures of the museum are not.
 - **Breakpoints.**
   - 640px: two columns appear.
   - 900px: editorial rows go to one line.
@@ -66,8 +72,8 @@ sidebar, the bars and the navigation never take a colour (tested). Neutrals, but
 | `PreparingNote` | The state of a path in preparation, said once ([data-preparing]). |
 | `home/HeroTitle` | "Aprenda sem limites." as type that moves: three words take turns in one reserved cell, letter by letter in the pen colours, over an organic line (`src/lib/home/hero.ts`). Once when first seen, in less than 5 s, and again when pointed at or come back to; then still, so it needs no pause (WCAG 2.2.2). One sentence for screen readers and without script; still with reduced motion. |
 | `home/Demo` | Notes+ drawn in its own parts, in eight scenes (`src/lib/home/demo.ts`). The first plays by itself, in less than 5 s; the others when they are opened; each rests at its end. No controls of media. Example data, said so. |
-| `HomeCourseFeature`, `VideoCard` | A course of the library and a playlist the team chose, both a 16:9 cover over title, who made it and facts. The picture of a playlist is asked of YouTube's image server only when the card comes near, over a drawn cover that stays when it does not come. |
-| `home/Disciplines` | The six areas in their own colour with an original drawing made of strokes (`src/lib/home/disciplines.ts`), and the six levels as a filter (a list of links without script). Counts come from the catalogue. |
+| `HomeCourseFeature`, `VideoCard` | A course of the library and a playlist the team chose, both a 16:9 cover over title, who made it and facts. On the Home: whole rows of four, three or two, and a row for the finger on a phone; search and filters are of `/cursos/`. The picture of a playlist is asked of YouTube's image server only when the card comes near, over a drawn cover that stays when it does not come. |
+| `home/Disciplines` | The six areas in their own colour with an original drawing made of strokes (`src/lib/home/disciplines.ts`). The whole card leads to `/cursos/` with that area chosen, where its subjects are offered. A drawing is made once, when it is first seen, and answers with one gesture of its own when pointed at. |
 | `home/Routes` | ENEM, UERJ and the first technology track as numbered stops on a line of the colours they go through. Each stop leads to its place; its details open in place. No progress is shown that nobody made. |
 | The closing (`#comecar`) | Six lines, one of each colour, that come together and go on (`src/lib/home/weave.ts`). Kept by the owner. |
 | `AreaList` | Editorial grid of areas, with subjects as 44px rows. |

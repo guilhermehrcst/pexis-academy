@@ -27,7 +27,7 @@ test('the featured cards cover with a photograph or the colour and line of their
   const feature = read('src/components/HomeCourseFeature.astro');
   assert.match(feature, /r\??\.curated\?\.image\?\.kind === 'photo'/, 'a graphic with its own lettering is never covered');
   assert.match(feature, /target="_blank" rel="noopener noreferrer"/);
-  assert.match(feature, /<div class="cover" data-hue=\{area\} aria-hidden="true">/, 'the picture is decorative: the title is the name, and is never set over it');
+  assert.match(feature, /<div class="cover video-thumbnail" data-hue=\{area\} aria-hidden="true">/, 'the picture is decorative: the title is the name, and is never set over it');
   assert.doesNotMatch(feature.replace(/^\/\/.*$/gm, ''), /listeners|ouvintes|progress|rating/i, 'no metric outside the comments');
   const { AREA_ORDER } = await import('../src/lib/taxonomy.ts');
   const { TRACO_IDS } = await import('../src/lib/notes/traco.ts');

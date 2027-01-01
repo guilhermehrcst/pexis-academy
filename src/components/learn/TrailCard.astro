@@ -13,7 +13,7 @@ const n = track.resourceIds.length;
 const steps = c[n === 1 ? 'count.steps_one' : 'count.steps_other'].replace('{count}', String(n));
 ---
 <li class="trail" data-item={`trail:${track.id}`} {...attributesOf(facetsOfTrack(track))}>
-  <div class="cover" data-hue="tecnologia" aria-hidden="true">
+  <div class="cover video-thumbnail" data-hue="tecnologia" aria-hidden="true">
     <svg class="line" viewBox="0 0 200 200" focusable="false"><path d={pathOf(traco('tecnologia'))} /></svg>
     <ol>{track.resourceIds.map(() => <li></li>)}</ol>
   </div>
@@ -29,7 +29,7 @@ const steps = c[n === 1 ? 'count.steps_one' : 'count.steps_other'].replace('{cou
 
 <style>
   .trail { position: relative; display: grid; align-content: start; gap: 10px; }
-  .cover { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: 10px; background: var(--hue-wash); color: var(--hue-ink); }
+  .cover { position: relative; display: grid; place-items: center; background: var(--hue-wash); color: var(--hue-ink); }
   .line { width: 34%; fill: none; stroke: currentColor; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
   /* As many marks as there are courses in it, in a row. */
   .cover ol { position: absolute; inset: auto 14px 12px; display: flex; gap: 5px; padding: 0; list-style: none; }

@@ -17,6 +17,7 @@ import { groups as pcode } from './code.mjs';
 import { groups as habits } from './habits.mjs';
 import { groups as works } from './library.mjs';
 import { groups as rooms } from './museum.mjs';
+import { groups as looks } from './look.mjs';
 
 // BROWSER=firefox or webkit runs the same scenarios there.
 const ENGINE = process.env.BROWSER ?? 'chromium';
@@ -1096,7 +1097,7 @@ async function sizes() {
 
 // Each group has its own browser contexts, so they do not see each other.
 // `npm run e2e -- home faults` runs only those; with no name, all.
-const groups = { ...habits({ scenario, fresh, at }), ...works({ scenario, fresh, at }), ...rooms({ scenario, fresh, at }), ...pcode({ scenario, fresh, at, problems }), journey, ...notebook({ scenario, fresh, at, problems }), ...handwriting({ scenario, fresh, at }), ...outside({ scenario, fresh, at, connection }), ...header({ scenario, fresh, at }), ...videos({ scenario, fresh, at, outside: withPlayer }), shell, faults, home, sizes };
+const groups = { ...habits({ scenario, fresh, at }), ...works({ scenario, fresh, at }), ...rooms({ scenario, fresh, at }), ...looks({ scenario, fresh, at }), ...pcode({ scenario, fresh, at, problems }), journey, ...notebook({ scenario, fresh, at, problems }), ...handwriting({ scenario, fresh, at }), ...outside({ scenario, fresh, at, connection }), ...header({ scenario, fresh, at }), ...videos({ scenario, fresh, at, outside: withPlayer }), shell, faults, home, sizes };
 const chosen = process.argv.slice(2);
 for (const name of chosen) assert.ok(name in groups, `no group ${name}: ${Object.keys(groups).join(', ')}`);
 const runs = (name) => !chosen.length || chosen.includes(name);

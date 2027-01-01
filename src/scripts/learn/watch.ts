@@ -87,7 +87,7 @@ function drawLessons(): void {
   $('[data-lessons-count]').textContent = ids.length ? msg('watch.progress', { done: ids.filter((id) => done.has(id)).length, count: ids.length }) : '';
   if (ol.children.length !== ids.length || [...ol.children].some((li, i) => (li as HTMLElement).dataset['video'] !== ids[i])) ol.replaceChildren(...ids.map((id, i) => h('li', { 'data-video': id },
     h('button', { type: 'button', onclick: () => goTo(id) },
-      h('span', { class: 'lw-thumb', 'aria-hidden': 'true' }, h('img', { alt: '', width: '120', height: '68', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', src: coverUrl(id) })),
+      h('span', { class: 'lw-thumb video-thumbnail', 'aria-hidden': 'true' }, h('img', { alt: '', width: '120', height: '68', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', src: coverUrl(id) })),
       h('span', { class: 'lw-lesson' }, h('b', {}, msg('watch.lesson', { count: i + 1 })), h('span', { 'data-name': true }), h('small', {}))))));
   [...ol.children].forEach((li, i) => {
     const id = ids[i]!;

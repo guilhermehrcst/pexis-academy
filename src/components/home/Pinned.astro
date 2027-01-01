@@ -7,7 +7,7 @@ import { coverUrl } from '../../lib/video/covers';
 import { PINNED as v, sourceOf } from '../../lib/home/video';
 import w from '../../locales/pt-BR/home.json';
 ---
-<div class="screen" data-pinned={v.id} data-title={v.title}>
+<div class="screen video-thumbnail" data-pinned={v.id} data-title={v.title}>
   <a class="play" href={sourceOf(v.id)} target="_blank" rel="noopener noreferrer" data-pinned-play>
     <span class="sr-only">{w['video.play']}: {v.title}</span><span class="sr-only" data-pinned-away> ({w['newTab']})</span>
     <picture>
@@ -26,10 +26,10 @@ import w from '../../locales/pt-BR/home.json';
 </div>
 
 <style>
-  .screen { position: relative; aspect-ratio: 16 / 9; overflow: clip; border-radius: clamp(10px, 1.2vw, 16px); background: var(--color-black); }
+  .screen { position: relative; background: var(--color-black); }
   .play { position: absolute; inset: 0; display: grid; place-items: center; }
   .play:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -3px; border-radius: inherit; }
-  img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale 900ms var(--ease-out); }
+  img { position: absolute; inset: 0; transition: scale 900ms var(--ease-out); }
   .button { position: relative; display: grid; place-items: center; width: clamp(64px, 8vw, 104px); aspect-ratio: 1; color: var(--color-black); background: var(--color-white); border-radius: 50%; transition: scale 260ms var(--ease-out); }
   .button :global(.ico) { width: 42%; height: 42%; translate: 6% 0; fill: currentColor; }
   .screen :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }

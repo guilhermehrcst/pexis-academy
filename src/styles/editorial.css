@@ -1,0 +1,11 @@
+/* The editorial voice of Paulex Edu: Newsreader (OFL-1.1, self-hosted), in the titles of the museum and of the library and nowhere else
+   in the workspace. What is used (menus, buttons, filters, labels, descriptions) keeps the face of the page it is in. Only these two pages
+   import this file, so only they carry the font for it. A title says so with .editorial-heading; its size is of its place. */
+/* Until it arrives, Georgia with its proportions, so that no line changes its length or its height: the widths of fourteen titles of these
+   pages, measured from 28 to 56 pixels, are 92 to 98 per cent of Georgia's. */
+@font-face { font-family: 'Newsreader Fallback'; src: local('Georgia'); size-adjust: 95%; ascent-override: 77.4%; descent-override: 27.9%; line-gap-override: 0%; }
+
+.mu, .wk-page { --font-editorial: 'Newsreader Variable', 'Newsreader', 'Newsreader Fallback', Georgia, serif; }
+.mu { --serif: var(--font-editorial); }
+/* :root is here so that it stands over what the workspace says of h1, h2 and h3 (.nt.lh-body h1, learn.css). */
+:root :is(.mu, .wk-page) .editorial-heading { font-family: var(--font-editorial); font-weight: 500; font-optical-sizing: auto; letter-spacing: -0.025em; line-height: 1.08; }

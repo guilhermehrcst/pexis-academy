@@ -18,6 +18,9 @@
   --action: var(--link);
   --tint-neutral: var(--active);
 
+  /* Every thumbnail of a course, a playlist or a lesson (.video-thumbnail, below). */
+  --thumb-radius: 8px;
+
   --sans: 'Google Sans Flex Variable', 'Google Sans Flex', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   /* Newsreader (OFL-1.1, self-hosted): the academic voice of the display type. Body text stays sans. */
   --serif: 'Newsreader Variable', 'Newsreader', Georgia, 'Times New Roman', serif;
@@ -97,6 +100,11 @@ h1, h2 { font-family: var(--serif); font-weight: 460; letter-spacing: -0.02em; f
 p, li { text-wrap: pretty; }
 img, svg { display: block; max-width: 100%; }
 ul[role='list'], ol[role='list'] { list-style: none; padding: 0; }
+
+/* The picture of a course, a playlist or a lesson, wherever it is. One shape for all: what moves inside it stays inside it, and it has
+   no border and no shadow. Not for the covers of the library nor for the pictures of the museum. */
+.video-thumbnail { aspect-ratio: 16 / 9; border-radius: var(--thumb-radius); overflow: hidden; }
+.video-thumbnail img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
 a:hover { color: var(--action); }

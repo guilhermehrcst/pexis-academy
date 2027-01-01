@@ -31,7 +31,7 @@ const others = EXHIBITIONS.filter((x) => e.near.includes(x.id));
 <article class="mu-room" id={e.id} data-room={e.id} data-model={e.model} data-hue={e.hue} aria-labelledby={`${e.id}-titulo`}>
   <p class="mu-way" data-way><a class="mu-link" href={routes.museum} data-back><Icon name="back" /><span data-back-label>{m['room.back']}</span></a></p>
   <header class="mu-head">
-    <h2 id={`${e.id}-titulo`} tabindex="-1" data-room-title>{m[`show.${e.id}`]}</h2>
+    <h2 class="editorial-heading" id={`${e.id}-titulo`} tabindex="-1" data-room-title>{m[`show.${e.id}`]}</h2>
     <p class="mu-lead">{m[`lead.${e.id}`]}</p>
     <div class="mu-doing" data-doing hidden>
       <button class="mu-btn" type="button" data-note><Icon name="pencil" /><span>{m['room.note']}</span></button>
@@ -41,7 +41,7 @@ const others = EXHIBITIONS.filter((x) => e.near.includes(x.id));
   </header>
 
   <section class="mu-try" aria-labelledby={`${e.id}-modelo`}>
-    <div class="mu-try-head"><h3 id={`${e.id}-modelo`}>{m[TITLE[e.model]]}</h3><p>{m[`model.${e.nature}`]}</p></div>
+    <div class="mu-try-head"><h3 class="editorial-heading" id={`${e.id}-modelo`}>{m[TITLE[e.model]]}</h3><p>{m[`model.${e.nature}`]}</p></div>
     {e.model === 'solar' && <Solar />}{e.model === 'engine' && <Engine />}{e.model === 'programs' && <Programs />}{e.model === 'balloon' && <Balloon />}{e.model === 'ruler' && <Ruler />}{e.model === 'atom' && <Atom />}
     <p class="mu-limits" lang="pt-BR">{e.limits}</p>
   </section>
@@ -49,26 +49,26 @@ const others = EXHIBITIONS.filter((x) => e.near.includes(x.id));
   <div class="mu-text">
     {e.sections.map((s) => (
       <section>
-        <h3 lang="pt-BR">{s.title}</h3>
+        <h3 class="editorial-heading" lang="pt-BR">{s.title}</h3>
         <div lang="pt-BR">{s.text.map((p) => <p>{p}</p>)}<p class="mu-from">{s.from.map((id, i) => <>{i > 0 && ' '}<a href={`#${e.id}-fonte-${id}`} aria-label={`Fonte ${sources.indexOf(id) + 1} da sala ${name}`}>{sources.indexOf(id) + 1}</a></>)}</p></div>
       </section>
     ))}
   </div>
 
   <section class="mu-time" aria-labelledby={`${e.id}-tempo`}>
-    <h3 id={`${e.id}-tempo`}>{m['room.moments']}</h3>
-    <ol role="list" lang="pt-BR">{e.moments.map((x) => <li><b>{x.when}</b><p>{x.text}</p></li>)}</ol>
+    <h3 class="editorial-heading" id={`${e.id}-tempo`}>{m['room.moments']}</h3>
+    <ol role="list" lang="pt-BR">{e.moments.map((x) => <li><b class="editorial-heading">{x.when}</b><p>{x.text}</p></li>)}</ol>
   </section>
 
   {e.objects.length > 0 && (
     <section class="mu-objects" aria-labelledby={`${e.id}-objetos`}>
-      <h3 id={`${e.id}-objetos`}>{m['room.objects']}</h3>
+      <h3 class="editorial-heading" id={`${e.id}-objetos`}>{m['room.objects']}</h3>
       <div class="mu-wall">
         {e.objects.map(objectOf).map((o) => (
           <figure class="mu-object" id={`${e.id}-${o.id}`} data-object={o.id} style={`--shape: ${(o.image.w / o.image.h).toFixed(3)}`}>
             <a href={to(e.id, o.id)} aria-label={m['object.see'].replace('{title}', o.title).replace('{room}', name)} data-see><img src={o.image.src} width={o.image.w} height={o.image.h} alt={o.alt} lang="pt-BR" loading="lazy" decoding="async"></a>
             <figcaption>
-              <h4 lang="pt-BR" tabindex="-1">{o.title}</h4>
+              <h4 class="editorial-heading" lang="pt-BR" tabindex="-1">{o.title}</h4>
               <p lang="pt-BR">{o.text}</p>
               <dl>
                 <div><dt>{m['object.author']}</dt><dd translate="no">{o.author}</dd></div>
@@ -96,5 +96,5 @@ const others = EXHIBITIONS.filter((x) => e.near.includes(x.id));
     <ol>{sources.map((id) => <li id={`${e.id}-fonte-${id}`}><a href={SOURCES[id].url} target="_blank" rel="noopener noreferrer"><span lang="pt-BR">{SOURCES[id].name}</span><span class="sr-only"> ({t.resource.newTab})</span></a></li>)}</ol>
     <p>{m['room.sourcesWhy']}</p>
   </section>
-  <nav class="mu-near" aria-label={m['room.nearOf'].replace('{room}', name)}><h3>{m['room.near']}</h3><ul role="list">{others.map((x) => <li><a href={to(x.id)}>{m[`show.${x.id}`]}</a></li>)}</ul></nav>
+  <nav class="mu-near" aria-label={m['room.nearOf'].replace('{room}', name)}><h3>{m['room.near']}</h3><ul role="list">{others.map((x) => <li><a class="editorial-heading" href={to(x.id)}>{m[`show.${x.id}`]}</a></li>)}</ul></nav>
 </article>
