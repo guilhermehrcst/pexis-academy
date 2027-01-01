@@ -28,7 +28,7 @@ interface Props {
 const { title, description, noindex = false, wide = false, museum = false } = Astro.props;
 ---
 <!doctype html>
-<html lang={t.htmlLang} data-wide={wide || undefined} data-museum={museum || undefined}>
+<html lang={t.htmlLang} data-wide={wide || undefined} data-museum={museum || undefined} data-filters={museum ? '' : undefined}>
 <head>
   <Head {title} {description} {noindex} />
   <link rel="preload" href={sansLatin} as="font" type="font/woff2" crossorigin>

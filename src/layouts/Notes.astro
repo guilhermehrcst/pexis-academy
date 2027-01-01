@@ -60,7 +60,7 @@ const inside = (href: string) => (href === routes.notes ? path === href : path.s
 const mark = (href: string) => ({ 'aria-current': href === path ? ('page' as const) : undefined, 'data-inside': inside(href) ? '' : undefined });
 ---
 <!doctype html>
-<html lang={t.htmlLang} data-notes>
+<html lang={t.htmlLang} data-notes data-filters={path === routes.notes ? 'view' : undefined}>
 <head>
   <!-- Inline and first: read from the stylesheet it arrives too late one time in three, and the browser gives the transition up. -->
   <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>

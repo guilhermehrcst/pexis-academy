@@ -10,7 +10,69 @@ const voice = (page, selector) => page.locator(selector).first().evaluate((el) =
 });
 const TITLE = { family: 'Newsreader', drawn: true, weight: '500', tall: 1.08, close: -0.025 };
 
-export const groups = ({ scenario, fresh, at }) => ({
+/** Pages with something in their address: where it is, and what is to be seen of it. The first ones filter by it; the last ones do not. */
+const ASKED = [
+  ['/cursos/?ver=playlists', '.library [data-answer-title]'], ['/cursos/?q=fisica', '.library'], ['/biblioteca/?q=machado', '[data-works]'], ['/museu/?exposicao=linguagens', '.mu'], ['/code/#linguagem=cobol', '[data-code-home] h1'], ['/notes/?view=nada', '.nt-main h1'],
+  ['/cursos/assistir/#x', '.nt-main'], ['/cursos/assistir/#v=ClFyG_x2-9k', '.nt-main'], ['/notes/biblioteca/?view=fichas', '.nt-main h1'], ['/notes/anotacoes/#x', '.nt-main h1'],
+];
+/** Seen, and no longer waiting: before its clothes come, nothing of a page is hidden, and nothing of it is drawn either. */
+const shown = (page, selector) => page.locator(`:root:not([data-wait]) ${selector} >> visible=true`).first();
+
+export const groups = ({ scenario, fresh, at, problems }) => ({
+  async opening() {
+    await scenario('a page with something in its address is there in less than a second, and nothing waits for a clock', async () => {
+      const context = await fresh({ viewport: { width: 1366, height: 800 } });
+      const page = await context.newPage();
+      for (const [path, what] of ASKED) {
+        await page.goto('about:blank');
+        await page.goto(at(path), { waitUntil: 'commit' });
+        await shown(page, what).waitFor({ timeout: 8000 });
+        // From the page itself: what the machine of the test takes to open a tab is not of the page.
+        const ms = await page.evaluate(() => performance.now());
+        assert.ok(ms < 1000, `${path}: ${Math.round(ms)} ms`);
+        assert.equal(await page.evaluate(() => document.documentElement.hasAttribute('data-wait')), false, path);
+      }
+      await context.close();
+    });
+    await scenario('when the scripts of a page do not come, what it has is shown whole', async () => {
+      const context = await fresh({ viewport: { width: 1366, height: 800 } });
+      const page = await context.newPage();
+      await page.route(/\/_astro\/.*\.js/, (r) => r.abort());
+      for (const [path, what] of ASKED) {
+        await page.goto('about:blank'); await page.goto(at(path), { waitUntil: 'commit' });
+        await shown(page, what.replace(' [data-answer-title]', '')).waitFor({ timeout: 4000 });
+      }
+      await context.close();
+    });
+    await scenario('while the scripts are late, a page that filters says it is opening, in the theme it will have; then it is filtered', async () => {
+      const context = await fresh({ viewport: { width: 390, height: 844 }, colorScheme: 'dark' });
+      const page = await context.newPage();
+      await page.route(/\/_astro\/.*\.js/, async (r) => { await new Promise((done) => setTimeout(done, 1500)); await r.continue().catch(() => {}); });
+      for (const [path, box] of [['/cursos/?ver=playlists', '.library'], ['/museu/?exposicao=linguagens', '.mu'], ['/code/#linguagem=cobol', '[data-code-home]'], ['/biblioteca/?q=machado', '[data-works]']]) {
+        await page.goto('about:blank'); await page.goto(at(path), { waitUntil: 'commit' });
+        await page.locator(box).first().waitFor({ state: 'attached' });
+        await page.waitForTimeout(700);
+        const late = await page.locator(box).first().evaluate((el) => { const s = getComputedStyle(el, '::before'); return { says: s.content, seen: s.visibility, clear: s.opacity, theme: document.documentElement.dataset.theme, wait: document.documentElement.hasAttribute('data-wait') }; });
+        assert.match(late.says, /Abrindo/, path); assert.deepEqual([late.seen, late.clear, late.theme, late.wait], ['visible', '1', 'dark', true], path);
+        await page.locator(`:root:not([data-wait]) ${box}`).first().waitFor({ timeout: 15_000 });
+      }
+      await context.close();
+    });
+    await scenario('a page that filters nothing never hides itself', async () => {
+      const context = await fresh({ viewport: { width: 1366, height: 800 } });
+      const page = await context.newPage();
+      await page.route(/\/_astro\/.*\.js/, async (r) => { await new Promise((done) => setTimeout(done, 1500)); await r.continue().catch(() => {}); });
+      for (const path of ['/cursos/assistir/#x', '/notes/biblioteca/?view=fichas', '/notes/aulas/funcoes/#x', '/sobre/#privacidade']) {
+        await page.goto('about:blank'); await page.goto(at(path), { waitUntil: 'commit' });
+        await page.locator('main').first().waitFor({ timeout: 1400 });
+        assert.equal(await page.evaluate(() => document.documentElement.hasAttribute('data-wait')), false, path);
+      }
+      await context.close();
+    });
+    // What the browser says, a moment later, of the scripts these scenarios took away or left behind.
+    await new Promise((done) => setTimeout(done, 500));
+    for (let i = problems.length - 1; i >= 0; i--) if (/net::ERR_FAILED|(?:Loading failed for the|[Ii]mport(?:ing|ed)?(?: a)?(?: dynamically imported)?|error loading dynamically imported) module|bounce tracker/.test(problems[i])) problems.splice(i, 1);
+  },
   async look() {
     await scenario('every thumbnail of a course, a playlist or a lesson is 16:9 with corners of 8px, and what grows stays inside it', async () => {
       const context = await fresh({ viewport: { width: 1440, height: 900 } });

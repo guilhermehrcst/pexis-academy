@@ -77,7 +77,7 @@ const shown: Group[] = groups ?? [
 const doors = headerDoors();
 ---
 <!doctype html>
-<html lang={t.htmlLang} data-notes data-learn>
+<html lang={t.htmlLang} data-notes data-learn data-filters={player ? undefined : ''}>
 <head>
   <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
   <Head {title} {description} {player} {own} api={area === 'courses' ? __VIDEO_API__ : ''} />

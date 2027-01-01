@@ -16,6 +16,8 @@
 .mu h4 { font-size: 1.1875rem; }
 .mu .ico { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 :root[data-museum][data-wait] .mu { visibility: hidden; }
+:root[data-museum][data-wait] .mu::before { content: 'Abrindo…'; position: absolute; padding-block: 24px; visibility: visible; color: var(--text-secondary); animation: opening 1ms 400ms both; }
+@keyframes opening { from { opacity: 0; } }
 /* A room asked for by its address: the pictures of the hall do not come before its own. */
 :root[data-museum][data-wait] .mu-plan img { display: none; }
 

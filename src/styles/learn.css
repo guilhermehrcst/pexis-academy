@@ -69,7 +69,10 @@
 .lh-toggle[aria-expanded='false'] .ico { transform: none; }
 
 /* ---- The page */
-:root[data-wait] .library { visibility: hidden; }
+:root[data-wait] :is(.library, [data-works]) { visibility: hidden; }
+/* Said only when it takes long enough to be noticed; it takes no room, so that nothing moves when the page comes. */
+:root[data-wait] :is(.library, [data-works])::before { content: 'Abrindo…'; position: absolute; padding: 24px; visibility: visible; color: var(--text-secondary); animation: opening 1ms 400ms both; }
+@keyframes opening { from { opacity: 0; } }
 .lh-body .nt-main { scroll-padding-top: 76px; }
 .lh-note { margin: 12px var(--learn-side); padding: 12px 16px; border-radius: var(--radius-control); background: var(--surface); font-size: 0.9375rem; }
 

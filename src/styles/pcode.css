@@ -23,6 +23,8 @@
 /* ---- The start screen: an ordinary page, which scrolls as one. */
 :root[data-pcode]:not(:has([data-code-root]:not([hidden]))) { height: auto; overflow: visible; overscroll-behavior: auto; }
 :root[data-pcode][data-wait] [data-code-home] { visibility: hidden; }
+:root[data-pcode][data-wait] [data-code-home]::before { content: 'Abrindo o PCode…'; position: absolute; padding: 24px; visibility: visible; color: var(--text-secondary); animation: opening 1ms 400ms both; }
+@keyframes opening { from { opacity: 0; } }
 [data-code-body]:not([data-ready]) { visibility: hidden; }
 .cl-opening { position: absolute; inset: 0; display: grid; place-content: center; color: var(--text-secondary); }
 .pc { background: var(--pcode-background); }

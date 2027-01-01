@@ -234,7 +234,7 @@ export const groups = ({ scenario, fresh, at, outside }) => {
         for (const path of ['/cursos/assistir/#v=ClFyG_x2-9k', '/cursos/assistir/?fbclid=x#v=ClFyG_x2-9k', '/cursos/assistir/?v=xx']) {
           await page.goto('about:blank');
           await page.goto(at(path), { waitUntil: 'domcontentloaded' });
-          // Less than what theme.js waits for a page that never says it is drawn.
+          // It filters nothing, so it waits for nothing (public/theme.js).
           await page.locator('main h1').waitFor({ timeout: 2000 });
         }
         await context.close();
