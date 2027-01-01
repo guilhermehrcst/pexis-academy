@@ -2,24 +2,15 @@
 // name a published course of the library (src/lib/libraries.ts); the records, their titles, providers and
 // facts come from the catalogue itself. An unknown, unpublished or non-course id fails the build: the Home
 // never shows what the library does not hold, and never the same course twice.
-// V2.2 adds the order of the six path cards, the one thing here that is not about courses.
 // No asset imports: this module runs under Node's test runner.
 import { publishedResources, type PublishedLearningResource } from './learning-resources.ts';
 import { libraryOf } from './libraries.ts';
-import type { PathId } from './taxonomy.ts';
 import { pickOf, type Pick } from './video/team.ts';
 import { WORKS, type Work } from './library/works.ts';
 import { EXHIBITIONS, type Exhibition } from './museum/exhibitions.ts';
 import type { ExhibitionId } from './museum/state.ts';
 
-/** The order of the six path cards on the Home ("Aprenda do seu jeito."): the order of the header's line
- *  (Fundamental, Médio, Pré-Militar, Vestibular, Superior, Tecnologia), so the page and the navigation read
- *  alike. It is the Home's own list, typed and kept here on purpose: PATH_ORDER (src/lib/taxonomy.ts) orders
- *  other pages (the course filters, the footer, the sitemap) and stays as it is. A test holds the two orders
- *  that must agree (this one and the header's NAV_PATHS) and that every path appears once. */
-export const HOME_PATH_ORDER = ['ensino-fundamental', 'ensino-medio', 'pre-militar', 'vestibulares', 'ensino-superior', 'tecnologia'] as const satisfies readonly PathId[];
-
-/** "Explore novas possibilidades": a small sample across paths, chosen by the editors. */
+/** "Explore novos conhecimentos.": a small sample across paths, chosen by the editors. */
 export const FEATURED_COURSE_IDS = ['cs50p', 'kultivi-writing-enem', 'mit-1801sc', 'cs50ai'] as const;
 
 /** Beside them, playlists of lessons the team chose (src/lib/video/team.ts), by id: two for each area that has more than one, in

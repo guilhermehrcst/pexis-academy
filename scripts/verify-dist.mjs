@@ -84,7 +84,6 @@ const VIEW_HREF = (path) => `/cursos/?nivel=${LEVEL[path]}#cursos-${path}`;
 
 /** The order of the six path cards on the Home (V2.2): the header's line, not the taxonomy's. Written out by
  *  hand, independent of HOME_PATH_ORDER (src/lib/home-featured.ts), which it must equal. */
-const HOME_PATHS = ['/ensino-fundamental/', '/ensino-medio/', '/pre-militar/', '/vestibulares/', '/ensino-superior/', '/tecnologia/'];
 /** What /cursos/ lists: courses as its resources, and beside them the materials to practise with. Mirrors src/lib/libraries.ts. */
 const LIBRARIES = { '/cursos/': ['course', 'track', 'playlist', 'lessons', 'lesson'] };
 const MATERIAL_FORMATS = ['practice', 'simulator', 'past-exam', 'reference'];
@@ -684,27 +683,16 @@ const hrefsIn = (fragment) => attrs(fragment, /<a\b[^>]*\shref="([^"]+)"/g);
 const PUBLISHED_RESOURCE_IDS = new Set();
 /** Each search result for a resource, and the page#anchor it opens (V0.4 M4). */
 const SEARCH_RESOURCE_TARGETS = new Map();
-/** The distinct resources each page renders, and the count the Home prints for each path (V0.4 §5.3). */
+/** The distinct resources each page renders. */
 const PAGE_RESOURCE_IDS = new Map();
 /** What /cursos/ lists beside the courses. */
 const MATERIALS = new Set();
-const HOME_PATH_COUNTS = new Map();
-/** What the disciplines of the Home say they have for each level, together. */
-const HOME_AREA_COUNTS = new Map();
 
 /** The Home (Home V1) answers three questions fast: what can I learn here, where is the content, how do I start.
  *  It orients; it lists courses only in #cursos, a small editorial sample of the published library. */
 function checkHome(path, html, resources) {
   const main = /<main\b[\s\S]*<\/main>/.exec(html)?.[0] ?? '';
   const hero = main.slice(0, Math.max(0, main.search(/<section\b/)));
-  // The search is the site's own: a native GET form to /buscar/ with the field q, labelled, without script.
-  const form = /<form\b[^>]*\sdata-home-search[\s\S]*?<\/form>/.exec(main)?.[0] ?? '';
-  if (!/\saction="\/buscar\/"/.test(form) || !/\smethod="get"/.test(form) || !/\srole="search"/.test(form)) fail(path, 'the Home search is a GET form to /buscar/ (role="search")');
-  const field = /<input\b[^>]*\sname="q"[^>]*>/.exec(form)?.[0] ?? '';
-  if (!field || !/placeholder="O que você quer aprender\?"/.test(field)) fail(path, 'the Home search field is q, "O que você quer aprender?"');
-  const fieldId = /\sid="([^"]+)"/.exec(field)?.[1];
-  if (!fieldId || !new RegExp(`<label\\b[^>]*for="${fieldId}"`).test(form)) fail(path, 'the Home search field has a label');
-  if (!/<button\b[^>]*type="submit"/.test(form)) fail(path, 'the Home search has a submit button');
   if (!hero.includes('href="/notes/"') || !hero.includes('href="/cursos/"')) fail(path, 'the hero offers Notes+ and the course library');
   // The demonstration: the product drawn in its own parts, for sight only (a sentence says it for assistive tech), with
   // nothing in it that can be focused or read as this page's headings, and said to hold example data.
@@ -734,8 +722,8 @@ function checkHome(path, html, resources) {
   if (videos.length < 4 || videos.length > 8) fail(path, `#cursos shows ${videos.length} playlists (4 to 8)`);
   for (const video of videos) if (!/^\/cursos\/assistir\/#lista=[\w-]+$/.test(hrefsIn(video).join())) fail(path, `a playlist of the Home leads to ${hrefsIn(video).join(',') || 'nowhere'}`);
   if (/<(iframe|video)\b|autoplay/.test(main)) fail(path, 'nothing plays by itself on the Home');
-  // Each filter of the row leaves something, and the ones of areas name an area.
-  for (const [, by, value] of courses.matchAll(/<button\b[^>]*\sdata-show="(kind|area):([a-z]+)"/g)) if (!new RegExp(`<li\\b[^>]*\\sdata-${by}="${value}"`).test(courses)) fail(path, `the filter ${by}:${value} leaves nothing`);
+  // Searching and filtering are the work of /cursos/: here a few cards and one way to all of them.
+  if (/<(?:form|input|select|button\b(?![^>]*\sdata-save=))/.test(courses)) fail(path, '#cursos has a control that belongs to the catalogue');
   // Featured paths: at most three, each a real guide or track. Its name and its button lead to its page here; each step to its own place.
   const paths = sectionOf(html, /<section\b[^>]*\sid="trilhas"/);
   if (!paths) fail(path, 'section#trilhas missing');
@@ -809,37 +797,24 @@ function checkHelp(path, html) {
   }
 }
 
-/** "O que você quer aprender?": the six disciplines, each leading to its area and to each of its subjects, with its original drawing,
- *  and the six levels. The order is the Home's own (the /materias/ index keeps the taxonomy's). */
+/** "O que você quer aprender?": the six disciplines, each one link to the catalogue with its area chosen, and its original drawing. The
+ *  order is the Home's own (the /materias/ index keeps the taxonomy's). */
 const HOME_AREAS = ['matematica', 'linguagens', 'natureza', 'humanas', 'tecnologia', 'idiomas'];
 function checkHomeAreaCards(path, fragment) {
   const cards = [...fragment.matchAll(/<li\b[^>]*\sclass="discipline[^"]*"[^>]*\sdata-area="([^"]+)"[^>]*>([\s\S]*?)<\/li>/g)];
-  const expected = HOME_AREAS.map((id) => {
-    const subjects = AREA_GROUPS.find(([area]) => area === id)[1];
-    return [id, subjects.length === 1 ? subjects : [`/materias/#area-${id}`, ...subjects]];
-  });
   const shown = cards.map(([, id, body]) => [id, hrefsIn(body)]);
-  if (JSON.stringify(shown) !== JSON.stringify(expected)) fail(path, `area card destinations ${JSON.stringify(shown)}`);
+  if (JSON.stringify(shown) !== JSON.stringify(HOME_AREAS.map((id) => [id, [`/cursos/?disciplina=${id}`]]))) fail(path, `area card destinations ${JSON.stringify(shown)}`);
   const arts = fragment.match(/<svg\b[^>]*viewBox="0 0 200 200"[^>]*>/g) ?? [];
   if (arts.length !== HOME_AREAS.length || arts.some((svg) => !/aria-hidden="true"/.test(svg) || !/focusable="false"/.test(svg))) fail(path, `#areas has ${arts.length} decorative drawings`);
-  // The levels, in the header's order: a list of links without script, each with what is published for it.
-  const levels = [...fragment.matchAll(/<li\b[^>]*\sdata-level-of="[^"]+"[^>]*>([\s\S]*?)<\/li>/g)].map((m) => m[1]);
-  const hrefs = levels.flatMap(hrefsIn);
-  if (JSON.stringify(hrefs) !== JSON.stringify(HOME_PATHS)) fail(path, `#areas levels ${hrefs.join(',')}`);
-  for (const level of levels) {
-    const href = hrefsIn(level)[0];
-    const n = /\sdata-path-count="(\d+)"/.exec(level)?.[1];
-    if (PREPARING.includes(href)) { if (n !== undefined || !/Em preparação/.test(level)) fail(path, `#areas marks ${href} as in preparation`); continue; }
-    if (!new RegExp(`>${n} recursos?\\b`).test(level)) fail(path, `#areas ${href} prints a count other than ${n}`);
-    HOME_PATH_COUNTS.set(href, Number(n));
-  }
-  // What a discipline has for a level: how much, and where in that level's own page the card leads while the level is chosen.
-  for (const [, id, body] of cards) for (const [, level, href, text] of body.matchAll(/<p\b[^>]*\sdata-count="([^"]+)"[^>]*\sdata-href="([^"]+)"[^>]*>([\s\S]*?)<\/p>/g)) {
-    const n = Number(/^(\d+) recursos?\b/.exec(text)?.[1]);
-    if (!(n > 0) || !href.startsWith(`/${level}/`) || !fragment.includes(`data-level="${level}"`)) fail(path, `#areas ${id}: ${level} says "${text}" and leads to ${href}`);
-    const [page, anchor] = href.split('#');
-    if (!existsSync(fileFor(page)) || (anchor && !hasId(readFileSync(fileFor(page), 'utf8'), anchor))) fail(path, `#areas ${id}: ${href} does not exist`);
-    HOME_AREA_COUNTS.set(level, (HOME_AREA_COUNTS.get(level) ?? 0) + n);
+  // Each finds something there, and the catalogue offers what an area is made of: the subjects the site has pages for.
+  const catalogue = readFileSync(fileFor('/cursos/'), 'utf8');
+  const themes = new Set([...catalogue.matchAll(/<li\b[^>]*\sdata-themes="([^"]*)"/g)].flatMap((m) => m[1].split(' ')));
+  for (const id of HOME_AREAS) {
+    if (!themes.has(id)) fail('/cursos/', `the discipline ${id} leaves nothing`);
+    const parts = hrefsIn(new RegExp(`<ul\\b[^>]*\\sdata-parts="${id}"[^>]*>([\\s\\S]*?)</ul>`).exec(catalogue)?.[1] ?? '').map((h) => h.split('=').at(-1));
+    for (const part of parts) if (!themes.has(part)) fail('/cursos/', `${part}, offered inside ${id}, leaves nothing`);
+    const subjects = AREA_GROUPS.find(([area]) => area === id)[1].map((h) => h.split('/').at(-2));
+    if (subjects.length > 1 && JSON.stringify(parts) !== JSON.stringify(subjects.filter((x) => themes.has(x)))) fail('/cursos/', `${id} is made of ${subjects.join(',')}; the catalogue offers ${parts.join(',')}`);
   }
 }
 
@@ -1170,8 +1145,16 @@ for (const path of SECTION_NAV_PAGES) {
   }
 }
 
-/* Every count the Home prints for a path is the number of distinct resources that path's pages render:
+/* The levels are chosen in the catalogue, where the Home leads: what each leaves there is exactly what that level's pages render, and
    Vestibular holds its exams' pages too (V0.4 §5.3). Counted from the DOM, never from the data module. */
+const HOME_PATH_COUNTS = new Map();
+{
+  const ids = new Map();
+  for (const [, attrs, id] of readFileSync(fileFor('/cursos/'), 'utf8').matchAll(/<li\b([^>]*\sdata-(?:resource-id|material)="([^"]+)"[^>]*)>/g)) {
+    for (const level of (/\sdata-paths="([^"]*)"/.exec(attrs)?.[1] ?? '').split(' ').filter(Boolean)) ids.set(level, (ids.get(level) ?? new Set()).add(id));
+  }
+  for (const [level, held] of ids) HOME_PATH_COUNTS.set(`/${level}/`, held.size);
+}
 {
   const PATH_PAGES = {
     '/ensino-medio/': ['/ensino-medio/'],
@@ -1181,16 +1164,10 @@ for (const path of SECTION_NAV_PAGES) {
     '/tecnologia/': ['/tecnologia/'],
   };
   const counted = [...HOME_PATH_COUNTS.keys()].sort();
-  if (JSON.stringify(counted) !== JSON.stringify(Object.keys(PATH_PAGES).sort())) fail('/', `#areas counts ${counted.join(',')}`);
+  if (JSON.stringify(counted) !== JSON.stringify(Object.keys(PATH_PAGES).sort())) fail('/cursos/', `levels ${counted.join(',')}`);
   for (const [href, pages] of Object.entries(PATH_PAGES)) {
     const rendered = new Set(pages.flatMap((page) => [...(PAGE_RESOURCE_IDS.get(page) ?? [])]));
-    if (HOME_PATH_COUNTS.get(href) !== rendered.size) fail('/', `#areas says ${HOME_PATH_COUNTS.get(href)} for ${href}; its pages render ${rendered.size}`);
-    // Together, the disciplines of a level say what its pages render of the six areas: a resource outside them (Psicologia) or with
-    // no subject (a whole past exam) is in the level and in no discipline.
-    const subjects = new Set([...AREA_GROUPS.flatMap(([, hrefs]) => hrefs.map((h) => h.split('/').at(-2)))]);
-    const inAreas = new Set(pages.flatMap((page) => [...readFileSync(fileFor(page), 'utf8').matchAll(/<li\b([^>]*\sdata-resource-id="[^"]+"[^>]*)>/g)]
-      .filter((item) => subjects.has(resourceAttr(item, 'data-subject'))).map((item) => resourceAttr(item, 'data-resource-id'))));
-    if ((HOME_AREA_COUNTS.get(href.slice(1, -1)) ?? 0) !== inAreas.size) fail('/', `the disciplines say ${HOME_AREA_COUNTS.get(href.slice(1, -1)) ?? 0} for ${href}; its pages render ${inAreas.size} of the six areas`);
+    if (HOME_PATH_COUNTS.get(href) !== rendered.size) fail('/cursos/', `${HOME_PATH_COUNTS.get(href)} for ${href}; its pages render ${rendered.size}`);
   }
 }
 

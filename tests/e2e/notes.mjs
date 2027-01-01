@@ -776,7 +776,7 @@ async function home() {
     const context = await fresh({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
     const moving = () => page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length);
-    const waiting = () => page.evaluate(() => [...document.querySelectorAll('main [style*="visibility"]')].filter((el) => el.style.visibility === 'hidden' && !el.matches('[data-row-arrows]')).length);
+    const waiting = () => page.evaluate(() => [...document.querySelectorAll('main [style*="visibility"]')].filter((el) => el.style.visibility === 'hidden' ).length);
     const title = () => page.evaluate(() => [...document.querySelectorAll('.promise *')].some((el) => el.getAnimations().some((a) => a.playState === 'running')));
     await page.goto(at('/'));
     await page.locator('[data-demo-scene][aria-current]').waitFor();
@@ -966,32 +966,74 @@ async function home() {
     await context.close();
   });
 
-  await scenario('Home: the row filters and scrolls by its buttons; a level leaves its disciplines; a route opens', async () => {
-    const context = await fresh({ viewport: { width: 1024, height: 768 }, reducedMotion: 'reduce' });
+  await scenario('Home: the courses are whole rows, and each discipline leads to the catalogue with itself chosen', async () => {
+    const context = await fresh({ viewport: { width: 1180, height: 820 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
     await page.goto(at('/'));
-    const [back, next] = [page.locator('[data-row-to="-1"]'), page.locator('[data-row-to="1"]')];
-    assert.equal(await back.getAttribute('aria-disabled'), 'true');
-    await next.click();
-    await page.waitForFunction(() => document.querySelector('[data-row]').scrollLeft > 50);
-    await page.waitForFunction(() => document.querySelector('[data-row-to="-1"]').getAttribute('aria-disabled') === 'false');
-    // Every filter leaves only what it says, and from the beginning.
-    const filters = await page.locator('[data-row-filter] button').all();
-    for (const button of [...filters.slice(1), filters[0]]) {
-      await button.click();
-      const [by, value] = (await button.getAttribute('data-show')).split(':');
-      await page.waitForFunction(([by, value]) => { const shown = [...document.querySelectorAll('[data-row] > li')].filter((li) => !li.hidden); return shown.length > 0 && shown.every((li) => !by || li.dataset[by] === value) && document.querySelector('[data-row]').scrollLeft === 0; }, [by, value]);
-      assert.equal(await page.locator('[data-row-filter] [aria-pressed=true]').count(), 1);
+    const shown = () => page.evaluate(() => {
+      const boxes = [...document.querySelectorAll('.courses > li')].map((li) => li.getBoundingClientRect()).filter((b) => b.width);
+      return { cards: boxes.length, columns: new Set(boxes.map((b) => Math.round(b.left))).size, widths: new Set(boxes.map((b) => Math.round(b.width))).size, cut: boxes.filter((b) => b.left < 0 || b.right > innerWidth + 0.5).length, over: document.documentElement.scrollWidth - innerWidth };
+    });
+    for (const [width, height, columns] of [[1920, 1080, 4], [1440, 900, 4], [1280, 720, 3], [1180, 820, 3], [1024, 768, 3], [820, 1180, 2], [768, 1024, 2]]) {
+      await page.setViewportSize({ width, height });
+      assert.deepEqual(await shown(), { cards: columns * 2, columns, widths: 1, cut: 0, over: 0 }, `${width}x${height}`);
     }
-    // A level: the disciplines that have something for it, with their links inside that level's page.
-    assert.equal(await page.locator('.discipline:visible').count(), 6);
-    await page.locator('[data-level=ensino-superior]').click();
-    await page.waitForFunction(() => [...document.querySelectorAll('.discipline')].filter((c) => !c.hidden).length === 2);
-    for (const link of await page.locator('.discipline:visible [data-area-link]').all()) assert.match(await link.getAttribute('href'), /\/ensino-superior\/#/);
-    assert.ok(await page.locator('[data-level-of=ensino-superior]').isVisible());
-    await page.locator('[data-level=""]').click();
-    await page.waitForFunction(() => [...document.querySelectorAll('.discipline')].every((c) => !c.hidden));
-    assert.match(await page.locator('.discipline[data-area=natureza] [data-area-link]').getAttribute('href'), /\/materias\/#area-natureza$/, 'and back to where it led');
+    // On a phone it is a row for the finger, which stops card by card, and the page itself does not move sideways.
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal((await shown()).over, 0);
+    assert.match(await page.locator('.courses').evaluate((el) => getComputedStyle(el).scrollSnapType), /^x/);
+    await page.locator('.courses').evaluate((el) => el.scrollBy({ left: 250, behavior: 'instant' }));
+    await page.waitForFunction(() => { const el = document.querySelector('.courses'); const edge = document.querySelector('#cursos h2').getBoundingClientRect().left; return el.scrollLeft > 100 && [...el.children].some((li) => Math.abs(li.getBoundingClientRect().left - edge) < 2); });
+    // A playlist opens in the player of this site; a course, at its source.
+    assert.match(await page.locator('.courses [data-kind=playlists] a').first().getAttribute('href'), /\/cursos\/assistir\/#lista=/);
+    await page.setViewportSize({ width: 1180, height: 820 });
+    for (const area of ['matematica', 'linguagens', 'natureza', 'humanas', 'tecnologia', 'idiomas']) {
+      // The whole card answers, not only its name.
+      const card = page.locator(`.discipline[data-area=${area}]`);
+      const name = (await card.locator('h3').textContent()).trim();
+      await card.click({ position: { x: 12, y: 12 } });
+      await page.waitForURL(`**/pexis-academy/cursos/?disciplina=${area}`);
+      await page.waitForFunction((text) => document.querySelector('[data-answer-title]').textContent === text, name);
+      assert.ok(await page.locator('[data-shelf] li[data-themes]:visible').count() > 0, area);
+      assert.equal(await page.locator(`li[data-themes]:visible:not([data-themes~=${area}])`).count(), 0, `only ${area}`);
+      assert.equal(await page.locator('[data-parts]:visible').count(), area === 'matematica' ? 0 : 1);
+      await page.goBack();
+      await page.locator('.discipline').first().waitFor();
+    }
+    // What an area is made of is chosen there, and let go there.
+    await page.locator('.discipline[data-area=humanas] a').focus();
+    await page.keyboard.press('Enter');
+    await page.waitForURL('**/cursos/?disciplina=humanas');
+    await page.locator('[data-part=historia]').click();
+    await page.waitForURL('**/cursos/?disciplina=historia');
+    assert.equal(await page.locator('[data-part=historia]').getAttribute('aria-current'), 'true');
+    await page.locator('[data-part=historia]').click();
+    await page.waitForURL('**/cursos/?disciplina=humanas');
+    await context.close();
+  });
+
+  await scenario('Home: what comes in and what is drawn does it once, whole at the end, and a route opens', async () => {
+    const context = await fresh({ viewport: { width: 1280, height: 800 } });
+    const page = await context.newPage();
+    await page.goto(at('/'));
+    const busy = (selector) => page.evaluate((s) => document.querySelector(s).getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length, selector);
+    for (const selector of ['.courses', '.disciplines']) {
+      await page.locator(selector).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await page.waitForFunction((s) => document.querySelector(s).getAnimations({ subtree: true }).some((a) => a.playState === 'running'), selector);
+      await page.waitForFunction((s) => document.querySelector(s).getAnimations({ subtree: true }).every((a) => a.playState !== 'running'), selector, { timeout: 5000 });
+      assert.equal(await page.evaluate((s) => [...document.querySelectorAll(`${s} > li, ${s} path`)].filter((el) => { const c = getComputedStyle(el); return c.visibility === 'hidden' || c.opacity !== '1' || (c.transform !== 'none'); }).length, selector), 0, `${selector} is whole`);
+    }
+    // Pointed at, a drawing answers with one gesture; it does not take itself away to begin again.
+    await page.locator('.discipline[data-area=matematica]').hover();
+    await page.waitForFunction(() => document.querySelector('.discipline[data-area=matematica]').getAnimations({ subtree: true }).some((a) => a.effect.target.matches('[data-stroke="3"]')));
+    assert.equal(await page.locator('.discipline[data-area=matematica] [data-stroke="2"]').evaluate((el) => el.getAnimations().length), 0);
+    // Who asks for less motion with the page open gets it at once.
+    await page.locator('.discipline[data-area=idiomas]').hover();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.waitForFunction(() => document.querySelector('.disciplines').getAnimations({ subtree: true }).every((a) => a.playState !== 'running'));
+    await page.locator('.discipline[data-area=natureza]').hover();
+    await page.waitForTimeout(100);
+    assert.equal(await busy('.disciplines'), 0);
     const more = page.locator('[data-route-more]').first();
     assert.equal(await more.getAttribute('aria-expanded'), 'false');
     await more.focus();
@@ -1007,9 +1049,10 @@ async function home() {
     await page.goto(at('/'));
     assert.ok(!(await page.locator('[data-demo-controls]').isVisible()));
     assert.ok(await page.locator('.demo-view[data-view=planejamento] .demo-h1').isVisible());
-    // No button that does nothing, and what the buttons would show is here: the levels, and what each step holds.
-    for (const control of ['[data-row-filter]', '[data-row-arrows]', '[data-levels]', '[data-route-more]']) assert.equal(await page.locator(control).locator('visible=true').count(), 0, control);
-    assert.equal(await page.locator('[data-level-of]:visible').count(), 6);
+    // No button that does nothing, and what the buttons would show is here: what each step holds.
+    for (const control of ['[data-save]', '[data-route-more]']) assert.equal(await page.locator(control).locator('visible=true').count(), 0, control);
+    assert.equal(await page.locator('.courses > li:visible').count(), 12);
+    assert.equal(await page.locator('.discipline:visible').count(), 6);
     assert.equal(await page.locator('.route .note:visible').count(), await page.locator('.route li').count());
     // The navigation is part of the page.
     assert.equal(await page.locator('.edu-header .door:visible').count(), 4);

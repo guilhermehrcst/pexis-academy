@@ -1,35 +1,13 @@
-// What answers on the Home besides the title, the demonstration and the disciplines: the row of courses with its filter and its
-// arrows, PCode, the three routes, and the six lines of the end. Each is optional: without script everything is in its place, still. Nothing is stored here
-// and nothing is sent.
-import { enter, filterChips, first, still } from './chips.ts';
+// What answers on the Home besides the title, the demonstration and the disciplines: the courses that come in, PCode, the three routes,
+// and the six lines of the end. Each is optional: without script everything is in its place, still. Nothing is stored here and nothing
+// is sent.
+import { first } from './seen.ts';
 
-// The row of courses scrolls by itself, with a finger, a wheel or the keyboard; the arrows are for who has none of them at hand.
-const row = document.querySelector<HTMLElement>('[data-row]')!;
+// The courses come in one after the other. How long and how far apart is said where they are laid out (src/styles/home.css).
+const row = document.querySelector<HTMLElement>('[data-courses]')!;
 const cards = [...row.children] as HTMLElement[];
-const arrows = document.querySelector<HTMLElement>('[data-row-arrows]')!;
-const [back, next] = [...arrows.querySelectorAll<HTMLButtonElement>('button')] as [HTMLButtonElement, HTMLButtonElement];
-function ends(): void {
-  const room = row.scrollWidth - row.clientWidth;
-  // Kept in place when there is nowhere to go, so that a filter does not move what is around it.
-  arrows.style.visibility = room < 8 ? 'hidden' : '';
-  // aria-disabled, not disabled: a button that goes out while it is focused would drop the focus.
-  back.setAttribute('aria-disabled', String(Math.abs(row.scrollLeft) < 8));
-  next.setAttribute('aria-disabled', String(Math.abs(row.scrollLeft) > room - 8));
-}
-for (const b of [back, next]) b.addEventListener('click', () => {
-  const one = cards.find((c) => !c.hidden)!.getBoundingClientRect().width + 20;
-  row.scrollBy({ left: Number(b.dataset['rowTo']) * one * Math.max(1, Math.floor(row.clientWidth / one) - 1), behavior: still.matches ? 'auto' : 'smooth' });
-});
-arrows.hidden = false;
-row.addEventListener('scroll', ends, { passive: true });
-new ResizeObserver(ends).observe(row);
-first(row, [], () => enter(cards, 60));
-filterChips(document.querySelector<HTMLElement>('[data-row-filter]')!, 'show', row, (show) => {
-  const [by, value] = show.split(':');
-  for (const card of cards) card.hidden = Boolean(show) && card.dataset[by!] !== value;
-  row.scrollTo({ left: 0, behavior: 'instant' });
-  ends();
-});
+cards.forEach((card, i) => card.style.setProperty('--i', String(i)));
+first(row, cards, () => row.toggleAttribute('data-enter', true));
 
 // PCode: the first time it is seen, its button is pressed and the console answers, line after line.
 const pcode = document.querySelector<HTMLElement>('[data-pcode-panel]')!;

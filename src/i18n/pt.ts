@@ -230,20 +230,16 @@ export const pt: Dict = {
   home: {
     hero: {
       lead: 'Conhecimento para cada etapa da sua jornada.',
-      searchLabel: 'Buscar na Paulex Edu',
-      searchPlaceholder: 'O que você quer aprender?',
-      searchSubmit: 'Buscar',
       primary: 'Explorar cursos',
       secondary: 'Abrir Notes+',
     },
     closing: { heading: 'O conhecimento transforma.', action: 'Começar a aprender' },
     areas: {
       heading: 'O que você quer aprender?',
-      lead: 'Escolha uma disciplina, ou veja só o que serve para o seu nível.',
+      lead: 'Escolha uma disciplina e veja os cursos, as videoaulas e os materiais dela.',
       /** Also in /materias/ (AreaList). */
       subjects: (n) => (n === 1 ? '1 matéria' : `${n} matérias`),
     },
-    levels: { group: 'Escolha um nível', all: 'Todos os níveis' },
     tracks: {
       heading: 'Comece por um caminho pronto.',
       lead: 'Guias e trilhas com as etapas em ordem.',
@@ -306,15 +302,9 @@ export const pt: Dict = {
         [`${resources} ${resources === 1 ? 'recurso' : 'recursos'}`, tracks && `${tracks} ${tracks === 1 ? 'trilha' : 'trilhas'}`].filter(Boolean).join(' · '),
     },
     courses: {
-      heading: 'Cursos e videoaulas.',
-      lead: 'Escolhidos na fonte, com as condições de acesso à vista.',
-      filter: 'Filtrar os destaques',
-      everything: 'Tudo',
-      courses: 'Cursos',
-      videos: 'Videoaulas',
-      all: 'Explorar todos os cursos',
-      previous: 'Cursos anteriores',
-      next: 'Próximos cursos',
+      heading: 'Explore novos conhecimentos.',
+      lead: 'Cursos e videoaulas de universidades e professores, escolhidos na fonte.',
+      all: 'Todos os cursos',
     },
   },
   about: {

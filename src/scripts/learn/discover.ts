@@ -174,6 +174,18 @@ function draw(): void {
   const guide = $<HTMLAnchorElement>('[data-guide-link]');
   guide.hidden = !chosen || mine;
   if (chosen) { guide.href = chosen.dataset['guide']!; guide.textContent = msg('found.guide', { name: chosen.textContent!.trim() }); }
+  // What the area is made of: the one chosen leaves only it, and chosen again gives the whole area back.
+  for (const list of root.querySelectorAll<HTMLElement>('[data-parts]')) {
+    const area = list.dataset['parts'] as ThemeId;
+    const links = [...list.querySelectorAll<HTMLAnchorElement>('[data-part]')];
+    list.hidden = mine || (state.theme !== area && !links.some((a) => a.dataset['part'] === state.theme));
+    if (list.hidden) continue;
+    for (const a of links) {
+      const on = a.dataset['part'] === state.theme;
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      a.href = url(`/cursos/${queryOf({ ...state, theme: on ? area : a.dataset['part'] as ThemeId })}`);
+    }
+  }
   const beyond = $('[data-beyond]');
   beyond.hidden = mode !== 'found' || !state.words;
   const link = $<HTMLAnchorElement>('[data-beyond-link]');

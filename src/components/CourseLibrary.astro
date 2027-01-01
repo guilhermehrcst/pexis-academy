@@ -38,6 +38,8 @@ const said = [...cards.map((x) => facetsOf(x.resource)), ...videos.map(facetsOfP
 const themeName = (id: ThemeId): string => (id === 'programacao' ? l['chip.programming'] : id === 'ia' ? l['chip.ai'] : id in AREAS ? AREAS[id as AreaId].label : SUBJECTS[id as keyof typeof SUBJECTS].label);
 const guideOf = (id: ThemeId) => (id in SUBJECTS ? routes.subject(id as keyof typeof SUBJECTS) : undefined);
 const held = (ids: readonly ThemeId[]) => ids.filter((id) => said.some((f) => f.themes.includes(id)));
+/** What an area is made of, offered when the area is chosen: its subjects, or the themes of technology people look for by name. */
+const parts = AREA_ROW.map((area) => ({ area, ids: held(area === 'tecnologia' ? ['programacao', 'ia'] : SUBJECT_THEMES.filter((s) => SUBJECTS[s].area === area)) })).filter(({ ids }) => ids.length);
 const spoken = { pt: l['filter.pt'], en: l['filter.en'], es: l['filter.es'] };
 const inCatalogue = (n: number) => l[n === 1 ? 'shelf.count_one' : 'shelf.count_other'].replace('{count}', String(n));
 const sizes = '(min-width: 1500px) 20vw, (min-width: 1100px) 26vw, (min-width: 560px) 45vw, 92vw';
@@ -74,6 +76,7 @@ const sizes = '(min-width: 1500px) 20vw, (min-width: 1100px) 26vw, (min-width: 5
       <h2 class="answer-title" tabindex="-1" data-answer-title></h2>
       <p class="answer-count"><span role="status" data-answer-count></span> <a class="more-link" href={routes.courses} data-clear>{l['found.clear']}</a> <a class="more-link" href={routes.subjectIndex} data-guide-link hidden>{l['found.guide'].replace('{name}', OBJECTIVES.enem.label)}</a></p>
       <p class="answer-why" data-answer-why hidden></p>
+      {parts.map(({ area, ids }) => <ul class="parts" role="list" aria-label={l['found.parts'].replace('{name}', AREAS[area].label)} data-parts={area} hidden>{ids.map((id) => <li><a class="chip" href={to({ theme: id })} data-part={id} aria-label={only(themeName(id))}><span>{themeName(id)}</span></a></li>)}</ul>)}
     </header>
     <Tools />
     <div class="none-found" data-none hidden>
@@ -178,6 +181,8 @@ const sizes = '(min-width: 1500px) 20vw, (min-width: 1100px) 26vw, (min-width: 5
   .answer-title { font-size: clamp(1.5rem, 1.3rem + 0.8cqi, 2rem); overflow-wrap: anywhere; }
   .answer-title:focus { outline: none; }
   .answer-count, .answer-why { color: var(--text-muted); font-size: 0.9375rem; }
+  .parts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .parts[hidden] { display: none; }
   .answer-count { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
   .none-found { display: grid; gap: 8px; max-width: 34rem; padding-block: 8px 40px; color: var(--text-secondary); }
   .none-title { font-size: 1.125rem; font-weight: 600; color: var(--text-primary); }

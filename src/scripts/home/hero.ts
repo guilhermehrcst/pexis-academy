@@ -4,7 +4,7 @@
 // chain of animations showed one: stopped between two, it left "sem limites." alone.) It plays once when it is first seen, and again
 // when it is pointed at or come back to.
 import { PASS, penOf, TURN, WORDS } from '../../lib/home/hero.ts';
-import { still } from './chips.ts';
+import { still } from './seen.ts';
 
 const root = document.querySelector<HTMLElement>('[data-hero]')!;
 const OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';

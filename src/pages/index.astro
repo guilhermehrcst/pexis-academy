@@ -16,27 +16,20 @@ import Routes from '../components/home/Routes.astro';
 import Shelf from '../components/home/Shelf.astro';
 import Icon from '../components/notes/Icon.astro';
 import HomeCourseFeature from '../components/HomeCourseFeature.astro';
-import VideoCard from '../components/VideoCard.astro';
-import Save from '../components/home/Save.astro';
-import { courseCards } from '../lib/course-library';
 import { featuredCourses, featuredVideos } from '../lib/home-featured';
 import { WEAVE, weave } from '../lib/home/weave';
-import { areaOf } from '../lib/learning-resources';
 import { routes } from '../lib/routes';
-import { AREA_ORDER, AREAS } from '../lib/taxonomy';
 import { pt as t } from '../i18n/pt';
 import w from '../locales/pt-BR/home.json';
 
 const c = t.pages.home;
 const h = t.home.hero;
 const k = t.home.courses;
-const cards = courseCards();
-const courses = featuredCourses().map((r) => cards.find((card) => card.resource.id === r.id)!);
+const courses = featuredCourses();
 const videos = featuredVideos();
 // One course, two playlists, and so on: the row opens with both kinds.
-const row = courses.flatMap((card, i) => [{ card }, ...videos.slice(i * 2, i * 2 + 2).map((pick) => ({ pick }))]);
+const row = courses.flatMap((course, i) => [{ course }, ...videos.slice(i * 2, i * 2 + 2).map((pick) => ({ pick }))]);
 if (row.length !== courses.length + videos.length) throw new Error('Home: a playlist is left out of the row');
-const areas = AREA_ORDER.filter((id) => courses.some(({ resource }) => areaOf(resource) === id) || videos.some((pick) => areaOf(pick) === id));
 ---
 <Home title={c.title} description={c.description}>
   <div class="hero">
@@ -64,34 +57,16 @@ const areas = AREA_ORDER.filter((id) => courses.some(({ resource }) => areaOf(re
   </section>
 
   <section class="wrap block" id="cursos" aria-labelledby="cursos-title">
-    <div class="head head-find">
+    <div class="head head-way">
       <div>
         <h2 id="cursos-title">{k.heading}</h2>
         <p class="lead">{k.lead}</p>
       </div>
-      <form class="search" action={routes.search} method="get" role="search" data-home-search>
-        <label class="sr-only" for="home-q">{h.searchLabel}</label>
-        <Icon name="search" />
-        <input id="home-q" name="q" type="search" placeholder={h.searchPlaceholder} autocomplete="off" enterkeyhint="search">
-        <button class="nt-btn nt-solid" type="submit">{h.searchSubmit}</button>
-      </form>
+      <a class="way" href={routes.courses}>{k.all}<Icon name="next" /></a>
     </div>
-    <div class="row-tools">
-      <div class="chips" role="group" aria-label={k.filter} data-row-filter hidden>
-        <button type="button" aria-pressed="true" data-show="">{k.everything}</button>
-        <button type="button" aria-pressed="false" data-show="kind:cursos">{k.courses}</button>
-        <button type="button" aria-pressed="false" data-show="kind:playlists">{k.videos}</button>
-        {areas.map((id) => <button type="button" aria-pressed="false" data-show={`area:${id}`} data-hue={id}>{AREAS[id].label}</button>)}
-      </div>
-      <div class="arrows" data-row-arrows hidden>
-        <button class="nt-btn nt-square" type="button" data-row-to="-1" aria-label={k.previous}><Icon name="back" /></button>
-        <button class="nt-btn nt-square" type="button" data-row-to="1" aria-label={k.next}><Icon name="next" /></button>
-      </div>
-    </div>
-    <ul class="courses" role="list" data-resource-list data-row>
-      {row.map((item) => 'card' in item ? <HomeCourseFeature card={item.card} /> : <VideoCard pick={item.pick} sizes="(min-width: 700px) 21rem, 80vw"><Save of={`${item.pick.kind}:${item.pick.id}`} title={item.pick.title} /></VideoCard>)}
+    <ul class="courses" role="list" data-resource-list data-courses>
+      {row.map((item) => <HomeCourseFeature {...item} />)}
     </ul>
-    <p class="after"><a class="nt-btn big-btn" href={routes.courses}>{k.all}</a></p>
   </section>
 
   <section class="wrap block" id="biblioteca" aria-labelledby="biblioteca-title">

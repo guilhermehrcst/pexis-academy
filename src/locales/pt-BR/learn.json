@@ -194,6 +194,7 @@
  "filter.pt": "Português",
  "filter.en": "Inglês",
  "filter.es": "Espanhol",
+ "found.parts": "Dentro de {name}",
  "found.guide": "Ver o guia: {name}",
  "header.findWorks": "Buscar “{words}” no acervo"
 }

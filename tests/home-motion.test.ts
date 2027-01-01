@@ -48,13 +48,20 @@ test('each discipline has its own drawing, over within the time a drawing has', 
   for (const [id, strokes] of Object.entries(DISCIPLINES)) for (const s of strokes) {
     assert.match(s.d, /^M[-\d. A-Z]+$/, `${id} is path data`);
     assert.ok(s.at >= 0 && s.lasts > 0 && s.at + s.lasts <= limit, `${id} ends by ${limit} ms`);
-    assert.equal(Boolean(s.how), Boolean(s.from), `${id}: what grows, stands up or turns does it from a point`);
+    assert.equal(Boolean(s.how && s.how !== 'travel'), Boolean(s.from), `${id}: what grows, stands up or turns does it from a point`);
+    // What goes along a line does it with that line, and rests where the line ends.
+    if (s.how === 'travel') { const line = strokes[s.along!]!; assert.deepEqual([s.at, s.lasts], [line.at, line.lasts]); }
+  }
+  // Each answers when it is pointed at, with one part of itself.
+  for (const [id, strokes] of Object.entries(DISCIPLINES)) {
+    const again = strokes.filter((s) => s.again);
+    assert.ok(again.length > 0 && again.length < strokes.length + (id === 'idiomas' ? 1 : 0), id);
   }
 });
 
 test('nothing of the Home\'s script is stored or sent; it stops out of sight and for reduced motion', () => {
   const files = readdirSync(new URL('../src/scripts/home/', import.meta.url)).map((f) => `src/scripts/home/${f}`);
-  assert.deepEqual(files.map((f) => f.split('/').at(-1)).sort(), ['areas.ts', 'chips.ts', 'demo.ts', 'hero.ts', 'kept.ts', 'page.ts', 'video.ts'], 'every script of the Home is held to this');
+  assert.deepEqual(files.map((f) => f.split('/').at(-1)).sort(), ['areas.ts', 'demo.ts', 'hero.ts', 'kept.ts', 'page.ts', 'seen.ts', 'video.ts'], 'every script of the Home is held to this');
   for (const file of files) {
     const code = read(file);
     // One of them knows of the library: it asks whether there is one, and what is kept goes through the scripts of the courses, which
@@ -62,12 +69,12 @@ test('nothing of the Home\'s script is stored or sent; it stops out of sight and
     const kept = file.endsWith('/kept.ts');
     assert.doesNotMatch(kept ? code.replace('indexedDB.databases()', '') : code, /localStorage|sessionStorage|indexedDB|fetch\(|sendBeacon|document\.cookie|from '.*store/, file);
     if (kept) {
-      assert.deepEqual([...code.matchAll(/^import (?!type)[^;]*from '([^']+)'/gm)].map((m) => m[1]), ['./chips.ts'], 'nothing of the library comes with the page');
+      assert.deepEqual([...code.matchAll(/^import (?!type)[^;]*from '([^']+)'/gm)].map((m) => m[1]), ['./seen.ts'], 'nothing of the library comes with the page');
       assert.ok(code.includes(`const LIBRARY = '${DB_NAME}'`), 'the library it asks about is the one there is');
     }
-    // Its own question, or the one of the script beside it. The pinned video moves nothing.
+    // Its own question, or the one of the script beside it, which also brings to its end what is moving when the answer changes. The pinned video moves nothing.
     if (file.endsWith('/video.ts')) assert.doesNotMatch(code, /\.animate\(|smooth|setTimeout/, file);
-    else assert.match(code, /prefers-reduced-motion: reduce|import \{[^}]*\bstill\b[^}]*\} from '\.\/chips\.ts'/, file);
+    else assert.match(code, /prefers-reduced-motion: reduce|import \{[^}]*\b(?:still|first)\b[^}]*\} from '\.\/seen\.ts'/, file);
     assert.doesNotMatch(code, /'wheel'|'touchmove'|(?:window|document\.\w+)\.scroll|(?<![.\w])scroll(?:To|By)\(/, `${file} never takes the scroll of the page`);
     assert.doesNotMatch(code, /setInterval|iterations: Infinity/, `${file} has no loop`);
   }

@@ -27,8 +27,7 @@
 .hero-ways { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-3); margin-top: clamp(1.25rem, 1rem + 0.8vw, 1.75rem); }
 /* What a script is about to show has its place from the first paint, so nothing moves when it comes (public/theme.js sets data-theme
    before that). Without script none of it is there, and it takes no room. */
-:root[data-theme] :is(.demo-controls, .chips)[hidden] { display: block !important; visibility: hidden; }
-:root[data-theme] :is(.chips, .arrows)[hidden] { display: flex !important; visibility: hidden; }
+:root[data-theme] .demo-controls[hidden] { display: block !important; visibility: hidden; }
 @media (max-width: 479px) { .hero-ways { gap: 8px; } .hero-ways .big-btn { padding-inline: 1.0625rem; } }
 
 /* ---- The pinned video (src/components/home/Pinned.astro) ------------------------------------------- */
@@ -162,48 +161,55 @@
 }
 
 /* ---- Sections -------------------------------------------------------------------------------------- */
-.block { padding-block: clamp(3.5rem, 2.25rem + 4.4vw, 6.25rem) 0; }
+.block { padding-block: clamp(3rem, 2.1rem + 3vw, 4.75rem) 0; }
 .head { display: grid; gap: var(--space-3); margin-bottom: clamp(1.5rem, 1.2rem + 1vw, 2.25rem); }
 .block h2 { max-width: 22ch; font-size: clamp(2rem, 1.4rem + 2.5vw, 3.375rem); font-weight: 600; letter-spacing: -0.045em; line-height: 1.04; text-wrap: balance; }
 .lead { max-width: 52ch; color: var(--text-secondary); font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem); line-height: 1.5; }
-.head-find > div { display: grid; gap: var(--space-3); }
 .head-way > div { display: grid; gap: var(--space-3); }
 .head-way > a { justify-self: start; }
 @media (min-width: 900px) { .head-way { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-7); } }
-@media (min-width: 900px) { .head-find { grid-template-columns: minmax(0, 1fr) minmax(0, 25rem); align-items: end; gap: var(--space-7); } }
-.after { margin-top: var(--space-5); }
 
-/* One of a few choices: which courses, which level. The chosen one is full. */
-.chips { display: flex; gap: 8px; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 3px; margin: -3px; }
-.chips[hidden] { display: none; }
-.chips::-webkit-scrollbar { display: none; }
-.chips button { flex: none; min-height: 44px; padding-inline: 1rem; font: inherit; font-size: 0.9375rem; color: var(--text-primary); background: var(--background); border: 1px solid var(--interactive-border); border-radius: 999px; cursor: pointer; transition: background-color var(--motion-feedback) var(--ease-out), color var(--motion-feedback) var(--ease-out), border-color var(--motion-feedback) var(--ease-out); }
-.chips button[data-hue]::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-inline-end: 8px; border-radius: 50%; background: var(--hue); }
-.chips button[aria-pressed='true'] { color: var(--background); background: var(--text-primary); border-color: var(--text-primary); }
-.chips button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
-@media (hover: hover) { .chips button[aria-pressed='false']:hover { background: var(--hover); } }
+@media (min-width: 600px) { .head-way:has(.way) { grid-template-columns: minmax(0, 1fr) auto; align-items: end; } }
+.way { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 550; text-decoration: none; }
+.way .ico { transition: transform var(--motion-micro) var(--ease-out); }
+@media (hover: hover) { .way:hover { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; } .way:hover .ico { transform: translateX(3px); } }
 
 /* ---- Courses ---------------------------------------------------------------------------------------- */
-.row-tools { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-4); }
-.search { min-width: 0; display: flex; align-items: center; gap: var(--space-2); padding-block: 5px; padding-inline: 16px 5px; border: 1px solid var(--interactive-border); border-radius: 14px; }
-.search:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.search .ico { color: var(--text-muted); }
-.search input { flex: 1; width: 100%; min-width: 0; height: 44px; font: inherit; color: inherit; background: none; border: 0; outline: 0; appearance: none; }
-.search input::placeholder { color: var(--text-muted); opacity: 1; }
-.arrows { flex: none; display: flex; gap: var(--space-2); }
-.arrows[hidden] { display: none; }
-.arrows [aria-disabled='true'] { color: var(--text-muted); border-color: var(--border); cursor: default; }
-@media (max-width: 699px) { .arrows { display: none; } }
-.courses { display: grid; grid-auto-flow: column; grid-auto-columns: min(76vw, 20.5rem); gap: 20px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--edge); scrollbar-width: none; }
-/* The row runs to both edges of the window and starts where the text does. */
-#cursos { --edge: max(var(--gutter), calc(50vw - var(--page) / 2)); }
-ul.courses[role] { margin-inline: calc(50% - 50vw); padding: 6px var(--edge); }
+.courses {
+  --course-hover-scale: 1.025; --course-hover-duration: 220ms; --course-enter-duration: 400ms; --course-stagger: 60ms; --course-easing: cubic-bezier(0.22, 1, 0.36, 1);
+  --below: clamp(1.5rem, 1.2rem + 1vw, 2.25rem);
+  display: grid; gap: 0 20px; margin-bottom: calc(-1 * var(--below));
+}
+/* Two whole rows at every width, and never a card cut by the edge: the ones over them are in /cursos/ with all the others. What is
+   between the rows belongs to the card, because the lines of a card are lines of this grid. */
+@media (min-width: 600px) {
+  .courses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .courses > li { padding-bottom: var(--below); }
+  .courses > li:nth-child(n + 5) { display: none; }
+}
+@media (min-width: 960px) and (orientation: landscape), (min-width: 1100px) {
+  .courses { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .courses > li:nth-child(-n + 6) { display: grid; }
+}
+@media (min-width: 1400px) {
+  .courses { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .courses > li:nth-child(-n + 8) { display: grid; }
+}
+/* On a phone it is a row for the finger: it runs to both edges of the window and starts where the text does. */
+@media (max-width: 599px) {
+  ul.courses[role] { grid-auto-flow: column; grid-template-rows: repeat(4, auto); grid-auto-columns: min(78vw, 20rem); column-gap: 16px; margin-bottom: 0; margin-inline: calc(50% - 50vw); padding: 6px var(--gutter); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
+  .courses::-webkit-scrollbar { display: none; }
+  .courses > li { scroll-snap-align: start; }
+}
+/* One after the other, once, when the row is first seen (src/scripts/home/page.ts): without script they are simply there. */
+.courses[data-enter] > li { animation: course-enter var(--course-enter-duration) var(--course-easing) calc(var(--i) * var(--course-stagger)) backwards; }
+@keyframes course-enter { from { opacity: 0; transform: translateY(14px); } }
 #main { overflow-x: clip; }
-.courses::-webkit-scrollbar { display: none; }
-.courses > li { scroll-snap-align: start; }
-.courses > li[hidden] { display: none; }
-.save { position: absolute; z-index: 1; top: 10px; inset-inline-end: 10px; width: 44px; min-height: 44px; border-radius: 50%; color: var(--text-primary); background: var(--surface-elevated); }
+.save { align-self: start; z-index: 1; grid-area: 2 / 2 / span 2; width: 44px; min-height: 44px; margin: -10px -10px 0 0; border-color: transparent; background: none; color: var(--text-muted); transition: color var(--motion-feedback); }
+.save .ico { fill: transparent; transition: fill var(--motion-feedback); }
+.save[aria-pressed='true'] { color: var(--text-primary); }
 .save[aria-pressed='true'] .ico { fill: currentColor; }
+@media (hover: hover) { .save:hover { color: var(--text-primary); } }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     /* The window arrives with the scroll, never instead of it. */
