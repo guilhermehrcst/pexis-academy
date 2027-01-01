@@ -28,7 +28,7 @@ const l = t.resource;
   .title a { color: var(--text-primary); text-decoration: none; }
   .title a::after { content: ''; position: absolute; inset: 0; }
   .title a:focus-visible { outline: none; }
-  .video:has(.title a:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 4px; border-radius: 12px; }
+  .video:has(.title a:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 4px; border-radius: var(--radius-card); }
   .by { margin-top: 4px; color: var(--text-secondary); font-size: 0.9375rem; line-height: 1.4; }
   .facts { color: var(--text-muted); font-size: 0.875rem; line-height: 1.45; }
   @media (hover: hover) {

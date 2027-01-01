@@ -12,7 +12,7 @@
 .cl .nt-btn { min-height: 32px; padding-inline: 10px; gap: 6px; font-size: 0.8125rem; border-radius: var(--radius); transition: background-color var(--motion-hover) var(--ease-standard); }
 .cl .nt-btn.nt-square { width: 32px; padding: 0; }
 .cl .nt-small { font-size: 0.8125rem; }
-.cl :focus-visible { outline-offset: 1px; border-radius: 4px; }
+.cl :focus-visible { outline-offset: 1px; border-radius: var(--radius-xs); }
 .cl-gap { flex: 1; }
 .cl :is(select, input[type='search'], input[type='text'], input[type='number'], input[type='date']) { min-height: 32px; padding: 4px 9px; font: inherit; color: var(--text-primary); background-color: var(--pcode-editor); border: 1px solid var(--interactive-border); border-radius: var(--radius); }
 .cl select { width: auto; max-width: 14rem; padding-inline-end: 28px; field-sizing: content; }
@@ -29,7 +29,7 @@
 .cl-ask span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
 .cl-ask kbd::after { content: attr(data-key); }
 .cl-ask .ico { width: 0.9375rem; height: 0.9375rem; }
-.cl kbd, .cl-quick kbd { flex: none; padding: 0 5px; font-family: var(--font-ui); font-size: 0.75rem; line-height: 1.25rem; color: var(--text-secondary); border: 1px solid var(--border); border-radius: 4px; white-space: nowrap; }
+.cl kbd, .cl-quick kbd { flex: none; padding: 0 5px; font-family: var(--font-ui); font-size: 0.75rem; line-height: 1.25rem; color: var(--text-secondary); border: 1px solid var(--border); border-radius: var(--radius-xs); white-space: nowrap; }
 .cl-run { position: relative; isolation: isolate; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 8.25rem; min-height: 32px; padding-inline: 12px; overflow: hidden; font: inherit; font-weight: 600; color: var(--button-primary-text); background: var(--pcode-accent); border: 0; border-radius: var(--radius); cursor: pointer; transition: background-color var(--motion-select) var(--ease-standard); }
 .cl .cl-run .ico { width: 1rem; height: 1rem; }
 .cl-run:hover { background: var(--button-primary-hover); }
@@ -69,7 +69,7 @@
 .cl-tablist button[aria-selected='true'] { color: var(--text-primary); font-weight: 600; }
 .cl-tablist button[aria-selected='true']::after { transform: none; }
 .cl-tablist b:empty { display: none; }
-.cl-tablist b { min-width: 1.25rem; padding: 0 5px; border-radius: 4px; font-size: 0.75rem; line-height: 1.2rem; font-weight: 600; text-align: center; background: var(--active); }
+.cl-tablist b { min-width: 1.25rem; padding: 0 5px; border-radius: var(--radius-xs); font-size: 0.75rem; line-height: 1.2rem; font-weight: 600; text-align: center; background: var(--active); }
 .cl-tablist b[data-error] { color: var(--error); background: var(--error-wash); }
 .cl-rail .cl-tablist { flex: 1; flex-direction: column; overflow: hidden auto; }
 .cl-rail .cl-tablist button { width: 100%; min-height: 44px; padding: 0; }
@@ -104,7 +104,7 @@
 .cl-files-bar { display: flex; gap: 0; margin-bottom: 2px; }
 .cl .cl-files-bar .nt-btn { min-height: 28px; } .cl .cl-files-bar .nt-square { width: 28px; }
 .cl-in .ico { transform: scaleY(-1); }
-.cl-row { display: flex; align-items: center; border-radius: 4px; }
+.cl-row { display: flex; align-items: center; border-radius: var(--radius-xs); }
 .cl-row:hover { background: var(--hover); }
 .cl-row[data-here] { background: var(--active); }
 .cl .cl-row > .nt-btn { min-height: 26px; width: 26px; opacity: 0; }
@@ -127,9 +127,9 @@
 .cl-group > .nt-btn { margin: 6px; }
 .cl-history { flex: none; max-height: 45%; overflow: auto; padding-inline: 6px; background: var(--pcode-sidebar); }
 .cl-history small { margin-inline-start: auto; flex: none; font-size: 0.75rem; color: var(--text-muted); }
-.cl-history .cl-file { width: 100%; border-radius: 4px; }
+.cl-history .cl-file { width: 100%; border-radius: var(--radius-xs); }
 .cl-history .cl-file:hover { background: var(--hover); }
-.cl-link { display: flex; align-items: flex-start; gap: 8px; width: 100%; min-height: 28px; padding: 5px 6px; font: inherit; line-height: 1.4; text-align: start; color: var(--text-primary); background: none; border: 0; border-radius: 4px; cursor: pointer; transition: background-color var(--motion-hover); }
+.cl-link { display: flex; align-items: flex-start; gap: 8px; width: 100%; min-height: 28px; padding: 5px 6px; font: inherit; line-height: 1.4; text-align: start; color: var(--text-primary); background: none; border: 0; border-radius: var(--radius-xs); cursor: pointer; transition: background-color var(--motion-hover); }
 .cl-link:hover { background: var(--hover); }
 .cl-link[aria-current] { background: var(--active); }
 .cl-link > span { min-width: 0; overflow-wrap: anywhere; }
@@ -294,7 +294,7 @@
 .cl-quick [role='option'] > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: inherit; color: inherit; }
 .cl-quick [role='option'] small { flex: none; font-size: 0.75rem; color: var(--text-muted); }
 .cl-quick .ico { width: 1.125rem; height: 1.125rem; color: var(--text-muted); }
-@media (pointer: fine) { .pc .ed-menu button { min-height: 30px; font-size: 0.8125rem; border-radius: 4px; } .pc .ed-pop { border-radius: 8px; padding: 4px; min-width: 12rem; } }
+@media (pointer: fine) { .pc .ed-menu button { min-height: 30px; font-size: 0.8125rem; border-radius: var(--radius-xs); } .pc .ed-pop { border-radius: var(--radius-md); padding: 4px; min-width: 12rem; } }
 
 /* ---- Under a finger, what is touched is bigger. A mouse on the same iPad finds the same places. */
 @media (pointer: coarse) {

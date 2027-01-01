@@ -13,7 +13,7 @@
   --button-primary: var(--pcode-accent); --button-primary-hover: var(--pcode-accent-hover);
 
   --font-ui: 'Google Sans Flex Variable', system-ui, sans-serif;
-  --radius: 6px; --radius-lg: 10px;
+  --radius: var(--radius-sm); --radius-lg: var(--radius-control);
   --motion-hover: 100ms; --motion-select: 120ms; --motion-tab: 140ms; --motion-menu: 160ms; --motion-open: 200ms; --motion-dialog: 240ms;
   --motion-fast: var(--motion-select); --motion-normal: var(--motion-menu); --motion-panel: var(--motion-dialog);
 }
@@ -55,5 +55,5 @@
 @media (max-width: 760px) { .pc-start { grid-template-columns: minmax(0, 1fr); gap: 28px; } .pc-mark { width: 60px; } .pc-start li a { min-height: 48px; } }
 @media (max-width: 420px) { .pc-doors .nt-btn { flex: 1 1 auto; } .pc-languages b { min-width: 5.5rem; } }
 @media (max-width: 350px) { .pc-languages code { display: none; } .pc-languages b { flex: 1; } }
-.cl-tag { flex: none; padding: 0 7px; border-radius: 4px; font-size: 0.75rem; font-weight: 500; line-height: 1.35rem; color: var(--text-secondary); background: var(--pcode-surface); }
+.cl-tag { flex: none; padding: 0 7px; border-radius: var(--radius-xs); font-size: 0.75rem; font-weight: 500; line-height: 1.35rem; color: var(--text-secondary); background: var(--pcode-surface); }
 .cl-tag[data-kind='runs'] { color: var(--pen-emerald); background: var(--wash-emerald); }

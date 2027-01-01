@@ -33,7 +33,7 @@ const steps = c[n === 1 ? 'count.steps_one' : 'count.steps_other'].replace('{cou
   .line { width: 34%; fill: none; stroke: currentColor; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
   /* As many marks as there are courses in it, in a row. */
   .cover ol { position: absolute; inset: auto 14px 12px; display: flex; gap: 5px; padding: 0; list-style: none; }
-  .cover li { flex: 0 1 28px; height: 4px; border-radius: 4px; background: currentColor; }
+  .cover li { flex: 0 1 28px; height: 4px; border-radius: var(--radius-xs); background: currentColor; }
   .details { display: flex; align-items: flex-start; gap: 10px; }
   .text { display: grid; flex: 1; min-width: 0; gap: 2px; }
   .title { font-size: 0.9375rem; font-weight: 600; line-height: 1.33; letter-spacing: 0; }

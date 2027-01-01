@@ -6,7 +6,7 @@
 :root[data-home] :is(h1, h2, h3) { font-family: var(--font-ui); }
 :root[data-home] .skip { z-index: 70; }
 
-.big-btn { min-height: 52px; padding-inline: 1.5rem; font-size: 1rem; border-radius: 12px; }
+.big-btn { min-height: 52px; padding-inline: 1.5rem; font-size: 1rem; border-radius: var(--radius-card); }
 
 /* ---- Hero ------------------------------------------------------------------------------------------ */
 .hero { display: grid; justify-items: center; padding: clamp(2.5rem, 1.25rem + 4vw, 5rem) var(--gutter) 0; text-align: center; }
@@ -47,7 +47,7 @@
 .demo-window .nt-main { overflow: clip; }
 .demo-window .demo-places { position: relative; }
 .demo-window .nt-item { position: relative; }
-.demo-pill { display: block; position: absolute; inset: 0 0 auto; height: 44px; border-radius: 8px; background: var(--active); }
+.demo-pill { display: block; position: absolute; inset: 0 0 auto; height: 44px; border-radius: var(--radius-md); background: var(--active); }
 .demo-h1, .demo-h2, .demo-h3 { font-family: var(--font-ui); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; text-wrap: balance; }
 .demo-h1 { font-size: clamp(1.75rem, 1.2rem + 1.5vw, 2.75rem); }
 .demo-h2 { font-size: clamp(1.25rem, 1.1rem + 0.4vw, 1.5rem); letter-spacing: -0.02em; }
@@ -95,7 +95,7 @@
 .demo-type [data-type] { display: block; width: fit-content; white-space: nowrap; }
 .demo-ink { width: 100%; max-width: 15rem; overflow: visible; fill: none; stroke: var(--pen-royal); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .demo-ink :is(path:nth-child(3), path:nth-child(4)) { stroke: var(--pen-carmine); }
-.demo-math { padding: var(--space-3) var(--space-4); background: var(--surface); border-radius: 10px; }
+.demo-math { padding: var(--space-3) var(--space-4); background: var(--surface); border-radius: var(--radius-control); }
 .demo-window .ls-formula { padding: 0; background: none; }
 .demo-window .ls-read .ls-formula { padding: var(--space-4) var(--space-5); background: var(--surface); }
 .demo-window .pl { max-width: 40rem; }
@@ -116,7 +116,7 @@
 
 :root:not([data-theme]) .demo-controls[hidden] + .demo-window { margin-top: var(--rim); }
 .demo-controls ol { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); }
-.demo-controls button { position: relative; display: grid; justify-items: center; align-content: center; gap: 6px; width: 100%; min-height: 84px; padding: 6px 2px; font: inherit; font-size: 0.8125rem; line-height: 1.2; color: inherit; background: none; border: 0; border-radius: 12px; cursor: pointer; transition: color var(--motion-part) var(--ease-out); }
+.demo-controls button { position: relative; display: grid; justify-items: center; align-content: center; gap: 6px; width: 100%; min-height: 84px; padding: 6px 2px; font: inherit; font-size: 0.8125rem; line-height: 1.2; color: inherit; background: none; border: 0; border-radius: var(--radius-card); cursor: pointer; transition: color var(--motion-part) var(--ease-out); }
 .demo-controls .ico { width: 1.75rem; height: 1.75rem; transition: transform var(--motion-micro) var(--ease-out); }
 .demo-controls button:active .ico { transform: scale(0.9); }
 @media (hover: hover) { .demo-controls button:hover .ico { transform: translateY(-3px); } }

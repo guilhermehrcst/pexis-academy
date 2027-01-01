@@ -26,7 +26,7 @@
 @container (max-width: 619.9px) { .wk-tools [data-more] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .wk-bar { gap: 4px; } }
 .wk-fine { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 12px 16px; max-width: 64rem; padding-block: 8px 20px; }
 .wk-fine label { display: grid; gap: 4px; min-width: 0; font-size: 0.8125rem; font-weight: 550; color: var(--text-secondary); }
-.wk-fine select { width: 100%; min-width: 0; min-height: 44px; padding-inline: 10px; font: inherit; font-size: 1rem; font-weight: 400; color: var(--text-primary); background: var(--background); border: 1px solid var(--interactive-border); border-radius: 8px; }
+.wk-fine select { width: 100%; min-width: 0; min-height: 44px; padding-inline: 10px; font: inherit; font-size: 1rem; font-weight: 400; color: var(--text-primary); background: var(--background); border: 1px solid var(--interactive-border); border-radius: var(--radius-md); }
 .wk-fine select:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -1px; }
 
 .wk-answer { display: grid; gap: 4px; padding-block: 14px 24px; }
@@ -36,13 +36,14 @@
 .wk-answer[hidden], .wk-none[hidden], .wk-answer p[hidden], .wk-shelves[hidden], .wk-cards[hidden] { display: none; }
 .wk-none { display: grid; gap: 8px; max-width: 34rem; padding-block: 8px 40px; font-size: 1.0625rem; }
 
-.wk-shelves { display: grid; gap: clamp(36px, 4.5cqi, 60px); padding-top: 16px; }
+.wk-shelves { display: grid; gap: clamp(28px, 4.5cqi - 8px, 52px); padding-top: 16px; }
 .wk-shelf { min-width: 0; }
-.wk-page:not([data-live]) .wk-shelf:nth-of-type(n + 5) { content-visibility: auto; contain-intrinsic-size: auto 420px; }
+/* Far from the window a shelf is neither laid out nor painted: changing the way of seeing asks for the ones in sight. What it holds is cut at its edge, hence the room for the rings. */
+.wk-shelf:nth-of-type(n + 3) { content-visibility: auto; contain-intrinsic-size: auto 420px; }
 .wk-shelf-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 20px; margin-bottom: 14px; }
 .nt .wk-shelf-head :is(h2, h3) { font-size: clamp(1.375rem, 1.2rem + 0.6cqi, 1.75rem); }
 .wk-shelf > .wk-quiet { margin: -6px 0 18px; }
-.wk-shelf { border-top: 1px solid var(--border); padding-top: 14px; }
+.wk-shelf { margin-inline: -8px; padding: 0 8px 8px; } .wk-shelf::before { content: ''; display: block; height: 1px; margin-bottom: 14px; background: var(--border); }
 
 .wk-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 16px; padding: 0; list-style: none; }
 @container (min-width: 560px) { .wk-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 20px; } }
@@ -56,7 +57,7 @@
 .wk .title { font-size: 0.9375rem; font-weight: 600; line-height: 1.3; letter-spacing: 0; }
 .wk .title span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .wk .title a { color: inherit; text-decoration: none; }
-.wk .title a::after { content: ''; position: absolute; inset: 0; border-radius: 6px; }
+.wk .title a::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-sm); }
 .wk .title a:focus-visible { outline: none; }
 .wk:has(.title a:focus-visible) .wk-cover { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 .wk .by, .wk .facts { font-size: 0.8125rem; line-height: 1.4; color: var(--text-muted); }

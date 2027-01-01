@@ -42,7 +42,7 @@ const columns: [string, [string, string][]][] = [
   @media (min-width: 1000px) { .columns { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
   h2 { margin-bottom: 6px; font-family: inherit; font-size: inherit; font-weight: 450; letter-spacing: 0; line-height: 1.4; color: var(--text-muted); }
   li a { display: inline-flex; align-items: center; min-height: 34px; color: var(--text-primary); text-decoration: none; text-underline-offset: 0.3em; overflow-wrap: anywhere; hyphens: auto; }
-  a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 4px; }
+  a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-xs); }
   @media (hover: hover) { li a:hover { color: var(--text-primary); text-decoration: underline; } }
   @media (pointer: coarse) { li a { min-height: 44px; } }
 

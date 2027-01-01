@@ -19,7 +19,7 @@
 /* A room asked for by its address: the pictures of the hall do not come before its own. */
 :root[data-museum][data-wait] .mu-plan img { display: none; }
 
-.mu-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding-inline: 16px; font: inherit; font-size: 0.9375rem; font-weight: 550; line-height: 1.2; color: var(--text-primary); background: transparent; border: 1px solid var(--interactive-border); border-radius: 6px; cursor: pointer; transition: background-color var(--motion-feedback) ease-out, scale var(--motion-feedback) ease-out; }
+.mu-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding-inline: 16px; font: inherit; font-size: 0.9375rem; font-weight: 550; line-height: 1.2; color: var(--text-primary); background: transparent; border: 1px solid var(--interactive-border); border-radius: var(--radius-sm); cursor: pointer; transition: background-color var(--motion-feedback) ease-out, scale var(--motion-feedback) ease-out; }
 .mu-btn:active { scale: 0.98; }
 .mu-btn:disabled { opacity: 0.45; cursor: default; }
 .mu-solid { color: var(--background); background: var(--text-primary); border-color: var(--text-primary); }
@@ -88,7 +88,7 @@ svg.mu-art ellipse { fill: none; stroke: var(--pen-carmine); stroke-width: 1; ve
 .mu-text > section { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 10px 24px; padding-bottom: clamp(32px, 4.4vw, 64px); }
 .mu-text h3 { grid-column: 1 / 6; font-size: clamp(1.5rem, 1.25rem + 1vw, 2.25rem); text-wrap: balance; }
 .mu-text section > div { grid-column: 6 / 12; display: grid; gap: 1em; max-width: 64ch; font-size: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem); line-height: 1.65; }
-.mu-from { display: flex; flex-wrap: wrap; gap: 6px; } .mu-from a { display: grid; place-items: center; min-width: 26px; height: 26px; padding-inline: 4px; font-size: 0.8125rem; font-weight: 600; line-height: 1; color: var(--text-secondary); text-decoration: none; border: 1px solid var(--interactive-border); border-radius: 4px; }
+.mu-from { display: flex; flex-wrap: wrap; gap: 6px; } .mu-from a { display: grid; place-items: center; min-width: 26px; height: 26px; padding-inline: 4px; font-size: 0.8125rem; font-weight: 600; line-height: 1; color: var(--text-secondary); text-decoration: none; border: 1px solid var(--interactive-border); border-radius: var(--radius-xs); }
 
 .mu-time ol { margin-top: 20px; display: grid; }
 .mu-time li { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 24px; align-items: baseline; padding-block: 14px; border-top: 1px solid var(--border); }
@@ -130,7 +130,7 @@ svg.mu-art ellipse { fill: none; stroke: var(--pen-carmine); stroke-width: 1; ve
 .mu-desk { display: grid; gap: 16px; align-content: start; min-width: 0; }
 .mu-row { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; }
 .mu-field { display: grid; gap: 6px; min-width: 0; font-size: 0.9375rem; font-weight: 550; } .mu-field > span { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; } .mu-field output { font-weight: 600; font-variant-numeric: tabular-nums; }
-.mu-field select { width: 100%; min-height: 44px; padding-inline: 10px; font: inherit; font-size: 1rem; font-weight: 400; color: var(--text-primary); background: var(--background); border: 1px solid var(--interactive-border); border-radius: 6px; }
+.mu-field select { width: 100%; min-height: 44px; padding-inline: 10px; font: inherit; font-size: 1rem; font-weight: 400; color: var(--text-primary); background: var(--background); border: 1px solid var(--interactive-border); border-radius: var(--radius-sm); }
 .mu-field input[type='range'] { width: 100%; height: 44px; margin: 0; accent-color: var(--text-primary); cursor: pointer; }
 .mu-row .mu-field { flex: 1 1 11rem; }
 .mu-picks { display: flex; flex-wrap: wrap; gap: 4px 20px; }
@@ -186,8 +186,8 @@ svg.mu-art ellipse { fill: none; stroke: var(--pen-carmine); stroke-width: 1; ve
 .mu-foil .mu-facts > div:nth-child(2) dd { color: var(--pen-royal); } .mu-foil .mu-facts > div:nth-child(3) dd { color: var(--pen-carmine); }
 
 /* What says that a page of the notebook was made. */
-.nt-toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 160; display: flex; align-items: center; gap: 16px; width: max-content; max-width: calc(100vw - 28px); min-height: 52px; padding: 6px 6px 6px 16px; color: var(--background); background: var(--text-primary); border-radius: 8px; translate: -50% 0; } .nt-toast:not(:has(button)) { padding-inline: 16px; }
-.nt-toast button { min-height: 40px; padding-inline: 12px; font: inherit; font-weight: 600; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 6px; cursor: pointer; }
+.nt-toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 160; display: flex; align-items: center; gap: 16px; width: max-content; max-width: calc(100vw - 28px); min-height: 52px; padding: 6px 6px 6px 16px; color: var(--background); background: var(--text-primary); border-radius: var(--radius-md); translate: -50% 0; } .nt-toast:not(:has(button)) { padding-inline: 16px; }
+.nt-toast button { min-height: 40px; padding-inline: 12px; font: inherit; font-weight: 600; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: var(--radius-sm); cursor: pointer; }
 
 @media (max-width: 899.9px) {
   .mu-solar, .mu-balloon, .mu-room[data-one] .mu-object { max-width: none; grid-template-columns: minmax(0, 1fr); } .mu-engine .mu-desk { grid-template-columns: minmax(0, 1fr); } .mu-engine .mu-paper { grid-column: 1; grid-row: auto; max-height: 18rem; }

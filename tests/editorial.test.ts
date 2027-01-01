@@ -37,7 +37,8 @@ test('only the museum and the library take it', () => {
 
 test('a thumbnail has one shape, said once', () => {
   const global = read('src/styles/global.css');
-  assert.equal(/--thumb-radius: ([^;]+);/.exec(global)![1], '8px');
+  assert.equal(/--thumb-radius: ([^;]+);/.exec(global)![1], 'var(--radius-md)');
+  assert.equal(/--radius-md: ([^;]+);/.exec(read('src/styles/tokens.css'))![1], '8px');
   assert.match(global, /\.video-thumbnail \{ aspect-ratio: 16 \/ 9; border-radius: var\(--thumb-radius\); overflow: hidden; \}/);
   for (const f of ['VideoCover', 'CourseThumb', 'HomeCourseFeature', 'learn/TrailCard', 'home/Pinned']) {
     const text = read(`src/components/${f}.astro`);

@@ -63,7 +63,7 @@ const sizes = '(min-width: 1400px) 18rem, (min-width: 1100px) 24rem, (min-width:
   .title a { color: var(--text-primary); text-decoration: underline transparent 1.5px; text-underline-offset: 0.18em; transition: text-decoration-color var(--course-hover-duration) var(--course-easing); }
   .title a::after { content: ''; position: absolute; inset: 0; }
   .title a:focus-visible { outline: none; }
-  .feature:has(a:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 6px; border-radius: 8px; }
+  .feature:has(a:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 6px; border-radius: var(--radius-md); }
   .by { margin-top: 4px; color: var(--text-secondary); font-size: 0.9375rem; line-height: 1.4; }
   .facts { color: var(--text-muted); font-size: 0.875rem; line-height: 1.45; }
   .by, .facts { grid-column: 1; }

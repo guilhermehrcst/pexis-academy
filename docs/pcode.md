@@ -26,10 +26,13 @@ Everything that runs is taken as hostile. No single barrier is trusted; a worker
 2. **A closed policy of its own.** The frame's Content-Security-Policy starts from `default-src 'none'`, with no address to connect to. The policy of the site is not opened for it: the page itself says `connect-src 'self'`.
 3. **Trusted loading apart from untrusted running.** The page brings the runtime, checks its hash and hands the bytes over. The frame can ask for nothing.
 4. **A narrow door.** Messages are read by a closed schema (`src/lib/code/protocol.ts`), only from that window, with a limit of size. Text is shown as text.
-5. **Limits.** Time (10 s, which the student can change), output, size of files. What passes them is ended with its worker, and the next run starts another one.
+5. **Limits.** Time (10 s, which the student can change), output, size of files, and what a program draws: tables, charts and the faults of a page are weighed (`weight` in `protocol.ts`), the numbers of a chart have a size they cannot pass, and its axis is counted, never added up to an end that may not come (`axis.ts`). What passes them is ended with its worker, and the next run starts another one.
 6. **Files.** Names are checked and ZIPs are read without trusting their sizes or paths: `..`, absolute paths, reserved names, bombs and passwords are refused.
 
 `cage` in `tests/e2e/code.mjs` writes programs that try to get out: network by eight ways, storage, the page above, other windows, imports of data and other addresses.
+
+7. **Nothing stays running.** Python's worker is kept between runs because it is slow to start; it is asked every 3 s whether it is there and thrown away when it does not answer. `asyncio` runs on a loop of its own (`src/sandbox/run.py`) that ends with the program.
+8. **A page is read as it is written.** The preview takes out what would open a connection also when `document.write` brings it in pieces, and its filters do not use what the page can change.
 
 **What remains.** The preview of a page shares the thread of its frame: loops are cut after 2 s, but one heavy operation that is not a loop can hold the tab until it ends. Isolation is as good as the sandbox of the browser. The tests of an exercise run on the student's machine: they help to study and prove nothing to anyone.
 
@@ -50,4 +53,4 @@ Everything that runs is taken as hostile. No single barrier is trusted; a worker
 | `src/sandbox/` | what runs inside the frames. After a change: `node scripts/runtimes.mjs --write` |
 | `src/content/code/` | examples, exercises, the trail of Lua. Texts in `src/locales/*/tasks.json` |
 
-Projects are in IndexedDB `paulex-code`; preferences in `paulex-code-prefs`; the last words of a page that closes in `paulex-code-journal`. A project in two tabs is never overwritten in silence: the later one becomes a copy.
+Projects are in IndexedDB `paulex-code`; preferences in `paulex-code-prefs`; the last words of a page that closes in `paulex-code-journal:<id>`, one for each project, erased only after what it holds is in the database. **Taking them all.** "Seus projetos" gives one ZIP with `pcode-projetos.json`; brought back, it becomes the same projects, each on its own. Versions and solved exercises are not in it. A project in two tabs is never overwritten in silence: the later one becomes a copy.

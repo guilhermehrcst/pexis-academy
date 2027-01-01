@@ -73,15 +73,15 @@ const here = doorOf(path);
   .inner { display: flex; align-items: center; gap: 12px; height: var(--bar); max-width: 100rem; margin-inline: auto; padding-inline: clamp(14px, 2.4vw, 32px); }
   .brand { display: inline-flex; align-items: center; min-height: 44px; margin-inline-end: auto; color: inherit; text-decoration: none; }
   .edu-header :global(.ico) { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
-  .edu-header :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 8px; }
+  .edu-header :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-md); }
   summary { list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   summary::-webkit-details-marker { display: none; }
 
   .actions { display: flex; align-items: center; gap: clamp(4px, 1vw, 14px); }
-  .seek > summary, .burger { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: inherit; background: none; border: 0; border-radius: 10px; cursor: pointer; transition: background-color 150ms ease; }
+  .seek > summary, .burger { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: inherit; background: none; border: 0; border-radius: var(--radius-control); cursor: pointer; transition: background-color 150ms ease; }
   .open {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 18px;
-    font-size: 0.9375rem; font-weight: 550; text-decoration: none; white-space: nowrap; border-radius: 10px;
+    font-size: 0.9375rem; font-weight: 550; text-decoration: none; white-space: nowrap; border-radius: var(--radius-control);
     color: var(--button-primary-text); background: var(--button-primary); transition: background-color 150ms ease, transform 150ms ease;
   }
   .open :global(.ico) { width: 18px; height: 18px; transition: transform 200ms ease; }
@@ -95,11 +95,11 @@ const here = doorOf(path);
   .burger[aria-expanded='true'] i { transform: rotate(45deg); }
   .burger[aria-expanded='true'] i::after { transform: rotate(-90deg); }
 
-  .find { display: flex; align-items: center; gap: 10px; padding-inline: 14px 6px; border: 1px solid var(--interactive-border); border-radius: 12px; background: var(--background); }
+  .find { display: flex; align-items: center; gap: 10px; padding-inline: 14px 6px; border: 1px solid var(--interactive-border); border-radius: var(--radius-card); background: var(--background); }
   .find:focus-within { border-color: var(--focus-ring); box-shadow: 0 0 0 1px var(--focus-ring); }
   .find input { flex: 1; min-width: 0; height: 48px; padding: 0; font: inherit; font-size: 1rem; color: inherit; background: none; border: 0; outline: none; appearance: none; }
   .find input::placeholder { color: var(--text-muted); opacity: 1; }
-  .find button { min-height: 38px; padding-inline: 16px; font: inherit; font-weight: 550; color: var(--background); background: var(--text-primary); border: 0; border-radius: 8px; cursor: pointer; }
+  .find button { min-height: 38px; padding-inline: 16px; font: inherit; font-weight: 550; color: var(--background); background: var(--text-primary); border: 0; border-radius: var(--radius-md); cursor: pointer; }
 
 
   @media (hover: hover) {

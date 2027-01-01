@@ -24,9 +24,10 @@ test('an environment is one link: it opens without a script, and the script come
 
 test('the measures of the brief: height, width, order, radius and press', () => {
   assert.match(css, /--bar: 68px;/);
+  assert.match(readFileSync(new URL('../src/styles/tokens.css', import.meta.url), 'utf8'), /--radius-control: 10px;/);
   assert.match(css, /position: sticky; top: 0; z-index: 100;/);
   assert.match(css, /max-width: 100rem;/);
-  assert.match(css, /\.open \{[^}]*border-radius: 10px;[^}]*background: var\(--button-primary\);/);
+  assert.match(css, /\.open \{[^}]*border-radius: var\(--radius-control\);[^}]*background: var\(--button-primary\);/);
   assert.match(css, /\.open:active \{ transform: scale\(0\.98\); \}/);
   // The line that appears on scroll is there from the start, transparent: nothing moves.
   assert.match(css, /border-bottom: 1px solid transparent;/);

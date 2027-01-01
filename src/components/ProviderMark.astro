@@ -59,7 +59,7 @@ const geometry = (m: Mark) => {
     min-width: 0;
   }
   /* Marks are drawn for a light ground: the dark theme puts one under them. */
-  :global(:root[data-theme='dark']) .brand { justify-content: center; padding: 4px 8px; border-radius: 8px; background: var(--paper); }
+  :global(:root[data-theme='dark']) .brand { justify-content: center; padding: 4px 8px; border-radius: var(--radius-md); background: var(--paper); }
   .mk { flex: none; display: block; }
   .mk.on-ink { background: var(--photo-ground); padding: calc(5px * var(--bs)) calc(8px * var(--bs)); }
   .art { position: relative; display: block; overflow: hidden; height: calc(var(--h) * 1px * var(--bs)); aspect-ratio: var(--ratio); }
