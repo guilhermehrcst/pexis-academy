@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildSearchIndex } from '../src/lib/search-index.ts';
-import { filterEntries, matches, normalize } from '../src/lib/search-normalize.ts';
+import { filterEntries, inPortuguese, matches, normalize } from '../src/lib/search-normalize.ts';
 import { canonicalPaths, preparingPaths } from '../src/lib/routes.ts';
 import { publishedResources } from '../src/lib/learning-resources.ts';
 import { readState as workAt } from '../src/lib/library/state.ts';
@@ -25,6 +25,19 @@ test('matches: every word of the query, in any order; an empty query matches eve
   assert.ok(matches('matematica para enem kultivi', 'enem mat'));
   assert.ok(!matches('matematica para enem kultivi', 'matematica uerj'));
   assert.ok(matches('qualquer coisa', '   '));
+});
+
+test('a title in English is found by the Portuguese name of what it teaches', () => {
+  assert.equal(inPortuguese('MIT 18.01 Single Variable Calculus, Fall 2006'), 'calculo');
+  assert.equal(inPortuguese('Cálculo I'), '');
+  assert.equal(inPortuguese('Prehistory'), '', 'whole words only');
+  const index = buildSearchIndex();
+  const found = (query: string) => filterEntries(index, query).visible;
+  for (const [query, title] of [['cálculo', /calculus/i], ['álgebra linear', /linear algebra/i], ['química orgânica', /organic chemistry/i], ['redes neurais', /neural networks/i]] as const) {
+    const titles = found(query).map((id) => index.find((e) => e.id === id)!.title);
+    assert.ok(titles.some((t) => title.test(t)), `${query}: ${titles.join('; ')}`);
+  }
+  assert.ok(found('calculo').length >= 3, String(found('calculo').length));
 });
 
 test('filterEntries returns the visible ids and their count', () => {

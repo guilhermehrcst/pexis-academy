@@ -13,7 +13,7 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parent.parent
-# The same list is the unicode-range of src/styles/editorial.css (tests/editorial.test.ts).
+# The same list is the unicode-range of src/styles/newsreader.css (tests/editorial.test.ts).
 LETTERS = [*range(0x20, 0x7F), *range(0xA0, 0x100), *range(0x152, 0x154), *range(0x2010, 0x2016), *range(0x2018, 0x201F), 0x2022, 0x2026, *range(0x2032, 0x2034), 0x20AC, 0x2212]
 
 font = TTFont(ROOT / 'node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2')

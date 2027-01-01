@@ -2,7 +2,7 @@
 // Derived while building from the records the rest of the site uses; nothing is written here twice.
 import { areaOf, publishedResources, type PublishedLearningResource, type TechnologyTopicId } from '../learning-resources.ts';
 import { libraryGroups } from '../libraries.ts';
-import { normalize } from '../search-normalize.ts';
+import { inPortuguese, normalize } from '../search-normalize.ts';
 import { AREAS, OBJECTIVES, SUBJECTS, type SubjectId } from '../taxonomy.ts';
 import { publishedTracks, type TechTrack } from '../tech-tracks.ts';
 import { examsOf, pathsOf, TEAM, type Pick } from '../video/team.ts';
@@ -25,11 +25,11 @@ const about = (subject: SubjectId | null): (string | null)[] => (subject ? [SUBJ
 export const facetsOf = (r: PublishedLearningResource): Facets => ({
   kind: r.format === 'track' ? 'trilhas' : (['course', 'playlist', 'lessons', 'lesson'] as string[]).includes(r.format) ? 'cursos' : 'materiais',
   paths: r.paths, exams: r.exams ?? [], themes: themesOf(r.subject, r.technology?.topic), sources: sourcesOf(r.provider), languages: [r.language],
-  words: wordsOf(r.title, r.provider, ...about(r.subject), ...r.paths.map((p) => OBJECTIVES[p].label), ...(r.exams ?? []).map((e) => OBJECTIVES[e].label), LANGUAGE[r.language]),
+  words: wordsOf(r.title, inPortuguese(r.title), r.provider, ...about(r.subject), ...r.paths.map((p) => OBJECTIVES[p].label), ...(r.exams ?? []).map((e) => OBJECTIVES[e].label), LANGUAGE[r.language]),
 });
 export const facetsOfPick = (p: Pick): Facets => ({
   kind: p.kind === 'playlist' ? 'playlists' : 'videoaulas', paths: pathsOf(p), exams: examsOf(p), themes: themesOf(p.subject, p.topic), sources: sourcesOf(p.author), languages: [p.language],
-  words: wordsOf(p.title, p.channel, p.author, ...about(p.subject), 'videoaulas playlist youtube', LANGUAGE[p.language]),
+  words: wordsOf(p.title, inPortuguese(p.title), p.channel, p.author, ...about(p.subject), 'videoaulas playlist youtube', LANGUAGE[p.language]),
 });
 /** A trail holds what its courses hold. */
 export function facetsOfTrack(t: TechTrack): Facets {

@@ -440,6 +440,7 @@
 .lb-kept h3 { font-family: var(--font-ui); font-size: 1rem; font-weight: 600; letter-spacing: 0; }
 
 /* ---- Flashcards ------------------------------------------------------------------------------------- */
+.fc-wrong { color: var(--error); font-size: 0.875rem; } .fc-form textarea[aria-invalid="true"] { border-color: var(--error); }
 .fc-write, .fc-form { display: grid; gap: var(--space-4); }
 .fc-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
 .st textarea { width: 100%; min-height: 6.5rem; padding: var(--space-3); font: inherit; line-height: 1.45; color: var(--text-primary); background: var(--background); border: 1px solid var(--interactive-border); border-radius: var(--radius); resize: vertical; field-sizing: content; max-height: 24rem; }

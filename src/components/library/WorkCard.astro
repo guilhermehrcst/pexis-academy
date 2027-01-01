@@ -3,13 +3,13 @@
 import CardMenu from '../learn/CardMenu.astro';
 import WorkCover from './WorkCover.astro';
 import { SOURCES, type Work } from '../../lib/library/works';
-import { normalize } from '../../lib/search-normalize';
+import { inPortuguese, normalize } from '../../lib/search-normalize';
 import { pt as t } from '../../i18n/pt';
 import b from '../../locales/pt-BR/library.json';
 /** `copy`: the same work seen a second time, on another shelf of the page. */
 interface Props { work: Work; copy?: boolean }
 const { work: w, copy } = Astro.props;
-const words = normalize([w.title, w.by, w.note, w.venue, SOURCES[w.source].name, b[`one.${w.format}`], b[`format.${w.format}`], ...w.categories.map((c) => b[`category.${c}`]), b[`language.${w.language}`], ...(w.exams ?? [])].filter(Boolean).join(' ')).replace(/[^\p{L}\p{N}+#]+/gu, ' ').trim();
+const words = normalize([w.title, inPortuguese(w.title), w.by, w.note, w.venue, SOURCES[w.source].name, b[`one.${w.format}`], b[`format.${w.format}`], ...w.categories.map((c) => b[`category.${c}`]), b[`language.${w.language}`], ...(w.exams ?? [])].filter(Boolean).join(' ')).replace(/[^\p{L}\p{N}+#]+/gu, ' ').trim();
 const facts = [b[`one.${w.format}`], w.year, w.language === 'pt' ? null : b[`language.${w.language}`]].filter(Boolean);
 ---
 <li class="wk" data-work={w.id} data-item={copy ? undefined : w.key} data-copy-of={copy ? w.key : undefined} data-source={w.url} data-format={w.format} data-categories={w.categories.join(' ')} data-language={w.language} data-from={w.source} data-paths={(w.paths ?? []).join(' ')} data-words={words} data-year={w.year} data-licence={w.licence} data-venue={w.venue} data-checked={w.checked} data-file={w.file?.path} data-pages={w.file?.pages}>

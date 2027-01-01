@@ -57,7 +57,7 @@ test('the page shell links the icons; the header and the footer carry the brand;
   const head = text('src/components/Head.astro');
   for (const layout of ['Base', 'Notes', 'Home']) assert.match(text(`src/layouts/${layout}.astro`), /<Head \{title\} \{description\}/, layout);
   for (const icon of ['/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png']) assert.ok(head.includes(`href={\`\${icons}${icon}\`}`), icon);
-  assert.match(head, /const icons = code \? '\/code' : '';/, 'the ones of PCode are for PCode');
+  assert.match(head, /const icons = kind === 'code' \? '\/code' : '';/, 'the ones of PCode are for PCode');
   for (const shell of ['src/components/SiteHeader.astro', 'src/components/SiteFooter.astro']) assert.match(text(shell), /<(BrandMark|NeuralMark)\b/, shell);
   assert.match(text('src/components/BrandMark.astro'), /<NeuralMark \/><span>Paulex Edu<\/span>/);
   assert.match(text('src/layouts/Notes.astro'), /class="nt-mark/);

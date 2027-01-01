@@ -7,7 +7,7 @@ import { WORKS } from '../src/lib/library/works.ts';
 // The voice of the titles of the museum and of the library (src/styles/editorial.css), and the shape of a thumbnail (src/styles/global.css).
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const under = (dir: string): string[] => readdirSync(new URL(`../${dir}`, import.meta.url), { recursive: true }).map((f) => `${dir}/${String(f).replaceAll('\\', '/')}`).filter((f) => /\.(astro|css|ts)$/.test(f));
-const css = read('src/styles/editorial.css');
+const css = read('src/styles/newsreader.css');
 const ranges = (text: string) => [...text.matchAll(/U\+([0-9A-F]+)(?:-([0-9A-F]+))?/g)].map(([, a, b]) => [parseInt(a!, 16), parseInt(b ?? a!, 16)] as const);
 
 test('the font cut for the titles has every letter they are written with', () => {
@@ -25,6 +25,11 @@ test('the font cut for the titles has every letter they are written with', () =>
   assert.deepEqual(cut, has.map((r) => [...r]));
   assert.ok(statSync(new URL('../src/assets/fonts/newsreader-titles.woff2', import.meta.url)).size < 70 * 1024);
   assert.match(css, /font-display: swap/);
+});
+
+test('there is one Newsreader: nothing brings the whole file of the package', () => {
+  for (const f of under('src')) assert.doesNotMatch(read(f).replace(/\/\*[\s\S]*?\*\//g, ''), /fontsource-variable\/newsreader|Newsreader Variable/, f);
+  assert.match(read('src/styles/global.css'), /--serif: 'Newsreader', 'Newsreader Fallback'/);
 });
 
 test('only the museum and the library take it', () => {

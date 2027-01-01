@@ -1,14 +1,13 @@
 ---
 // The page shell: head (title, description, canonical, Open Graph), skip link, header, main. No footer: the institutional one is the
 // Home's alone, and what every page still needs of it is in the header (src/components/SiteMenu.astro).
-// Google Sans Flex and Newsreader (both OFL-1.1), self-hosted from @fontsource-variable: weight and
-// optical size only, Latin preloaded.
+// Google Sans Flex (from @fontsource-variable) and Newsreader (the file cut for titles, src/styles/newsreader.css), both OFL-1.1 and
+// self-hosted, Latin preloaded.
 // Portuguese only. The only script here is the theme choice (public/theme.js).
 import '@fontsource-variable/google-sans-flex/opsz.css';
-import '@fontsource-variable/newsreader/opsz.css';
+import '../styles/newsreader.css';
 import '../styles/global.css';
 import sansLatin from '@fontsource-variable/google-sans-flex/files/google-sans-flex-latin-opsz-normal.woff2?url';
-import serifLatin from '@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2?url';
 import titlesLatin from '../assets/fonts/newsreader-titles.woff2?url';
 import SiteHeader from '../components/SiteHeader.astro';
 import Head from '../components/Head.astro';
@@ -32,12 +31,11 @@ const { title, description, noindex = false, wide = false, museum = false } = As
 <head>
   <Head {title} {description} {noindex} />
   <link rel="preload" href={sansLatin} as="font" type="font/woff2" crossorigin>
-  {/* The museum writes its titles with the file cut for them (src/styles/editorial.css). */}
-  <link rel="preload" href={museum ? titlesLatin : serifLatin} as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href={titlesLatin} as="font" type="font/woff2" crossorigin>
 </head>
 <body>
   <a class="skip" href="#main">{t.skip}</a>
-  <SiteHeader menu />
+  <SiteHeader />
   <main id="main">
     <slot />
   </main>

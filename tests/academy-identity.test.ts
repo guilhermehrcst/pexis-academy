@@ -22,7 +22,7 @@ test('no page-only theme: every page renders the same shell, with no layout flag
   }
   const shell = read('src/layouts/Base.astro');
   assert.match(shell, /<body>/, 'the body carries no page-specific class');
-  assert.match(shell, /<SiteHeader menu \/>/);
+  assert.match(shell, /<SiteHeader \/>/);
   assert.match(read('src/layouts/Home.astro'), /<SiteHeader \/>[\s\S]*<SiteFooter \/>/);
   // The institutional footer is the Home's alone: no other layout, page or component brings it.
   assert.deepEqual(sources.filter((file) => /^import SiteFooter /m.test(read(file))), ['src/layouts/Home.astro']);

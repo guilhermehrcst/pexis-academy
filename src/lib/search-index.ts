@@ -15,7 +15,7 @@ import m from '../locales/pt-BR/museum.json' with { type: 'json' };
 import { routes } from './routes.ts';
 import { TOPIC_IDS } from './study/types.ts';
 import { TOPIC_LABEL } from '../content/study/index.ts';
-import { normalize } from './search-normalize.ts';
+import { inPortuguese, normalize } from './search-normalize.ts';
 import { publishedTracks, publishedTracksFor } from './tech-tracks.ts';
 import { AREA_ORDER, AREAS, EXAM_ORDER, EXAM_PARENT, OBJECTIVES, PATH_ORDER, PATH_STATUS, PREPARING_PATHS, SUBJECT_ORDER, SUBJECTS, subjectsOf } from './taxonomy.ts';
 import { resourceFacets, type Facets } from './search-filter.ts';
@@ -37,7 +37,7 @@ export interface SearchEntry {
 }
 
 const entry = (kind: SearchKind, key: string, title: string, url: string, context: string, extra: readonly string[] = []): SearchEntry =>
-  ({ id: `${kind}:${key}`, kind, title, url, context, terms: normalize([title, context, ...extra].join(' ')) });
+  ({ id: `${kind}:${key}`, kind, title, url, context, terms: normalize([title, inPortuguese(title), context, ...extra].join(' ')) });
 
 /** What has a name of its own: a video, a work, an object. */
 const named = (kind: SearchKind, key: string, title: string, url: string, context: string, by: string, extra: readonly string[] = []): SearchEntry =>

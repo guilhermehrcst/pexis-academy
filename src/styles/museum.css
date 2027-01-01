@@ -3,7 +3,7 @@
    Colour comes from the pictures; ours only marks the room (data-hue) and what a model draws. */
 /* What is drawn has the colour of the thing, in either theme: space, the planets, an engraved wheel, a basket. Measured in tests/museum/colours.test.ts. */
 :root[data-museum] {
-  --space: #000; --star: #fff; --faint-star: #c8c8c8; --orbit: #555; --rock: #a3a3a3;
+  --space: #000; --star: #fff; --faint-star: #c8c8c8; --orbit: #555; --rock: #a3a3a3; --engraving-paper: #e9e6df;
   --of-venus: #e9c46a; --of-terra: #4f7df0; --of-marte: #e2653f; --of-jupiter: #d9a679; --of-saturno: #e6cf9a; --of-urano: #8fd6e6; --of-netuno: #5b7fe8;
   /* What the notices of Notes+ move by (src/scripts/notes/motion.ts). */
   --motion-fast: var(--motion-micro); --motion-normal: var(--motion-micro); --motion-panel: var(--motion-part); --ease-enter: var(--ease-out);
@@ -48,7 +48,7 @@
 .mu-plan a { display: block; position: absolute; inset: 0; overflow: hidden; color: inherit; text-decoration: none; }
 .mu-plan a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -6px; }
 .mu-plan :is(img, svg.mu-art) { width: 100%; height: 100%; object-fit: cover; transition: scale 700ms var(--ease-out); }
-.mu-plan [data-at='historia-computacao'] img { object-position: 50% 6%; mix-blend-mode: multiply; } .mu-plan [data-at='historia-computacao'] a { background: #e9e6df; isolation: isolate; } .mu-plan [data-at='dinossauros'] img { object-position: 40% 30%; } .mu-plan [data-at='aviacao-brasileira'] img { object-position: 50% 22%; }
+.mu-plan [data-at='historia-computacao'] img { object-position: 50% 6%; mix-blend-mode: multiply; } .mu-plan [data-at='historia-computacao'] a { background: var(--engraving-paper); isolation: isolate; } .mu-plan [data-at='dinossauros'] img { object-position: 40% 30%; } .mu-plan [data-at='aviacao-brasileira'] img { object-position: 50% 22%; }
 .mu-plan [data-at='sistema-solar'] img { object-position: 60% 50%; }
 @media (hover: hover) { .mu-plan a:hover :is(img, .mu-art) { scale: 1.035; } .mu-plan a:hover .mu-tag b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; } }
 .mu-tag { position: absolute; inset-inline-start: 14px; bottom: 14px; display: grid; gap: 2px; max-width: calc(100% - 28px); padding: 9px 14px 10px; color: var(--text-primary); background: var(--background); }

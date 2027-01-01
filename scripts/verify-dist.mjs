@@ -483,7 +483,7 @@ function checkLearnShell(path, html) {
   if (/<header class="edu-header"/.test(html)) fail(path, 'one header');
   checkChoices(path, html);
   for (const icon of ICON_FILES) if (!html.includes(`href="${icon}"`)) fail(path, `the page links ${icon}`);
-  const header = checkMenu(path, /<header class="lh"[\s\S]*?<\/header>/.exec(html)?.[0] ?? '', true);
+  const header = checkMenu(path, /<header class="lh"[\s\S]*?<\/header>/.exec(html)?.[0] ?? '');
   const brand = /<a\b[^>]*\sdata-brand[^>]*>([\s\S]*?)<\/a>/.exec(header);
   if (!brand || !/href="\/"/.test(brand[0]) || !/aria-label="Paulex Edu, página inicial"/.test(brand[0]) || !showsSymbol(brand[1]) || !/>Paulex Edu<\/span>/.test(brand[1])) fail(path, 'the header shows the symbol and the name, linked home');
   if ((header.match(/<form\b[^>]*action="\/buscar\/"[^>]*method="get"[^>]*role="search"/g) ?? []).length !== 1) fail(path, 'the search works by the search page\'s address');
@@ -513,10 +513,12 @@ function checkLearnShell(path, html) {
 }
 
 const ICON_FILES = ['/favicon.svg', '/favicon-32.png', '/icon-192.png', '/apple-touch-icon.png'];
-/** The appearance can be chosen, once, by a control that waits for its script. */
+/** The appearance can be chosen by a control that waits for its script: in the header of every page, in the footer of the Home and in the
+ *  settings of PCode's workspace. */
 function checkChoices(path, html) {
   const themes = [...html.matchAll(/<button\b[^>]*\sdata-theme-set="([^"]+)"/g)].map((m) => m[1]);
-  if (themes.join() !== 'auto,light,dark') fail(path, `the theme is the system's, light or dark: ${themes}`);
+  const times = path === '/' || path === CODE_PAGE ? 2 : 1;
+  if (themes.join() !== Array(times).fill('auto,light,dark').join()) fail(path, `the theme is the system's, light or dark: ${themes}`);
   if (!/<div\b[^>]*\sdata-theme-pill[^>]*\shidden[\s>]/.test(html)) fail(path, 'the theme waits for its script');
   // The interface is in Portuguese and only in Portuguese: nothing on a page offers, brings or remembers another language.
   if (/\sdata-lang[\s>=]|\shreflang=|\sdir="rtl"|<!--t:|\sdata-t='/.test(html)) fail(path, 'something of the other languages is left');
@@ -537,11 +539,11 @@ function checkIdentity(path, html) {
   }
   if (path === '/') checkFooter(path, html);
 }
-/** The menu stands once where it is wanted and nowhere else. Returns the header without it, for the checks of the rest. */
-function checkMenu(path, header, wanted) {
+/** The menu stands once, in every header. Returns the header without it, for the checks of the rest. */
+function checkMenu(path, header) {
   const menus = header.match(MENU_BLOCK) ?? [];
-  if (menus.length !== (wanted ? 1 : 0)) fail(path, wanted ? 'the header holds the appearance and the policies' : 'no menu of policies here');
-  else if (wanted && JSON.stringify(hrefsIn(menus[0])) !== JSON.stringify(MENU)) fail(path, `the menu leads to ${hrefsIn(menus[0]).join()}`);
+  if (menus.length !== 1) fail(path, 'the header holds the appearance and the policies');
+  else if (JSON.stringify(hrefsIn(menus[0])) !== JSON.stringify(MENU)) fail(path, `the menu leads to ${hrefsIn(menus[0]).join()}`);
   return header.replace(MENU_BLOCK, '');
 }
 function checkFooter(path, html) {
@@ -568,7 +570,7 @@ function checkShell(path, html) {
 }
 function checkHeader(path, html) {
   // One header on every page: the brand, the four environments, the search, and the way into Notes+.
-  const header = checkMenu(path, /<header class="edu-header"[\s\S]*?<\/header>/.exec(html)?.[0] ?? '', path !== '/' && path !== CODE_PAGE);
+  const header = checkMenu(path, /<header class="edu-header"[\s\S]*?<\/header>/.exec(html)?.[0] ?? '');
   const brand = /<a\b[^>]*\sdata-brand[^>]*>([\s\S]*?)<\/a>/.exec(header);
   if (!brand || !/href="\/"/.test(brand[0]) || !/aria-label="Paulex Edu, página inicial"/.test(brand[0]) || !showsSymbol(brand[1]) || !/>Paulex Edu<\/span>/.test(brand[1])) fail(path, 'the header shows the symbol and the name, linked home');
   const nav = /<nav\b[^>]*aria-label="Principal"[^>]*>([\s\S]*?)<\/nav>/.exec(header)?.[1];

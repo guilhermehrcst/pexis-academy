@@ -55,7 +55,13 @@ export const groups = ({ scenario, fresh, at }) => {
         await page.locator('.fc-write [name="front"]').fill('   ');
         await page.locator('.fc-write [name="back"]').fill('só um lado');
         await page.getByRole('button', { name: 'Criar cartão' }).click();
-        await page.getByText('Escreva a pergunta e a resposta.').waitFor();
+        // Said in the page, beside the field that lacks it, and the field has the focus; the other says nothing.
+        const front = page.locator('.fc-write [name="front"]');
+        await page.locator('.fc-write .fc-wrong', { hasText: 'Escreva a pergunta.' }).waitFor();
+        assert.deepEqual([await front.getAttribute('aria-invalid'), await front.evaluate((el) => el === document.activeElement), await page.getByText('Escreva a resposta.').isVisible()], ['true', true, false]);
+        await page.locator('.fc-write [name="back"]').fill(''); await page.getByRole('button', { name: 'Criar cartão' }).click();
+        await page.getByText('Escreva a resposta.').waitFor();
+        await front.fill('agora sim'); assert.equal(await page.getByText('Escreva a pergunta.').isVisible(), false, 'it goes as soon as there is something');
         assert.equal((await cardsOf(page)).length, 2);
         await page.reload();
         await page.locator('.fc-subjects').getByRole('button', { name: 'Química' }).click();
