@@ -33,6 +33,11 @@ test('beside the lines: what is new, what took the place of something, where som
   assert.equal(marks('a\nb', 'a'), '2out', 'after the last line: whoever draws it keeps to the last there is');
   assert.equal(marks('a\nb\nc\nd', 'A\nb\nc\nd\ne'), '1edit 5in');
 });
+test('a file of very many lines is compared too: the marks are asked for while one writes', () => {
+  const lines = (n: number, text: (i: number) => string) => Array.from({ length: n }, (_, i) => text(i)).join('\n');
+  const found = marksOf(diff(lines(90_000, (i) => `a${i % 9}`), lines(90_000, (i) => `b${i % 7}`)));
+  assert.equal(found.length, 90_000); assert.ok(found.every((m) => m.kind === 'edit'));
+});
 test('the icons are drawings on one grid, and a file has the letters of its language', () => {
   for (const [name, d] of Object.entries(GLYPHS)) { assert.match(d, /^M[\dMLHVQTAZ .-]+$/, name); for (const n of d.match(/-?\d*\.?\d+/g)!) assert.ok(Math.abs(Number(n)) <= 24, `${name}: ${n}`); }
   assert.deepEqual(Object.values(WEARS).filter((g) => !(g in GLYPHS)), []);

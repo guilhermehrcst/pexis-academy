@@ -40,7 +40,7 @@ export function diff(before: string, after: string): Change[] {
   const out: Change[] = a.slice(0, head).map((text, i) => ({ kind: 'same', text, line: i + 1 }));
   const left = (i: number): Change => ({ kind: 'out', text: x[i]!, line: head + i + 1 });
   const came = (j: number): Change => ({ kind: 'in', text: y[j]!, line: head + j + 1 });
-  if (x.length * y.length > MOST.lines ** 2 / 4) out.push(...x.map((_, i) => left(i)), ...y.map((_, j) => came(j)));
+  if (x.length * y.length > MOST.lines ** 2 / 4) { for (let i = 0; i < x.length; i++) out.push(left(i)); for (let j = 0; j < y.length; j++) out.push(came(j)); }
   else {
     // The longest run of lines in common, from the end to the start, so that it is read forwards.
     const wide = y.length + 1;
