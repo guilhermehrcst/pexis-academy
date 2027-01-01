@@ -57,12 +57,14 @@ const notOurs = (m, context) => (ENGINE === 'webkit' && /was preloaded using lin
 const inTheFrame = /Service Worker is disabled because the context is sandboxed|^Refused to load data:text\/javascript, because|Layout was forced before[\s\S]*about:srcdoc|blocked a script \(script-src-elem\) at data:text\/javascript, from[\s\S]*about:srcdoc|WebAssembly exception handling 'try' instruction is deprecated|unreachable code after return statement"? \{file: "blob:null/;
 /** What a scenario serves by itself, on this machine. */
 const sites = new Set();
+// What is said of the computer of the tests, and not of the page: it draws by software, a picture of the page is read back from it, and its Firefox has no WebGL.
+const ofTheMachine = /GPU stall due to ReadPixels|Failed to create WebGL context/;
 const watch = (context) => context.on('page', (page) => {
   // Without a connection WebKit tells each file that could not come as an error of the page.
   // With service workers blocked, Playwright itself reads navigator.serviceWorker in every frame, the closed ones of PCode too.
   page.on('pageerror', (e) => { if (connection.up || ENGINE !== 'webkit' || !/Load failed|\.woff2/.test(e.message)) if (!/'serviceWorker' property[\s\S]*sandboxed|^Service Worker is disabled because the context is sandboxed/.test(e.message)) problems.push(`${page.url()}: ${e.message}`); });
   page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && connection.up && !/registration blocked by Playwright/.test(m.text()) &&
-    !inTheFrame.test(m.text()) && !notOurs(m, context) && !(withPlayer.has(context) && /net::ERR_FAILED/.test(m.text()))) problems.push(`${page.url()}: ${m.text()}`); });
+    !inTheFrame.test(m.text()) && !notOurs(m, context) && !ofTheMachine.test(m.text()) && !(withPlayer.has(context) && /net::ERR_FAILED/.test(m.text()))) problems.push(`${page.url()}: ${m.text()}`); });
   page.on('request', (r) => { if (!r.url().replace(/^blob:/, '').startsWith(origin) && ![...sites].some((s) => r.url().replace(/^blob:/, '').startsWith(s)) && !r.url().startsWith('data:') && !r.url().startsWith('blob:null/') && !isCover(r) && !(withPlayer.has(context) && /^https:\/\/www\.youtube(-nocookie)?\.com\//.test(r.url()))) problems.push(`external request: ${r.url()}`); });
   page.on('response', (r) => { if (r.status() >= 400) problems.push(`${r.status()} ${r.url()}`); });
 });
@@ -879,6 +881,116 @@ async function home() {
     await page2.goto(at('/'));
     assert.equal(await page2.locator('[data-pinned-play]').getAttribute('href'), 'https://youtu.be/ClFyG_x2-9k');
     await plain.close();
+  });
+
+  // The network of the end. Counted from outside: every drawing it asks of the device.
+  const count = (page) => page.addInitScript(() => {
+    window.__drawn = 0; window.__shift = 0;
+    new PerformanceObserver((list) => { for (const e of list.getEntries()) window.__shift += e.value; }).observe({ type: 'layout-shift', buffered: true });
+    const gl = window.WebGL2RenderingContext?.prototype;
+    if (gl) { const draws = gl.drawArraysInstanced; gl.drawArraysInstanced = function (...a) { window.__drawn++; return draws.apply(this, a); }; }
+  });
+  const network = (page) => page.evaluate(() => { const box = document.querySelector('[data-neural]'), seen = (el) => Boolean(el) && getComputedStyle(el).visibility === 'visible'; return { live: box.hasAttribute('data-live'), still: seen(box.querySelector('svg')), canvas: seen(box.querySelector('canvas')) }; });
+  const LIVE = { live: true, still: false, canvas: true }, STILL = { live: false, still: true, canvas: false };
+  const drawn = (page) => page.evaluate(() => window.__drawn);
+  const calm = async (page) => { for (let was = -1, now = await drawn(page); was !== now; now = await drawn(page)) { was = now; await page.waitForTimeout(400); } };
+  const probe = await (await fresh()).newPage();
+  const draws = await probe.evaluate(() => Boolean(document.createElement('canvas').getContext('webgl2')));
+  await probe.context().close();
+
+  if (draws) await scenario('Home: the network of the end is asked for when it is near, plays once in under five seconds, waits out of sight, and rests', async () => {
+    for (const size of [{ width: 393, height: 852 }, { width: 1440, height: 900 }]) {
+      const context = await fresh({ viewport: size }); const page = await context.newPage();
+      const asked = []; page.on('request', (r) => { if (/_astro\/neural\./.test(r.url())) asked.push(r.url()); });
+      await count(page); await page.goto(at('/')); await page.waitForLoadState('networkidle');
+      assert.deepEqual(asked, [], 'nothing of it comes with the page');
+      // The symbol of the brand is another drawing of neurons, and stays as it was.
+      const mark = await page.locator('header svg').first().evaluate((svg) => ({ w: svg.getBoundingClientRect().width, place: getComputedStyle(svg).position }));
+      assert.ok(mark.w > 10 && mark.w < 60 && mark.place !== 'relative', JSON.stringify(mark));
+      const box = page.locator('[data-neural]');
+      await box.scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => document.querySelector('[data-neural]').hasAttribute('data-live'));
+      const began = Date.now();
+      assert.deepEqual(await network(page), LIVE);
+      // Going straight to the end of the page moves what is above as it is drawn; that is not of the network. From here on it would be.
+      await page.evaluate(() => { window.__shift = 0; });
+      await page.waitForTimeout(1200);
+      assert.equal(await page.evaluate(() => window.__shift), 0, 'it moves nothing of the page');
+      // Out of sight it stops where it was, and goes on when it is seen again.
+      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(300);
+      const away = await drawn(page); await page.waitForTimeout(500);
+      assert.equal(await drawn(page), away, 'out of sight nothing is drawn');
+      await box.scrollIntoViewIfNeeded(); await page.waitForTimeout(400);
+      assert.ok(await drawn(page) > away, 'it goes on');
+      await calm(page);
+      assert.ok(Date.now() - began < 9000, 'it is over');
+      const rests = await drawn(page);
+      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(200); await box.scrollIntoViewIfNeeded(); await page.waitForTimeout(600);
+      assert.equal(await drawn(page), rests, 'it does not play again');
+      assert.deepEqual(await network(page), LIVE);
+      assert.equal(asked.length, 1);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+      // It says nothing and takes no focus.
+      assert.equal(await box.evaluate((el) => el.getAttribute('aria-hidden') === 'true' && !el.querySelector('a, button, [tabindex]')), true);
+      await context.close();
+    }
+  });
+
+  if (draws) await scenario('Home: the network is whole at once for who asks for less motion, takes the new theme, and gives its place to the still when the device drops it', async () => {
+    const context = await fresh({ viewport: { width: 1180, height: 820 }, reducedMotion: 'reduce' }); const page = await context.newPage();
+    await count(page); await page.goto(at('/'));
+    const box = page.locator('[data-neural]');
+    assert.deepEqual(await network(page), STILL, 'the still is there from the start');
+    await box.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector('[data-neural]').hasAttribute('data-live'));
+    const once = await box.screenshot(); await page.waitForTimeout(700);
+    assert.ok(once.equals(await box.screenshot()), 'nothing moves');
+    // Going under the header it is still whole. Of a canvas that says it is opaque, Chromium leaves empty as much of the foot as is covered at
+    // the top: seen only in a picture of the whole window, and read there.
+    const bare = async (top) => {
+      await page.evaluate((y) => scrollTo({ top: scrollY + document.querySelector('[data-neural]').getBoundingClientRect().top - y, behavior: 'instant' }), top); await page.waitForTimeout(300);
+      const { y, height } = await box.boundingBox();
+      return page.evaluate(async ([shot, row]) => {
+        const picture = new Image(); picture.src = `data:image/png;base64,${shot}`; await picture.decode();
+        const c = Object.assign(document.createElement('canvas'), { width: picture.width, height: picture.height }).getContext('2d'); c.drawImage(picture, 0, 0);
+        return [...c.getImageData(50, row, 1, 1).data].join();
+      }, [(await page.screenshot()).toString('base64'), Math.floor(y + height) - 8]);
+    };
+    assert.equal(await bare(120), '255,255,255,255');
+    assert.equal(await bare(10), '255,255,255,255', 'its foot is the page, and not a hole');
+    const ground = () => page.evaluate(() => getComputedStyle(document.querySelector('[data-neural]')).backgroundColor);
+    const light = await ground();
+    assert.deepEqual(await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; return new Promise((done) => queueMicrotask(() => done(document.querySelector('[data-neural]').hasAttribute('data-live')))); }), false, 'the still has the new colours at once');
+    await page.waitForFunction(() => document.querySelector('[data-neural]').hasAttribute('data-live'));
+    assert.notEqual(await ground(), light);
+    assert.equal(await bare(120), `${(await ground()).match(/\d+/g).slice(0, 3)},255`, 'what is seen is in the new theme too');
+    await page.evaluate(() => { window.__lose = document.querySelector('[data-neural] canvas').getContext('webgl2').getExtension('WEBGL_lose_context'); window.__lose.loseContext(); });
+    await page.waitForFunction(() => !document.querySelector('[data-neural]').hasAttribute('data-live'));
+    assert.deepEqual(await network(page), STILL);
+    await page.evaluate(() => window.__lose.restoreContext());
+    await page.waitForFunction(() => document.querySelector('[data-neural]').hasAttribute('data-live'));
+    // Taken out of sight by the page it has no size: that is no fault, and it is there when it comes back.
+    await box.evaluate((el) => { el.style.display = 'none'; }); await page.waitForTimeout(400); await box.evaluate((el) => { el.style.display = ''; }); await page.waitForTimeout(300);
+    assert.deepEqual(await network(page), LIVE);
+    // Another width is another drawing, not the same one stretched.
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await page.waitForFunction(() => { const c = document.querySelector('[data-neural] canvas'); return Math.abs(c.width / c.clientWidth - Math.min(2, devicePixelRatio)) < 0.01; });
+    await context.close();
+  });
+
+  await scenario('Home: where the network cannot be drawn, or does not come, its still has its place', async () => {
+    for (const without of ['webgl', 'file', 'script']) {
+      const context = await fresh({ viewport: { width: 393, height: 852 }, javaScriptEnabled: without !== 'script' }); const page = await context.newPage();
+      if (without === 'webgl') await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+      if (without === 'file') await context.route('**/_astro/neural.*.js', (route) => route.fulfill({ contentType: 'text/javascript', body: '' }));
+      await page.goto(at('/'));
+      await page.locator('[data-neural]').scrollIntoViewIfNeeded();
+      if (without !== 'script') await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-neural] svg')).visibility === 'visible');
+      await page.waitForTimeout(300);
+      if (without === 'script') assert.ok(await page.locator('[data-neural] svg').isVisible()); else assert.deepEqual(await network(page), STILL, without);
+      assert.ok(await page.locator('#comecar a').isVisible());
+      await context.close();
+    }
   });
 
   await scenario('Home: what its script brings has its place kept, so nothing goes down when it comes', async () => {

@@ -1,7 +1,7 @@
 ---
 // The Home presents Paulex Edu as a place to learn. In order: the promise; the pinned video; Notes+ at work; courses and lessons, with
 // the search; six books of the library; three rooms of the museum; PCode; the six disciplines and the six levels, in one place; three
-// ready routes; and the six colours that come together and go on. What Paulex Edu promises is
+// ready routes; and the network through which the six colours pass. What Paulex Edu promises is
 // in /sobre/ and the questions are in /ajuda/, both a link away in the footer. Courses are listed only in #cursos, a small
 // editorial sample of the published library and of the playlists the team chose (src/lib/home-featured.ts), never a copy.
 // Everything is readable without script.
@@ -9,6 +9,7 @@ import Home from '../layouts/Home.astro';
 import Demo from '../components/home/Demo.astro';
 import Disciplines from '../components/home/Disciplines.astro';
 import HeroTitle from '../components/home/HeroTitle.astro';
+import NeuralFlow from '../components/home/NeuralFlow.astro';
 import PCode from '../components/home/PCode.astro';
 import Pinned from '../components/home/Pinned.astro';
 import Rooms from '../components/home/Rooms.astro';
@@ -17,7 +18,6 @@ import Shelf from '../components/home/Shelf.astro';
 import Icon from '../components/notes/Icon.astro';
 import HomeCourseFeature from '../components/HomeCourseFeature.astro';
 import { featuredCourses, featuredVideos } from '../lib/home-featured';
-import { WEAVE, weave } from '../lib/home/weave';
 import { routes } from '../lib/routes';
 import { pt as t } from '../i18n/pt';
 import w from '../locales/pt-BR/home.json';
@@ -112,7 +112,7 @@ if (row.length !== courses.length + videos.length) throw new Error('Home: a play
   </section>
 
   <section class="wrap closing" id="comecar" aria-labelledby="comecar-title">
-    <svg class="weave" viewBox={`0 0 ${WEAVE.width} ${WEAVE.height}`} preserveAspectRatio="xMidYMid slice" stroke-width={WEAVE.stroke} aria-hidden="true" focusable="false">{weave().map(({ area, d }) => <path data-hue={area} d={d} data-ink />)}</svg>
+    <NeuralFlow />
     <h2 id="comecar-title">{t.home.closing.heading}</h2>
     <a class="nt-btn nt-solid big-btn" href={routes.notes}>{t.home.closing.action}</a>
   </section>
