@@ -881,6 +881,28 @@ async function home() {
     await plain.close();
   });
 
+  await scenario('Home: what its script brings has its place kept, so nothing goes down when it comes', async () => {
+    const tall = [];
+    for (const scripts of [false, true]) {
+      const context = await fresh({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+      if (!scripts) await context.route('**/_astro/*.js', (route) => route.fulfill({ contentType: 'text/javascript', body: '' }));
+      const page = await context.newPage();
+      await page.goto(at('/')); await page.evaluate(() => document.fonts.ready);
+      if (scripts) await page.locator('.save:not([hidden])').first().waitFor();
+      tall.push(await page.locator('.courses, .courses .title').evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().height))));
+      await context.close();
+    }
+    assert.deepEqual(tall[0], tall[1]);
+    // What is far below has the height it is said to have until it is drawn. Said wrong, the page moves under who is pressing something.
+    for (const width of [393, 1024, 1280, 1440, 1920]) {
+      const context = await fresh({ viewport: { width, height: 800 }, reducedMotion: 'reduce' }); const page = await context.newPage();
+      await page.goto(at('/')); await page.evaluate(() => document.fonts.ready);
+      const off = await page.evaluate(() => ['biblioteca', 'museu', 'pcode', 'areas', 'trilhas'].map((id) => { const el = document.getElementById(id); const said = el.getBoundingClientRect().height; el.style.contentVisibility = 'visible'; return [id, Math.round(el.getBoundingClientRect().height - said)]; }));
+      for (const [id, by] of off) assert.ok(Math.abs(by) <= 40, `${width}: ${id} is ${by} px off`);
+      await context.close();
+    }
+  });
+
   await scenario('Home: PCode shows one of its own examples, and what it says there is what PCode answers; no runtime comes before', async () => {
     const context = await fresh({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
     const page = await context.newPage();

@@ -171,7 +171,7 @@ export const groups = ({ scenario, fresh, at, problems }) => ({
     await scenario('the font of those titles is not asked for where no title uses it', async () => {
       const context = await fresh({ viewport: { width: 1280, height: 800 } });
       const page = await context.newPage();
-      const asked = []; page.on('request', (r) => { if (/newsreader/.test(r.url())) asked.push(r.url()); });
+      const asked = []; page.on('request', (r) => { if (r.resourceType() === 'font' && /newsreader/.test(r.url())) asked.push(r.url()); });
       for (const path of ['/', '/cursos/', '/cursos/assistir/', '/notes/', '/notes/anotacoes/', '/code/']) {
         await page.goto(at(path)); await page.evaluate(() => document.fonts.ready);
         assert.deepEqual(asked, [], path);
