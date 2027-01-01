@@ -119,7 +119,9 @@ function keep(): Promise<boolean> {
   });
   return work;
 }
-addEventListener('pagehide', () => {
+// Both: Firefox closes a tab without waiting for what was written in the second, and a phone may never fire the first. A page that
+// stays after all keeps the project right away, and then the note goes.
+for (const leaving of ['beforeunload', 'pagehide']) addEventListener(leaving, () => {
   if (!dirty && !writing) return;
   try { localStorage.setItem(`${JOURNAL}:${project.id}`, journalOf(project)); } catch { /* Too big: the last half second is lost, not the project. */ }
   void keep();
@@ -350,7 +352,7 @@ async function run(): Promise<void> {
   if (o.detail && o.why === 'broken') consoleLog.write('note', `${o.detail.slice(0, 300)}\n`);
   const help = o.error && o.why !== 'link' ? helpFor(`${o.error.name}: ${o.error.message}`) : null;
   if (help) consoleLog.write('note', `${help.text}\n`);
-  if (help?.id === 'eof') consoleLog.block(h('p', { class: 'cl-way' }, h('button', { type: 'button', class: 'nt-btn', onclick: () => { results('input', true); input.focus(); } }, msg('panel.toInput'))));
+  if (help?.id === 'eof') consoleLog.block(h('p', { class: 'cl-way' }, h('button', { type: 'button', class: 'nt-btn', onclick: () => { results('input', true); input.focus(); } }, msg('panel.toInput'))), true);
   if (end === 'types') consoleLog.write('note', `${msg('panel.typesRan')}\n`);
   const last = ENDED[end];
   if (last) consoleLog.write('note', `${msg(last, { time: seconds(o.ms) })}\n`);

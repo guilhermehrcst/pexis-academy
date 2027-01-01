@@ -28,10 +28,10 @@ Every value read from an address is one of a closed list or is dropped. Unknown 
 | Name | What it is | Where |
 | --- | --- | --- |
 | Cursos | Courses and videos of others, to find and to open | `/cursos/` |
-| Aulas | The lessons written here, with their challenges | `/notes/aulas/` |
+| Aulas | The lessons written here, with their challenges. Its page also says which areas have none, and leads to Cursos for them | `/notes/cursos/`, `/notes/aulas/<lesson>/` (the addresses did not change) |
 | Biblioteca | Works of reference, to read or to open at their source | `/biblioteca/` |
 | Meus materiais | The list of what the student kept, from Cursos and from Biblioteca. It shows nothing that was not kept: it is no second catalogue | `/notes/biblioteca/` (the address did not change, and what was kept is the same) |
-| Videoaulas | The page of Notes+ where a video is seen beside the notes. To look for one leads to Cursos | `/notes/cursos/` |
+| Videoaulas | Videos of others, one by one. Notes+ leads to where they are found, and has no list of its own | `/cursos/?tipo=videoaula` |
 | Salvos, Favoritos, Estudar mais tarde | Three marks of the student on one and the same thing: kept; kept and liked; kept for another day | On the cards; listed in Cursos, Biblioteca and Meus materiais |
 | Favoritas | Pages of one's own notes, marked | `/notes/anotacoes/` |
 

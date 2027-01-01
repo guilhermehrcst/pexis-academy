@@ -64,7 +64,7 @@ export function chart({ kind, x, series, title, axes }: Chart): HTMLElement {
   return h('figure', {}, title ? h('figcaption', {}, title) : null, box, named.length ? h('ul', { class: 'cl-legend', role: 'list' }, ...series.map(({ name }, n) => h('li', {}, key(n), name || msg('panel.chartSeries', { number: n + 1 })))) : null, h('p', { class: 'cl-made' }, msg('panel.chartMade')));
 }
 
-export interface Log { el: HTMLElement; write(kind: 'out' | 'err' | 'echo' | 'note', text: string): void; block(el: HTMLElement): void; clear(): void; /** What is there is folded under a title, and what comes next starts clean. */ fold(title: string): void; text(): string; empty(): boolean }
+export interface Log { el: HTMLElement; write(kind: 'out' | 'err' | 'echo' | 'note', text: string): void; /** `along`: it is the next line of what is being read, and is seen as one. */ block(el: HTMLElement, along?: boolean): void; clear(): void; /** What is there is folded under a title, and what comes next starts clean. */ fold(title: string): void; text(): string; empty(): boolean }
 /** Lines arrive in thousands: they are joined and put on the page once a frame, and the oldest leave. */
 export function log(empty: string, go: Goto): Log {
   const body = h('div', { class: 'cl-log-body', translate: 'no' });
@@ -78,9 +78,22 @@ export function log(empty: string, go: Goto): Log {
   let frame = 0;
   let size = 0;
   let last: HTMLElement | null = null;
+  // What comes is followed until the student goes back to read. It is kept as a wish, not measured when a line comes: a panel out of sight
+  // has no place to measure, and what a run said while it was closed would be far below when it opens.
+  let follow = true;
+  let tall = 0;
+  let at = 0;
+  const down = (): void => { if (follow) { el.scrollTop = el.scrollHeight; at = el.scrollTop; } };
+  el.addEventListener('scroll', () => {
+    if (!el.clientHeight || el.clientHeight !== tall) return;
+    // The event of our own move comes late, when there may be more below: only who goes up is going back to read.
+    const low = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
+    if (low || el.scrollTop < at) follow = low;
+    at = el.scrollTop;
+  }, { passive: true });
+  new ResizeObserver(() => { tall = el.clientHeight; if (tall) down(); }).observe(el);
   const flush = (): void => {
     frame = 0;
-    const low = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
     for (const [kind, text] of waiting) {
       if (kind === 'err') { body.append(places(text, go)); last = null; }
       else if (last?.dataset['kind'] === kind) last.append(text);
@@ -95,20 +108,20 @@ export function log(empty: string, go: Goto): Log {
       else if (first === body.lastChild) { if (n <= KEPT) break; first.textContent = first.textContent!.slice(-KEPT); size = KEPT; } else { size -= n; first.remove(); }
       cut.hidden = false;
     }
-    if (low) el.scrollTop = el.scrollHeight;
+    down();
   };
   const wake = (): void => { hollow.hidden = true; frame ||= requestAnimationFrame(flush); };
   return {
     el,
     write(kind, text) { const end = waiting.at(-1); if (end && end[0] === kind && kind !== 'err') end[1] += text; else waiting.push([kind, text]); wake(); },
-    block(node) { cancelAnimationFrame(frame); flush(); hollow.hidden = true; last = null; body.append(node); appear(node); },
+    block(node, along = false) { cancelAnimationFrame(frame); flush(); hollow.hidden = true; last = null; body.append(node); appear(node); if (along) down(); else follow = false; /* A table is read from its beginning. */ },
     fold(title) {
       if (frame) { cancelAnimationFrame(frame); flush(); }
       if (body.firstChild) {
         before.append(h('details', {}, h('summary', {}, title), h('div', { class: 'cl-log-body', translate: 'no' }, written().slice(-20_000))));
         while (before.children.length > 20) before.firstChild!.remove();
       }
-      body.replaceChildren(); size = 0; last = null; cut.hidden = true;
+      body.replaceChildren(); size = 0; last = null; cut.hidden = true; follow = true; at = 0;
     },
     clear() { before.replaceChildren(); waiting = []; cancelAnimationFrame(frame); frame = 0; body.replaceChildren(); size = 0; last = null; hollow.hidden = false; cut.hidden = true; },
     text: () => { if (frame) { cancelAnimationFrame(frame); flush(); } return written(); },

@@ -30,6 +30,8 @@ test('the font cut for the titles has every letter they are written with', () =>
 test('there is one Newsreader: nothing brings the whole file of the package', () => {
   for (const f of under('src')) assert.doesNotMatch(read(f).replace(/\/\*[\s\S]*?\*\//g, ''), /fontsource-variable\/newsreader|Newsreader Variable/, f);
   assert.match(read('src/styles/global.css'), /--serif: 'Newsreader', 'Newsreader Fallback'/);
+  // Once in a page: a face declared twice is loaded by one of the two, and a browser says that the other never came.
+  assert.deepEqual(under('src').filter((f) => /@font-face[^}]*Newsreader'|newsreader\.css'/.test(read(f))).sort(), ['src/layouts/Base.astro', 'src/pages/biblioteca/index.astro', 'src/styles/newsreader.css']);
 });
 
 test('only the museum and the library take it', () => {

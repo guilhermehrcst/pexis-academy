@@ -103,6 +103,8 @@ export function session(initial: Page, writer: Writer, status: (s: Status) => vo
   };
   let closing = false;
   const hide = () => { closing = true; leaving(); closing = false; };
+  // Both: Firefox closes a tab without waiting for what was written in the second, and a phone may never fire the first.
+  window.addEventListener('beforeunload', hide);
   window.addEventListener('pagehide', hide);
   document.addEventListener('visibilitychange', leaving);
   const stop = onChange(async (what) => {
@@ -132,6 +134,7 @@ export function session(initial: Page, writer: Writer, status: (s: Status) => vo
       if (!await this.flush() && !note()) return false;
       clearTimeout(timer);
       stop();
+      window.removeEventListener('beforeunload', hide);
       window.removeEventListener('pagehide', hide);
       document.removeEventListener('visibilitychange', leaving);
       return true;

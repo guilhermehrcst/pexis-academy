@@ -103,11 +103,25 @@ export const groups = ({ scenario, fresh, at, problems }) => {
       await pick(page, 'python'); await write(page, 'nome = input()\nprint("Oi,", nome)');
       const said = await run(page, 'error');
       assert.match(said, /EOFError: EOF when reading a line/); assert.match(said, /aba Entrada/);
+      // The button that leads there is seen without looking for it.
+      assert.deepEqual(await page.locator('.cl-results > [role=tabpanel]:not([hidden]) .cl-way button').evaluate((b) => { const [it, log] = [b.getBoundingClientRect(), b.closest('.cl-log').getBoundingClientRect()]; return [Math.max(0, Math.round(it.bottom - log.bottom)), Math.max(0, Math.round(log.top - it.top))]; }), [0, 0], 'pixels of it out of sight, below and above');
       await page.locator('.cl-results > [role=tabpanel]:not([hidden]) .cl-way button').click();
       assert.equal((await front()).tab, 'input');
       await page.keyboard.type('Ana');
       assert.match(await run(page), /Oi, Ana/);
       await page.locator('.cl-input textarea').evaluate((el) => { el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); });
+    });
+    await scenario('the end of a run is in sight when it ends, also after a run said elsewhere; who goes back to read is left there', async () => {
+      const log = page.locator('.cl-results > .cl-log:not([hidden])');
+      const far = () => log.evaluate((el) => Math.round(el.scrollHeight - el.scrollTop - el.clientHeight));
+      await pick(page, 'python'); await write(page, 'for i in range(60): print("linha", i)'); await run(page); await page.waitForTimeout(150);
+      assert.ok(await far() < 24, `first run: ${await far()}`);
+      await page.getByRole('tab', { name: /^Problemas/ }).click(); await page.getByRole('tab', { name: 'Console', exact: true }).click(); await page.waitForTimeout(150);
+      assert.ok(await far() < 24, `after the panel was away: ${await far()}`);
+      await write(page, 'import time\nfor i in range(60): print("linha", i)\ntime.sleep(1.2)\nprint("fim")');
+      await page.locator('.cl-run').click(); await log.filter({ hasText: 'linha 59' }).waitFor(); await page.waitForTimeout(200);
+      await log.evaluate((el) => { el.scrollTop = 0; }); await page.locator('.cl-state[data-state=done]').waitFor({ state: 'attached', timeout: 20_000 }); await page.waitForTimeout(200);
+      assert.equal(await log.evaluate((el) => el.scrollTop), 0);
     });
     await scenario('a type that is wrong is told before the program writes, with its place, and never ends as if all were well', async () => {
       await pick(page, 'typescript'); await write(page, 'let idade: number = 1;\nidade = "dez";\nconsole.log("rodou", idade);');
@@ -476,7 +490,7 @@ export const groups = ({ scenario, fresh, at, problems }) => {
       await page.locator('.cl-tune').click();
       const ground = () => page.locator('.cm-editor').first().evaluate((el) => getComputedStyle(el).backgroundColor);
       const light = await ground();
-      await page.locator('[data-theme-set=dark]').click(); await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
+      await page.locator('.nt-themes [data-theme-set=dark]').click(); await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
       assert.notEqual(await ground(), light);
       assert.match(await page.locator('.cm-content').first().innerText(), /fica/);
       await context.close();

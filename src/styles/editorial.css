@@ -1,8 +1,7 @@
 /* The editorial voice of Paulex Edu: Newsreader (OFL-1.1, self-hosted), in the titles of the museum and of the library and nowhere else
    in the workspace. What is used (menus, buttons, filters, labels, descriptions) keeps the face of the page it is in. Only these two pages
-   import this file, so only they carry the font for it. A title says so with .editorial-heading; its size is of its place. */
-@import './newsreader.css';
-
+   import this file. The font is in newsreader.css: the Library imports it too, and the Museum has it from Base.astro. Once in a page, never
+   twice. A title says so with .editorial-heading; its size is of its place. */
 .mu, .wk-page { --font-editorial: 'Newsreader', 'Newsreader Fallback', Georgia, serif; }
 .mu { --serif: var(--font-editorial); }
 /* :root is here so that it stands over what the workspace says of h1, h2 and h3 (.nt.lh-body h1, learn.css). */
