@@ -3,7 +3,6 @@
 // once, on the shelf of its first discipline. The address says what is shown (src/lib/library/state.ts); a work opens on this page, with who
 // wrote it, on what terms it may be read, and what can be done with it.
 import Learn, { type Group } from '../../layouts/Learn.astro';
-import SiteFooter from '../../components/SiteFooter.astro';
 import Icon from '../../components/notes/Icon.astro';
 import WorkCard from '../../components/library/WorkCard.astro';
 import WorkSuggestions from '../../components/library/WorkSuggestions.astro';
@@ -127,7 +126,6 @@ const here = WORKS.filter((w) => w.file);
       ))}
     </div>
   </div>
-  <SiteFooter slot="footer" choices={false} />
 </Learn>
 <script>
   import '../../scripts/library/shelves';

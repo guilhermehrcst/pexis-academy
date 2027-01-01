@@ -97,6 +97,37 @@ export const header = ({ scenario, fresh, at }) => ({
         await small.waitForURL('**/biblioteca/');
         await phone.close();
       }),
+      scenario('the institutional footer is the Home\'s; elsewhere the header\'s menu holds the theme, the policies and the licences', async () => {
+        const context = await fresh({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+        const page = await context.newPage();
+        const open = () => page.locator('.site-menu[open]').count();
+        for (const path of ['/', '/cursos/', '/cursos/assistir/', '/biblioteca/', '/museu/', '/notes/', '/code/', '/sobre/', '/materias/fisica/']) {
+          await page.goto(at(path));
+          assert.equal(await page.locator('.edu-footer').count(), path === '/' ? 1 : 0, path);
+          assert.equal(await page.locator('[data-site-menu]').count(), ['/', '/notes/', '/code/'].includes(path) ? 0 : 1, path);
+        }
+        const summary = page.locator('[data-site-menu] > summary');
+        await page.goto(at('/museu/'));
+        await summary.click();
+        await page.locator('.site-pop [data-theme-set=dark]').click();
+        assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
+        await page.keyboard.press('Escape');
+        assert.equal(await open(), 0, 'Escape closes it');
+        await summary.click();
+        await page.mouse.click(5, 830);
+        assert.equal(await open(), 0, 'a press outside closes it');
+        // A place of the same page must not stay under the menu that led to it.
+        await page.goto(at('/sobre/'));
+        await summary.click();
+        await page.locator('.site-pop a[href$="#privacidade"]').click();
+        await page.waitForURL('**/sobre/#privacidade');
+        assert.equal(await open(), 0, 'a link followed closes it');
+        await page.goto(at('/cursos/'));
+        await summary.click();
+        await page.locator('.site-pop a[href$="#licencas"]').click();
+        await page.waitForURL('**/sobre/#licencas');
+        await context.close();
+      }),
       scenario('every place fits every width, and nothing of the header overlaps', async () => {
         const wide = [];
         const paths = ['/', '/cursos/', '/biblioteca/', '/museu/', '/materias/fisica/', '/code/', '/notes/', '/notes/desafios/', '/notes/anotacoes/', '/notes/laboratorio/', '/notes/dados/'];

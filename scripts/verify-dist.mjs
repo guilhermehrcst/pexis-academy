@@ -185,6 +185,9 @@ const FOOTER = [
   ['Termos e políticas', ['/sobre/#privacidade', '/sobre/#dados', '/sobre/#licencas']],
   ['Conectar', [REPOSITORY]],
 ];
+/** Where the Home's footer is not, the header's menu leads to the policies, the licences and what this browser keeps. */
+const MENU = ['/sobre/', '/ajuda/', '/sobre/#privacidade', '/sobre/#dados', '/sobre/#licencas', '/notes/dados/'];
+const MENU_BLOCK = /<details\b[^>]*\sdata-site-menu[\s\S]*?<\/details>/g;
 const BRAND = 'Paulex Edu';
 const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 const meta = (html, attr, name) => new RegExp(`<meta ${attr}="${name}" content="([^"]*)"`).exec(html)?.[1];
@@ -461,7 +464,7 @@ function checkLearnShell(path, html) {
   if (/<header class="edu-header"/.test(html)) fail(path, 'one header');
   checkChoices(path, html);
   for (const icon of ICON_FILES) if (!html.includes(`href="${icon}"`)) fail(path, `the page links ${icon}`);
-  const header = /<header class="lh"[\s\S]*?<\/header>/.exec(html)?.[0] ?? '';
+  const header = checkMenu(path, /<header class="lh"[\s\S]*?<\/header>/.exec(html)?.[0] ?? '', true);
   const brand = /<a\b[^>]*\sdata-brand[^>]*>([\s\S]*?)<\/a>/.exec(header);
   if (!brand || !/href="\/"/.test(brand[0]) || !/aria-label="Paulex Edu, página inicial"/.test(brand[0]) || !showsSymbol(brand[1]) || !/>Paulex Edu<\/span>/.test(brand[1])) fail(path, 'the header shows the symbol and the name, linked home');
   if ((header.match(/<form\b[^>]*action="\/buscar\/"[^>]*method="get"[^>]*role="search"/g) ?? []).length !== 1) fail(path, 'the search works by the search page\'s address');
@@ -502,10 +505,10 @@ function checkChoices(path, html) {
 const SYMBOL = readFileSync(new URL('../src/assets/brand/paulex-edu.svg', import.meta.url), 'utf8').match(/\sd="[^"]+"/g);
 const showsSymbol = (html) => { const svg = /<svg class="neural"[\s\S]*?<\/svg>/.exec(html)?.[0] ?? ''; return JSON.stringify(svg.match(/\sd="[^"]+"/g)) === JSON.stringify(SYMBOL); };
 
-/** What every page of Paulex Edu but Notes+ shares: unique ids, the icons, the footer. */
+/** What every page of the catalogue and the Home share: unique ids, the icons; on the Home alone, the footer. */
 function checkIdentity(path, html) {
   checkChoices(path, html);
-  if (!/<header\b/.test(html) || !/<footer\b/.test(html)) fail(path, 'header or footer landmark missing');
+  if (!/<header\b/.test(html)) fail(path, 'header landmark missing');
   // An id names one element: a second one makes anchors and aria references ambiguous.
   const ids = attrs(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ''), /<[a-z][^>]*\sid="([^"]+)"/g);
   for (const id of new Set(ids.filter((id, i) => ids.indexOf(id) !== i))) fail(path, `duplicate id "${id}"`);
@@ -513,7 +516,14 @@ function checkIdentity(path, html) {
     if (!html.includes(`href="${icon}"`)) fail(path, `the page links ${icon}`);
     else if (!existsSync(fileFor(icon))) fail(path, `${icon} is missing from dist`);
   }
-  checkFooter(path, html);
+  if (path === '/') checkFooter(path, html);
+}
+/** The menu stands once where it is wanted and nowhere else. Returns the header without it, for the checks of the rest. */
+function checkMenu(path, header, wanted) {
+  const menus = header.match(MENU_BLOCK) ?? [];
+  if (menus.length !== (wanted ? 1 : 0)) fail(path, wanted ? 'the header holds the appearance and the policies' : 'no menu of policies here');
+  else if (wanted && JSON.stringify(hrefsIn(menus[0])) !== JSON.stringify(MENU)) fail(path, `the menu leads to ${hrefsIn(menus[0]).join()}`);
+  return header.replace(MENU_BLOCK, '');
 }
 function checkFooter(path, html) {
   const footer = /<footer\b[\s\S]*<\/footer>/.exec(html)?.[0] ?? '';
@@ -524,11 +534,11 @@ function checkFooter(path, html) {
 }
 
 function checkShell(path, html) {
+  if (/<footer\b[^>]*\sclass="edu-footer"/.test(html) !== (path === '/')) fail(path, 'the institutional footer stands on the Home alone');
   if (NOTES_PAGES.includes(path)) { checkNotesShell(path, html); return; }
   if (path === CODE_PAGE) { checkCodeShell(path, html); return; }
   if (LEARN_PAGES.includes(path)) {
     checkLearnShell(path, html);
-    if (path !== '/cursos/assistir/') checkFooter(path, html);
     return;
   }
   if (/<html\b[^>]*\sdata-home[\s>=]/.test(html) !== (path === '/')) fail(path, 'the Home shell belongs to / alone');
@@ -539,7 +549,7 @@ function checkShell(path, html) {
 }
 function checkHeader(path, html) {
   // One header on every page: the brand, the four environments, the search, and the way into Notes+.
-  const header = /<header class="edu-header"[\s\S]*?<\/header>/.exec(html)?.[0] ?? '';
+  const header = checkMenu(path, /<header class="edu-header"[\s\S]*?<\/header>/.exec(html)?.[0] ?? '', path !== '/' && path !== CODE_PAGE);
   const brand = /<a\b[^>]*\sdata-brand[^>]*>([\s\S]*?)<\/a>/.exec(header);
   if (!brand || !/href="\/"/.test(brand[0]) || !/aria-label="Paulex Edu, página inicial"/.test(brand[0]) || !showsSymbol(brand[1]) || !/>Paulex Edu<\/span>/.test(brand[1])) fail(path, 'the header shows the symbol and the name, linked home');
   const nav = /<nav\b[^>]*aria-label="Principal"[^>]*>([\s\S]*?)<\/nav>/.exec(header)?.[1];

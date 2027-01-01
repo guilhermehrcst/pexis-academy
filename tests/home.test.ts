@@ -114,11 +114,13 @@ test('the Home is nine things in one order, and what left it has a place of its 
   assert.deepEqual(order, ['notas', 'cursos', 'biblioteca', 'museu', 'pcode', 'areas', 'trilhas']);
   assert.match(page, /<section class="wrap screening" id="video"[\s\S]*id="notas"/, 'the pinned video comes under the title, before Notes+');
   assert.match(page, /<section class="wrap closing" id="comecar"/, 'and the closing after them, kept by the owner');
-  // The questions are in the help area and the commitments in the institutional one, both reached from every footer.
+  // The questions are in the help area and the commitments in the institutional one, reached from the Home's footer and, everywhere else, from the header's menu.
   assert.match(read('src/pages/ajuda/index.astro'), /t\.home\.faq\.items\.map/);
   assert.match(read('src/pages/sobre/index.astro'), /id="compromissos"/);
   const footer = read('src/components/SiteFooter.astro');
   assert.match(footer, /routes\.help/);
   assert.match(footer, /routes\.about/);
+  const menu = read('src/components/SiteMenu.astro');
+  for (const to of [/routes\.help/, /routes\.about/, /#privacidade/, /#licencas/, /routes\.data/, /<ThemePill /]) assert.match(menu, to);
   assert.match(page, /featuredCourses\(\)/);
 });

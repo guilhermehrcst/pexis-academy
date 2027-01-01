@@ -1,0 +1,47 @@
+---
+// The appearance, and the way to the policies, the licences and what this browser keeps. The institutional footer stands on the Home
+// alone (src/layouts/Home.astro); everywhere else these are here, in the header (src/components/SiteHeader.astro, src/layouts/Learn.astro).
+// src/scripts/menu.ts closes it. Without JavaScript it still opens, and shows the links.
+import Icon from './notes/Icon.astro';
+import ThemePill from './ThemePill.astro';
+import { routes } from '../lib/routes';
+import f from '../locales/pt-BR/footer.json';
+
+/** The look of the button, where the header around it has one of its own. */
+interface Props { button?: string }
+const { button } = Astro.props;
+const links = [
+  [f['link.about'], routes.about], [f['link.help'], routes.help], [f['link.privacy'], `${routes.about}#privacidade`],
+  [f['link.data'], `${routes.about}#dados`], [f['link.licences'], `${routes.about}#licencas`], [f['link.manage'], routes.data],
+] as const;
+---
+<details class="site-menu" data-site-menu>
+  <summary class={button} aria-label={f['menu.label']} title={f['menu.label']}><Icon name="tune" /></summary>
+  <div class="site-pop">
+    <ThemePill class="site-themes" />
+    <nav aria-label={f['menu.links']}>
+      <ul role="list">{links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul>
+    </nav>
+  </div>
+</details>
+
+<style>
+  .site-menu { position: relative; }
+  summary { list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  summary::-webkit-details-marker { display: none; }
+  summary:not([class]), summary[class=''] { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; transition: background-color 150ms ease; }
+  summary:focus-visible, a:focus-visible, .site-pop :global(.site-themes button:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 1px; border-radius: 8px; }
+  summary :global(.ico) { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+  .site-pop { position: absolute; z-index: 2; inset-inline-end: 0; top: calc(100% + 8px); width: 15rem; max-height: calc(100dvh - 5rem); overflow-y: auto; padding: 8px; font-size: 0.9375rem; line-height: 1.35; text-align: start; color: var(--text-primary); background: var(--surface-elevated); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-panel); }
+  .site-pop :global(.site-themes) { display: flex; gap: 2px; padding: 3px; margin-bottom: 6px; border: 1px solid var(--border); border-radius: 10px; }
+  .site-pop :global(.site-themes button) { flex: 1; display: grid; place-items: center; min-height: 40px; padding: 0; color: var(--text-muted); background: none; border: 0; border-radius: 8px; cursor: pointer; }
+  .site-pop :global(.site-themes button[aria-pressed='true']) { color: var(--text-primary); background: var(--active); }
+  .site-pop :global(.site-themes .ico) { width: 19px; height: 19px; }
+  a { display: flex; align-items: center; min-height: 40px; padding-inline: 10px; border-radius: 8px; color: var(--text-primary); text-decoration: none; }
+  @media (pointer: coarse) { a, .site-pop :global(.site-themes button) { min-height: 44px; } }
+  @media (hover: hover) { a:hover, summary:not([class]):hover { background: var(--hover); color: var(--text-primary); } }
+  @media (prefers-reduced-motion: no-preference) {
+    .site-menu[open] .site-pop { animation: site-menu 180ms var(--ease); }
+    @keyframes site-menu { from { opacity: 0; transform: translateY(-6px); } }
+  }
+</style>

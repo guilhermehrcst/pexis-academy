@@ -3,17 +3,21 @@
 // into Notes+.
 //   Each environment is one link: what is inside it is chosen there. src/scripts/header.ts opens the list where the line does not
 //   fit. One list serves both widths. Without JavaScript the narrow one shows it open, under the bar.
-// The environments: src/lib/environments.ts. The theme and the language are chosen in the footer.
+// The environments: src/lib/environments.ts. With `menu`, it also holds the appearance and the policies (SiteMenu), for the pages
+// that have no footer.
 import BrandMark from './BrandMark.astro';
 import Icon from './notes/Icon.astro';
+import SiteMenu from './SiteMenu.astro';
 import { doorOf, headerDoors } from '../lib/global-nav';
 import { routes } from '../lib/routes';
 import c from '../locales/pt-BR/common.json';
 
+interface Props { menu?: boolean }
+const { menu = false } = Astro.props;
 const path = Astro.url.pathname;
 const here = doorOf(path);
 ---
-<header class="edu-header" data-header>
+<header class="edu-header" data-header data-prefs={menu || undefined}>
   <div class="inner">
     <a class="brand" href={routes.home} aria-label={c['header.home']} aria-current={path === routes.home ? 'page' : undefined} data-brand><BrandMark /></a>
 
@@ -47,6 +51,7 @@ const here = doorOf(path);
         </div>
       </details>
       <a class="open" href={routes.notes} aria-label={c['header.openNotes']}><span class="long">{c['header.openNotes']}</span><span class="short" translate="no">Notes+</span><Icon name="next" /></a>
+      {menu && <SiteMenu />}
       <button class="burger" type="button" aria-controls="menu" aria-expanded="false" aria-label={c['header.menu']} data-burger hidden><i></i></button>
     </div>
   </div>
@@ -136,6 +141,11 @@ const here = doorOf(path);
     .short { display: inline; }
     .open { padding-inline: 14px; }
     .open :global(.ico) { display: none; }
+  }
+  /* One button more, on the smallest phones: the space around gives way, not the name. */
+  @media (max-width: 359px) {
+    .edu-header[data-prefs] .inner { gap: 8px; padding-inline: 8px; }
+    .edu-header[data-prefs] .open { padding-inline: 10px; }
   }
 
   /* ---- The line. */

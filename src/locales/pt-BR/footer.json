@@ -25,5 +25,7 @@
  "link.curation": "Curadoria",
  "link.help": "Ajuda",
  "link.manage": "Gerenciamento de dados",
- "link.privacy": "Privacidade"
+ "link.privacy": "Privacidade",
+ "menu.label": "Aparência e informações",
+ "menu.links": "Informações"
 }

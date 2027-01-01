@@ -118,7 +118,7 @@ Its lists (routes, redirects, hosts) are written by hand on purpose: they are an
 
 ## Visual system
 
-Light, dark or automatic (the system's), chosen in the footer; hairlines and space instead of heavy shadows.
+Light, dark or automatic (the system's), chosen in the Home's footer and, on every other page, in the header's menu; hairlines and space instead of heavy shadows.
 
 **Colours.** One file, `src/styles/tokens.css`, for every page: white, black type, and seven colours of which six name an area of knowledge (`data-hue`). See `docs/superpowers/design-system.md`.
 
