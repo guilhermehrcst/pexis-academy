@@ -31,8 +31,8 @@ const ways = [
 <!doctype html>
 <html lang={t.htmlLang} data-notes data-pcode data-filters>
 <head>
+  <Head title={w.title} description={w.description} kind="code" />
   <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <Head title={w.title} description={w.description} code />
   <link rel="manifest" href="/code/manifest.webmanifest">
   <link rel="preload" href={sansLatin} as="font" type="font/woff2" crossorigin>
 </head>

@@ -151,16 +151,25 @@ const SCRIPT_PAGES = new Set(['/', '/buscar/', '/museu/']);
 
 /** The one classic script, in the head of every page: the theme, chosen before the first paint. */
 const THEME_TAG = '<script src="/theme.js"></script>';
-const CSP = `<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">`;
-/** The page of a video may also frame YouTube's player, and nothing else. */
+/** Written here on its own, not read from src/lib/policy.ts: a change of what a page may do is a change of both. */
+const policy = (more = {}) => `<meta http-equiv="Content-Security-Policy" content="${Object.entries({
+  'default-src': "'none'", 'script-src': "'self'", 'style-src': "'self' 'unsafe-inline'", 'img-src': "'self' data: blob:", 'font-src': "'self' data:", ...(more['media-src'] ? { 'media-src': '' } : {}),
+  'connect-src': "'none'", 'worker-src': "'self'", 'manifest-src': "'self'", 'frame-src': "'none'", 'object-src': "'none'", 'base-uri': "'self'", 'form-action': "'self'", ...more,
+}).map((r) => r.join(' ')).join('; ')}">`;
+const CSP = policy();
+const COVERS = "'self' data: blob: https://i.ytimg.com";
 /** On the Home one video plays: the player that keeps no cookie before it, and nothing else of YouTube. */
-const HOME_CSP = CSP.replace(`form-action 'self'`, `form-action 'self'; frame-src https://www.youtube-nocookie.com`);
-const PLAYER_CSP = CSP.replace(`form-action 'self'`, `form-action 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com`);
+const HOME_CSP = policy({ 'img-src': COVERS, 'frame-src': 'https://www.youtube-nocookie.com' });
+/** The courses show covers. */
+const COURSES_CSP = policy({ 'img-src': COVERS });
+/** The page of a video also runs what opens YouTube's player, and frames it, and nothing else. */
+const PLAYER_CSP = policy({ 'script-src': "'self' https://www.youtube.com", 'img-src': COVERS, 'frame-src': 'https://www.youtube-nocookie.com https://www.youtube.com' });
 /** The PCode asks this site for its runtimes, and frames nothing that has an address: programs run in frames written in place
- *  (srcdoc), of an origin that is nobody's, with a stricter policy of their own (src/lib/code/frame.ts). */
-const CODE_CSP = CSP.replace("connect-src 'none'", "connect-src 'self'").replace(`form-action 'self'`, `form-action 'self'; frame-src 'none'`);
+ *  (srcdoc), of an origin that is nobody's, with a stricter policy of their own (src/lib/code/frame.ts). Those frames are held by this
+ *  policy too, so what they need is here; no other address is. */
+const CODE_CSP = policy({ 'script-src': "'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:", 'media-src': 'data: blob:', 'connect-src': "'self'", 'worker-src': "'self' blob:" });
 /** The library asks this site for the works kept here, and nobody else. */
-const LIBRARY_CSP = CSP.replace("connect-src 'none'", "connect-src 'self'");
+const LIBRARY_CSP = policy({ 'connect-src': "'self'" });
 /** What runs each language (scripts/runtimes.mjs): code of others that names the network, never read by a page as a script and only run
  *  inside those frames. Each file is the reviewed one, byte by byte. */
 const RUNTIMES = new Map(Object.values(JSON.parse(readFileSync(new URL('../src/lib/code/runtimes.json', import.meta.url), 'utf8'))).flatMap((r) => r.files).map((f) => [`/code/runtimes/${f.path}`, f.sha256]));
@@ -272,7 +281,9 @@ function checkLinks(path, html) {
 function checkScripts(path, document) {
   const head = document.slice(0, document.indexOf('</head>'));
   if (head.split(THEME_TAG).length !== 2 || document.split(THEME_TAG).length !== 2) fail(path, 'the theme script is in the head, once');
-  if (!head.includes({ '/': HOME_CSP, '/cursos/assistir/': PLAYER_CSP, [CODE_PAGE]: CODE_CSP, '/biblioteca/': LIBRARY_CSP }[path] ?? CSP)) fail(path, 'the page forbids connections (Content-Security-Policy)');
+  if (!head.includes({ '/': HOME_CSP, '/cursos/': COURSES_CSP, '/cursos/assistir/': PLAYER_CSP, [CODE_PAGE]: CODE_CSP, '/biblioteca/': LIBRARY_CSP }[path] ?? CSP)) fail(path, 'the page says what it may load and talk to (Content-Security-Policy)');
+  // A policy in a <meta> holds only what comes after it.
+  if (head.search(/<(?:script|link|style)\b(?![^>]*rel="canonical")/) < head.indexOf('http-equiv="Content-Security-Policy"')) fail(path, 'something is asked for before the policy');
   const html = document.replace(THEME_TAG, '');
   // Every script is a first-party module (inlined or from /_astro/). A page may run the header's placement
   // script (Global Navigation hotfix) on every page, and the search page its own: nothing else.
@@ -702,7 +713,7 @@ function checkVolumes(path, html) {
  *  only the script can answer waits for it. */
 function checkWatch(path, html) {
   const main = /<main\b[\s\S]*<\/main>/.exec(html)?.[0] ?? '';
-  if (/<(?:iframe|video|script|link)\b[^>]*youtube|ytimg\.com/.test(html)) fail(path, 'nothing of YouTube is asked for by the page itself');
+  if (/<(?:iframe|video|script|link)\b[^>]*youtube|ytimg\.com/.test(html.replace(PLAYER_CSP, ''))) fail(path, 'nothing of YouTube is asked for by the page itself');
   if (!/data-notice[^>]*>[\s\S]{0,200}recebe dados do seu aparelho/.test(main)) fail(path, 'what YouTube receives is said before it is asked for');
   if (!/só neste navegador/i.test(main)) fail(path, 'the page says where what is kept lives');
   for (const name of ['data-start', 'data-again', 'data-done', 'data-share', 'data-notes-toggle', 'data-done-list']) if (!new RegExp(`<button\\b[^>]*\\s${name}\\b[^>]*\\shidden[\\s>]`).test(main)) fail(path, `${name} waits for its script`);

@@ -96,7 +96,8 @@
 .demo-ink { width: 100%; max-width: 15rem; overflow: visible; fill: none; stroke: var(--pen-royal); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .demo-ink :is(path:nth-child(3), path:nth-child(4)) { stroke: var(--pen-carmine); }
 .demo-math { padding: var(--space-3) var(--space-4); background: var(--surface); border-radius: var(--radius-control); }
-.demo-window .ls-formula { padding: 0; background: none; }
+/* A picture of a page: nothing in it scrolls. */
+.demo-window .ls-formula { padding: 0; background: none; overflow: hidden; }
 .demo-window .ls-read .ls-formula { padding: var(--space-4) var(--space-5); background: var(--surface); }
 .demo-window .pl { max-width: 40rem; }
 .demo-window .st-panel { padding: clamp(16px, 2vw, 24px); }

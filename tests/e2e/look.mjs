@@ -69,9 +69,49 @@ export const groups = ({ scenario, fresh, at, problems }) => ({
       }
       await context.close();
     });
+    await scenario('the policy of a page: what is written into it does not run, no other address is asked for, and only the player frames YouTube', async () => {
+      for (const path of ['/', '/cursos/', '/cursos/assistir/', '/biblioteca/', '/museu/', '/sobre/', '/notes/anotacoes/', '/code/']) {
+        const context = await fresh({ viewport: { width: 1366, height: 800 } });
+        const page = await context.newPage();
+        const asked = [];
+        await page.route(/outside\.example/, (r) => { asked.push(r.request().url()); return r.fulfill({ status: 200, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: 'window.outside = true' }); });
+        await page.goto(at(path));
+        const said = await page.evaluate(async () => {
+          const wrong = []; document.addEventListener('securitypolicyviolation', (e) => wrong.push(e.effectiveDirective.replace('script-src-elem', 'script-src')));
+          const add = (tag, props) => { const el = Object.assign(document.createElement(tag), props); document.body.append(el); return el; };
+          add('script', { textContent: 'window.inline = true' }); add('script', { src: 'https://outside.example/a.js' }); add('img', { src: 'https://outside.example/a.png' }); add('iframe', { src: 'https://outside.example/' });
+          add('object', { data: 'https://outside.example/a' });
+          const told = await fetch('https://outside.example/data').then(() => 'answered', () => 'refused');
+          await new Promise((done) => setTimeout(done, 400));
+          return { told, inline: window.inline === true, outside: window.outside === true, wrong: [...new Set(wrong)] };
+        });
+        assert.deepEqual([said.told, said.outside, asked], ['refused', false, []], path);
+        // PCode is the one that lets what is written in place run: its programs do, in frames of their own (docs/security.md).
+        assert.equal(said.inline, path === '/code/', path);
+        for (const rule of ['connect-src', 'frame-src', 'img-src', 'script-src']) assert.ok(said.wrong.includes(rule), `${path}: ${rule}`);
+        await context.close();
+      }
+    });
+    await scenario('a formula wider than the screen is reached by keyboard, says what it is and scrolls; one that fits is no stop on the way', async () => {
+      const context = await fresh({ viewport: { width: 320, height: 700 } });
+      const page = await context.newPage();
+      await page.goto(at('/notes/aulas/equacoes/'));
+      const wide = page.locator('.ls-formula[tabindex="0"]');
+      await wide.first().waitFor();
+      const state = () => page.locator('.ls-formula').evaluateAll((all) => all.map((el) => [el.scrollWidth > el.clientWidth + 1, el.tabIndex === 0, el.getAttribute('role'), !!el.getAttribute('aria-label')]));
+      for (const [over, stop, role, named] of await state()) assert.deepEqual([stop, role, named], [over, over ? 'group' : null, over]);
+      await page.keyboard.press('Tab'); await wide.first().focus();
+      await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
+      await page.waitForFunction(() => document.activeElement.scrollLeft > 0);
+      assert.notEqual(await wide.first().evaluate((el) => getComputedStyle(el).outlineStyle), 'none');
+      await page.setViewportSize({ width: 1366, height: 800 });
+      await page.waitForFunction(() => !document.querySelector('.ls-formula[tabindex]'));
+      assert.ok((await state()).every(([over, stop, role, named]) => !over && !stop && !role && !named));
+      await context.close();
+    });
     // What the browser says, a moment later, of the scripts these scenarios took away or left behind.
     await new Promise((done) => setTimeout(done, 500));
-    for (let i = problems.length - 1; i >= 0; i--) if (/net::ERR_FAILED|(?:Loading failed for the|[Ii]mport(?:ing|ed)?(?: a)?(?: dynamically imported)?|error loading dynamically imported) module|bounce tracker/.test(problems[i])) problems.splice(i, 1);
+    for (let i = problems.length - 1; i >= 0; i--) if (/outside\.example|Content[- ]Security[- ]Policy|net::ERR_FAILED|(?:Loading failed for the|[Ii]mport(?:ing|ed)?(?: a)?(?: dynamically imported)?|error loading dynamically imported) module|bounce tracker/.test(problems[i])) problems.splice(i, 1);
   },
   async look() {
     await scenario('every thumbnail of a course, a playlist or a lesson is 16:9 with corners of 8px, and what grows stays inside it', async () => {

@@ -79,8 +79,8 @@ const doors = headerDoors();
 <!doctype html>
 <html lang={t.htmlLang} data-notes data-learn data-filters={player ? undefined : ''}>
 <head>
+  <Head {title} {description} kind={player ? 'player' : own ? 'library' : 'courses'} api={area === 'courses' ? __VIDEO_API__ : ''} />
   <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-  <Head {title} {description} {player} {own} api={area === 'courses' ? __VIDEO_API__ : ''} />
   <link rel="preload" href={sansLatin} as="font" type="font/woff2" crossorigin>
   {/* The titles of the library (src/styles/editorial.css). The courses do not use it, so they do not ask for it. */}
   {area === 'library' && <link rel="preload" href={editorialLatin} as="font" type="font/woff2" crossorigin>}
