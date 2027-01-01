@@ -1,5 +1,5 @@
 ---
-// The institutional footer of Paulex Edu: six columns of real destinations, then one line with the brand and the year, the
+// The institutional footer of Paulex Edu, on the Home alone: six columns of real destinations, then one line with the brand and the year, the
 // appearance. Neutral on purpose: no colour of a discipline stands here.
 //   A page that does not exist is not listed, and docs/texts.md says which are waited for. verify-dist follows every link.
 import NeuralMark from './NeuralMark.astro';
@@ -7,9 +7,6 @@ import ThemePill from './ThemePill.astro';
 import { routes } from '../lib/routes';
 import f from '../locales/pt-BR/footer.json';
 
-/** The appearance: left out where the page keeps them elsewhere (src/layouts/Learn.astro). */
-interface Props { choices?: boolean }
-const { choices = true } = Astro.props;
 const REPOSITORY = 'https://github.com/guilhermehrcst/pexis-academy';
 const columns: [string, [string, string][]][] = [
   [f['title.explore'], [[f['link.courses'], routes.courses], [f['link.catalogue'], routes.library], [f['link.museum'], routes.museum], ['PCode', routes.code]]],
@@ -32,7 +29,7 @@ const columns: [string, [string, string][]][] = [
     </div>
     <div class="base">
       <p class="own"><NeuralMark /><span>© <span data-year>{new Date().getFullYear()}</span> <span translate="no">Paulex Edu</span></span><span class="motto">{f.motto}</span></p>
-      {choices && <div class="choices"><ThemePill class="themes" /></div>}
+      <div class="choices"><ThemePill class="themes" /></div>
     </div>
   </div>
 </footer>

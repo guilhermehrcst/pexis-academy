@@ -1,5 +1,6 @@
 // What every page of the courses and of the library has: the frame (src/scripts/notes/frame.ts) and the header, with its search. The search reads the
 // catalogue that is in the page: nothing typed leaves the browser.
+import '../menu';
 import { normalize } from '../../lib/search-normalize.ts';
 import { queryOf } from '../../lib/learn/state.ts';
 import { hashOf, readAddress } from '../../lib/video/address.ts';
@@ -29,12 +30,6 @@ const [opener, closer] = [head.querySelector<HTMLButtonElement>('[data-search-op
 let go = (path: string): void => location.assign(url(path));
 export const onSearch = (run: (path: string) => void): void => { go = run; };
 export const setWords = (words: string): void => { if (document.activeElement !== field) field.value = words; };
-
-/* ---- Theme. */
-const theme = head.querySelector<HTMLDetailsElement>('[data-theme-menu]')!;
-document.addEventListener('pointerdown', (e) => { if (!theme.contains(e.target as Node)) theme.open = false; });
-theme.addEventListener('keydown', (e) => { if (e.key === 'Escape' && theme.open) { e.preventDefault(); theme.open = false; theme.querySelector('summary')!.focus(); } });
-theme.addEventListener('focusout', (e) => { if (e.relatedTarget && !theme.contains(e.relatedTarget as Node)) theme.open = false; });
 
 /* ---- On a narrow screen the search opens over the header. */
 const searching = (on: boolean): void => {

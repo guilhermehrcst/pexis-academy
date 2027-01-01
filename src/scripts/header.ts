@@ -1,3 +1,5 @@
+import './menu';
+
 // The header (src/components/SiteHeader.astro): it opens the list of environments on narrow screens and the search on any, closes them
 // (Escape, a click outside, a link followed) and says when the page has scrolled.
 const header = document.querySelector<HTMLElement>('[data-header]')!;
@@ -13,7 +15,7 @@ search.querySelector('summary')!.addEventListener('click', (e) => {
   search.open = !search.open;
   if (search.open) { show(false); search.querySelector('input')!.focus(); }
 });
-document.addEventListener('click', (e) => { if (!header.contains(e.target as Node) || (e.target as Element).closest('a')) { show(false); search.open = false; } });
+document.addEventListener('click', (e) => { if (!header.contains(e.target as Node) || (e.target as Element).closest('a, [data-site-menu] summary')) { show(false); search.open = false; } });
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || e.defaultPrevented) return;
   if (search.open) { search.open = false; search.querySelector('summary')!.focus(); } else if (header.hasAttribute('data-open')) { show(false); burger.focus(); }

@@ -15,7 +15,7 @@ import editorialLatin from '../assets/fonts/newsreader-titles.woff2?url';
 import Head from '../components/Head.astro';
 import BrandMark from '../components/BrandMark.astro';
 import Icon from '../components/notes/Icon.astro';
-import ThemePill from '../components/ThemePill.astro';
+import SiteMenu from '../components/SiteMenu.astro';
 import CourseAvatar from '../components/CourseAvatar.astro';
 import Suggestions from '../components/learn/Suggestions.astro';
 import { routes } from '../lib/routes';
@@ -102,10 +102,7 @@ const doors = headerDoors();
     </form>
     <div class="lh-end">
       <button class="nt-btn nt-quiet nt-square lh-narrow" type="button" data-search-open aria-label={l['header.openSearch']} hidden><Icon name="search" /></button>
-      <details class="lh-theme" data-theme-menu>
-        <summary class="nt-btn nt-quiet nt-square" aria-label={l['header.theme']}><Icon name="sun" /></summary>
-        <div class="lh-pop"><ThemePill class="nt-themes" /></div>
-      </details>
+      <SiteMenu button="nt-btn nt-quiet nt-square" />
       <a class="nt-btn nt-solid lh-notes" href={routes.notes}><Icon name="notes" /><span>{l['header.openNotes']}</span></a>
     </div>
   </header>
@@ -130,7 +127,6 @@ const doors = headerDoors();
         <ol role="list"><li><a href={routes.home}>{t.breadcrumb.home}</a></li>{trail.map(([href, label]) => <li><a href={href}>{label}</a></li>)}<li aria-current="page">{here}</li></ol>
       </nav>
       <main id="main"><slot /></main>
-      <slot name="footer" />
     </div>
   </div>
   <div class="nt-scrim" data-scrim></div>
