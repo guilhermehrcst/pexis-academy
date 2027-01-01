@@ -18,7 +18,6 @@ export interface PageMeta {
 }
 
 export interface PageCopy extends PageMeta {
-  eyebrow?: string;
   heading: string;
   lead: string;
 }
@@ -128,7 +127,7 @@ export interface Dict {
     independence: { heading: string; body: string[] };
     licences: { heading: string; body: string };
   };
-  subjectPage: (subject: string, area: string) => PageCopy;
+  subjectPage: (subject: string) => PageCopy;
   tecnologia: { chooser: string };
   /** V0.4: the in-page navigation of a long path page, and the editorial highlights of a path. */
   sectionNav: { areas: string; page: string };
@@ -162,7 +161,7 @@ export interface Dict {
     };
   };
   source: { label: string; verified: (date: string) => string };
-  subject: { map: string; eyebrow: string; content: string; practice: string; reference: string; objectives: string; objectivesLead: (subject: string) => string };
+  subject: { map: string; content: string; practice: string; reference: string; objectives: string; objectivesLead: (subject: string) => string };
   notFound: { home: string; subjects: string; search: string };
   resource: {
     openSource: string;

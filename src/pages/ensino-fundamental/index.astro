@@ -20,7 +20,7 @@ const preparing = isPreparing('ensino-fundamental');
 const s = f.byState[preparing ? 'preparing' : 'active'];
 ---
 <Base title={c.title} description={s.description} noindex={preparing}>
-  <PageIntro eyebrow={c.eyebrow} heading={c.heading} lead={s.lead} />
+  <PageIntro heading={c.heading} lead={s.lead} />
   {preparing && <PreparingNote />}
   <FeaturedResources path="ensino-fundamental" />
   <PathResources path="ensino-fundamental" id="materiais" title={t.pathResources.general.title} why={t.pathResources.general.why} />

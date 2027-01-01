@@ -51,7 +51,7 @@ const areas = AREA_ORDER.map((id) => ({ id, label: AREAS[id].label, subjects: su
     letter-spacing: -0.015em;
   }
   .name a { display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px; text-decoration: none; color: var(--ink); }
-  .name a span { font-family: var(--sans); font-size: 0.75em; color: var(--muted); transition: transform var(--t-ui) var(--ease), color var(--t-ui); }
+  .name a span { font-family: var(--sans); font-size: 0.75em; color: var(--muted); transition: transform var(--motion-micro) var(--ease-out), color var(--motion-micro); }
   .name a:hover span { color: var(--action); transform: translateX(3px); }
   .meta { margin-top: var(--space-1); font-size: var(--fs-small); color: var(--muted); }
 
@@ -67,7 +67,7 @@ const areas = AREA_ORDER.map((id) => ({ id, label: AREAS[id].label, subjects: su
     text-decoration: none;
     font-weight: 500;
   }
-  .subjects a span { color: var(--rule-strong); transition: transform var(--t-ui) var(--ease), color var(--t-ui); }
+  .subjects a span { color: var(--rule-strong); transition: transform var(--motion-micro) var(--ease-out), color var(--motion-micro); }
   .subjects a:hover { color: var(--action); }
   .subjects a:hover span { color: var(--action); transform: translateX(3px); }
 </style>

@@ -62,7 +62,7 @@ const { overview, access } = resourceDisplayFacts(r, l, compact);
     background: var(--raised);
     border: 1px solid var(--rule);
     border-radius: var(--radius-lg);
-    transition: border-color var(--t-ui) var(--ease);
+    transition: border-color var(--motion-micro) var(--ease-out);
   }
   .resource:hover { border-color: var(--rule-strong); }
   .resource:focus-within { outline: 2px solid var(--action); outline-offset: 3px; }
@@ -79,7 +79,7 @@ const { overview, access } = resourceDisplayFacts(r, l, compact);
   .access-label { margin-inline-end: 0.3em; font-weight: 600; }
   /* The link's visible action, like "Abrir o guia do ENEM →" on the Home. */
   .source-action { position: absolute; inset-inline-start: var(--space-5); bottom: var(--space-5); display: inline-flex; align-items: center; min-height: 44px; font-family: var(--sans); font-size: var(--fs-body); font-weight: 560; letter-spacing: 0; color: var(--action); }
-  .source-action::after { content: '↗'; margin-inline-start: 0.35em; transition: transform var(--t-ui) var(--ease); }
+  .source-action::after { content: '↗'; margin-inline-start: 0.35em; transition: transform var(--motion-micro) var(--ease-out); }
   .resource:hover .source-action::after { transform: translate(2px, -2px); }
   .compact { gap: var(--space-1); padding: var(--space-4) var(--space-4) calc(var(--space-4) + 44px + var(--space-1)); }
   .compact .title { font-size: var(--fs-h3); }

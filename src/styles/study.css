@@ -3,7 +3,7 @@
 .st { display: grid; align-content: start; gap: var(--space-6); }
 .st > * { min-width: 0; }
 .st > span:empty { display: none; }
-.st-lead, .st-muted { color: var(--text-muted); }
+.st-muted { color: var(--text-muted); }
 .st-small { font-size: var(--fs-small); }
 
 .st-section { display: grid; gap: var(--space-4); padding-top: var(--space-5); border-top: 1px solid var(--border); }

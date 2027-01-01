@@ -50,8 +50,6 @@
   --radius-lg: 14px;
   --shadow-panel: 0 1px 2px rgb(25 25 25 / 0.05), 0 16px 40px -20px rgb(25 25 25 / 0.22);
 
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --t-ui: 180ms;
 
   /* The same in both themes: white type over photographs, on a dark ground if the picture fails. */
   --on-photo: var(--color-white);

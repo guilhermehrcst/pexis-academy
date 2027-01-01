@@ -89,7 +89,7 @@ const here = doorOf(path);
   .short { display: none; }
 
   /* The two lines become a cross. */
-  .burger i, .burger i::after { display: block; width: 20px; height: 1.75px; background: currentColor; border-radius: 2px; transition: transform 220ms var(--ease); }
+  .burger i, .burger i::after { display: block; width: 20px; height: 1.75px; background: currentColor; border-radius: 2px; transition: transform 220ms var(--ease-out); }
   .burger i { transform: translateY(-3.5px); }
   .burger i::after { content: ''; transform: translateY(7px); }
   .burger[aria-expanded='true'] i { transform: rotate(45deg); }
@@ -170,15 +170,15 @@ const here = doorOf(path);
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    [open] > .panel { animation: edu-open 180ms var(--ease); }
-    .name::after { transition: transform 220ms var(--ease); }
-    .edu-header[data-open] .line > li { animation: edu-place 240ms var(--ease) backwards; }
+    [open] > .panel { animation: edu-open 180ms var(--ease-out); }
+    .name::after { transition: transform 220ms var(--ease-out); }
+    .edu-header[data-open] .line > li { animation: edu-place 240ms var(--ease-out) backwards; }
     .edu-header[data-open] .line > li:nth-child(2) { animation-delay: 30ms; }
     .edu-header[data-open] .line > li:nth-child(3) { animation-delay: 60ms; }
     .edu-header[data-open] .line > li:nth-child(4) { animation-delay: 90ms; }
-    .seek > summary :global(.ico) { transition: transform var(--motion-micro) var(--ease); }
+    .seek > summary :global(.ico) { transition: transform var(--motion-micro) var(--ease-out); }
     .seek[open] > summary :global(.ico) { transform: rotate(-12deg) scale(1.06); }
-    .edu-header[data-open] .nav { animation: edu-open 220ms var(--ease); }
+    .edu-header[data-open] .nav { animation: edu-open 220ms var(--ease-out); }
     @keyframes edu-place { from { opacity: 0; transform: translateY(4px); } }
     @keyframes edu-open { from { opacity: 0; transform: translateY(-6px); } }
   }

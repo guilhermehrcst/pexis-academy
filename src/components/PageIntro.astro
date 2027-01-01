@@ -7,7 +7,7 @@ import { routes } from '../lib/routes';
 import { pt as t } from '../i18n/pt';
 
 interface Crumb { label: string; href: string }
-interface Props { eyebrow?: string | undefined; heading: string; lead: string; crumbs?: readonly Crumb[] | false;
+interface Props { heading: string; lead: string; crumbs?: readonly Crumb[] | false;
   /** The area of knowledge the page is about, when it is about one: its band takes the area's colour. */
   area?: AreaId | null }
 const { heading, lead, crumbs = [], area = null } = Astro.props;

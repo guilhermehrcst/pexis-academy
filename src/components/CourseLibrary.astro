@@ -215,7 +215,7 @@ const sizes = '(min-width: 1500px) 20vw, (min-width: 1100px) 26vw, (min-width: 5
   .subject-mark path { fill: none; stroke: currentColor; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
   /* Pointed at, its line is drawn again. */
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .subject a:hover .subject-mark path { stroke-dasharray: 1; animation: subject-drawn var(--motion-drawing) var(--ease-draw); }
+    .subject a:hover .subject-mark path { stroke-dasharray: 1; animation: subject-drawn var(--motion-section) var(--ease-out); }
     @keyframes subject-drawn { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   }
   .subject-name { font-size: 1rem; font-weight: 600; line-height: 1.25; hyphens: auto; overflow-wrap: anywhere; min-width: 0; }

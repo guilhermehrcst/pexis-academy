@@ -175,7 +175,6 @@ export function fromCatalogue(r: PublishedLearningResource): Work {
 }
 const isMaterial = (r: PublishedLearningResource): boolean => (['practice', 'simulator', 'past-exam', 'reference'] as string[]).includes(r.format);
 export const WORKS: readonly Work[] = [...ROWS.map((r) => ({ ...r, checked: ON, key: `work:${r.id}` })), ...publishedResources.filter(isMaterial).map(fromCatalogue)];
-export const workOf = (id: string): Work | undefined => WORKS.find((w) => w.id === id);
 /** Each work is on one shelf: what is to practise together, the rest under its first discipline. */
 export const shelfOf = (w: Work): CategoryId | 'provas' => (['prova', 'exercicio', 'apostila'].includes(w.format) ? 'provas' : w.categories[0]!);
 /** Where a page of this site shows it. */

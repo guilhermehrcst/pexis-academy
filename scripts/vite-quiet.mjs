@@ -14,12 +14,15 @@ function pdf(code, id) {
   if (code.includes('class WasmImage') && !out.includes('openjpeg_nowasm_fallback.js\')')) throw new Error('PDF.js changed: the decoders of scanned pages were not found (scripts/vite-quiet.mjs)');
   return `${out}\nfunction offline() { return Promise.reject(new Error('offline')); }\nfunction OfflineRequest() { throw new Error('offline'); }\n`;
 }
+/** Each letter of KaTeX comes in three formats; every browser with IndexedDB and modules, which Notes+ needs, takes the first. */
+const letters = (code) => code.replace(/,url\([^)]+\.(?:woff|ttf)\) format\("(?:woff|truetype)"\)/g, '');
 export const quiet = () => ({
   name: 'paulex-quiet',
   enforce: 'pre',
   transform(code, id) {
     if (/\/node_modules\/katex\/dist\/katex\.mjs/.test(id)) return { code: katex(code), map: null };
     if (/\/node_modules\/pdfjs-dist\/legacy\/build\/pdf(\.worker)?\.mjs/.test(id) && code.length > 1000) return { code: pdf(code, id), map: null };
+    if (/\/node_modules\/katex\/dist\/katex\.min\.css/.test(id)) return { code: letters(code), map: null };
     return null;
   },
 });

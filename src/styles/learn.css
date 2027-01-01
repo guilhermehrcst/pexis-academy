@@ -89,7 +89,7 @@
 .lc-wait i:first-child { aspect-ratio: 16 / 9; border-radius: var(--thumb-radius); }
 .lc-wait i + i { height: 1rem; width: 80%; }
 .lc-wait i + i + i { width: 45%; }
-@media (prefers-reduced-motion: no-preference) { .lc-wait i { animation: lc-wait 1400ms ease-in-out infinite alternate; } .lc-wait:nth-child(2) i { animation-delay: var(--step); } .lc-wait:nth-child(3) i { animation-delay: calc(2 * var(--step)); } .lc-wait:nth-child(4) i { animation-delay: calc(3 * var(--step)); } @keyframes lc-wait { to { background: var(--active); } } }
+@media (prefers-reduced-motion: no-preference) { .lc-wait i { animation: lc-wait 1400ms ease-in-out infinite alternate; } .lc-wait:nth-child(2) i { animation-delay: 90ms; } .lc-wait:nth-child(3) i { animation-delay: 180ms; } .lc-wait:nth-child(4) i { animation-delay: calc(3 * 90ms); } @keyframes lc-wait { to { background: var(--active); } } }
 
 @media (max-width: 1099px) { .lh { grid-template-columns: max-content minmax(0, 1fr) max-content; } }
 @media (min-width: 700px) and (max-width: 1099px) { .lh-body .nt-side:not([data-over]) .nt-side-label { position: absolute; } .lh-body .nt-side:not([data-over]) .nt-item { padding-inline: 0; } }

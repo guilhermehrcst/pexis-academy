@@ -14,9 +14,8 @@
 
   --font-ui: 'Google Sans Flex Variable', system-ui, sans-serif;
   --radius: 6px; --radius-lg: 10px;
-  --motion-hover: 100ms; --motion-select: 120ms; --motion-tab: 140ms; --motion-menu: 160ms; --motion-open: 200ms; --motion-fold: 220ms; --motion-dialog: 240ms;
+  --motion-hover: 100ms; --motion-select: 120ms; --motion-tab: 140ms; --motion-menu: 160ms; --motion-open: 200ms; --motion-dialog: 240ms;
   --motion-fast: var(--motion-select); --motion-normal: var(--motion-menu); --motion-panel: var(--motion-dialog);
-  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
 }
 /* ---- The start screen: an ordinary page, which scrolls as one. */
 :root[data-pcode]:not(:has([data-code-root]:not([hidden]))) { height: auto; overflow: visible; overscroll-behavior: auto; }

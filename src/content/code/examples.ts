@@ -1,7 +1,7 @@
 // Examples of the PCode, written for it. The titles are texts of the interface (src/locales/*/tasks.json, `ex.<id>`); the code is
 // in Portuguese, as the lessons are.
 import type { LanguageId } from '../../lib/code/languages.ts';
-export interface Example { id: string; language: LanguageId; files: readonly (readonly [string, string])[]; input?: string; keepDb?: boolean }
+export interface Example { id: string; language: LanguageId; files: readonly (readonly [string, string])[]; input?: string }
 const one = (id: string, language: LanguageId, path: string, text: string, more: Partial<Example> = {}): Example => ({ id, language, files: [[path, `${text.trim()}\n`]], ...more });
 const lua = (id: string, text: string, more: Partial<Example> = {}) => one(id, 'lua', 'principal.lua', text, more);
 const py = (id: string, text: string, more: Partial<Example> = {}) => one(id, 'python', 'principal.py', text, more);
@@ -462,4 +462,3 @@ for (x, y) in zip(xs, f.(xs))
 end
 `),
 ];
-export const examplesOf = (language: LanguageId): readonly Example[] => EXAMPLES.filter((e) => e.language === language);

@@ -41,7 +41,7 @@ const links = [
   @media (pointer: coarse) { a, .site-pop :global(.site-themes button) { min-height: 44px; } }
   @media (hover: hover) { a:hover, summary:not([class]):hover { background: var(--hover); color: var(--text-primary); } }
   @media (prefers-reduced-motion: no-preference) {
-    .site-menu[open] .site-pop { animation: site-menu 180ms var(--ease); }
+    .site-menu[open] .site-pop { animation: site-menu 180ms var(--ease-out); }
     @keyframes site-menu { from { opacity: 0; transform: translateY(-6px); } }
   }
 </style>

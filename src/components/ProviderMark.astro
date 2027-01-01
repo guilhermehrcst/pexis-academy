@@ -14,7 +14,7 @@ const list = providerMarks[name];
 
 const geometry = (m: Mark) => {
   const [x0, y0, x1, y1] = m.bbox;
-  const { width: W, height: H } = m.src;
+  const [W, H] = m.canvas;
   const cw = (x1 - x0) / W;
   const ch = (y1 - y0) / H;
   // The canvas as it is drawn on desktop at 3x, never larger than the file.

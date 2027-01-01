@@ -270,7 +270,6 @@
 .cs-art { position: sticky; top: var(--space-6); display: grid; gap: var(--space-4); }
 .cs-art .traco { max-width: 24rem; margin-inline: auto; }
 .cs-art p { text-align: center; font-size: 1rem; color: var(--text-secondary); min-height: 3em; }
-.cs-list { list-style: none; padding: 0; display: grid; }
 .cs-area > header { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-3); padding-block: var(--space-5) var(--space-3); }
 .cs-area > header .traco { width: 4rem; }
 .cs-area { display: grid; }
