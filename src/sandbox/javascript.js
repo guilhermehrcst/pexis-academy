@@ -54,7 +54,11 @@
     load() { lab.send({ is: 'ready', version: '' }); },
     async run(job) {
       lab.start(job);
-      const chart = (kind) => (x, y, title = '') => { lab.draw({ kind, x: Array.from(x), y: Array.from(y, Number), title }); };
+      const chart = (kind) => (x, y, title = '', across = '', up = '') => {
+        // Several lines in one chart are an object: the name of each, and its values.
+        const series = typeof y?.[Symbol.iterator] === 'function' ? [['', y]] : Object.entries(y);
+        lab.draw({ kind, x: Array.from(x), series: series.map(([name, v]) => ({ name, y: Array.from(v, Number) })), title, axes: [across, up] });
+      };
       const load = (0, eval)('(a) => import(a)');
       const urls = new Map();
       const hear = addEventListener.bind(self);

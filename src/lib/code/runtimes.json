@@ -4,9 +4,9 @@
   "files": [
    {
     "file": "javascript.js",
-    "path": "javascript/javascript.760c0c7c.js",
-    "size": 15587,
-    "sha256": "760c0c7cf7f9698aea12d478a6b28df270e01f30c18fecdb763af29085091997"
+    "path": "javascript/javascript.2dc91730.js",
+    "size": 16273,
+    "sha256": "2dc91730ed700fe67b7569bc8ef556472d376401fe19a6adb20901493fba29c6"
    }
   ]
  },
@@ -15,9 +15,9 @@
   "files": [
    {
     "file": "python.js",
-    "path": "python-314.0.8/python.b45c3ed1.js",
-    "size": 8833,
-    "sha256": "b45c3ed1c564b4ff174ca0716e6e2e1294f24282812e4065b85e7b083df47a9b"
+    "path": "python-314.0.8/python.34f66137.js",
+    "size": 9230,
+    "sha256": "34f661379a36d1a720e54dd2fa8b382683ae26ed15d8c9e6a13d71daa47ec567"
    },
    {
     "file": "pyodide.mjs",
@@ -57,9 +57,9 @@
    },
    {
     "file": "grafico.py",
-    "path": "python-314.0.8/grafico.512f0c7f.py",
-    "size": 1124,
-    "sha256": "512f0c7f36e3f3fad1bf53b870cba8ed6acf4fe626f9be2d9834b427bd50ecb9"
+    "path": "python-314.0.8/grafico.a7677437.py",
+    "size": 1701,
+    "sha256": "a76774377c0773aa588d3cf5a54e50e1926bd38c4c4c8a920c4f6198955e4d19"
    }
   ]
  },
@@ -68,9 +68,9 @@
   "files": [
    {
     "file": "lua.js",
-    "path": "lua-1.16.0/lua.c1484c19.js",
-    "size": 9792,
-    "sha256": "c1484c19db0cec045ef2e8c1b74f34058712f8efa5635cf2e502e1702ec4ad20"
+    "path": "lua-1.16.0/lua.17793063.js",
+    "size": 10187,
+    "sha256": "177930639617ff9eff7582b4d43bb7eee0c6ac8e9d860fb103abbea2d2f94845"
    },
    {
     "file": "wasmoon.js",
@@ -86,9 +86,9 @@
    },
    {
     "file": "run.lua",
-    "path": "lua-1.16.0/run.8ddbcc5e.lua",
-    "size": 2120,
-    "sha256": "8ddbcc5eaddc79283940e467716fb2ba40ddcbc5b8100e22dfd10f80feaf8fb7"
+    "path": "lua-1.16.0/run.d20018dc.lua",
+    "size": 2810,
+    "sha256": "d20018dc8645ff390d99f6eab7f75c008ff8fb1bddd4900a98f4b6c0f711a814"
    }
   ]
  },
@@ -97,9 +97,9 @@
   "files": [
    {
     "file": "sqlite.js",
-    "path": "sql-1.17.0/sqlite.add0042a.js",
-    "size": 10066,
-    "sha256": "add0042a29f460f18fcebdba50c0e9284a167cba3cf01a99b5fd0ec24a773be0"
+    "path": "sql-1.17.0/sqlite.8edd7db7.js",
+    "size": 10463,
+    "sha256": "8edd7db7881f226c6e067876c7ad4a46e63d2f574a2862a9f4dc43560aab7a7c"
    },
    {
     "file": "sql-wasm.js",
@@ -120,9 +120,9 @@
   "files": [
    {
     "file": "compiler.js",
-    "path": "typescript-6.0.3/compiler.50a22ee6.js",
-    "size": 10468,
-    "sha256": "50a22ee6c367fb1ead38a04e0e45c6f5189b91c4d8b0ceb532eb9635afa34718"
+    "path": "typescript-6.0.3/compiler.2cd7fba8.js",
+    "size": 10865,
+    "sha256": "2cd7fba8f9b7e5f14da8ffde4ff6265b257714baa1101b35246a2c03bde118bb"
    },
    {
     "file": "typescript.js",

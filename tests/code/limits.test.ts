@@ -20,8 +20,13 @@ test('tables and charts have a weight of their own: a loop of small ones ends, a
   const table = (rows: number, columns: number) => read({ is: 'table', id: 1, columns: Array(columns).fill('a'), rows: Array.from({ length: rows }, () => Array(columns).fill(1)), more: 0 })!;
   assert.ok(MOST.drawn / weight(table(1, 1)) <= 300);
   assert.ok(weight(table(MOST.rows, MOST.columns)) < MOST.drawn);
-  assert.ok(weight(read({ is: 'chart', id: 1, chart: { kind: 'line', x: [1], y: [1], title: '' } })!) >= 500);
-  assert.equal(read({ is: 'chart', id: 1, chart: { kind: 'line', x: [1], y: [1.7e308], title: '' } }), null);
+  const chart = (x: unknown, ys: unknown[], more: object = {}) => read({ is: 'chart', id: 1, chart: { kind: 'line', x, series: ys.map((y, i) => ({ name: `s${i}`, y })), title: '', axes: ['t (s)', 'v (m/s)'], ...more } });
+  assert.ok(weight(chart([1], [[1]])!) >= 500);
+  assert.equal(chart([1], [[1.7e308]]), null);
+  const long = Array(2500).fill(1);
+  assert.ok(weight(chart(long, [long, long])!) >= 5500, 'every series weighs');
+  assert.equal(chart(long, [long, long, long]), null, 'the points of all the series are counted together');
+  for (const bad of [chart([1], []), chart([1], Array(7).fill([1])), chart([1, 2], [[1, 2], [1]]), chart([1], [[1]], { axes: ['x'] }), chart([1], [[1]], { axes: ['x', 'y'.repeat(81)] }), chart([1], [[1]], { axes: [{}, ''] }), chart([1], [[1]], { series: [null] }), chart([1], [[1]], { series: [{ name: 1, y: [1] }] })]) assert.equal(bad, null);
   // Ten thousand lines read one by one are an honest program.
   assert.ok(weight(read({ is: 'echo', id: 1, text: '12345678' })!) * 10_000 < MOST.drawn);
 });

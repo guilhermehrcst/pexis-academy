@@ -87,7 +87,7 @@ test('the closing picture has one line per area, inside its frame', () => {
 
 test('corners come from one scale', () => {
   const at = new URL('../src/', import.meta.url);
-  const files = readdirSync(at, { recursive: true, encoding: 'utf8' }).filter((f) => /\.(css|astro)$/.test(f));
+  const files = readdirSync(at, { recursive: true }).map(String).filter((f) => /\.(css|astro)$/.test(f));
   assert.ok(files.length > 50);
   for (const f of files) assert.doesNotMatch(readFileSync(new URL(f.replaceAll('\\', '/'), at), 'utf8'), /border-radius: (?:4|6|8|10|12|14)px *[;}]/, `${f}: a corner of the scale written as a number (src/styles/tokens.css)`);
 });

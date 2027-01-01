@@ -7,6 +7,10 @@ import { createHash } from 'node:crypto';
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { EXAMPLES } from '../src/content/code/examples.ts';
+import { TASKS } from '../src/content/code/tasks.ts';
+import { TRAIL } from '../src/content/code/trail.ts';
+import { LANGUAGES } from '../src/lib/code/languages.ts';
 
 const DIST = new URL('../dist/', import.meta.url).pathname;
 const SITE = 'https://guilhermehrcst.github.io';
@@ -229,6 +233,8 @@ function checkThirdParty(path, html) {
 
 /** Internal links resolve and anchors exist. Every external link goes to an allowed host over HTTPS, in
  *  a new tab, without handing the page a reference back (noopener noreferrer). */
+/** What an address of PCode may name. */
+const CODE_ASKS = { linguagem: LANGUAGES, exemplo: EXAMPLES, exercicio: TASKS, trilha: TRAIL };
 /** The page has an element with this id: the attribute itself, never a suffix such as data-resource-id. */
 const hasId = (html, id) => new RegExp(`\\sid="${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`).test(html);
 function checkLinks(path, html) {
@@ -238,7 +244,8 @@ function checkLinks(path, html) {
     const href = raw.replace(/&amp;/g, '&');
     if (href.startsWith('#')) {
       // In PCode, what comes after the # opens a project (src/lib/code/address.ts).
-      if (path === CODE_PAGE && /^#(linguagem|exemplo|trilha)=[\w.-]+$/.test(href)) continue;
+      const ask = path === CODE_PAGE ? /^#(linguagem|exemplo|exercicio|trilha)=([\w.-]+)$/.exec(href) : null;
+      if (ask) { if (!CODE_ASKS[ask[1]].some((x) => x.id === ask[2])) fail(path, `PCode has nothing called ${href}`); continue; }
       if (!hasId(html, href.slice(1))) fail(path, `dangling anchor ${href}`);
       continue;
     }

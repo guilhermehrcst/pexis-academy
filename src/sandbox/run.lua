@@ -19,10 +19,20 @@ package.preload.grafico = function()
     return "[" .. table.concat(out, ",") .. "]"
   end
   local function draw(kind)
-    return function(x, y, title)
-      if #x ~= #y then error("x e y precisam ter a mesma quantidade de valores", 2) end
-      local wrong = chart('{"kind":"' .. kind .. '","x":' .. list(x) .. ',"y":' .. list(y, true) .. ',"title":' .. text(title or "") .. "}")
-      if wrong then error(wrong, 2) end
+    return function(x, y, title, across, up)
+      -- Several lines in one chart are a table with names, in the order of the names: a table does not keep another.
+      local names = {}
+      for k in pairs(y) do if type(k) == "string" then names[#names + 1] = k end end
+      table.sort(names)
+      local series = {}
+      for i, name in ipairs(#names > 0 and names or { "" }) do
+        local values = name == "" and y or y[name]
+        if #x ~= #values then error("x e y precisam ter a mesma quantidade de valores", 2) end
+        series[i] = '{"name":' .. text(name) .. ',"y":' .. list(values, true) .. "}"
+      end
+      local wrong = chart('{"kind":"' .. kind .. '","x":' .. list(x) .. ',"series":[' .. table.concat(series, ",") .. '],"title":' .. text(title or "") .. ',"axes":[' .. text(across or "") .. "," .. text(up or "") .. "]}")
+      -- A word, always: what JavaScript calls null comes here as an object, and an object is true.
+      if wrong ~= "" then error(wrong, 2) end
     end
   end
   g.linha, g.barras, g.pontos = draw("line"), draw("bars"), draw("points")

@@ -1,0 +1,6 @@
+---
+// An icon of PCode (src/lib/code/icons.ts), for what is drawn before any script.
+import { GLYPHS, type GlyphId } from '../lib/code/icons';
+interface Props { name: GlyphId }
+---
+<svg class="ico" viewBox="0 0 24 24" stroke-width="1.45" aria-hidden="true" focusable="false"><path d={GLYPHS[Astro.props.name]} /></svg>

@@ -18,7 +18,7 @@ test('the frames: an origin that is nobody\'s, no way out, nothing asked of the 
   assert.doesNotMatch(pagePolicy(['x']), /script-src[^;]*'unsafe/, 'a page runs only the scripts that were prepared');
 });
 test('what a frame says is read field by field; what is not one of the messages is dropped', () => {
-  for (const bad of [null, 1, 'out', {}, { is: 'open', path: '/x' }, { is: 'out', id: 1, parts: 'x' }, { is: 'out', id: -1, parts: [] }, { is: 'out', id: 1, parts: [['html', '<img>']] }, { is: 'end', id: 1, ok: 'yes', error: null }, { is: 'table', id: 1, columns: ['a'], rows: [[1, 2]], more: 0 }, { is: 'table', id: 1, columns: ['a'], rows: [[{}]], more: 0 }, { is: 'chart', id: 1, chart: { kind: 'line', x: [1], y: [Infinity], title: '' } }, { is: 'db', id: 1, bytes: 'x' }]) assert.equal(read(bad), null, JSON.stringify(bad));
+  for (const bad of [null, 1, 'out', {}, { is: 'open', path: '/x' }, { is: 'out', id: 1, parts: 'x' }, { is: 'out', id: -1, parts: [] }, { is: 'out', id: 1, parts: [['html', '<img>']] }, { is: 'end', id: 1, ok: 'yes', error: null }, { is: 'table', id: 1, columns: ['a'], rows: [[1, 2]], more: 0 }, { is: 'table', id: 1, columns: ['a'], rows: [[{}]], more: 0 }, { is: 'chart', id: 1, chart: { kind: 'line', x: [1], series: [{ name: '', y: [Infinity] }], title: '', axes: ['', ''] } }, { is: 'db', id: 1, bytes: 'x' }]) assert.equal(read(bad), null, JSON.stringify(bad));
   assert.deepEqual(read({ is: 'out', id: 1, parts: [['out', 'a']], extra: 1 }), { is: 'out', id: 1, parts: [['out', 'a']] });
 });
 test('modules: only files of the project, each after what it needs', () => {

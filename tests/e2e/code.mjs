@@ -90,6 +90,35 @@ export const groups = ({ scenario, fresh, at, problems }) => {
       await says('lua', 'local g = require("grafico")\ng.linha({1, 2}, {1, 0/0})', /números finitos/, 'error');
       await says('python', 'import grafico\ngrafico.pontos(range(6000), range(6000))', /6000 pontos; o máximo é 5000/, 'error');
     });
+    await scenario('a chart says what its axes are, which line is which, and that the program calculated it', async () => {
+      for (const [language, text] of [
+        ['javascript', "grafico.linha([0, 1, 2], { ida: [0, 1, 2], volta: [0, 2, 4] }, 'Duas', 't (s)', 'x (m)')"],
+        ['lua', 'require("grafico").linha({0, 1, 2}, { ida = {0, 1, 2}, volta = {0, 2, 4} }, "Duas", "t (s)", "x (m)")'],
+        ['python', 'import grafico\ngrafico.linha([0, 1, 2], {"ida": [0, 1, 2], "volta": [0, 2, 4]}, "Duas", "t (s)", "x (m)")'],
+      ]) {
+        await says(language, text, []);
+        const chart = page.locator('#cl-view-output figure'); await chart.waitFor();
+        const said = await chart.innerText(); const drawn = await chart.locator('.cl-chart').evaluate((e) => e.textContent);
+        for (const want of ['Duas', 'ida', 'volta', 'Calculado pelo seu programa']) assert.ok(said.includes(want), `${language}: ${want} in ${said}`);
+        for (const want of ['t (s)', 'x (m)']) assert.ok(drawn.includes(want), `${language}: ${want} in ${drawn}`);
+      }
+      await says('python', 'import grafico\ngrafico.linha([1, 2], {"a": [1, 2], "b": [1]})', /Error/, 'error');
+    });
+    await scenario('a mistake keeps its own words and gains an explanation when there is a sure one; what the program raised has none', async () => {
+      await says('python', 'print(total)', /NameError: name 'total' is not defined/, 'error');
+      assert.match(await page.locator('.cl-flaws').innerText(), /1 problema/);
+      await page.locator('.cl-flaws').click();
+      const list = page.locator('.cl-results');
+      assert.match(await list.innerText(), /NameError: name 'total' is not defined[\s\S]*ainda não existe/);
+      await page.locator('.cm-lint-marker-error').waitFor();
+      await list.locator('[data-tab=console]').click();
+      await says('python', 'raise ValueError("o valor precisa ser positivo")', /ValueError: o valor/, 'error');
+      await page.locator('.cl-flaws').click();
+      assert.doesNotMatch(await list.innerText(), /O que costuma ser/);
+      await list.locator('[data-tab=console]').click();
+      await says('python', 'print(1)', '1');
+      assert.match(await page.locator('.cl-flaws').innerText(), /Nenhum problema/);
+    });
     await scenario('asyncio runs to its end, in order, and its mistakes are told', async () => {
       await says('python', 'import asyncio\nasync def f(n):\n    await asyncio.sleep(n / 20)\n    print("f", n)\n    return n\nasync def main():\n    print(await asyncio.gather(f(2), f(1)))\nasyncio.run(main())\nprint("fim")', /f 1\s+f 2\s+\[2, 1\]\s+fim/);
       await says('python', 'import asyncio\nasync def main():\n    raise ValueError("ops")\nasyncio.run(main())', /ValueError: ops/, 'error');
@@ -230,6 +259,32 @@ export const groups = ({ scenario, fresh, at, problems }) => {
       assert.equal(await page.locator('.cl-speaks').inputValue(), 'lua');
       await page.goto(at('/code/#0123456789abcdef')); await page.getByText('não está neste navegador').waitFor();
       await page.locator('[data-code-home]').waitFor();
+      await context.close();
+    });
+    await scenario('every way in of the start screen opens what it says; asked for one after the other, the last one stays', async () => {
+      const context = await fresh({ ...desk }); const page = await context.newPage();
+      await page.goto(at('/code/')); await page.locator('[data-code-home][data-ready]').waitFor();
+      const ways = await page.locator('.pc-ways a').evaluateAll((all) => all.map((a) => [a.getAttribute('href'), a.textContent.trim()]));
+      assert.ok(ways.length >= 10);
+      for (const [href, name] of ways) {
+        await page.goto(at('/code/')); await page.locator('[data-code-home][data-ready]').waitFor();
+        await page.locator(`.pc-ways a[href="${href}"]`).click(); await ready(page);
+        if (/exemplo|exercicio/.test(href)) assert.equal((await page.locator('.cl-name').innerText()).trim(), name, href);
+        if (/exercicio/.test(href)) await page.locator('.cl-task h2, .cl-task h3').first().waitFor();
+      }
+      await page.evaluate(() => { location.hash = ''; location.hash = 'linguagem=lua'; location.hash = 'linguagem=sql'; });
+      await page.locator('.cl-speaks').waitFor(); await page.waitForTimeout(700);
+      assert.ok(await page.locator('.cm-content').first().isVisible()); assert.equal(await page.locator('.cl-speaks').inputValue(), 'sql');
+      await context.close();
+    });
+    await scenario('what changed since the last run is marked beside the lines and on the tab, and a run takes the marks away', async () => {
+      const { context, page } = await lab();
+      assert.equal(await page.locator('i[data-change]').count(), 0);
+      await page.locator('.cm-content').first().click(); await page.keyboard.press('ControlOrMeta+End'); await page.keyboard.type('\nprint(2)');
+      await page.locator('.cl-tab-changed').first().waitFor(); await page.locator('i[data-change=in]').first().waitFor();
+      await run(page);
+      await page.locator('.cl-tab-changed').first().waitFor({ state: 'hidden' });
+      await page.waitForFunction(() => !document.querySelector('i[data-change]'));
       await context.close();
     });
     await scenario('keys: the palette finds files, examples and commands; the bar folds; Escape gives the editor back', async () => {
@@ -403,19 +458,19 @@ const t = async (n, f) => { try { const v = await f(); did.push(n + '=' + v); } 
     }));
     await scenario('a page that writes a name in pieces, or changes the language itself, makes no element that opens a connection', () => quiet(async () => {
       const web = (script) => write(page, `<!doctype html><html><body><script>${script}</script><p>fim</p></body></html>`);
-      const count = "const n = (s) => document.querySelectorAll(s).length; console.log('tem ' + [n('link'), n('iframe'), n('b')].join());";
+      // Each run says which one it is: the words of the first are still there when the second begins.
+      const count = (run) => `const n = (s) => document.querySelectorAll(s).length; console.log('${run} tem ' + [n('link'), n('iframe'), n('b')].join());`;
+      const told = async (run) => { const own = line.filter({ hasText: new RegExp(`${run} tem \\d`) }); await own.waitFor({ timeout: 15_000, state: 'attached' }); assert.match(await own.textContent(), new RegExp(`${run} tem 0,0,1`)); };
       const link = `rel="preconnect" href="${X}">`;
-      await web(`document.write('<li', 'nk ${link}'); document.write('<li'); document.write('nk ${link}'); document.write('<'); document.write('iframe src="${X}/w">'); document.write('<b>', 'ok', '</', 'b>', 1 + 1); ${count}`);
+      await web(`document.write('<li', 'nk ${link}'); document.write('<li'); document.write('nk ${link}'); document.write('<'); document.write('iframe src="${X}/w">'); document.write('<b>', 'ok', '</', 'b>', 1 + 1); ${count('primeira')}`);
       await page.locator('.cl-run').click();
       const line = page.locator('.cl-log > .cl-log-body').first();
-      await line.filter({ hasText: /tem \d/ }).waitFor({ timeout: 15_000, state: 'attached' });
-      assert.match(await line.textContent(), /tem 0,0,1/);
+      await told('primeira');
       await web(`RegExp.prototype.test = () => false; RegExp.prototype.exec = () => null; RegExp.prototype[Symbol.replace] = (s) => s; String.prototype.replace = function () { return String(this); }; Function.prototype.call = Function.prototype.apply = () => {}; Element.prototype.remove = () => {};
 document.body.append(document.createElement('link'), document.createElement('iframe')); document.write('<link ${link}'); const d = document.createElement('div'); d.innerHTML = '<link ${link}<iframe></iframe><b>ok</b>'; document.body.append(d);
-document.body.append(...new DOMParser().parseFromString('<link ${link}<iframe></iframe>', 'text/html').querySelectorAll('link, iframe')); ${count}`);
+document.body.append(...new DOMParser().parseFromString('<link ${link}<iframe></iframe>', 'text/html').querySelectorAll('link, iframe')); ${count('segunda')}`);
       await page.locator('.cl-run').click();
-      await line.filter({ hasText: /tem \d/ }).waitFor({ timeout: 15_000, state: 'attached' });
-      assert.match(await line.textContent(), /tem 0,0,1/);
+      await told('segunda');
       await page.waitForTimeout(500);
       assert.deepEqual(heard, []);
     }));

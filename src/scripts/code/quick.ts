@@ -5,8 +5,9 @@ import type { IconId } from '../../lib/notes/icons.ts';
 import { msg } from '../../i18n/words/code.ts';
 import { h } from '../study/app.ts';
 import { icon } from '../notes/dom.ts';
+import { fileIcon } from './icons.ts';
 
-export interface Entry { title: string; kind: string; icon: IconId; run(): void; more?: string; keys?: string; /** Text of a person or of a program, not of the interface. */ own?: boolean }
+export interface Entry { title: string; kind: string; icon: IconId; run(): void; more?: string; keys?: string; /** Of a file: it has the icon of its language. */ file?: string; /** Text of a person or of a program, not of the interface. */ own?: boolean }
 let dialog: HTMLDialogElement | null = null;
 /** `first`: what is shown before a word is written. */
 export function quick(label: string, entries: () => Promise<Entry[]>, first: readonly Entry[]): void {
@@ -27,7 +28,7 @@ export function quick(label: string, entries: () => Promise<Entry[]>, first: rea
   const draw = (): void => {
     const asked = field.value.trim();
     shown = asked ? find(all, asked, 12) : first.slice(0, 12);
-    list.replaceChildren(...shown.map((e, i) => h('li', { role: 'option', id: `cl-quick-${i}`, 'aria-selected': 'false', onclick: () => go(e), onpointermove: () => { if (at !== i) point(i); } }, icon(e.icon), h('span', { translate: e.own ? 'no' : null, dir: 'auto' }, e.title), e.keys ? h('kbd', {}, e.keys) : h('small', {}, e.kind))));
+    list.replaceChildren(...shown.map((e, i) => h('li', { role: 'option', id: `cl-quick-${i}`, 'aria-selected': 'false', onclick: () => go(e), onpointermove: () => { if (at !== i) point(i); } }, e.file ? fileIcon(e.file) : icon(e.icon), h('span', { translate: e.own ? 'no' : null, dir: 'auto' }, e.title), e.keys ? h('kbd', {}, e.keys) : h('small', {}, e.kind))));
     none.textContent = shown.length ? '' : msg('search.none');
     none.hidden = shown.length > 0;
     point(0);

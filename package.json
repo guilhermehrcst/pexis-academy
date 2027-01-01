@@ -12,7 +12,9 @@
     "check": "astro check",
     "test": "node --experimental-strip-types --test \"tests/**/*.test.{ts,mjs}\"",
     "e2e": "node tests/e2e/notes.mjs",
-    "e2e:search": "node tests/e2e/search.mjs"
+    "e2e:search": "node tests/e2e/search.mjs",
+    "gate:performance": "node tests/gate/performance.mjs",
+    "gate:quality": "node tests/gate/quality.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "6.20.4",

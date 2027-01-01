@@ -25,6 +25,63 @@ ano = int(input("Ano em que nasceu: "))
 
 print(f"{nome}, em 2050 você fará {2050 - ano} anos.")
 `, { input: 'Ana\n2009\n' }),
+  one('py.orbit', 'python', 'orbita.py', `
+# Órbita circular: a gravidade é a força que curva o caminho.
+#   G·M·m / r² = m·v² / r   e daí   v = √(G·M / r)
+import math
+import grafico
+
+G = 6.674e-11      # constante gravitacional, em N·m²/kg²
+MASSA = 5.972e24   # massa da Terra, em kg
+RAIO = 6.371e6     # raio médio da Terra, em m
+
+
+def velocidade(altitude_km):
+    r = RAIO + altitude_km * 1000
+    return math.sqrt(G * MASSA / r)
+
+
+def periodo_min(altitude_km):
+    r = RAIO + altitude_km * 1000
+    return 2 * math.pi * r / velocidade(altitude_km) / 60
+
+
+print(f"Velocidade orbital: {velocidade(400):.0f} m/s")
+print(f"Uma volta a 400 km: {periodo_min(400):.0f} min")
+
+altitudes = list(range(200, 2001, 50))
+grafico.linha(altitudes, [velocidade(h) for h in altitudes], "Velocidade de uma órbita circular", "altitude (km)", "velocidade (m/s)")
+`),
+  one('py.fall', 'python', 'queda.py', `
+# Uma bola cai com e sem a resistência do ar.
+# O arrasto cresce com o quadrado da velocidade: a = g - k·v²
+# A conta avança em passos curtos (método de Euler): é uma aproximação.
+import math
+import grafico
+
+g = 9.81                     # m/s²
+massa, raio = 0.145, 0.0366  # kg e m, perto dos de uma bola de beisebol
+ar, forma = 1.225, 0.47      # densidade do ar (kg/m³) e coeficiente de uma esfera
+k = 0.5 * ar * forma * math.pi * raio ** 2 / massa
+
+
+def queda(k, duracao=8, passo=0.01):
+    v, velocidades = 0.0, []
+    for i in range(round(duracao / passo) + 1):
+        if i % 20 == 0:
+            velocidades.append(v)
+        v += (g - k * v * v) * passo
+    return velocidades
+
+
+com_ar, sem_ar = queda(k), queda(0)
+tempos = [i * 0.2 for i in range(len(com_ar))]
+
+print(f"Depois de 8 s, com ar: {com_ar[-1]:.1f} m/s")
+print(f"Depois de 8 s, sem ar: {sem_ar[-1]:.1f} m/s")
+print(f"Velocidade limite: {math.sqrt(g / k):.1f} m/s")
+grafico.linha(tempos, {"sem ar": sem_ar, "com ar": com_ar}, "Queda de uma bola", "tempo (s)", "velocidade (m/s)")
+`),
   py('py.math', `
 import grafico
 
@@ -34,7 +91,7 @@ def f(x):
 
 
 pontos = [x / 4 for x in range(-4, 21)]
-grafico.linha(pontos, [f(x) for x in pontos], "y = x² - 4x + 3")
+grafico.linha(pontos, [f(x) for x in pontos], "y = x² - 4x + 3", "x", "y")
 
 raizes = [x for x in pontos if f(x) == 0]
 print("Raízes encontradas:", raizes)
@@ -52,7 +109,7 @@ comuns = letras.most_common(8)
 for letra, vezes in comuns:
     print(letra, "#" * vezes, vezes)
 
-grafico.barras([l for l, _ in comuns], [v for _, v in comuns], "Letras mais comuns")
+grafico.barras([l for l, _ in comuns], [v for _, v in comuns], "Letras mais comuns", "letra", "vezes")
 `),
   { id: 'py.modules', language: 'python', files: [['principal.py', 'from geometria import Retangulo, Circulo\n\nformas = [Retangulo(3, 4), Circulo(2)]\n\nfor forma in formas:\n    print(f"{forma.nome}: área {forma.area():.2f}")\n'], ['geometria.py', 'import math\n\n\nclass Retangulo:\n    nome = "Retângulo"\n\n    def __init__(self, base, altura):\n        self.base = base\n        self.altura = altura\n\n    def area(self):\n        return self.base * self.altura\n\n\nclass Circulo:\n    nome = "Círculo"\n\n    def __init__(self, raio):\n        self.raio = raio\n\n    def area(self):\n        return math.pi * self.raio**2\n']] },
 
@@ -462,3 +519,5 @@ for (x, y) in zip(xs, f.(xs))
 end
 `),
 ];
+/** What the Laboratório and the start screen have under scientific computing. */
+export const SCIENCE: readonly string[] = ['py.orbit', 'py.fall', 'py.math', 'py.mean', 'py.count'];

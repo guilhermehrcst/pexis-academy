@@ -5,7 +5,7 @@ import { axis } from '../../lib/code/axis.ts';
 import { intl } from '../../i18n/core.ts';
 import { msg } from '../../i18n/words/code.ts';
 import { h } from '../study/app.ts';
-import { s } from '../notes/dom.ts';
+import { icon, s } from '../notes/dom.ts';
 import { appear } from '../notes/motion.ts';
 
 /** Characters kept on the page for each view; older ones are folded away. */
@@ -20,26 +20,48 @@ export function table(columns: readonly string[], rows: readonly (readonly Cell[
     h('p', { class: 'nt-muted nt-small' }, msg('panel.rows', { count: rows.length + more }), more > 0 ? ` ${msg('panel.moreRows', { count: more })}` : ''));
 }
 
+/** Each series has a line, a pattern or a mark of its own, and not only a colour. */
+const DASH = ['', '7 4', '2 3', '10 3 2 3', '5 2', '1 4'] as const;
+const MARK = [(x: number, y: number) => `M${x - 3.5} ${y}a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0`, (x: number, y: number) => `M${x - 3} ${y - 3}h6v6h-6Z`, (x: number, y: number) => `M${x} ${y - 4}l4 7h-8Z`, (x: number, y: number) => `M${x - 3} ${y - 3}l6 6m0-6l-6 6`, (x: number, y: number) => `M${x} ${y - 4}l4 4l-4 4l-4-4Z`, (x: number, y: number) => `M${x - 4} ${y}h8M${x} ${y - 4}v8`] as const;
 /** Drawn here from numbers: a program sends values, never a picture or markup. */
-export function chart({ kind, x, y, title }: Chart): HTMLElement {
-  const [W, H, L, B, T] = [560, 280, 56, 36, 12];
-  const { low, high, ticks: lines } = axis(y, kind === 'bars');
+export function chart({ kind, x, series, title, axes }: Chart): HTMLElement {
+  // Drawn for the room there is: a wide drawing made small would have letters nobody reads.
+  const [W, H, L, T] = [Math.max(300, Math.min(600, innerWidth - 32)), 320, axes[1] ? 80 : 62, 14];
+  const B = axes[0] ? 54 : 34;
+  const R = 22;
+  const all = series.flatMap((v) => v.y);
+  const { low, high, ticks: lines } = axis(all, kind === 'bars');
   const numeric = kind !== 'bars' && x.every((v) => typeof v === 'number');
   const xs = numeric ? (x as number[]) : x.map((_, i) => i);
+  const across = numeric ? axis(xs) : null;
   const [x0, x1] = numeric ? [Math.min(...xs), Math.max(...xs)] : [-0.5, xs.length - 0.5];
-  const px = (v: number): number => L + ((v - x0) / (x1 - x0 || 1)) * (W - L - 12);
+  const px = (v: number): number => L + ((v - x0) / (x1 - x0 || 1)) * (W - L - R);
   const py = (v: number): number => T + (1 - (v - low) / (high - low)) * (H - T - B);
-  const words = (v: number | string): string => (typeof v === 'number' ? intl.number(v, { maximumFractionDigits: 4 }) : v.length > 12 ? `${v.slice(0, 11)}…` : v);
-  const every = Math.max(1, Math.ceil(xs.length / 10));
-  const ticks = numeric ? Array.from({ length: 6 }, (_, i) => x0 + ((x1 - x0) * i) / 5) : [];
-  const box = s('svg', { class: 'cl-chart', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${title ? `${title}. ` : ''}${msg('panel.chartOf', { count: y.length, least: words(Math.min(...y)), most: words(Math.max(...y)) })}` });
-  for (const v of lines) box.append(s('path', { class: 'cl-grid', d: `M${L} ${py(v)}H${W - 12}` }), s('text', { x: L - 8, y: py(v) + 4, 'text-anchor': 'end' }, words(v)));
-  if (numeric) for (const v of ticks) box.append(s('text', { x: px(v), y: H - 12, 'text-anchor': 'middle' }, words(Number(v.toPrecision(4)))));
-  else x.forEach((v, i) => { if (i % every === 0) box.append(s('text', { x: px(i), y: H - 12, 'text-anchor': 'middle' }, words(v))); });
-  if (kind === 'bars') { const w = Math.min(56, ((W - L - 12) / xs.length) * 0.7); y.forEach((v, i) => box.append(s('rect', { class: 'cl-bar', x: px(i) - w / 2, y: Math.min(py(v), py(0)), width: w, height: Math.abs(py(v) - py(0)), rx: 2 }, s('title', {}, `${words(x[i]!)}: ${words(v)}`)))); }
-  else if (kind === 'line') box.append(s('path', { class: 'cl-line', d: y.map((v, i) => `${i ? 'L' : 'M'}${px(xs[i]!).toFixed(2)} ${py(v).toFixed(2)}`).join('') }));
-  else y.forEach((v, i) => box.append(s('circle', { class: 'cl-point', cx: px(xs[i]!), cy: py(v), r: 3.5 })));
-  return h('figure', {}, title ? h('figcaption', {}, title) : null, box);
+  const words = (v: number | string): string => (typeof v === 'number' ? intl.number(v, v && (Math.abs(v) >= 1e7 || Math.abs(v) < 1e-3) ? { notation: 'scientific', maximumFractionDigits: 2 } : { maximumFractionDigits: 4 }) : v.length > 12 ? `${v.slice(0, 11)}…` : v);
+  const every = Math.max(1, Math.ceil(xs.length / ((W - L - R) / 48)));
+  const named = series.map((v) => v.name).filter(Boolean);
+  const label = [title, named.join(', '), axes[1] && axes[0] ? msg('panel.chartAxes', { up: axes[1], across: axes[0] }) : axes[1] || axes[0], msg('panel.chartOf', { count: all.length, least: words(Math.min(...all)), most: words(Math.max(...all)) })].filter(Boolean).join('. ');
+  const box = s('svg', { class: 'cl-chart', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': label });
+  for (const v of lines) box.append(s('path', { class: 'cl-grid', d: `M${L} ${py(v)}H${W - R}` }), s('text', { x: L - 8, y: py(v) + 4, 'text-anchor': 'end' }, words(v)));
+  const foot = (at: number, text: string): SVGElement => s('text', { x: at, y: H - B + 20, 'text-anchor': 'middle' }, text);
+  const step = across ? Math.ceil(across.ticks.length / ((W - L - R) / 56)) : 1;
+  across?.ticks.forEach((v, i) => { if (v >= x0 && v <= x1) box.append(s('path', { class: 'cl-grid', d: `M${px(v)} ${T}V${H - B}` }), i % step ? '' : foot(px(v), words(v))); });
+  if (!across) x.forEach((v, i) => { if (i % every === 0) box.append(foot(px(i), words(v))); });
+  box.append(s('path', { class: 'cl-axis', d: `M${L} ${T}V${H - B}H${W - R}` }));
+  if (axes[0]) box.append(s('text', { class: 'cl-axis-name', x: (L + W - R) / 2, y: H - 8, 'text-anchor': 'middle' }, axes[0]));
+  if (axes[1]) box.append(s('text', { class: 'cl-axis-name', transform: `translate(14 ${(T + H - B) / 2}) rotate(-90)`, 'text-anchor': 'middle' }, axes[1]));
+  const room = (W - L - R) / xs.length;
+  const wide = Math.min(56, (room * 0.7) / series.length);
+  series.forEach(({ name, y }, n) => {
+    const own = s('g', { 'data-series': String(n) });
+    const say = (i: number): string => `${name ? `${name}, ` : ''}${words(x[i]!)}: ${words(y[i]!)}`;
+    if (kind === 'bars') y.forEach((v, i) => own.append(s('rect', { class: 'cl-bar', x: px(i) + (n - series.length / 2) * wide, y: Math.min(py(v), py(0)), width: Math.max(0.5, wide - (series.length > 1 ? 1 : 0)), height: Math.abs(py(v) - py(0)) }, s('title', {}, say(i)))));
+    else if (kind === 'line') own.append(s('path', { class: 'cl-line', 'stroke-dasharray': DASH[n]!, d: y.map((v, i) => `${i ? 'L' : 'M'}${px(xs[i]!).toFixed(2)} ${py(v).toFixed(2)}`).join('') }));
+    else y.forEach((v, i) => own.append(s('path', { class: 'cl-point', d: MARK[n]!(px(xs[i]!), py(v)) }, s('title', {}, say(i)))));
+    box.append(own);
+  });
+  const key = (n: number): SVGElement => s('svg', { viewBox: '0 0 28 12', 'aria-hidden': 'true', 'data-series': String(n) }, kind === 'bars' ? s('rect', { class: 'cl-bar', x: 8, y: 0, width: 12, height: 12 }) : kind === 'line' ? s('path', { class: 'cl-line', 'stroke-dasharray': DASH[n]!, d: 'M0 6H28' }) : s('path', { class: 'cl-point', d: MARK[n]!(14, 6) }));
+  return h('figure', {}, title ? h('figcaption', {}, title) : null, box, named.length ? h('ul', { class: 'cl-legend', role: 'list' }, ...series.map(({ name }, n) => h('li', {}, key(n), name || msg('panel.chartSeries', { number: n + 1 })))) : null, h('p', { class: 'cl-made' }, msg('panel.chartMade')));
 }
 
 export interface Log { el: HTMLElement; write(kind: 'out' | 'err' | 'echo' | 'note', text: string): void; block(el: HTMLElement): void; clear(): void; /** What is there is folded under a title, and what comes next starts clean. */ fold(title: string): void; text(): string; empty(): boolean }
@@ -116,5 +138,6 @@ export function show(m: Said, console: Log, output: Log): 'text' | 'rich' | null
     default: return null;
   }
 }
-export const problemItem = (p: Problem, go: Goto): HTMLElement => h('li', { 'data-error': p.error }, h('button', { type: 'button', disabled: !p.path || !p.line, onclick: () => go(p.path!, p.line!, p.column ?? 1) },
-  h('span', { class: 'cl-problem-text', dir: 'auto' }, p.message), h('span', { class: 'nt-muted nt-small', translate: 'no' }, [p.path && p.line ? msg('panel.line', { path: p.path, line: p.line }) : p.path ?? '', p.code].filter(Boolean).join(' '))));
+/** What it says is what the runtime said, as it said it. Under it, what that usually is, where a rule of ours knows the message for certain. */
+export const problemItem = (p: Problem, go: Goto, why: string | null): HTMLElement => h('li', { 'data-error': String(p.error) }, h('button', { type: 'button', disabled: !p.path || !p.line, onclick: () => go(p.path!, p.line!, p.column ?? 1) },
+  h('span', { class: 'cl-problem-text', dir: 'auto', translate: 'no' }, icon(p.error ? 'close' : 'warn'), h('span', { class: 'sr-only' }, `${p.error ? msg('state.error') : msg('panel.warning')}: `), p.message), why ? h('span', { class: 'cl-problem-why' }, why) : null, h('span', { class: 'nt-muted nt-small', translate: 'no' }, [p.path && p.line ? msg('panel.line', { path: p.path, line: p.line }) : p.path ?? '', p.code].filter(Boolean).join(' '))));

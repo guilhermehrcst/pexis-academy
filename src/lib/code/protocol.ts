@@ -1,7 +1,7 @@
 // What may come out of a frame. Whoever wrote the program may also write these messages, so each is read field by field: what is not
 // exactly one of them is dropped, and none can ask the page to do anything but show it.
 export interface Fault { name: string; message: string; path: string | null; line: number | null; column: number | null }
-export interface Chart { kind: 'line' | 'bars' | 'points'; x: (number | string)[]; y: number[]; title: string }
+export interface Chart { kind: 'line' | 'bars' | 'points'; x: (number | string)[]; /** Each as long as `x`. Only one may go without a name. */ series: { name: string; y: number[] }[]; title: string; /** What each axis measures, with its unit: across, and up. */ axes: [string, string] }
 export type Cell = string | number | null;
 export interface Problem extends Omit<Fault, 'name'> { code: string; error: boolean }
 export type Said =
@@ -22,11 +22,11 @@ export type Said =
   | { is: 'compiled'; id: number; files: { path: string; text: string; mappings: string }[]; problems: Problem[] }
   | { is: 'broken'; text: string };
 
-export const MOST = { text: 420_000, /** What a run may put on the page beside its text, in the measure of `weight`. */ drawn: 150_000, size: 1e300, rows: 500, columns: 200, cell: 2100, points: 5000, db: 16 * 1024 * 1024, files: 200 } as const;
+export const MOST = { text: 420_000, /** What a run may put on the page beside its text, in the measure of `weight`. */ drawn: 150_000, size: 1e300, rows: 500, columns: 200, cell: 2100, points: 5000, series: 6, db: 16 * 1024 * 1024, files: 200 } as const;
 /** How much of the page a message takes, beside text: each block costs by itself, so a loop of small ones ends too. */
 export function weight(m: Said): number {
   if (m.is === 'table') return 500 + m.rows.length * m.columns.length;
-  if (m.is === 'chart') return 500 + m.chart.y.length;
+  if (m.is === 'chart') return 500 + m.chart.x.length * m.chart.series.length;
   if (m.is === 'fault') return 2000;
   return m.is === 'echo' ? 1 + m.text.length / 10 : m.is === 'changed' ? 5 : 0;
 }
@@ -71,9 +71,17 @@ export function read(data: unknown): Said | null {
     }
     case 'chart': {
       const c = m['chart'] as Record<string, unknown> | null;
-      if (typeof c !== 'object' || c === null || (c['kind'] !== 'line' && c['kind'] !== 'bars' && c['kind'] !== 'points') || !list(c['x'], MOST.points) || !list(c['y'], MOST.points) || c['x'].length !== c['y'].length || !isText(c['title'], 300)) return null;
-      if (!c['x'].every((v) => (typeof v === 'number' && Math.abs(v) <= MOST.size) || isText(v, 200)) || !c['y'].every((v) => typeof v === 'number' && Math.abs(v) <= MOST.size)) return null;
-      return { is, id, chart: { kind: c['kind'], x: [...c['x']] as (number | string)[], y: [...c['y']] as number[], title: c['title'] } };
+      if (typeof c !== 'object' || c === null || (c['kind'] !== 'line' && c['kind'] !== 'bars' && c['kind'] !== 'points') || !isText(c['title'], 300)) return null;
+      const { x, axes, series } = c;
+      if (!list(x, MOST.points) || !x.every((v) => (typeof v === 'number' && Math.abs(v) <= MOST.size) || isText(v, 200))) return null;
+      if (!list(axes, 2) || axes.length !== 2 || !axes.every((a) => isText(a, 80)) || !list(series, MOST.series) || !series.length || series.length * x.length > MOST.points) return null;
+      const lines: Chart['series'] = [];
+      for (const s of series) {
+        const { name, y } = (s ?? {}) as Record<string, unknown>;
+        if (!isText(name, 80) || !list(y, MOST.points) || y.length !== x.length || !y.every((v) => typeof v === 'number' && Math.abs(v) <= MOST.size)) return null;
+        lines.push({ name, y: [...y] as number[] });
+      }
+      return { is, id, chart: { kind: c['kind'], x: [...x] as (number | string)[], series: lines, title: c['title'], axes: [...axes] as [string, string] } };
     }
     case 'compiled': {
       const { files, problems } = m;

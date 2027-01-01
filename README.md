@@ -106,7 +106,7 @@ Each topic needs a source (`TopicSourceId`), and is published only after it was 
 
 `scripts/verify-dist.mjs` checks `dist/` after every build and fails the deploy on any violation, among them:
 
-- exactly the canonical pages, the 7 redirects and the 404, nothing else;
+- exactly the canonical pages, the 9 redirects and the 404, nothing else;
 - per page: `lang="pt-BR"`, title and description patterns, canonical, Open Graph, one `h1`, unique ids, landmarks, the header navigation;
 - every internal link resolves; every external link is HTTPS, to an allowed host, in a new tab with `rel="noopener noreferrer"`;
 - every resource is an item of a resource list, with one outbound link that says it opens in a new tab;

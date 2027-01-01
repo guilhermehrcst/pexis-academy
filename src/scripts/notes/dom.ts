@@ -12,7 +12,11 @@ export function s<K extends keyof SVGElementTagNameMap>(tag: K, props: Record<st
   for (const c of children) if (c !== null && c !== false) el.append(typeof c === 'number' ? String(c) : c);
   return el;
 }
-export const icon = (name: IconId): SVGSVGElement => s('svg', { class: 'ico', viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }, s('path', pen(name)));
+export const drawing = (path: Record<string, string>): SVGSVGElement => s('svg', { class: 'ico', viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }, s('path', path));
+let worn: (name: IconId) => string | undefined = () => undefined;
+/** PCode has icons of its own: the parts it shares with Notes+ wear them there. What its set does not have stays as it is. */
+export const wear = (set: typeof worn): void => { worn = set; };
+export const icon = (name: IconId): SVGSVGElement => { const d = worn(name); return drawing(d ? { d } : pen(name)); };
 
 export function mathElement(node: MathNode): Element {
   const el = document.createElementNS(MATHML, node.tag);

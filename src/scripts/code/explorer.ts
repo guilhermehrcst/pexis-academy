@@ -6,6 +6,7 @@ import { msg } from '../../i18n/words/code.ts';
 import { intl } from '../../i18n/core.ts';
 import { h } from '../study/app.ts';
 import { icon } from '../notes/dom.ts';
+import { fileIcon, glyph } from './icons.ts';
 import { button, menu, pop, type Item } from '../notes/editor/pop.ts';
 import { appear } from '../notes/motion.ts';
 import { toast } from '../notes/store.ts';
@@ -129,18 +130,19 @@ export function explorer(uses: Uses): { el: HTMLElement; draw(): void; create():
   const level = (p: Project, at: string, depth: number): HTMLElement[] => {
     const here = foldersOf(p).filter((f) => parentOf(f) === at).map((f) => {
       const open = !shut.has(f);
-      const inside = h('ul', { role: 'list', hidden: !open }, ...level(p, f, depth + 1));
+      const inside = h('ul', { role: 'list', style: `--in:${depth + 1}`, hidden: !open }, ...level(p, f, depth + 1));
       const head = h('button', { type: 'button', class: 'cl-file', 'data-path': f, style: `--deep:${depth}`, 'aria-expanded': String(open), onclick: () => { const now = shut.has(f); if (now) shut.delete(f); else shut.add(f); head.setAttribute('aria-expanded', String(now)); inside.hidden = !now; if (now) appear(inside); } }, icon('fold'), icon('folder'), h('span', { translate: 'no' }, nameOf(f)));
       return h('li', {}, h('div', { class: 'cl-row' }, head, button(msg('files.more', { name: nameOf(f) }), 'dots', (e) => options(e.currentTarget as HTMLElement, f, true))), inside);
     });
     const files = p.files.filter((f) => parentOf(f.path) === at).sort((a, b) => intl.compare(a.path, b.path)).map(({ path, bytes }) => h('li', {}, h('div', { class: 'cl-row', 'data-here': path === p.active ? '' : null },
-      h('button', { type: 'button', class: 'cl-file', 'data-path': path, style: `--deep:${depth}`, 'aria-current': path === p.active ? 'true' : null, onclick: () => uses.open(path) }, icon(bytes ? 'image' : 'file'), h('span', { translate: 'no' }, nameOf(path)), path === p.main ? h('span', { class: 'cl-main', title: msg('files.isMain') }, icon('play'), h('span', { class: 'sr-only' }, msg('files.isMain'))) : null),
+      h('button', { type: 'button', class: 'cl-file', 'data-path': path, style: `--deep:${depth}`, 'aria-current': path === p.active ? 'true' : null, onclick: () => uses.open(path) }, fileIcon(path, Boolean(bytes)), h('span', { translate: 'no' }, nameOf(path)), path === p.main ? h('span', { class: 'cl-main', title: msg('files.isMain') }, icon('play'), h('span', { class: 'sr-only' }, msg('files.isMain'))) : null),
       button(msg('files.more', { name: nameOf(path) }), 'dots', (e) => options(e.currentTarget as HTMLElement, path, false)))));
     return [...here, ...files];
   };
+  const newFolder = button(msg('files.newFolder'), 'folder', () => createFolder(newFolder, ''));
+  newFile.replaceChildren(glyph('new-file')); newFolder.replaceChildren(glyph('new-folder'));
   const el = h('div', { class: 'cl-files' }, h('div', { class: 'cl-files-bar' },
-    newFile,
-    button(msg('files.newFolder'), 'folder', (e) => createFolder(e.currentTarget as HTMLElement, '')),
+    newFile, newFolder,
     button(msg('files.import'), 'export', () => pick.click(), { class: 'nt-btn nt-quiet nt-square cl-in' })), tree, pick);
   return {
     el, bring, create: () => create(newFile, ''),

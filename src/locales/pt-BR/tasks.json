@@ -1,6 +1,8 @@
 {
   "ex.py.mean": "Média, maior nota e uma lista numerada",
   "ex.py.input": "Ler o que foi escrito em Entrada",
+  "ex.py.orbit": "Velocidade de uma órbita",
+  "ex.py.fall": "Queda com e sem ar",
   "ex.py.math": "Desenhar uma parábola",
   "ex.py.count": "Contar as letras de um texto",
   "ex.py.modules": "Classes em outro arquivo",
