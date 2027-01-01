@@ -252,7 +252,8 @@ export const groups = ({ scenario, fresh, at, outside }) => {
         await play(page);
         await page.locator('[data-lessons-list] li').nth(2).waitFor();
         assert.equal(await page.locator('[data-lessons-count]').innerText(), '0 de 3 concluídas');
-        assert.equal(await page.locator('h1').innerText(), `Aula de ${VIDEOS[0]}`);
+        // The list may come a moment before the player says the name of the lesson.
+        await page.waitForFunction((name) => document.querySelector('h1').innerText === name, `Aula de ${VIDEOS[0]}`);
         await player(page, 'p.end()');
         await page.getByText('1 de 3 concluídas').waitFor();
         await page.locator('[data-next]').click();

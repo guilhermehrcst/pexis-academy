@@ -8,6 +8,7 @@ import '@fontsource-variable/newsreader/opsz.css';
 import '../styles/global.css';
 import sansLatin from '@fontsource-variable/google-sans-flex/files/google-sans-flex-latin-opsz-normal.woff2?url';
 import serifLatin from '@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2?url';
+import titlesLatin from '../assets/fonts/newsreader-titles.woff2?url';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Head from '../components/Head.astro';
@@ -31,7 +32,8 @@ const { title, description, noindex = false, wide = false, museum = false } = As
 <head>
   <Head {title} {description} {noindex} />
   <link rel="preload" href={sansLatin} as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href={serifLatin} as="font" type="font/woff2" crossorigin>
+  {/* The museum writes its titles with the file cut for them (src/styles/editorial.css). */}
+  <link rel="preload" href={museum ? titlesLatin : serifLatin} as="font" type="font/woff2" crossorigin>
 </head>
 <body>
   <a class="skip" href="#main">{t.skip}</a>

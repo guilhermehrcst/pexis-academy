@@ -8,7 +8,7 @@ const voice = (page, selector) => page.locator(selector).first().evaluate((el) =
   const s = getComputedStyle(el); const family = s.fontFamily.split(',')[0].replaceAll('"', '').replaceAll("'", '');
   return { family, drawn: document.fonts.check(`${s.fontWeight} ${s.fontSize} "${family}"`, el.textContent), weight: s.fontWeight, tall: +(parseFloat(s.lineHeight) / parseFloat(s.fontSize)).toFixed(2), close: +(parseFloat(s.letterSpacing) / parseFloat(s.fontSize)).toFixed(3) };
 });
-const TITLE = { family: 'Newsreader Variable', drawn: true, weight: '500', tall: 1.08, close: -0.025 };
+const TITLE = { family: 'Newsreader', drawn: true, weight: '500', tall: 1.08, close: -0.025 };
 
 export const groups = ({ scenario, fresh, at }) => ({
   async look() {
@@ -76,8 +76,8 @@ export const groups = ({ scenario, fresh, at }) => ({
       }
       for (const path of ['/biblioteca/', '/museu/']) {
         await page.goto(at(path)); await page.evaluate(() => document.fonts.ready);
-        // One file: everything Portuguese writes is in the Latin one. It is of this site.
-        assert.deepEqual([...new Set(asked.splice(0))].map((url) => new URL(url).pathname.replace(/\.[\w-]+\.woff2$/, '').split('/').pop()), ['newsreader-latin-opsz-normal'], path);
+        // One file, of this site: the one cut for these titles.
+        assert.deepEqual([...new Set(asked.splice(0))].map((url) => new URL(url).pathname.replace(/\.[\w-]+\.woff2$/, '').split('/').pop()), ['newsreader-titles'], path);
         assert.match(await page.locator('link[rel=preload][href*=newsreader]').getAttribute('href'), /^\/pexis-academy\/_astro\//);
       }
       await context.close();

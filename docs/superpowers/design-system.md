@@ -39,7 +39,7 @@ sidebar, the bars and the navigation never take a colour (tested). Neutrals, but
   self-hosted and preloaded.
 - **Editorial titles.** `.editorial-heading` (`src/styles/editorial.css`) is the voice of the museum and the library: Newsreader 500, -0.025em,
   1.08, its optical size left to the size of the text. Titles, names of rooms, objects and people, chapters, dates of a timeline and collections
-  have it; menus, buttons, filters, labels, descriptions and the lists of sources do not. Only those two pages import it. Until the font comes, Georgia
+  have it; menus, buttons, filters, labels, descriptions and the lists of sources do not. Only those two pages import it. Its file is cut for them (`scripts/newsreader-titles.py`, 65 KB). Until it comes, Georgia
   stands in with its proportions. Nothing in Notes+, PCode, the courses or the header takes it (`tests/e2e/look.mjs`).
 - **Scale.** Fluid tokens, one continuous function of the width: `--fs-small`, `--fs-body`, `--fs-lead`,
   `--fs-h3`, `--fs-h2`, `--fs-h1` and `--fs-hero`.
