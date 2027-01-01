@@ -3,11 +3,12 @@
 import type { AlgorithmId } from '../../lib/code/algorithms.ts';
 import { fileAddress, type Ask } from '../../lib/code/address.ts';
 import type { Version, Why as Moment } from '../../lib/code/history.ts';
+import { JOURNAL, journalOf, mendFrom, readJournal } from '../../lib/code/journal.ts';
 import { LANGUAGES, languageOf, syntaxOf, WEB_START, type LanguageId } from '../../lib/code/languages.ts';
 import { addFile, fileAt, freePath, LIMITS, nameOf, newId, newProject, search, type Project } from '../../lib/code/project.ts';
 import type { Problem, Said } from '../../lib/code/protocol.ts';
 import type { Summary } from '../../lib/code/shelf.ts';
-import { readZip, writeZip, ZIP_BYTES, ZipError } from '../../lib/code/zip.ts';
+import { BACKUP_BYTES, readBackup, readZip, writeZip, ZipError, type Kept } from '../../lib/code/zip.ts';
 import { LESSONS } from '../../content/study/index.ts';
 import { ENVIRONMENTS } from '../../lib/environments.ts';
 import type { IconId } from '../../lib/notes/icons.ts';
@@ -48,26 +49,33 @@ const shownNow = { side: prefs.sideOpen, right: false, results: prefs.resultsOpe
 let view: View = 'editor';
 
 let project: Project = newProject('python', msg('project.new'));
-const JOURNAL = 'paulex-code-journal';
 const spoken = (): ReturnType<typeof languageOf> => languageOf(project.language);
 
 /* ---- Keeping: half a second after the last key, one at a time, and a note of what was not kept yet when the page leaves. */
 const saved = h('span', { class: 'cl-saved', role: 'status' });
 let timer = 0;
 let dirty = false;
-let work: Promise<void> = Promise.resolve();
+/** Between what was taken to be kept and the answer, it is not kept yet. */
+let writing = false;
+/** How long until what could not be kept is tried again. */
+const RETRY = 8000;
+let work: Promise<boolean> = Promise.resolve(true);
 /** The project as it is goes beside its older versions: at each run, before something replaces it, and after a while of writing. */
 let lastKept = 0;
 const PAUSE = 10 * 60_000;
 const remember = async (why: Moment, of = project): Promise<void> => { lastKept = Date.now(); if (await shelf.remember(structuredClone(of), why).catch(() => false) && of === project && sideNow === 'files') void drawPast(); };
 const tell = (text: string, state: string): void => { saved.textContent = text; saved.dataset['state'] = state; };
 function touch(): void { dirty = true; clearTimeout(timer); timer = window.setTimeout(() => { void keep(); }, 500); }
-function keep(): Promise<void> {
+const forget = (id: string): void => { try { localStorage.removeItem(`${JOURNAL}:${id}`); } catch { /* There was none. */ } };
+/** Says whether what was written is kept. */
+function keep(): Promise<boolean> {
   clearTimeout(timer);
   work = work.then(async () => {
-    if (!dirty) return;
+    if (!dirty) return true;
     dirty = false;
+    writing = true;
     const now = project;
+    const was = now.id;
     if (!saved.dataset['state'] || saved.dataset['state'] === 'failed') tell(msg('save.saving'), 'saving');
     try {
       const kept = await shelf.keep(structuredClone(now));
@@ -81,29 +89,41 @@ function keep(): Promise<void> {
         toast(msg('save.newer'));
       }
       if (now === project) { tell(shelf.lasting ? msg('save.saved') : msg('save.memory'), shelf.lasting ? 'saved' : 'failed'); address(); }
-      try { localStorage.removeItem(JOURNAL); } catch { /* There was none. */ }
+      if (shelf.lasting) forget(was);
       keepStored();
       if (now === project && Date.now() - lastKept > PAUSE) void remember('pause', now);
-    } catch { dirty = true; tell(msg('save.failed'), 'failed'); }
+      return true;
+    } catch {
+      dirty = true; tell(msg('save.failed'), 'failed');
+      clearTimeout(timer); timer = window.setTimeout(() => { void keep(); }, RETRY);
+      return false;
+    } finally { writing = false; }
   });
   return work;
 }
 addEventListener('pagehide', () => {
-  if (!dirty) return;
-  try { localStorage.setItem(JOURNAL, JSON.stringify({ id: project.id, rev: project.rev, input: project.input, texts: Object.fromEntries(project.files.filter((f) => !f.bytes).map((f) => [f.path, f.text])), project: project.rev ? null : { ...project, files: project.files.filter((f) => !f.bytes), db: null } })); } catch { /* Too big: the last half second is lost, not the project. */ }
+  if (!dirty && !writing) return;
+  try { localStorage.setItem(`${JOURNAL}:${project.id}`, journalOf(project)); } catch { /* Too big: the last half second is lost, not the project. */ }
   void keep();
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) void keep(); });
+/** What tabs wrote down as they closed, one note for each project. One is forgotten only when it is back in its project. */
 async function recover(): Promise<void> {
-  let note: { id: string; rev: number; input: string; texts: Record<string, string>; project: Project | null } | null = null;
-  try { note = JSON.parse(localStorage.getItem(JOURNAL) ?? 'null'); localStorage.removeItem(JOURNAL); } catch { return; }
-  if (!note?.id || typeof note.texts !== 'object') return;
-  const there = await shelf.get(note.id).catch(() => null);
-  if (!there) { if (note.project) await shelf.keep({ ...note.project, rev: 0 }); return; }
-  if (there.rev !== note.rev) return;
+  if (!shelf.lasting) return;
+  let keys: string[] = [];
+  try { keys = Object.keys(localStorage).filter((k) => k === JOURNAL || k.startsWith(`${JOURNAL}:`)); } catch { return; }
   let some = false;
-  for (const f of there.files) { const text = note.texts[f.path]; if (typeof text === 'string' && text !== f.text) { f.text = text; some = true; } }
-  if (some) { await shelf.keep(there); toast(msg('save.recovered')); }
+  for (const key of keys) {
+    try {
+      const note = readJournal(localStorage.getItem(key));
+      // One that cannot be read is left where it is.
+      if (!note) continue;
+      const { project: back, changed } = mendFrom(await shelf.get(note.id), note, (name) => msg('project.copy', { name }));
+      if (back && changed) { if ((await shelf.keep(back)).result !== 'kept') continue; some = true; }
+      localStorage.removeItem(key);
+    } catch { /* There is no room, or no storage: next time. */ }
+  }
+  if (some) toast(msg('save.recovered'));
 }
 
 /* ---- The parts of the page. */
@@ -417,16 +437,14 @@ async function drawSide(): Promise<void> {
 async function openExample(id: string, link: Project['link'] = null): Promise<boolean> {
   const l = await lessonsOf();
   const e = l.EXAMPLES.find((x) => x.id === id);
-  if (e) await start({ ...newProject(e.language, l.exampleTitle(e), e.files), input: e.input ?? '', link });
-  return Boolean(e);
+  return e ? start({ ...newProject(e.language, l.exampleTitle(e), e.files), input: e.input ?? '', link }) : false;
 }
 async function openTask(id: string, link: Project['link'] = null): Promise<boolean> {
   const l = await lessonsOf();
   const task = l.taskOf(id);
   if (!task) return false;
-  await keep();
   const was = (await shelf.list()).find((s) => s.task === id);
-  if (was) await openProject(was.id); else await start({ ...newProject(task.language, l.titleOf(task), task.files), task: id, link });
+  if (!await (was ? openProject(was.id) : start({ ...newProject(task.language, l.titleOf(task), task.files), task: id, link }))) return false;
   right('task', true);
   return true;
 }
@@ -445,20 +463,35 @@ async function listProjects(): Promise<void> {
     all.length ? h('ul', { role: 'list' }, ...all.slice(0, 100).map((s) => h('li', {}, h('button', { type: 'button', class: 'cl-link', 'aria-current': s.id === project.id ? 'true' : null, onclick: () => { void openProject(s.id); } }, icon(s.task ? 'task' : 'folder'), h('span', {}, h('b', { dir: 'auto' }, s.name), h('small', {}, `${languageOf(s.language).name}, ${msg('project.files', { count: s.files })}, ${intl.date(s.updatedAt, { day: 'numeric', month: 'short' })}`)))))) : h('p', { class: 'nt-muted nt-small' }, msg('project.none')));
 }
 const chooseNew = (from: HTMLElement, more: Partial<Project> = {}): void => { menu(LANGUAGES.map((l) => ({ label: l.name, hint: l.runs ? msg('kind.runs') : msg('kind.edit'), run: () => { void start({ ...newProject(l.id, msg('project.new')), ...more }); } })), { from, label: msg('project.chooseLanguage') }); };
-async function start(p: Project): Promise<void> { await keep(); put(p); dirty = true; await keep(); if (sideNow === 'projects') void listProjects(); }
+/** Before another project takes the place of this one. What could not be kept is only here: then this one stays. */
+async function part(): Promise<boolean> { while (await keep()) if (!dirty) return true; toast(msg('save.stay'), { label: msg('project.export'), run: exportZip }); return false; }
+async function start(p: Project): Promise<boolean> { if (!await part()) return false; put(p); dirty = true; await keep(); if (sideNow === 'projects') void listProjects(); return true; }
 async function openProject(id: string): Promise<boolean> {
-  await keep();
-  if (id === project.id && project.rev) return true;
+  if (id === project.id && project.rev) { void keep(); return true; }
+  if (!await part()) return false;
   const p = await shelf.get(id).catch(() => null);
   if (!p) { toast(msg('project.missing')); return false; }
   put(p);
   return true;
 }
 const zipPick = h('input', { type: 'file', accept: '.zip,application/zip', hidden: true, onchange: () => { const f = zipPick.files?.[0]; zipPick.value = ''; if (f) void importZip(f); } });
+/** The projects taken away together come back beside the ones that are here: none is written over. */
+async function bringAll(list: readonly Kept[], left: readonly string[]): Promise<boolean> {
+  if (!list.length) throw new ZipError('broken');
+  const made = list.map((k): Project => ({ ...newProject(k.language, k.name || msg('project.new'), [['x', '']]), files: k.files, folders: k.folders, input: k.input, main: k.main, active: k.main, open: [k.main] }));
+  // All but the last go straight to the shelf; the last one opens, as any project that is started does.
+  for (const p of made.slice(0, -1)) if (!("rev" in await shelf.keep(p))) throw new ZipError('broken');
+  if (!await start(made.at(-1)!)) return false;
+  toast([msg('zip.back', { count: made.length }), left.length ? msg('zip.left', { count: left.length, names: left.slice(0, 3).join(', ') }) : ''].filter(Boolean).join(' '));
+  return true;
+}
 export async function importZip(file: File): Promise<boolean> {
   try {
-    if (file.size > ZIP_BYTES) throw new ZipError('too-big');
-    const { files: list, left } = await readZip(await file.arrayBuffer());
+    if (file.size > BACKUP_BYTES) throw new ZipError('too-big');
+    const data = await file.arrayBuffer();
+    const all = await readBackup(data);
+    if (all) return await bringAll(all.projects, all.left);
+    const { files: list, left } = await readZip(data);
     if (!list.length) throw new ZipError('broken');
     const has = (ext: string): boolean => list.some((f) => f.path.toLowerCase().endsWith(`.${ext}`));
     const l = has('html') ? languageOf('web') : LANGUAGES.find((x) => x.id !== 'web' && has(x.extension)) ?? languageOf(project.language);
@@ -467,7 +500,7 @@ export async function importZip(file: File): Promise<boolean> {
     for (const f of list) if (addFile(p, f)) left.push(f.path);
     const first = p.files.find((f) => nameOf(f.path) === l.main) ?? p.files.find((f) => f.path.endsWith(`.${l.extension}`)) ?? p.files[0]!;
     p.main = first.path; p.active = first.path; p.open = [first.path];
-    await start(p);
+    if (!await start(p)) return false;
     if (left.length) toast(msg('zip.left', { count: left.length, names: left.slice(0, 3).join(', ') }));
     return true;
   } catch (e) { toast(msg(`zip.${e instanceof ZipError ? e.why : 'broken'}`)); return false; }
@@ -493,6 +526,7 @@ async function projectMenu(): Promise<void> {
 async function eraseProject(): Promise<void> {
   clearTimeout(timer); dirty = false; await work;
   await shelf.remove(project.id).catch(() => {});
+  forget(project.id);
   // Nothing takes its place by itself: the start screen has the others.
   project = newProject('python', msg('project.new'));
   location.hash = '';
@@ -860,8 +894,7 @@ export async function enter(ask: Ask): Promise<boolean> {
     const { link } = ask;
     const was = link && (await shelf.list().catch((): Summary[] => [])).find((s) => s.link === link.path);
     if (was) return openProject(was.id);
-    await start(link ? { ...newProject(ask.language ?? 'python', link.title || msg('project.new')), link } : newProject(ask.language ?? 'python', msg('project.new')));
-    return true;
+    return start(link ? { ...newProject(ask.language ?? 'python', link.title || msg('project.new')), link } : newProject(ask.language ?? 'python', msg('project.new')));
   })();
   // Seen when each part has its place (pcode.css), and not while they find it. A tab nobody looks at draws no frame: it does not wait.
   if (!('ready' in body.dataset)) await Promise.race([new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))), new Promise((r) => setTimeout(r, 120))]);

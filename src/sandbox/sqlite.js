@@ -18,7 +18,7 @@
       lab.start(job);
       const texts = new Map(job.files.map((f) => [f.path, f.text]));
       const db = new SQL.Database(job.db ?? undefined);
-      const cell = (v) => (v === null ? null : v instanceof Uint8Array ? `x'${Array.from(v.subarray(0, 32), (b) => b.toString(16).padStart(2, '0')).join('')}'` : typeof v === 'string' ? v.slice(0, 2000) : v);
+      const cell = (v) => (v === null ? null : v instanceof Uint8Array ? `x'${Array.from(v.subarray(0, 32), (b) => b.toString(16).padStart(2, '0')).join('')}'` : v);
       let at = { path: job.main, line: 1 };
       const run = (path, deep) => {
         const text = texts.get(path);
@@ -42,7 +42,7 @@
             let more = 0;
             while (statement.step()) { if (rows.length < ROWS) rows.push(statement.get().map(cell)); else more++; }
             used = piece.length - all.getRemainingSQL().length;
-            if (columns.length) { lab.flush(); lab.send({ is: 'table', id: job.id, columns, rows, more }); cells += rows.length * columns.length; if (cells > 60000) { lab.send({ is: 'limit', id: job.id }); return; } }
+            if (columns.length) { lab.table(columns, rows, more); cells += rows.length * columns.length; if (cells > 60000) { lab.send({ is: 'limit', id: job.id }); return; } }
             else if (/^\s*(insert|update|delete|replace)\b/i.test(piece.slice(0, used).split(';').at(-2) ?? '')) lab.send({ is: 'changed', id: job.id, rows: db.getRowsModified() });
           }
           line += piece.split('\n').length - 1;

@@ -112,7 +112,7 @@ const EXTERNAL_HOSTS = new Set([...COURSE_HOSTS, ...OFFICIAL_HOSTS]);
 /** Where the works of the library and what the museum shows were read, each on its page and nowhere else. */
 const READ_AT = {
   '/biblioteca/': new Set(['www.gutenberg.org', 'openstax.org', 'doaj.org', 'arxiv.org', 'docs.python.org', 'www.lua.org', 'developer.mozilla.org', 'www.sqlite.org', 'www.planalto.gov.br']),
-  '/museu/': new Set(['www.gutenberg.org', 'openstax.org', 'doaj.org', 'science.nasa.gov', 'images.nasa.gov', 'docs.python.org', 'www.lua.org', 'developer.mozilla.org']),
+  '/museu/': new Set(['www.gutenberg.org', 'openstax.org', 'doaj.org', 'science.nasa.gov', 'images.nasa.gov', 'docs.python.org', 'www.lua.org', 'developer.mozilla.org', 'www2.fab.mil.br']),
 };
 
 /** YouTube, the one service outside the site. Its links are these addresses, each on its page and nowhere else. */
@@ -667,6 +667,29 @@ function checkMuseum(path, html) {
   }
 }
 
+/** The volumes: pages in order, each with the way to the one before and after, its own title and, where it teaches, its sources. */
+const VOLUMES = { mentes: 5 };
+function checkVolumes(path, html) {
+  for (const [id, count] of Object.entries(VOLUMES)) {
+    const to = (n) => `/museu/?volume=${id}${n > 1 ? `&amp;pagina=${n}` : ''}#${id}-${n}`;
+    const pages = [...html.matchAll(/<article\b[^>]*\sdata-page="(\d+)" data-kind="([a-z]+)"[^>]*>([\s\S]*?)<\/article>/g)];
+    if (pages.map((m) => Number(m[1])).join() !== Array.from({ length: count }, (_, i) => i + 1).join()) fail(path, `${id}: pages ${pages.map((m) => m[1])}`);
+    if (!html.includes(`<a href="${to(1)}"`)) fail(path, `${id}: the hall leads to its cover`);
+    for (const [, at, kind, body] of pages) {
+      const n = Number(at);
+      const turn = hrefsIn(/<nav class="vo-turn"[\s\S]*?<\/nav>/.exec(body)?.[0] ?? '');
+      if (JSON.stringify(turn) !== JSON.stringify([n > 1 ? to(n - 1) : '/museu/', to(2), n < count ? to(n + 1) : '/museu/'])) fail(path, `${id} ${n} leads to ${turn}`);
+      if ((body.match(/<h2\b/g) ?? []).length !== 1 || !body.includes(`id="${id}-${n}-titulo"`)) fail(path, `${id} ${n} has one title`);
+      if (!['cover', 'index'].includes(kind)) {
+        const sources = attrs(body, new RegExp(`<li\\b[^>]*\\sid="${id}-${n}-fonte-([\\w-]+)"`, 'g'));
+        if (!sources.length || !/não são parceiras/.test(body)) fail(path, `${id} ${n} names its sources`);
+        for (const [, s] of body.matchAll(new RegExp(`href="#${id}-${n}-fonte-([\\w-]+)"`, 'g'))) if (!sources.includes(s)) fail(path, `${id} ${n}: ${s} is not among its sources`);
+      }
+      for (const [part] of body.matchAll(/<\w+\b[^>]*\sdata-(?:desk|doing|rail)\b[^>]*>/g)) if (!/\shidden[\s>]/.test(part)) fail(path, `${id} ${n}: a control waits for its script`);
+    }
+  }
+}
+
 /** /cursos/assistir/: nothing of YouTube before the student asks, what happens then is said beside the button, and every button that
  *  only the script can answer waits for it. */
 function checkWatch(path, html) {
@@ -1052,7 +1075,7 @@ function checkProduct(path, html) {
     checkCourseLibrary(path, html, resources);
   }
   if (path === '/biblioteca/') checkWorks(path, html);
-  if (path === '/museu/') checkMuseum(path, html);
+  if (path === '/museu/') { checkMuseum(path, html); checkVolumes(path, html); }
   if (path === '/cursos/assistir/') checkWatch(path, html);
   if (COURSE_PAGES.includes(path)) {
     // A course's own page: the breadcrumb goes through Cursos, one action out to the course's source, and the
@@ -1345,7 +1368,7 @@ for (const f of files.filter((f) => /\.(html|css|js)$/.test(f))) {
 /** The one script that may ask the network, and only for this site's own files: it is what opens Notes+ without a
  *  connection. Its lists are data, each file in dist; its code is the reviewed one, letter by letter. A change
  *  to src/offline/sw.js is read again, against the points below, before its fingerprint is replaced here. */
-const OFFLINE_CODE = '5c06ab9002f2aabaf5e824c0a22d7c5c799f99a12cf1f856574a447a970975b2';
+const OFFLINE_CODE = '6e7cf4bb5f1c7e2ab79f77e219ef105476d972998ffac774bbef43ffc45a1457';
 function checkOffline(name, text, scope, pages) {
   const lists = {};
   const code = text.replace(`const PREFIX = 'paulex-${scope}-';`, 'const PREFIX = _;').replace(/^const (VERSION|PAGES|CORE|LATER|RUNTIMES) = (.*);$/gm, (_m, key, value) => { lists[key] = JSON.parse(value.replace(/^'(.*)'$/, '"$1"')); return `const ${key} = _;`; });

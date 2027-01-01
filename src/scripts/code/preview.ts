@@ -2,7 +2,7 @@
 // that stopped answering, or that changed itself, leaves with it.
 import { PAGE_SANDBOX } from '../../lib/code/frame.ts';
 import { LinkError } from '../../lib/code/link.ts';
-import { read, type Problem, type Said } from '../../lib/code/protocol.ts';
+import { MOST, read, weight, type Problem, type Said } from '../../lib/code/protocol.ts';
 import { fileAt, type Project } from '../../lib/code/project.ts';
 import { originalLine } from '../../lib/code/sourcemap.ts';
 import { msg } from '../../i18n/words/code.ts';
@@ -26,6 +26,7 @@ export function preview(uses: PreviewUses): Preview {
   let maps = new Map<string, string>();
   let turn = 0;
   let budget = 0;
+  let room = 0;
   let here = '';
   const fit = (): void => {
     const wide = SIZES[size];
@@ -39,7 +40,8 @@ export function preview(uses: PreviewUses): Preview {
   addEventListener('message', (e: MessageEvent) => {
     if (!frame || e.source !== frame.contentWindow) return;
     const m = read(e.data);
-    if (!m || (m.is === 'out' && (budget -= m.parts.reduce((n, [, t]) => n + t.length, 0)) < 0)) return;
+    // A page writes text and says what went wrong; a table or a chart is not among what it has.
+    if (!m || m.is === 'table' || m.is === 'chart' || m.is === 'echo' || (m.is === 'out' && (budget -= m.parts.reduce((n, [, t]) => n + t.length, 0)) < 0) || (room -= weight(m)) < 0) return;
     if (m.is === 'go') { const path = m.path; if (fileAt(uses.project(), path) && /\.html?$/i.test(path)) void show(path); return; }
     if (m.is === 'fault' && m.error.path && m.error.line && maps.has(m.error.path)) m.error.line = originalLine(maps.get(m.error.path)!, m.error.line, m.error.column ?? 1) ?? m.error.line;
     hear?.(m);
@@ -61,6 +63,7 @@ export function preview(uses: PreviewUses): Preview {
     const next = h('iframe', { sandbox: PAGE_SANDBOX, title: msg('preview.frame'), referrerpolicy: 'no-referrer' });
     next.srcdoc = page.html;
     budget = 400_000;
+    room = MOST.drawn;
     return next;
   }
   const none = (): HTMLElement => h('p', { class: 'cl-hollow' }, msg('preview.none'));

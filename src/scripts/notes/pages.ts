@@ -199,29 +199,32 @@ function drawAbout(): void {
 }
 
 function leave(): void {
-  const gone = current;
-  current = null;
-  void gone?.close();
   history.replaceState(null, '', base);
   void show();
 }
 let opening = 0;
+let parting: Promise<boolean> | null = null;
+/** Leaves the page that is open. False when its last words are only on the screen: then it stays open. */
+const part = (): Promise<boolean> => (parting ??= (async () => {
+  if (!await (current?.close() ?? true)) return false;
+  current = null;
+  return true;
+})().finally(() => { parting = null; }));
 async function show(): Promise<void> {
   const id = location.hash.slice(1);
-  if (current?.page.id === id) return;
+  if (!parting && current?.page.id === id) return;
   const turn = ++opening;
-  const before = current;
-  current = null;
-  await before?.close();
+  const left = await part();
   if (turn !== opening) return;
+  if (!left) { history.replaceState(null, '', `#${current!.page.id}`); toast(msg('pages.fica')); return; }
   const known = /^[a-z0-9-]{1,64}$/.test(id);
   root.toggleAttribute('data-open', known);
   if (!known) { full(false); page.replaceChildren(empty); await refresh(); return; }
   let loaded: Awaited<ReturnType<typeof load>>;
   try { loaded = await load(id, drafts.get(id)); } catch { loaded = 'damaged'; }
   if (turn !== opening) return;
-  if (loaded === 'newer' || loaded === 'damaged') {
-    page.replaceChildren(h('div', { class: 'nb-tools' }, h('a', { class: 'nt-btn nt-quiet nb-back', href: base }, icon('back'), msg('pages.paginas'))), h('p', { class: 'st-notice' }, loaded === 'newer' ? msg('pages.estaPaginaFoiEscritaPor') : msg('pages.oConteudoDestaPaginaNao')));
+  if (typeof loaded === 'string') {
+    page.replaceChildren(h('div', { class: 'nb-tools' }, h('a', { class: 'nt-btn nt-quiet nb-back', href: base }, icon('back'), msg('pages.paginas'))), h('p', { class: 'st-notice' }, msg(loaded === 'newer' ? 'pages.estaPaginaFoiEscritaPor' : loaded === 'waiting' ? 'pages.espera' : 'pages.oConteudoDestaPaginaNao')));
     return;
   }
   const doc = loaded.content.kind === 'document';

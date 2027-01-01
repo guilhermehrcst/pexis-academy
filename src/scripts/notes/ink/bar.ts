@@ -3,7 +3,7 @@
 import { SHAPES, type Shape } from '../../../lib/notes/ink/geometry.ts';
 import type { InkTool } from '../../../lib/notes/ink/types.ts';
 import type { IconId } from '../../../lib/notes/icons.ts';
-import { PAPERS, SPACING, type Paper } from '../../../lib/notes/model.ts';
+import { SPACING, type Paper } from '../../../lib/notes/model.ts';
 import { h } from '../../study/app.ts';
 import { icon } from '../dom.ts';
 import { menu, pop, type Pop } from '../editor/pop.ts';
@@ -61,7 +61,6 @@ export function askLook(from: HTMLElement, look: () => Look, set: (look: Look) =
     slider(msg('bar.distanciaDasLinhas'), SPACING.min, SPACING.max, 2, look().spacing, (spacing) => set({ ...look(), spacing }), number),
     choices(msg('bar.tomDoPapel'), TONE_NAMES, () => look().tone, (tone) => set({ ...look(), tone })), ...more], { from, label: msg('bar.papel'), class: 'ink-pop' });
 }
-export const isPaper = (v: unknown): v is Paper => (PAPERS as readonly unknown[]).includes(v);
 
 export interface BarHost {
   view(): InkView | null;

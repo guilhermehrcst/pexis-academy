@@ -13,6 +13,7 @@ package.preload.grafico = function()
     for i, v in ipairs(t) do
       local n = numbers and tonumber(v) or (type(v) == "number" and v)
       if numbers and not n then error("os valores de y precisam ser números", 4) end
+      if n and not (n > -1e300 and n < 1e300) then if numbers then error("os valores de y precisam ser números finitos", 4) end n = nil end
       out[i] = n and string.format("%.14g", n) or text(v)
     end
     return "[" .. table.concat(out, ",") .. "]"
@@ -20,7 +21,8 @@ package.preload.grafico = function()
   local function draw(kind)
     return function(x, y, title)
       if #x ~= #y then error("x e y precisam ter a mesma quantidade de valores", 2) end
-      chart('{"kind":"' .. kind .. '","x":' .. list(x) .. ',"y":' .. list(y, true) .. ',"title":' .. text(title or "") .. "}")
+      local wrong = chart('{"kind":"' .. kind .. '","x":' .. list(x) .. ',"y":' .. list(y, true) .. ',"title":' .. text(title or "") .. "}")
+      if wrong then error(wrong, 2) end
     end
   end
   g.linha, g.barras, g.pontos = draw("line"), draw("bars"), draw("points")

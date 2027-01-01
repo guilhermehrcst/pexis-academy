@@ -28,7 +28,8 @@ export interface Session {
   setTitle(title: string): void;
   /** Resolves true once everything written until now is stored. */
   flush(): Promise<boolean>;
-  close(): Promise<void>;
+  /** Ends the keeping. False when what was written is nowhere but on the screen: then nothing ended, and it must stay there. */
+  close(): Promise<boolean>;
 }
 
 const QUIET = 400;
@@ -59,7 +60,7 @@ export function session(initial: Page, writer: Writer, status: (s: Status) => vo
         try {
           const copy = await lib.saveAsCopy(page, content, { title: own('session.copia', { title: pageTitle(page) }).slice(0, LIMITS.title), link: null });
           writer.rename(copy.surfaces);
-          journal.clear(sent.id);
+          if (lib.durable) journal.clear(sent.id);
           done = { result: 'saved', page: copy.page };
           toast(msg('session.estaPaginaMudouEmOutra'));
         } catch { done = { result: 'failed', reason: 'copy' }; }
@@ -74,7 +75,8 @@ export function session(initial: Page, writer: Writer, status: (s: Status) => vo
       const typed = page.title;
       page = done.page.id === sent.id ? { ...done.page, title: at === version ? done.page.title : typed } : done.page;
       stored = at;
-      journal.clear(page.id);
+      // Of a notebook that is only in memory, what was written down before is still the only copy.
+      if (lib.durable) journal.clear(page.id);
       keepStored();
       changed({ page: page.id });
     }
@@ -87,13 +89,16 @@ export function session(initial: Page, writer: Writer, status: (s: Status) => vo
     running ??= write().catch(() => { status('failed'); clearTimeout(timer); timer = window.setTimeout(() => void flush(), RETRY); return false; }).finally(() => { running = null; });
     return running;
   }
+  /** Writes down what is not stored yet where the answer comes at once. True when nothing is left to lose. */
+  const note = (): boolean => {
+    if (!dirty() || (page.rev === 0 && !page.title.trim() && writer.blank())) return true;
+    const { put, gone } = writer.ink.pending();
+    return journal.write({ page, content: writer.content(), at: Date.now(), ...(put.length || gone.length ? { ink: { put: put.map((s) => ({ ...s, points: Array.from(s.points, (n) => Math.round(n * 100) / 100) })), gone } } : {}) });
+  };
   const leaving = () => {
     if (document.visibilityState !== 'hidden' && !closing || !dirty()) return;
-    // The database answers after the page may be gone; this storage answers now.
-    if (page.rev > 0 || page.title.trim() || !writer.blank()) {
-      const { put, gone } = writer.ink.pending();
-      journal.write({ page, content: writer.content(), at: Date.now(), ...(put.length || gone.length ? { ink: { put: put.map((s) => ({ ...s, points: Array.from(s.points, (n) => Math.round(n * 100) / 100) })), gone } } : {}) });
-    }
+    // The database answers after the page may be gone.
+    note();
     void flush();
   };
   let closing = false;
@@ -124,11 +129,12 @@ export function session(initial: Page, writer: Writer, status: (s: Status) => vo
     setTitle(title) { page = { ...page, title }; this.touch(); },
     async flush() { while (dirty() && await flush()) { /* what was typed meanwhile too */ if (page.rev === 0 && writer.blank() && !page.title.trim()) break; } return !dirty(); },
     async close() {
-      await this.flush();
+      if (!await this.flush() && !note()) return false;
       clearTimeout(timer);
       stop();
       window.removeEventListener('pagehide', hide);
       document.removeEventListener('visibilitychange', leaving);
+      return true;
     },
   };
 }

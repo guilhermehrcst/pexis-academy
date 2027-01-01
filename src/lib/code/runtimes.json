@@ -4,9 +4,9 @@
   "files": [
    {
     "file": "javascript.js",
-    "path": "javascript/javascript.56be7af8.js",
-    "size": 14624,
-    "sha256": "56be7af8361fd81b1b8e44f2f9a7c93c8820847dcc459959227002f8a846ea89"
+    "path": "javascript/javascript.760c0c7c.js",
+    "size": 15587,
+    "sha256": "760c0c7cf7f9698aea12d478a6b28df270e01f30c18fecdb763af29085091997"
    }
   ]
  },
@@ -15,9 +15,9 @@
   "files": [
    {
     "file": "python.js",
-    "path": "python-314.0.8/python.57495e82.js",
-    "size": 7712,
-    "sha256": "57495e82756fc1798d32a74efc4324ff2978bdb9f06a9e630e9439a5dc427753"
+    "path": "python-314.0.8/python.b45c3ed1.js",
+    "size": 8833,
+    "sha256": "b45c3ed1c564b4ff174ca0716e6e2e1294f24282812e4065b85e7b083df47a9b"
    },
    {
     "file": "pyodide.mjs",
@@ -51,15 +51,15 @@
    },
    {
     "file": "run.py",
-    "path": "python-314.0.8/run.73341aff.py",
-    "size": 2529,
-    "sha256": "73341aff53fc22ed0386b2243d4f36cd86c5f0a563a83d1961630a2812293e3a"
+    "path": "python-314.0.8/run.6090c87b.py",
+    "size": 3913,
+    "sha256": "6090c87b449f151abb0b622e03529cc1e549802edbd4725eb7e6edaf607fb3d7"
    },
    {
     "file": "grafico.py",
-    "path": "python-314.0.8/grafico.4f911359.py",
-    "size": 829,
-    "sha256": "4f911359e515dddfb7bb4e3adea528fc233271c3bab9c37a27b280fc9182c56b"
+    "path": "python-314.0.8/grafico.512f0c7f.py",
+    "size": 1124,
+    "sha256": "512f0c7f36e3f3fad1bf53b870cba8ed6acf4fe626f9be2d9834b427bd50ecb9"
    }
   ]
  },
@@ -68,9 +68,9 @@
   "files": [
    {
     "file": "lua.js",
-    "path": "lua-1.16.0/lua.ac54e616.js",
-    "size": 8586,
-    "sha256": "ac54e616e1687a4958f205821b502f1cef740e5fe92175c0d315202bd7bcb570"
+    "path": "lua-1.16.0/lua.c1484c19.js",
+    "size": 9792,
+    "sha256": "c1484c19db0cec045ef2e8c1b74f34058712f8efa5635cf2e502e1702ec4ad20"
    },
    {
     "file": "wasmoon.js",
@@ -86,9 +86,9 @@
    },
    {
     "file": "run.lua",
-    "path": "lua-1.16.0/run.31da52ce.lua",
-    "size": 1925,
-    "sha256": "31da52ce9533d30939088e51e29632cb95b88bd08dd92355418ecd5de8e86bfb"
+    "path": "lua-1.16.0/run.8ddbcc5e.lua",
+    "size": 2120,
+    "sha256": "8ddbcc5eaddc79283940e467716fb2ba40ddcbc5b8100e22dfd10f80feaf8fb7"
    }
   ]
  },
@@ -97,9 +97,9 @@
   "files": [
    {
     "file": "sqlite.js",
-    "path": "sql-1.17.0/sqlite.2dd874b3.js",
-    "size": 8948,
-    "sha256": "2dd874b36d1b82c97bcde9044614ae12fe7b6c286c3fb871f545bc4c9d30a073"
+    "path": "sql-1.17.0/sqlite.add0042a.js",
+    "size": 10066,
+    "sha256": "add0042a29f460f18fcebdba50c0e9284a167cba3cf01a99b5fd0ec24a773be0"
    },
    {
     "file": "sql-wasm.js",
@@ -120,9 +120,9 @@
   "files": [
    {
     "file": "compiler.js",
-    "path": "typescript-6.0.3/compiler.f2a9f716.js",
-    "size": 9266,
-    "sha256": "f2a9f716a9f5094d58555d3eac21a59808990d1c5da2d866404d38f8abda35a7"
+    "path": "typescript-6.0.3/compiler.50a22ee6.js",
+    "size": 10468,
+    "sha256": "50a22ee6c367fb1ead38a04e0e45c6f5189b91c4d8b0ceb532eb9635afa34718"
    },
    {
     "file": "typescript.js",
@@ -154,9 +154,9 @@
   "files": [
    {
     "file": "preview.js",
-    "path": "web/preview.662c789f.js",
-    "size": 13033,
-    "sha256": "662c789f5ffdb44638c48c65b994d4eae774b783a316e4ed5b808c270e141cf8"
+    "path": "web/preview.3f49dc9f.js",
+    "size": 15003,
+    "sha256": "3f49dc9ff652270abe2a5723f418a2bb760bf337fa7d49827580286ca6033223"
    }
   ]
  }

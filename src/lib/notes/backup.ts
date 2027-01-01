@@ -39,9 +39,10 @@ export function* backup(all: Everything, study: unknown = null, at = new Date())
   yield `{"format":"${FORMAT}","version":1,"madeAt":${JSON.stringify(at.toISOString())},"study":${JSON.stringify(study ?? null)}`;
   for (const name of ['folders', 'pages', 'bodies', 'marks', 'videos', 'cards'] as const) yield `,\n"${name}":${JSON.stringify(all[name])}`;
   yield ',\n"strokes":[';
-  for (const [i, s] of all.strokes.entries()) yield `${i ? ',\n' : ''}${JSON.stringify({ ...s, points: toBase64(new Uint8Array(s.points.buffer, s.points.byteOffset, s.points.byteLength)) })}`;
+  // A record that is damaged is left out; the copy of everything else is worth more than none.
+  for (const [i, s] of all.strokes.filter((r) => ArrayBuffer.isView(r.points)).entries()) yield `${i ? ',\n' : ''}${JSON.stringify({ ...s, points: toBase64(new Uint8Array(s.points.buffer, s.points.byteOffset, s.points.byteLength)) })}`;
   yield '],\n"files":[';
-  for (const [i, f] of all.files.entries()) yield `${i ? ',\n' : ''}${JSON.stringify({ ...f, data: toBase64(new Uint8Array(f.data)) })}`;
+  for (const [i, f] of all.files.filter((r) => r.data instanceof ArrayBuffer).entries()) yield `${i ? ',\n' : ''}${JSON.stringify({ ...f, data: toBase64(new Uint8Array(f.data)) })}`;
   yield ']}\n';
 }
 

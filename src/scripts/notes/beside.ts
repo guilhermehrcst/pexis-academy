@@ -39,7 +39,7 @@ export function beside({ root, subject, waiting, more }: BesideOptions): Beside 
     const about = subject();
     if (!about) { holder.replaceChildren(h('p', { class: 'st-notice' }, waiting ?? '')); return null; }
     const loaded = await load(about.id, about.draft).catch(() => 'damaged' as const);
-    if (loaded === 'newer' || loaded === 'damaged') { holder.replaceChildren(h('p', { class: 'st-notice' }, loaded === 'newer' ? msg('lesson.estaPaginaFoiEscritaPor') : msg('lesson.oConteudoDestaPaginaNao'))); return null; }
+    if (typeof loaded === 'string') { holder.replaceChildren(h('p', { class: 'st-notice' }, msg(loaded === 'newer' ? 'lesson.estaPaginaFoiEscritaPor' : loaded === 'waiting' ? 'lesson.espera' : 'lesson.oConteudoDestaPaginaNao'))); return null; }
     // Sent to the trash and asked for again: it comes back.
     if (loaded.page.trashedAt !== null) { await (await library).patch([loaded.page.id], () => ({ trashedAt: null })); loaded.page = { ...loaded.page, trashedAt: null }; changed(); }
     return openEditor(holder, loaded, { status: (s) => { status.dataset['is'] = s; say(status, STATUS_TEXT[s]); }, navigate: (id) => location.assign(`${url('/notes/anotacoes/')}#${id}`), ...more });
@@ -131,7 +131,8 @@ export function beside({ root, subject, waiting, more }: BesideOptions): Beside 
     async turn() {
       const before = page;
       page = null;
-      await (await before)?.close();
+      // Its last words are only on the screen: it stays there, and says it could not be saved.
+      if (!await ((await before)?.close() ?? true)) { page = before; return; }
       if (isOpen()) { page ??= openPage(); await page; } else panel.querySelector('[data-notes-editor]')!.replaceChildren();
     },
   };

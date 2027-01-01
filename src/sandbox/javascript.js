@@ -45,8 +45,7 @@
       if (typeof data !== 'object' || data === null) { own.log(data); return; }
       const rows = Object.entries(data).slice(0, 200);
       const columns = [...new Set(rows.flatMap(([, r]) => (typeof r === 'object' && r !== null ? Object.keys(r) : [])))].slice(0, 30);
-      lab.flush();
-      lab.sendTable(['#', ...(columns.length ? columns : ['='])], rows.map(([k, r]) => [k, ...(columns.length ? columns.map((c) => (r?.[c] === undefined ? '' : showValue(r[c], 1))) : [showValue(r, 1)])]));
+      lab.table(['#', ...(columns.length ? columns : ['='])], rows.map(([k, r]) => [k, ...(columns.length ? columns.map((c) => (r?.[c] === undefined ? '' : showValue(r[c], 1))) : [showValue(r, 1)])]));
     },
   };
   own.groupCollapsed = own.group;
@@ -55,8 +54,7 @@
     load() { lab.send({ is: 'ready', version: '' }); },
     async run(job) {
       lab.start(job);
-      lab.sendTable = (columns, rows) => lab.send({ is: 'table', id: job.id, columns, rows, more: 0 });
-      const chart = (kind) => (x, y, title = '') => { lab.flush(); lab.send({ is: 'chart', id: job.id, chart: { kind, x: Array.from(x, (v) => (typeof v === 'number' ? v : String(v))), y: Array.from(y, Number), title: String(title) } }); };
+      const chart = (kind) => (x, y, title = '') => { lab.draw({ kind, x: Array.from(x), y: Array.from(y, Number), title }); };
       const load = (0, eval)('(a) => import(a)');
       const urls = new Map();
       const hear = addEventListener.bind(self);

@@ -13,6 +13,7 @@ export type Said =
   | { is: 'chart'; id: number; chart: Chart }
   | { is: 'db'; id: number; bytes: ArrayBuffer }
   | { is: 'limit'; id: number }
+  | { is: 'here'; id: number }
   | { is: 'end'; id: number; ok: boolean; error: Fault | null }
   | { is: 'fault'; error: Fault }
   | { is: 'shown' }
@@ -21,7 +22,14 @@ export type Said =
   | { is: 'compiled'; id: number; files: { path: string; text: string; mappings: string }[]; problems: Problem[] }
   | { is: 'broken'; text: string };
 
-export const MOST = { text: 420_000, rows: 500, columns: 200, cell: 2100, points: 5000, db: 16 * 1024 * 1024, files: 200 } as const;
+export const MOST = { text: 420_000, /** What a run may put on the page beside its text, in the measure of `weight`. */ drawn: 150_000, size: 1e300, rows: 500, columns: 200, cell: 2100, points: 5000, db: 16 * 1024 * 1024, files: 200 } as const;
+/** How much of the page a message takes, beside text: each block costs by itself, so a loop of small ones ends too. */
+export function weight(m: Said): number {
+  if (m.is === 'table') return 500 + m.rows.length * m.columns.length;
+  if (m.is === 'chart') return 500 + m.chart.y.length;
+  if (m.is === 'fault') return 2000;
+  return m.is === 'echo' ? 1 + m.text.length / 10 : m.is === 'changed' ? 5 : 0;
+}
 const isText = (v: unknown, most: number): v is string => typeof v === 'string' && v.length <= most;
 const isCount = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
 const count = (v: unknown): number | null => (isCount(v) ? v : null);
@@ -51,7 +59,7 @@ export function read(data: unknown): Said | null {
       return { is, id, parts: m['parts'].map((p) => [(p as ['out', string])[0], (p as ['out', string])[1]]) };
     }
     case 'echo': return isText(m['text'], 100_000) ? { is, id, text: m['text'] } : null;
-    case 'limit': return { is, id };
+    case 'limit': case 'here': return { is, id };
     case 'changed': return isCount(m['rows']) ? { is, id, rows: m['rows'] } : null;
     case 'db': return m['bytes'] instanceof ArrayBuffer && m['bytes'].byteLength <= MOST.db ? { is, id, bytes: m['bytes'] } : null;
     case 'end': { const error = fault(m['error']); return error === undefined || typeof m['ok'] !== 'boolean' ? null : { is, id, ok: m['ok'], error }; }
@@ -64,7 +72,7 @@ export function read(data: unknown): Said | null {
     case 'chart': {
       const c = m['chart'] as Record<string, unknown> | null;
       if (typeof c !== 'object' || c === null || (c['kind'] !== 'line' && c['kind'] !== 'bars' && c['kind'] !== 'points') || !list(c['x'], MOST.points) || !list(c['y'], MOST.points) || c['x'].length !== c['y'].length || !isText(c['title'], 300)) return null;
-      if (!c['x'].every((v) => (typeof v === 'number' && Number.isFinite(v)) || isText(v, 200)) || !c['y'].every((v) => typeof v === 'number' && Number.isFinite(v))) return null;
+      if (!c['x'].every((v) => (typeof v === 'number' && Math.abs(v) <= MOST.size) || isText(v, 200)) || !c['y'].every((v) => typeof v === 'number' && Math.abs(v) <= MOST.size)) return null;
       return { is, id, chart: { kind: c['kind'], x: [...c['x']] as (number | string)[], y: [...c['y']] as number[], title: c['title'] } };
     }
     case 'compiled': {

@@ -16,7 +16,7 @@
       py.setStdout(to(streams[0]));
       py.setStderr(to(streams[1]));
       py.setStdin({ stdin: () => { const l = lab.line(); return l === null ? undefined : `${l}\n`; }, isatty: false, autoEOF: true });
-      py.registerJsModule('_lab', { chart: (json) => { lab.flush(); lab.send({ is: 'chart', id: now, chart: JSON.parse(json) }); } });
+      py.registerJsModule('_lab', { chart: (json) => { lab.draw(JSON.parse(json)); } });
       py.FS.mkdirTree('/lib/paulex');
       py.FS.writeFile('/lib/paulex/grafico.py', text('grafico.py'));
       py.runPython(text('run.py'));
@@ -25,7 +25,6 @@
     },
     async run(job) {
       lab.start(job);
-      now = job.id;
       const run = py.globals.get('_lab_run');
       const files = py.toPy(job.files.map((f) => [f.path, f.text]));
       const said = run(files, job.main);
@@ -36,5 +35,4 @@
       lab.end(!error, error);
     },
   });
-  let now = 0;
 }

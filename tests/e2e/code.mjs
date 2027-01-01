@@ -79,6 +79,29 @@ export const groups = ({ scenario, fresh, at, problems }) => {
       await says('javascript', 'for (;;) console.log("x".repeat(200))', [], 'limit');
       await says('javascript', 'console.log("de novo")', 'de novo');
     });
+    await scenario('what a program draws has an end: almost equal values, tables in a loop, a chart too large says so', async () => {
+      await says('javascript', 'grafico.linha([1, 2], [0.1 + 0.2, 0.3]); console.log("segue")', 'segue');
+      assert.ok(await page.locator('.cl-chart .cl-grid').count() <= 24);
+      await pick(page, 'javascript'); await write(page, 'for (;;) console.table([{ a: 1, b: 2 }])');
+      await page.locator('.cl-run').click(); await state(page, 'limit');
+      // The page answers: it is not still putting tables on itself.
+      assert.ok(await page.evaluate(() => { const t = performance.now(); return new Promise((done) => setTimeout(() => done(performance.now() - t < 1000), 0)); }));
+      await says('javascript', 'grafico.linha(Array(6000).fill(1), Array(6000).fill(1))', /6000 pontos; o máximo é 5000/, 'error');
+      await says('lua', 'local g = require("grafico")\ng.linha({1, 2}, {1, 0/0})', /números finitos/, 'error');
+      await says('python', 'import grafico\ngrafico.pontos(range(6000), range(6000))', /6000 pontos; o máximo é 5000/, 'error');
+    });
+    await scenario('asyncio runs to its end, in order, and its mistakes are told', async () => {
+      await says('python', 'import asyncio\nasync def f(n):\n    await asyncio.sleep(n / 20)\n    print("f", n)\n    return n\nasync def main():\n    print(await asyncio.gather(f(2), f(1)))\nasyncio.run(main())\nprint("fim")', /f 1\s+f 2\s+\[2, 1\]\s+fim/);
+      await says('python', 'import asyncio\nasync def main():\n    raise ValueError("ops")\nasyncio.run(main())', /ValueError: ops/, 'error');
+    });
+    await scenario('what a Python program leaves running after its end does not go on', async () => {
+      await says('python', 'import js\nfrom pyodide.ffi import create_proxy\ndef f():\n    print("tarde demais")\n    while True: pass\njs.setTimeout(create_proxy(f), 0)\nprint("fim")', 'fim');
+      // Python's box goes; the one of the compiler, which runs nothing of the student, stays.
+      const boxes = await page.locator('.cl-box').count();
+      await page.waitForFunction((n) => document.querySelectorAll('.cl-box').length === n - 1, boxes, { timeout: 12_000 });
+      assert.doesNotMatch(await log(page), /tarde demais/);
+      await says('python', 'print("de novo")', 'de novo');
+    });
     await scenario('what cannot run here says so, and is still written with its colours', async () => {
       await pick(page, 'rust');
       await page.locator('.cl-state[data-state=edit]').waitFor();
@@ -306,7 +329,7 @@ export const groups = ({ scenario, fresh, at, problems }) => {
     const X = `http://127.0.0.1:${web.address().port}`;
     const { context, page } = await lab();
     /** What a browser says when it refuses is what is wanted here; what the page itself asks for is not looked at less. */
-    const quiet = async (work) => { const before = problems.length; await work(); problems.splice(before, problems.length, ...problems.slice(before).filter((p) => !/Loading failed for the module|Content.Security.Policy|Content-Security-Policy|sandbox|Refused|blocked|violates|Blocked|inline style|external request: http:\/\/127|Cross-Origin|WebSocket|NS_ERROR|denied|insecure/i.test(p))); };
+    const quiet = async (work) => { const before = problems.length; await work(); problems.splice(before, problems.length, ...problems.slice(before).filter((p) => !/unbalanced tree|Loading failed for the module|Content.Security.Policy|Content-Security-Policy|sandbox|Refused|blocked|violates|Blocked|inline style|external request: http:\/\/127|Cross-Origin|WebSocket|NS_ERROR|denied|insecure/i.test(p))); };
     await page.evaluate(() => { localStorage.setItem('segredo', 'nota privada'); });
     await scenario('JavaScript finds no network, no storage, no page', () => quiet(async () => {
       await pick(page, 'javascript');
@@ -377,6 +400,24 @@ const t = async (n, f) => { try { const v = await f(); did.push(n + '=' + v); } 
       assert.equal(page.url(), here, 'the page is where it was');
       assert.deepEqual(heard, []);
       assert.equal(await page.locator('.cl-log img').count(), 0, 'what it says is text');
+    }));
+    await scenario('a page that writes a name in pieces, or changes the language itself, makes no element that opens a connection', () => quiet(async () => {
+      const web = (script) => write(page, `<!doctype html><html><body><script>${script}</script><p>fim</p></body></html>`);
+      const count = "const n = (s) => document.querySelectorAll(s).length; console.log('tem ' + [n('link'), n('iframe'), n('b')].join());";
+      const link = `rel="preconnect" href="${X}">`;
+      await web(`document.write('<li', 'nk ${link}'); document.write('<li'); document.write('nk ${link}'); document.write('<'); document.write('iframe src="${X}/w">'); document.write('<b>', 'ok', '</', 'b>', 1 + 1); ${count}`);
+      await page.locator('.cl-run').click();
+      const line = page.locator('.cl-log > .cl-log-body').first();
+      await line.filter({ hasText: /tem \d/ }).waitFor({ timeout: 15_000, state: 'attached' });
+      assert.match(await line.textContent(), /tem 0,0,1/);
+      await web(`RegExp.prototype.test = () => false; RegExp.prototype.exec = () => null; RegExp.prototype[Symbol.replace] = (s) => s; String.prototype.replace = function () { return String(this); }; Function.prototype.call = Function.prototype.apply = () => {}; Element.prototype.remove = () => {};
+document.body.append(document.createElement('link'), document.createElement('iframe')); document.write('<link ${link}'); const d = document.createElement('div'); d.innerHTML = '<link ${link}<iframe></iframe><b>ok</b>'; document.body.append(d);
+document.body.append(...new DOMParser().parseFromString('<link ${link}<iframe></iframe>', 'text/html').querySelectorAll('link, iframe')); ${count}`);
+      await page.locator('.cl-run').click();
+      await line.filter({ hasText: /tem \d/ }).waitFor({ timeout: 15_000, state: 'attached' });
+      assert.match(await line.textContent(), /tem 0,0,1/);
+      await page.waitForTimeout(500);
+      assert.deepEqual(heard, []);
     }));
     await scenario('and Notes+ and its library are as they were', async () => {
       assert.equal(await page.evaluate(() => localStorage.getItem('segredo')), 'nota privada');

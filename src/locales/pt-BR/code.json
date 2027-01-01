@@ -110,6 +110,8 @@
  "zip.broken": "O ZIP está danificado ou usa um formato não aceito.",
  "zip.left_one": "{count} item não entrou: {names}",
  "zip.left_other": "{count} itens não entraram: {names}",
+ "zip.back_one": "{count} projeto voltou.",
+ "zip.back_other": "{count} projetos voltaram.",
  "project.new": "Novo projeto",
  "project.name": "Nome do projeto",
  "project.rename": "Renomear projeto",
@@ -386,5 +388,6 @@
  "drop": "Solte para importar",
  "offline": "Sem conexão. {language} já funciona aqui; outros runtimes precisam ser baixados antes.",
  "place.library": "Biblioteca",
- "place.museum": "Museu"
+ "place.museum": "Museu",
+ "save.stay": "Este projeto ainda não foi salvo neste navegador. Baixe o ZIP ou libere espaço antes de abrir outro."
 }

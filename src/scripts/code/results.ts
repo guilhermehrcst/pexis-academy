@@ -1,6 +1,7 @@
 // What a run gives back: the console (everything, in the order it came), the output (what the program wrote, its tables and charts) and
 // the problems. Text from a program is only ever put in as text.
 import type { Cell, Chart, Problem, Said } from '../../lib/code/protocol.ts';
+import { axis } from '../../lib/code/axis.ts';
 import { intl } from '../../i18n/core.ts';
 import { msg } from '../../i18n/words/code.ts';
 import { h } from '../study/app.ts';
@@ -19,15 +20,10 @@ export function table(columns: readonly string[], rows: readonly (readonly Cell[
     h('p', { class: 'nt-muted nt-small' }, msg('panel.rows', { count: rows.length + more }), more > 0 ? ` ${msg('panel.moreRows', { count: more })}` : ''));
 }
 
-const nice = (span: number): number => { const p = 10 ** Math.floor(Math.log10(span)); const f = span / p; return (f > 5 ? 10 : f > 2 ? 5 : f > 1 ? 2 : 1) * p; };
 /** Drawn here from numbers: a program sends values, never a picture or markup. */
 export function chart({ kind, x, y, title }: Chart): HTMLElement {
   const [W, H, L, B, T] = [560, 280, 56, 36, 12];
-  let [least, most] = [Math.min(...y), Math.max(...y)];
-  if (kind === 'bars') { least = Math.min(0, least); most = Math.max(0, most); }
-  if (least === most) { least -= 1; most += 1; }
-  const step = nice((most - least) / 5);
-  const [low, high] = [Math.floor(least / step) * step, Math.ceil(most / step) * step];
+  const { low, high, ticks: lines } = axis(y, kind === 'bars');
   const numeric = kind !== 'bars' && x.every((v) => typeof v === 'number');
   const xs = numeric ? (x as number[]) : x.map((_, i) => i);
   const [x0, x1] = numeric ? [Math.min(...xs), Math.max(...xs)] : [-0.5, xs.length - 0.5];
@@ -37,7 +33,7 @@ export function chart({ kind, x, y, title }: Chart): HTMLElement {
   const every = Math.max(1, Math.ceil(xs.length / 10));
   const ticks = numeric ? Array.from({ length: 6 }, (_, i) => x0 + ((x1 - x0) * i) / 5) : [];
   const box = s('svg', { class: 'cl-chart', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${title ? `${title}. ` : ''}${msg('panel.chartOf', { count: y.length, least: words(Math.min(...y)), most: words(Math.max(...y)) })}` });
-  for (let v = low; v <= high + step / 2; v += step) box.append(s('path', { class: 'cl-grid', d: `M${L} ${py(v)}H${W - 12}` }), s('text', { x: L - 8, y: py(v) + 4, 'text-anchor': 'end' }, words(Number(v.toPrecision(12)))));
+  for (const v of lines) box.append(s('path', { class: 'cl-grid', d: `M${L} ${py(v)}H${W - 12}` }), s('text', { x: L - 8, y: py(v) + 4, 'text-anchor': 'end' }, words(v)));
   if (numeric) for (const v of ticks) box.append(s('text', { x: px(v), y: H - 12, 'text-anchor': 'middle' }, words(Number(v.toPrecision(4)))));
   else x.forEach((v, i) => { if (i % every === 0) box.append(s('text', { x: px(i), y: H - 12, 'text-anchor': 'middle' }, words(v))); });
   if (kind === 'bars') { const w = Math.min(56, ((W - L - 12) / xs.length) * 0.7); y.forEach((v, i) => box.append(s('rect', { class: 'cl-bar', x: px(i) - w / 2, y: Math.min(py(v), py(0)), width: w, height: Math.abs(py(v) - py(0)), rx: 2 }, s('title', {}, `${words(x[i]!)}: ${words(v)}`)))); }

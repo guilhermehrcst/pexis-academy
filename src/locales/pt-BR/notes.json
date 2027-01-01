@@ -475,5 +475,6 @@
  "review.cards_other": "{count} flashcards para hoje",
  "review.cardsWhat": "Os cartões que você escreveu e que voltam hoje.",
  "review.openCards": "Abrir os flashcards",
- "cards.noneToday": "Nada para hoje"
+ "cards.noneToday": "Nada para hoje",
+ "lesson.espera": "O que você escreveu aqui por último está guardado à parte, e ainda não há espaço neste navegador para juntá-lo à página. Libere espaço e recarregue."
 }
