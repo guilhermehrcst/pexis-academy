@@ -112,9 +112,11 @@ async function visit(name, profile) {
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(mobile ? 1200 : 600);
     Object.assign(out, { bytes, requests });
+    // Read before anything scrolls: the metric ends when a person scrolls, and a script that does it would count what was far below.
+    out.lcp = await page.evaluate(() => window.gate.lcp);
     const frames = await page.evaluate(scroll);
     out.frames = frames.length; out.lost = frames.filter((f) => f > LOST).length / frames.length;
-    Object.assign(out, await page.evaluate(() => ({ lcp: window.gate.lcp, css: `${innerWidth}×${innerHeight}`, dpr: devicePixelRatio, over: document.documentElement.scrollWidth - innerWidth })));
+    Object.assign(out, await page.evaluate(() => ({ css: `${innerWidth}×${innerHeight}`, dpr: devicePixelRatio, over: document.documentElement.scrollWidth - innerWidth })));
     await act(page);
     await page.waitForTimeout(350);
     Object.assign(out, await page.evaluate(() => { const g = window.gate; const all = Object.values(g.inputs); return { cls: g.cls, inp: all.length ? Math.max(...all) : null, long: g.long, blocked: g.blocked }; }));
