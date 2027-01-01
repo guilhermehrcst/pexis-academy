@@ -16,7 +16,7 @@ import '../../styles/covers.css';
 <style>
   .shelf { --serif: var(--font-editorial); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(10px, 1.6vw, 24px); align-items: end; border-bottom: 3px solid var(--text-primary); }
   a { display: block; }
-  a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; border-radius: 4px; }
+  a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; border-radius: var(--radius-xs); }
   li :global(.wk-cover) { border-end-start-radius: 0; border-end-end-radius: 0; }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     /* Pulled up a little, as with a finger on its spine; what is under the shelf stays out of sight. */

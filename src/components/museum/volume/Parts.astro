@@ -1,0 +1,9 @@
+---
+// The text of a page, in parts, each with the numbers of what it was read from.
+import { SOURCES, type SourceId } from '../../../lib/museum/exhibitions';
+interface Props { id: string; sections: readonly { title: string; text: readonly string[]; from: readonly SourceId[] }[]; read: readonly SourceId[] }
+const { id, sections, read } = Astro.props;
+---
+<div class="vo-parts">
+  {sections.map((s) => <section><h3 class="editorial-heading">{s.title}</h3>{s.text.map((x) => <p>{x}</p>)}<p class="mu-from">{s.from.map((f) => <a href={`#${id}-fonte-${f}`} aria-label={`Fonte ${read.indexOf(f) + 1}: ${SOURCES[f].name}`}>{read.indexOf(f) + 1}</a>)}</p></section>)}
+</div>

@@ -12,14 +12,21 @@ import sansLatin from '@fontsource-variable/google-sans-flex/files/google-sans-f
 import Head from '../../components/Head.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
 import PCodeMark from '../../components/PCodeMark.astro';
-import Icon from '../../components/notes/Icon.astro';
+import Icon from '../../components/PCodeIcon.astro';
 import ThemePill from '../../components/ThemePill.astro';
 import { LANGUAGES } from '../../lib/code/languages';
 import { pt as t } from '../../i18n/pt';
 import w from '../../locales/pt-BR/code.json';
 import k from '../../locales/pt-BR/tasks.json';
 
-const first = ['py.math', 'lua.game', 'js.list', 'web.counter', 'sql.join'] as const;
+/** Four ways in, and one place: each is the same workspace with something already open. */
+const example = (id: 'py.orbit' | 'py.fall' | 'py.math' | 'py.mean' | 'web.counter' | 'web.layout' | 'lua.game' | 'sql.join' | 'js.list' | 'py.count') => ({ href: `#exemplo=${id}`, icon: 'code', text: k[`ex.${id}`] }) as const;
+const task = (id: 'py-greet' | 'lua-swap' | 'sql-filter' | 'web-title') => ({ href: `#exercicio=${id}`, icon: 'exercises', text: k[`${id}.title`] }) as const;
+const ways = [
+  { id: 'aprender', title: w['home.learn'], about: w['home.learnText'], list: [{ href: '#trilha=basics', icon: 'goal', text: k['trail.title'] } as const, task('py-greet'), task('lua-swap'), task('sql-filter')] },
+  { id: 'ciencia', title: w['home.science'], about: w['home.scienceText'], list: [example('py.orbit'), example('py.fall'), example('py.math'), example('py.mean')] },
+  { id: 'web', title: w['home.web'], about: w['home.webText'], list: [{ href: '#linguagem=web', icon: 'preview', text: w['home.webNew'] } as const, example('web.counter'), example('web.layout'), task('web-title')] },
+] as const;
 ---
 <!doctype html>
 <html lang={t.htmlLang} data-notes data-pcode>
@@ -41,9 +48,9 @@ const first = ['py.math', 'lua.game', 'js.list', 'web.counter', 'sql.join'] as c
       </header>
       <noscript><p class="st-notice">{w.script}</p></noscript>
       <div class="pc-doors">
-        <button type="button" class="nt-btn nt-solid" data-start-new disabled><Icon name="plus" /><span>{w['project.new']}</span></button>
-        <button type="button" class="nt-btn" data-start-open aria-controls="projetos" aria-expanded="false" disabled><Icon name="folder" /><span>{w['home.open']}</span></button>
-        <button type="button" class="nt-btn" data-start-import disabled><Icon name="archive" /><span>{w['home.import']}</span></button>
+        <button type="button" class="nt-btn nt-solid" data-start-new disabled><Icon name="new-file" /><span>{w['project.new']}</span></button>
+        <button type="button" class="nt-btn" data-start-open aria-controls="projetos" aria-expanded="false" disabled><Icon name="projects" /><span>{w['home.open']}</span></button>
+        <button type="button" class="nt-btn" data-start-import disabled><Icon name="packages" /><span>{w['home.import']}</span></button>
         <input type="file" accept=".zip,application/zip" hidden data-start-zip>
       </div>
       <section class="pc-recent" id="projetos" aria-labelledby="recentes" data-start-recent hidden>
@@ -52,19 +59,22 @@ const first = ['py.math', 'lua.game', 'js.list', 'web.counter', 'sql.join'] as c
         <ul role="list"></ul>
         <p class="nt-muted" data-start-none hidden>{w['project.none']}</p>
       </section>
+      <div class="pc-ways">
+        {ways.map((way) => (
+          <section aria-labelledby={way.id}>
+            <h2 id={way.id}>{way.title}</h2>
+            <p>{way.about}</p>
+            <ul role="list">{way.list.map((x) => <li><a href={x.href}><Icon name={x.icon} /><span>{x.text}</span></a></li>)}</ul>
+          </section>
+        ))}
+      </div>
       <section class="pc-languages" aria-labelledby="linguagens">
-        <h2 id="linguagens">{w['home.language']}</h2>
+        <h2 id="linguagens">{w['home.make']}</h2>
+        <p>{w['home.makeText']}</p>
         <ul role="list">
           {LANGUAGES.map((l) => (
             <li><a href={`#linguagem=${l.id}`}><b translate="no">{l.name}</b><code translate="no" aria-hidden="true">{l.hello}</code><span class="cl-tag" data-kind={l.runs ? 'runs' : 'edit'}>{l.runs ? w['kind.runs'] : w['kind.edit']}</span></a></li>
           ))}
-        </ul>
-      </section>
-      <section class="pc-try" aria-labelledby="exemplos">
-        <h2 id="exemplos">{w['learn.examples']}</h2>
-        <ul role="list">
-          <li><a href="#trilha=basics"><Icon name="route" /><span>{k['trail.title']}</span></a></li>
-          {first.map((id) => <li><a href={`#exemplo=${id}`}><Icon name="code" /><span>{k[`ex.${id}`]}</span></a></li>)}
         </ul>
       </section>
       <p class="pc-kept nt-muted">{w['home.kept']}</p>

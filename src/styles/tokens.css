@@ -86,6 +86,14 @@
   --subject-technology: var(--brand-purple);
   --subject-foreign-languages: var(--brand-orange);
 
+  /* ---- Corners: one scale. What is inside another thing is rounder by less. --radius and --radius-lg are what each environment calls its control and
+     its panel, and --thumb-radius the picture of a lesson. */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-control: 10px;
+  --radius-card: 12px;
+  --radius-panel: 14px;
   /* Movement, by what it is for: an answer to a press, a small change, a part that opens, and a section seen for the first
      time. A thing arrives slowing down. What draws itself is played by the scripts of the Home, each with its own times. Whoever asks for less motion gets none of it (global.css). */
   --motion-feedback: 120ms;

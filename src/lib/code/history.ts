@@ -40,7 +40,7 @@ export function diff(before: string, after: string): Change[] {
   const out: Change[] = a.slice(0, head).map((text, i) => ({ kind: 'same', text, line: i + 1 }));
   const left = (i: number): Change => ({ kind: 'out', text: x[i]!, line: head + i + 1 });
   const came = (j: number): Change => ({ kind: 'in', text: y[j]!, line: head + j + 1 });
-  if (x.length * y.length > MOST.lines ** 2 / 4) out.push(...x.map((_, i) => left(i)), ...y.map((_, j) => came(j)));
+  if (x.length * y.length > MOST.lines ** 2 / 4) { for (let i = 0; i < x.length; i++) out.push(left(i)); for (let j = 0; j < y.length; j++) out.push(came(j)); }
   else {
     // The longest run of lines in common, from the end to the start, so that it is read forwards.
     const wide = y.length + 1;
@@ -59,4 +59,19 @@ export function diff(before: string, after: string): Change[] {
 export function around(changes: readonly Change[], lines = 2): (Change | null)[] {
   const near = changes.map((_, i) => changes.slice(Math.max(0, i - lines), i + lines + 1).some((c) => c.kind !== 'same'));
   return changes.flatMap((c, i) => (near[i] ? [c] : near[i - 1] || i === 0 ? [null] : [])).filter((c, i, all) => c !== null || (i > 0 && i < all.length - 1));
+}
+/** Beside which lines of the text as it is now: what is new, what took the place of something, and where something was taken out. */
+export function marksOf(changes: readonly Change[]): { line: number; kind: 'in' | 'edit' | 'out' }[] {
+  const out: ReturnType<typeof marksOf> = [];
+  let last = 0;
+  for (let i = 0; i < changes.length;) {
+    if (changes[i]!.kind === 'same') { last = changes[i++]!.line; continue; }
+    let gone = 0;
+    const came: number[] = [];
+    for (; i < changes.length && changes[i]!.kind !== 'same'; i++) if (changes[i]!.kind === 'out') gone++; else came.push(changes[i]!.line);
+    came.forEach((line, n) => out.push({ line, kind: n < gone ? 'edit' : 'in' }));
+    if (!came.length) out.push({ line: last + 1, kind: 'out' });
+    last = came.at(-1) ?? last;
+  }
+  return out;
 }

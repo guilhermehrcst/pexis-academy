@@ -19,7 +19,7 @@ const exams = resolveGuide('uerj').find((s) => s.id === 'provas');
 const [examAnchors] = anchorPlan(routes.objective('uerj'), [exams?.resources ?? []]);
 ---
 <Base title={c.title} description={c.description}>
-  <PageIntro eyebrow={c.eyebrow} heading={c.heading} lead={c.lead} crumbs={[{ label: OBJECTIVES.vestibulares.label, href: routes.objective('vestibulares') }]} />
+  <PageIntro heading={c.heading} lead={c.lead} crumbs={[{ label: OBJECTIVES.vestibulares.label, href: routes.objective('vestibulares') }]} />
 
   <TrackSection id="entenda" title={g.entenda.title}>
     <div class="prose">

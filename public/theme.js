@@ -25,6 +25,8 @@
     for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-theme-set') === choice));
   }
   take();
+  // A picture that only decorates and does not come (YouTube closed at a school) leaves what is drawn behind it, and not the sign of a broken one.
+  document.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'IMG' && t.getAttribute('alt') === '') t.hidden = true; }, true);
   // Notes+ keeps its sidebar as the student left it; without this the page would jump after loading.
   var side = read('paulex.side');
   if (side === 'rail' || side === 'open') root.setAttribute('data-side', side);
@@ -37,6 +39,9 @@
   window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === null) { take(); apply(); } });
   document.addEventListener('DOMContentLoaded', function () {
     root.removeAttribute('data-drawing');
+    // Whoever had something to filter did it by now. A page with an address of its own and nothing to filter (a video) tells nobody: it must not
+    // stay hidden. Only PCode goes on, while it brings its editor.
+    if (!root.hasAttribute('data-pcode')) root.removeAttribute('data-wait');
     var groups = document.querySelectorAll('[data-theme-pill]');
     for (var i = 0; i < groups.length; i++) groups[i].hidden = false;
     apply();

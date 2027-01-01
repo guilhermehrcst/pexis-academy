@@ -1,6 +1,7 @@
 // The start screen of PCode, and the door between it and the workspace. The address decides which of the two is on the page, so that
 // going back, a favourite and a link sent to someone do what they do elsewhere. The workspace, its editor and what runs programs are
 // asked for only when a project is.
+import './icons.ts';
 import { readAddress } from '../../lib/code/address.ts';
 import { languageOf } from '../../lib/code/languages.ts';
 import type { Summary } from '../../lib/code/shelf.ts';
@@ -96,8 +97,12 @@ part('open').addEventListener('click', (e) => { whole = !whole; (e.currentTarget
 part('import').addEventListener('click', () => zip.click());
 zip.addEventListener('change', () => { const file = zip.files?.[0]; zip.value = ''; if (file) void open((w) => w.importZip(file)); });
 filter.addEventListener('input', drawRecent);
-addEventListener('hashchange', () => { void follow(); });
-await follow();
+// One address at a time, and the last one decides: leaving a project takes a moment, and its end would otherwise close the one asked for after it.
+let asked = 0;
+let line: Promise<void> = Promise.resolve();
+const next = (): Promise<void> => { const mine = ++asked; line = line.then(() => (mine === asked ? follow() : undefined)).catch((e: unknown) => { console.error(e); }); return line; };
+addEventListener('hashchange', () => { void next(); });
+await next();
 for (const name of ['new', 'open', 'import']) part(name).disabled = false;
 home.dataset['ready'] = '';
 offline('/code/');

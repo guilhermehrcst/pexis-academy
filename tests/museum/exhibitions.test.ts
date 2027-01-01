@@ -4,6 +4,7 @@ import { statSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { DEPARTMENTS, EXHIBITIONS, OBJECTS, objectOf, PASSING, SOURCES, sourcesOf } from '../../src/lib/museum/exhibitions.ts';
 import { EXHIBITIONS as IDS, queryOf, readState } from '../../src/lib/museum/state.ts';
+import { LIBRARY, readFor } from '../../src/lib/museum/volumes.ts';
 import { WORKS } from '../../src/lib/library/works.ts';
 import { publishedResources } from '../../src/lib/learning-resources.ts';
 
@@ -24,6 +25,7 @@ test('every part of a text names its sources, and no source is left without a us
     for (const s of e.sections) assert.ok(s.from.length > 0, `${e.id}: ${s.title}`);
     for (const id of sourcesOf(e)) { assert.ok(Object.hasOwn(SOURCES, id), `${e.id} → ${id}`); used.add(id); }
   }
+  for (const p of LIBRARY.flatMap((v) => v.pages)) for (const id of readFor(p)) { assert.ok(Object.hasOwn(SOURCES, id), `${p.title} → ${id}`); used.add(id); }
   assert.deepEqual(Object.keys(SOURCES).filter((id) => !used.has(id)), []);
   for (const s of Object.values(SOURCES)) assert.equal(new URL(s.url).protocol, 'https:');
 });

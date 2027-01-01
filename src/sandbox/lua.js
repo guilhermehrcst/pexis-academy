@@ -34,7 +34,7 @@
       const state = new LuaEngine(lua, { openStandardLibs: true, injectObjects: false, enableProxy: false, traceAllocations: false });
       let said = null;
       state.global.set('__lab_end', (kind, text) => { said = kind ? { kind: String(kind), text: String(text) } : null; });
-      state.global.set('__lab_chart', (json) => { lab.flush(); lab.send({ is: 'chart', id: job.id, chart: JSON.parse(json) }); });
+      state.global.set('__lab_chart', (json) => { try { lab.draw(JSON.parse(json)); return ''; } catch (e) { return e.message; } });
       state.global.set('__lab_main', job.main);
       lab.harden();
       try { state.doStringSync(runner); } catch (e) { said ??= { kind: 'error', text: String(e?.message ?? e) }; }

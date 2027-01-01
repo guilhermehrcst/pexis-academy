@@ -94,7 +94,7 @@ const y = (i: number) => (i % 2 ? 32 : 12);
   li:is(:hover, :focus-within) .n { transform: scale(1.14); }
   .name { color: var(--text-primary); font-weight: 500; line-height: 1.35; text-decoration: none; text-wrap: balance; }
   .name:hover { text-decoration: underline; text-underline-offset: 0.18em; }
-  .name:focus-visible, h3 a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; border-radius: 4px; }
+  .name:focus-visible, h3 a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; border-radius: var(--radius-xs); }
   .state { display: block; color: var(--text-secondary); font-size: 0.875rem; line-height: 1.45; }
   [data-state='done'] .n { box-shadow: 0 0 0 5px var(--background), 0 0 0 8px var(--hue); }
   .note { color: var(--text-muted); font-size: 0.9375rem; line-height: 1.45; }

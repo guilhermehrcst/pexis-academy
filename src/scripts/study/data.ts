@@ -46,7 +46,9 @@ const bring = (file: File) => work(async () => {
   if (read === 'not-a-backup') return msg('data.naoEUmaCopiaDo', { name: file.name });
   const done = await restore(await library, read);
   const parts = ([['data.brought', done.added], ['data.videos', done.videos], ['data.cardsBrought', done.cards], ['data.beside', done.beside], ['data.same', done.same], ['data.leftOut', done.unreadable + read.damaged]] as const).flatMap(([key, count]) => (count ? [msg(key, { count })] : []));
-  const history = typeof read.study === 'object' && read.study !== null && (read.study as { version?: unknown }).version === 1 ? sanitize(read.study as Record<string, unknown>).data : null;
+  // A record with nothing in it is not a history: it would only empty the one that is here.
+  const study = read.study as { version?: unknown; attempts?: unknown } | null;
+  const history = typeof study === 'object' && study?.version === 1 && Array.isArray(study.attempts) ? sanitize(read.study as Record<string, unknown>).data : null;
   if (history && practice.checked) parts.push(store.update((d) => { Object.assign(d, history); }) ? msg('data.historicoDeEstudoSubstituidoPelo') : msg('data.oHistoricoDeEstudoNao'));
   changed();
   return `${(parts.join('; ') || msg('data.aCopiaNaoTinhaPaginas'))}.`.replace(/^./, (c) => c.toUpperCase());

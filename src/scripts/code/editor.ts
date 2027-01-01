@@ -5,9 +5,10 @@ import { defaultKeymap, history, historyKeymap, indentLess, indentMore, indentWi
 import { bracketMatching, foldGutter, foldKeymap, HighlightStyle, indentOnInput, indentRange, indentUnit, StreamLanguage, syntaxHighlighting, syntaxTree } from '@codemirror/language';
 import { forceLinting, linter, lintGutter, lintKeymap, type Diagnostic } from '@codemirror/lint';
 import { highlightSelectionMatches, openSearchPanel, search, searchKeymap } from '@codemirror/search';
-import { Annotation, Compartment, EditorSelection, EditorState, type Extension } from '@codemirror/state';
-import { crosshairCursor, drawSelection, dropCursor, EditorView, highlightActiveLine, highlightActiveLineGutter, highlightSpecialChars, keymap, lineNumbers, rectangularSelection } from '@codemirror/view';
+import { Annotation, Compartment, EditorSelection, EditorState, RangeSet, StateEffect, StateField, type Extension } from '@codemirror/state';
+import { crosshairCursor, drawSelection, dropCursor, EditorView, gutter, GutterMarker, highlightActiveLine, highlightActiveLineGutter, highlightSpecialChars, keymap, lineNumbers, rectangularSelection } from '@codemirror/view';
 import { tags as t } from '@lezer/highlight';
+import { diff, marksOf } from '../../lib/code/history.ts';
 import { syntaxOf, type Syntax } from '../../lib/code/languages.ts';
 import type { Problem } from '../../lib/code/protocol.ts';
 import { msg } from '../../i18n/words/code.ts';
@@ -64,12 +65,12 @@ const dress = EditorView.theme({
   '.cm-matchingBracket, &.cm-focused .cm-matchingBracket': { backgroundColor: 'transparent', outline: '1px solid var(--interactive-border)', borderRadius: '2px' },
   '.cm-nonmatchingBracket, &.cm-focused .cm-nonmatchingBracket': { backgroundColor: 'transparent', outline: '1px solid var(--error)', borderRadius: '2px' },
   '.cm-selectionMatch': { backgroundColor: 'color-mix(in srgb, var(--pcode-accent) 16%, transparent)' },
-  '.cm-searchMatch': { backgroundColor: 'var(--mark-solar)' }, '.cm-searchMatch-selected': { backgroundColor: 'var(--mark-tropical)' },
+  '.cm-searchMatch': { backgroundColor: 'color-mix(in srgb, var(--pcode-accent) 28%, transparent)' }, '.cm-searchMatch-selected': { outline: '1px solid var(--pcode-accent)', backgroundColor: 'color-mix(in srgb, var(--pcode-accent) 42%, transparent)' },
   '.cm-foldPlaceholder': { backgroundColor: 'var(--surface)', color: 'var(--text-secondary)', border: '1px solid var(--border)' },
   '.cm-tooltip': { backgroundColor: 'var(--surface-elevated)', color: 'var(--text-primary)', border: '1px solid var(--interactive-border)', borderRadius: '6px', overflow: 'hidden' },
   '.cm-tooltip.cm-tooltip-autocomplete > ul': { fontFamily: 'var(--font-code)', fontSize: '12px' },
   '.cm-tooltip.cm-tooltip-autocomplete > ul > li': { padding: '4px 8px' },
-  '.cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]': { backgroundColor: 'var(--pcode-accent)', color: '#fff' },
+  '.cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]': { backgroundColor: 'var(--pcode-selection)', color: 'var(--pcode-text)', boxShadow: 'inset 2px 0 var(--pcode-accent)' },
   '.cm-panels': { backgroundColor: 'var(--pcode-sidebar)', color: 'var(--text-primary)', borderColor: 'var(--border)' },
   '.cm-panel.cm-search': { fontFamily: 'var(--font-ui)', padding: '8px 40px 8px 10px', display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' },
   '.cm-panel.cm-search br': { flexBasis: '100%', height: '0' },
@@ -77,7 +78,21 @@ const dress = EditorView.theme({
   '.cm-panel.cm-search .cm-button': { minHeight: '30px', padding: '3px 9px', fontSize: '13px', color: 'inherit', background: 'transparent', border: '1px solid var(--border)', borderRadius: '5px', margin: '0' },
   '.cm-panel.cm-search label': { fontSize: '13px', display: 'inline-flex', gap: '6px', alignItems: 'center' },
   '.cm-panel.cm-search [name=close]': { width: '32px', height: '32px', color: 'inherit', fontSize: '20px' },
+  // An error is marked in the colours of PCode, and by shape: a wavy line under the text, a square for an error, a ring for a warning.
+  '.cm-lintRange-error, .cm-lintRange-warning': { backgroundImage: 'none', paddingBottom: '0', textDecoration: 'underline wavy var(--error) 1px', textUnderlineOffset: '4px', textDecorationSkipInk: 'none' },
+  '.cm-lintRange-warning': { textDecorationColor: 'var(--warning)' },
+  '.cm-lintRange-active': { backgroundColor: 'var(--pcode-selection)' },
+  '.cm-lint-marker': { boxSizing: 'border-box', width: '8px', height: '8px', marginBlockStart: '.5em', marginInline: 'auto' },
+  '.cm-lint-marker-error': { content: 'none', background: 'var(--error)' },
+  '.cm-lint-marker-warning': { content: 'none', border: '2px solid var(--warning)', borderRadius: '50%' },
   '.cm-diagnostic': { fontFamily: 'var(--font-ui)', padding: '7px 11px', borderInlineStart: 'none' },
+  // What is new has a whole line beside it, what changed a broken one, and where something was taken out, a notch.
+  '.cm-changes': { width: '3px' },
+  '.cm-changes .cm-gutterElement': { position: 'relative' },
+  '.cm-changes [data-change]': { position: 'absolute', inset: '0', width: '3px' },
+  '.cm-changes [data-change=in]': { backgroundColor: 'var(--pcode-accent)' },
+  '.cm-changes [data-change=edit]': { background: 'repeating-linear-gradient(var(--pcode-accent) 0 3px, transparent 3px 5px)' },
+  '.cm-changes [data-change=out]': { inset: '-1px auto auto 0', width: '8px', height: '2px', backgroundColor: 'var(--error)' },
   '.cm-minimap-gutter': { backgroundColor: 'var(--pcode-editor)' },
 });
 /** The whole file in small, at the side. Its code comes the first time it is wanted. */
@@ -88,15 +103,28 @@ const PHRASES = () => EditorState.phrases.of({
   'current match': msg('cm.current'), 'on line': msg('cm.onLine'), 'replaced $ matches': msg('cm.replaced'), 'replaced match on line $': msg('cm.replacedLine'), 'Go to line': msg('cm.goLine'), go: msg('cm.go'), 'Fold line': msg('cm.fold'), 'Unfold line': msg('cm.unfold'), 'folded code': msg('cm.folded'), unfold: msg('cm.unfold'), Completions: msg('cm.completions'), Diagnostics: msg('cm.problems'), 'No diagnostics': msg('cm.noProblems'), 'Selection deleted': msg('cm.selection'),
 });
 
+/** What is different from the last version that was kept, beside its lines. */
+class Mark extends GutterMarker {
+  constructor(readonly kind: string) { super(); }
+  override eq(other: Mark): boolean { return other.kind === this.kind; }
+  override toDOM(): Node { const el = document.createElement('i'); el.dataset['change'] = this.kind; return el; }
+}
+const MARKS = { in: new Mark('in'), edit: new Mark('edit'), out: new Mark('out') } as const;
+const marked = StateEffect.define<RangeSet<GutterMarker>>();
+/** What a run said is another reason to read the text again: without it, the lines of an error would only be marked at the next key. */
+const again = StateEffect.define<null>();
+const changed = StateField.define<RangeSet<GutterMarker>>({ create: () => RangeSet.empty, update(was, tr) { for (const e of tr.effects) if (e.is(marked)) return e.value; return tr.docChanged ? was.map(tr.changes) : was; } });
+const changes: Extension = [changed, gutter({ class: 'cm-changes', markers: (v) => v.state.field(changed) })];
+
 const same = Annotation.define<boolean>();
-export interface Hears { typed(path: string, text: string): void; moved(line: number, column: number): void; focused(pane: Pane): void; run(): void; find(): void; flaws(path: string, list: Problem[]): void }
-export interface Editors { /** Where files are open now. */ panes: Pane[]; forget(path: string): void; renamed(from: string, to: string): void; mark(problems: readonly Problem[]): void; /** Lines that do not fit go on below; the file in small; and the letters may have changed. */ dress(wrap: boolean, map: boolean): void; add(parent: HTMLElement): Pane; clear(): void }
+export interface Hears { typed(path: string, text: string): void; moved(line: number, column: number): void; focused(pane: Pane): void; run(): void; find(): void; flaws(path: string, list: Problem[]): void; /** The text of the last version that was kept, for what changed since. */ before(path: string): string | null }
+export interface Editors { /** Where files are open now. */ panes: Pane[]; forget(path: string): void; renamed(from: string, to: string): void; mark(problems: readonly Problem[]): void; /** Another version was kept. */ compare(): void; /** Lines that do not fit go on below; the file in small; and the letters may have changed. */ dress(wrap: boolean, map: boolean): void; add(parent: HTMLElement): Pane; clear(): void }
 export interface Pane { parent: HTMLElement; path: string | null; view: EditorView; show(path: string, text: string): Promise<void>; go(line: number, column?: number): void; put(text: string): void; focus(): void; undo(): void; redo(): void; find(): void; comment(): void; indent(more: boolean): void; tidy(): void; type(text: string): void; empty(): void; close(): void }
 
 export function editors(hears: Hears, wrapped: boolean, mapped: boolean): Editors {
   const states = new Map<string, EditorState>();
   const panes: Pane[] = [];
-  let marked: readonly Problem[] = [];
+  let wrong: readonly Problem[] = [];
   let wrap = wrapped;
   let mapOn = mapped;
   const wrapping = new Compartment();
@@ -122,12 +150,12 @@ export function editors(hears: Hears, wrapped: boolean, mapped: boolean): Editor
     const { doc } = view.state;
     const found = read(path, view.state);
     hears.flaws(path, found.map((d) => { const l = doc.lineAt(d.from); return { path, line: l.number, column: d.from - l.from + 1, message: d.message, code: '', error: false }; }));
-    for (const p of marked) if (p.path === path && p.line && p.line <= doc.lines) { const l = doc.line(p.line); const from = Math.min(l.to, l.from + Math.max(0, (p.column ?? 1) - 1)); found.push({ from, to: Math.max(from, l.to), severity: p.error ? 'error' : 'warning', message: p.message, ...(p.code ? { source: p.code } : {}) }); }
+    for (const p of wrong) if (p.path === path && p.line && p.line <= doc.lines) { const l = doc.line(p.line); const from = Math.min(l.to, l.from + Math.max(0, (p.column ?? 1) - 1)); found.push({ from, to: Math.max(from, l.to), severity: p.error ? 'error' : 'warning', message: p.message, ...(p.code ? { source: p.code } : {}) }); }
     return found;
-  }, { delay: 500 });
+  }, { delay: 500, needsRefresh: (u) => u.transactions.some((tr) => tr.effects.some((e) => e.is(again))) });
 
   const fresh = (path: string, text: string, language: Extension): EditorState => EditorState.create({ doc: text, extensions: [
-    lineNumbers(), highlightActiveLineGutter(), highlightSpecialChars(), history(), foldGutter({ markerDOM: (isOpen) => { const m = document.createElement('span'); m.className = 'cl-fold'; m.dataset['open'] = String(isOpen); return m; } }), dropCursor(),
+    lineNumbers(), changes, highlightActiveLineGutter(), highlightSpecialChars(), history(), foldGutter({ markerDOM: (isOpen) => { const m = document.createElement('span'); m.className = 'cl-fold'; m.dataset['open'] = String(isOpen); return m; } }), dropCursor(),
     // Where fingers select, the handles are the ones of the device.
     touch ? [] : [drawSelection(), rectangularSelection(), crosshairCursor()],
     EditorState.allowMultipleSelections.of(true), indentOnInput(), indentUnit.of({ py: '    ', rs: '    ', c: '    ', h: '    ', cpp: '    ', jl: '    ', go: '\t' }[path.split('.').pop()!] ?? '  '), EditorState.tabSize.of(4),
@@ -141,6 +169,14 @@ export function editors(hears: Hears, wrapped: boolean, mapped: boolean): Editor
     ]),
   ] });
 
+  /** Compared a moment after the last key: a big text would be compared at each one. */
+  const compare = ({ path, view }: Pane): void => {
+    const was = path === null ? null : hears.before(path);
+    const { doc } = view.state;
+    if (path === null || !view.state.field(changed, false)) return;
+    const found = was === null || doc.length > 200_000 || was.length > 200_000 ? [] : marksOf(diff(was, doc.toString()));
+    view.dispatch({ effects: marked.of(RangeSet.of(found.map(({ line, kind }) => MARKS[kind].range(doc.line(Math.min(line, doc.lines)).from)), true)) });
+  };
   const add = (parent: HTMLElement): Pane => {
     const view: EditorView = new EditorView({ parent, dispatchTransactions(trs, v) {
       v.update(trs);
@@ -151,11 +187,13 @@ export function editors(hears: Hears, wrapped: boolean, mapped: boolean): Editor
         for (const other of panes) if (other !== pane && other.path === path) other.view.dispatch({ changes: tr.changes, annotations: same.of(true) });
         hears.typed(path, v.state.doc.toString());
       }
+      if (trs.some((tr) => tr.docChanged)) { clearTimeout(soon); soon = window.setTimeout(() => compare(pane), 250); }
       if (trs.some((tr) => tr.selection || tr.docChanged)) moved();
     } });
     view.contentDOM.addEventListener('focus', () => { hears.focused(pane); moved(); });
     const moved = () => { const { head } = view.state.selection.main; const l = view.state.doc.lineAt(head); hears.moved(l.number, head - l.from + 1); };
     let turn = 0;
+    let soon = 0;
     const pane: Pane = {
       parent, view, path: null,
       async show(path, text) {
@@ -165,6 +203,7 @@ export function editors(hears: Hears, wrapped: boolean, mapped: boolean): Editor
         pane.path = path;
         view.setState(state);
         suit(view);
+        compare(pane);
         forceLinting(view);
         moved();
       },
@@ -175,8 +214,8 @@ export function editors(hears: Hears, wrapped: boolean, mapped: boolean): Editor
       indent: (more) => { (more ? indentMore : indentLess)(view); view.focus(); },
       tidy() { const changes = indentRange(view.state, 0, view.state.doc.length); if (!changes.empty) view.dispatch({ changes }); view.focus(); },
       type(text) { const pair = { '(': ')', '[': ']', '{': '}' }[text]; view.dispatch(view.state.changeByRange((r) => ({ changes: pair ? [{ from: r.from, insert: text }, { from: r.to, insert: pair }] : { from: r.from, to: r.to, insert: text }, range: EditorSelection.range(r.from + text.length, pair ? r.to + text.length : r.from + text.length) }))); view.focus(); },
-      empty() { turn++; pane.path = null; view.setState(EditorState.create({ doc: '' })); },
-      close() { turn++; view.destroy(); panes.splice(panes.indexOf(pane), 1); },
+      empty() { turn++; clearTimeout(soon); pane.path = null; view.setState(EditorState.create({ doc: '' })); },
+      close() { turn++; clearTimeout(soon); view.destroy(); panes.splice(panes.indexOf(pane), 1); },
     };
     panes.push(pane);
     return pane;
@@ -185,8 +224,9 @@ export function editors(hears: Hears, wrapped: boolean, mapped: boolean): Editor
     panes, add,
     forget: (path) => { states.delete(path); },
     renamed: (from, to) => { states.delete(from); states.delete(to); },
-    mark: (problems) => { marked = problems; for (const p of panes) if (p.path) forceLinting(p.view); },
+    compare: () => { for (const p of panes) compare(p); },
+    mark: (problems) => { wrong = problems; for (const p of panes) if (p.path) { p.view.dispatch({ effects: again.of(null) }); forceLinting(p.view); } },
     dress: (on, small) => { wrap = on; mapOn = small; for (const p of panes) if (p.path) suit(p.view); },
-    clear: () => { states.clear(); marked = []; for (const p of panes) p.empty(); },
+    clear: () => { states.clear(); wrong = []; for (const p of panes) p.empty(); },
   };
 }

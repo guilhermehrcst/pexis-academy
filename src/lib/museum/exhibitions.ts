@@ -28,6 +28,7 @@ export const SOURCES = {
   python: { name: 'Python Software Foundation, História e licença', url: 'https://docs.python.org/pt-br/3/license.html' },
   js: { name: 'MDN, JavaScript', url: 'https://developer.mozilla.org/en-US/docs/Glossary/JavaScript' },
   airships: { name: 'Alberto Santos-Dumont, My Airships, 1904', url: 'https://www.gutenberg.org/ebooks/42344' },
+  fab: { name: 'Força Aérea Brasileira, Centro de Documentação da Aeronáutica, biografia de Santos-Dumont', url: 'https://www2.fab.mil.br/cendoc/index.php/biografia' },
   bis: doaj('b8b724b8b5f6425cb2453ad90eee131c', 'A CFD-based analysis of the 14-Bis aircraft aerodynamics and stability, Journal of Aerospace Technology and Management, 2011'),
   pioneer: doaj('ea0b42ea9ee541dbac5d9f95b2a10c69', 'Alberto Santos-Dumont: pioneiro da aviação, Exacta, 2008'),
   reptiles: stax('Biology 2e', 'biology-2e/pages/29-4-reptiles', 'seção 29.4'),
@@ -170,12 +171,12 @@ export const EXHIBITIONS: readonly Exhibition[] = [
     id: 'aviacao-brasileira', department: 'brasil', hue: 'humanas', model: 'balloon', nature: 'quantity',
     limits: 'A sustentação vem dos números do próprio Santos-Dumont: 630 m³ de hidrogênio erguiam 690 kg, e o gás de iluminação erguia cerca da metade. Temperatura, altitude e vento ficam de fora.',
     sections: [
-      { title: 'Um menino e as máquinas do café', text: ['Alberto Santos-Dumont nasceu em 1873, em uma fazenda de café. No livro que escreveu em inglês, conta que conduzia as locomotivas da fazenda e brincava com as máquinas que preparavam os grãos.', 'Em Paris, encomendou um balão tão pequeno que os construtores tentaram convencê-lo a desistir. Fez com seda japonesa o “Brasil”, de 113 metros cúbicos, e voou.'], from: ['airships'] },
+      { title: 'Um menino e as máquinas do café', text: ['Alberto Santos-Dumont nasceu em 1873, em Cabangu, Minas Gerais, e cresceu em uma fazenda de café em São Paulo. No livro que escreveu em inglês, conta que conduzia as locomotivas da fazenda e brincava com as máquinas que preparavam os grãos.', 'Em Paris, encomendou um balão tão pequeno que os construtores tentaram convencê-lo a desistir. Fez com seda japonesa o “Brasil”, de 113 metros cúbicos, e voou.'], from: ['fab', 'airships'] },
       { title: 'Ir aonde se quer', text: ['Subir já era possível havia mais de cem anos. Difícil era escolher o caminho. A partir de 1898, Santos-Dumont pendurou motores a gasolina em balões alongados, um dirigível após o outro, aprendendo com cada acidente.', 'Em 19 de outubro de 1901, com o nº 6, saiu de Saint-Cloud, deu a volta na torre Eiffel e voltou em cerca de meia hora, o tempo do Prêmio Deutsch. Dos 125 mil francos, deu 75 mil aos pobres de Paris e repartiu o resto com quem havia trabalhado com ele.'], from: ['airships', 'pioneer'] },
       { title: 'Mais pesado que o ar', text: ['Em 1906 veio o 14-bis, um avião. Um estudo de 2011 refez sua forma no computador para entender como voava e quanto era estável.', 'Quem voou primeiro? Depende do que se conta. No Brasil se destaca que o 14-bis decolou por seus meios diante do público e teve o voo homologado; em outros países, os voos anteriores dos irmãos Wright, nos Estados Unidos. As duas histórias aconteceram.'], from: ['bis', 'pioneer'] },
     ],
     moments: [
-      { when: '1873', text: 'Santos-Dumont nasce em uma fazenda de café.', from: 'airships' },
+      { when: '1873', text: 'Santos-Dumont nasce em Cabangu, Minas Gerais.', from: 'fab' },
       { when: '1898', text: 'Primeira subida do dirigível nº 1, em setembro.', from: 'airships' },
       { when: '1901', text: 'Volta à torre Eiffel com o nº 6 e Prêmio Deutsch, em 19 de outubro.', from: 'airships' },
       { when: '1904', text: 'Publicação de My Airships, de onde vêm as fotografias desta sala.', from: 'airships' },

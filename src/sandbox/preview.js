@@ -5,12 +5,27 @@ const __paulex = (() => {
   /*LOCK*/
   /*FORMAT*/
   const APART = /^(iframe|frame|frameset|object|embed|portal|fencedframe|link|base|meta)$/i;
-  const tame = (html) => String(html).replace(/<(\/?)(?:[\w.-]+:)?(iframe|frame|frameset|object|embed|portal|fencedframe|link|base|meta)(?=[\s/>])/gi, '<$1x-$2');
+  const { apply, defineProperty } = Reflect;
+  const text = String;
+  /** What a page can change of the language is not what these barriers lean on: each pattern carries its own way of being tried. */
+  const own = (re) => { for (const k of ['exec', 'test', Symbol.replace]) defineProperty(re, k, { value: RegExp.prototype[k] }); for (const k of ['flags', 'global', 'unicode']) defineProperty(re, k, { value: re[k] }); return re; };
+  const { replace, slice, lastIndexOf } = String.prototype;
+  const OPENS = own(/<(\/?)(?:[\w.-]+:)?(iframe|frame|frameset|object|embed|portal|fencedframe|link|base|meta)(?=[\s/>])/gi);
+  const HALF = own(/^<\/?[\w.:-]*$/);
+  own(APART);
+  const tame = (html) => apply(replace, text(html), [OPENS, '<$1x-$2']);
+  const plain = (tag) => { const at = apply(lastIndexOf, tag, [':']); return apply(slice, tag, [at + 1]); };
+  const ofDocument = Document.prototype.querySelectorAll;
+  const ofPart = DocumentFragment.prototype.querySelectorAll;
+  const leave = Element.prototype.remove;
+  const Template = HTMLTemplateElement;
+  const { get: localName } = Object.getOwnPropertyDescriptor(Element.prototype, 'localName');
+  const { get: content } = Object.getOwnPropertyDescriptor(Template.prototype, 'content');
   /** A document that was read, and is still only read: what must not reach the page is taken out of it, whatever way it was written. */
-  const strip = (root) => { for (const el of [...root.querySelectorAll('*')]) if (APART.test(el.localName)) el.remove(); else if (el.content?.querySelectorAll) strip(el.content); return root; };
-  const wrapRead = (o, name) => { const real = o?.[name]; if (typeof real === 'function') Object.defineProperty(o, name, { configurable: true, writable: true, value: function (...args) { return strip(real.apply(this, args)); } }); };
-  const wrapMethod = (o, name, at) => { const real = o?.[name]; if (typeof real === 'function') Object.defineProperty(o, name, { configurable: true, writable: true, value: function (...args) { args[at] = tame(args[at]); return real.apply(this, args); } }); };
-  const wrapSetter = (o, name) => { const d = o && Object.getOwnPropertyDescriptor(o, name); if (d?.set) Object.defineProperty(o, name, { ...d, set(v) { d.set.call(this, v === null ? '' : tame(v)); } }); };
+  const strip = (root) => { const all = apply(root.nodeType === 9 ? ofDocument : ofPart, root, ['*']); for (let i = 0; i < all.length; i++) { const el = all[i]; if (APART.test(apply(localName, el, []))) apply(leave, el, []); else if (el instanceof Template) strip(apply(content, el, [])); } return root; };
+  const wrapRead = (o, name) => { const real = o?.[name]; if (typeof real === 'function') Object.defineProperty(o, name, { configurable: true, writable: true, value: function (...args) { return strip(apply(real, this, args)); } }); };
+  const wrapMethod = (o, name, at) => { const real = o?.[name]; if (typeof real === 'function') Object.defineProperty(o, name, { configurable: true, writable: true, value: function (...args) { args[at] = tame(args[at]); return apply(real, this, args); } }); };
+  const wrapSetter = (o, name) => { const d = o && Object.getOwnPropertyDescriptor(o, name); if (d?.set) Object.defineProperty(o, name, { ...d, set(v) { apply(d.set, this, [v === null ? '' : tame(v)]); } }); };
   for (const p of [Element.prototype, self.ShadowRoot?.prototype]) { wrapSetter(p, 'innerHTML'); wrapSetter(p, 'outerHTML'); wrapMethod(p, 'setHTMLUnsafe', 0); wrapMethod(p, 'setHTML', 0); }
   wrapMethod(Element.prototype, 'insertAdjacentHTML', 1);
   wrapMethod(Range.prototype, 'createContextualFragment', 0);
@@ -18,11 +33,23 @@ const __paulex = (() => {
   wrapMethod(Document.prototype, 'execCommand', 2);
   wrapMethod(Document, 'parseHTMLUnsafe', 0);
   wrapMethod(Document, 'parseHTML', 0);
-  const write = document.write.bind(document);
-  for (const name of ['write', 'writeln']) wrapMethod(Document.prototype, name, 0);
+  const { write } = Document.prototype;
+  // What is written may come in pieces: a name that is still open at the end waits for the rest of it.
+  let half = '';
+  for (const name of ['write', 'writeln']) {
+    const real = Document.prototype[name];
+    defineProperty(Document.prototype, name, { configurable: true, writable: true, value: function (...args) {
+      let all = half;
+      for (let i = 0; i < args.length; i++) all += text(args[i]);
+      if (name === 'writeln') all += '\n';
+      const at = apply(lastIndexOf, all, ['<']);
+      half = at >= 0 && HALF.test(apply(slice, all, [at])) ? apply(slice, all, [at]) : '';
+      return apply(write, this, [tame(half ? apply(slice, all, [0, at]) : all)]);
+    } });
+  }
   for (const [o, name, at] of [[Document.prototype, 'createElement', 0], [Document.prototype, 'createElementNS', 1], [DOMImplementation.prototype, 'createDocument', 1]]) {
     const real = o[name];
-    Object.defineProperty(o, name, { configurable: true, writable: true, value: function (...args) { const tag = String(args[at]); args[at] = APART.test(tag.split(':').pop()) ? `x-${tag.split(':').pop()}` : tag; return real.apply(this, args); } });
+    Object.defineProperty(o, name, { configurable: true, writable: true, value: function (...args) { const tag = text(args[at]); args[at] = APART.test(plain(tag)) ? `x-${plain(tag)}` : tag; return apply(real, this, args); } });
   }
   { const real = customElements.define; CustomElementRegistry.prototype.define = function (name, make) { return real.call(this, name, make); }; }
   delete self.XSLTProcessor;
@@ -77,7 +104,9 @@ const __paulex = (() => {
   };
   // A loop that does not end would hold the whole browser tab: each loop of the project asks here if it may go on.
   const now = performance.now.bind(performance);
-  const turn = () => { let n = 0; let since = 0; return () => { if ((++n & 511) === 0) { const t = now(); if (!since) since = t; else if (t - since > 2000) throw new Error('/*LOOP*/'); } return true; }; };
+  // One that waits for something lets the page turn, and then the count begins again.
+  const later = setTimeout.bind(self);
+  const turn = () => { let n = 0; let since = 0; const rest = () => { since = 0; }; return () => { if ((++n & 511) === 0) { const t = now(); if (!since) { since = t; later(rest, 0); } else if (t - since > 2000) throw new Error('/*LOOP*/'); } return true; }; };
   addEventListener('load', () => post({ is: 'shown' }));
   // Links and forms: another page of the project opens in its place, a part of this one is scrolled to, and nothing else leaves.
   addEventListener('click', (e) => {
@@ -92,7 +121,7 @@ const __paulex = (() => {
   return Object.freeze({
     load: (path) => { import(ready(path)).catch((e) => fail(e, null)); },
     /** A script of the page, where it stands: the reading of the page waits for it, as it would for any other. */
-    run: (at) => { write(`<script src="${make(scripts[at].path, scripts[at].text)}"></` + 'script>'); },
+    run: (at) => { apply(write, document, [`<script src="${make(scripts[at].path, scripts[at].text)}"></` + 'script>']); },
     turn,
     on: (key, type, run) => { const el = document.querySelector(`[data-lab-on~="${key}"]`); if (el) el.addEventListener(type, function (event) { if (run.call(this, event) === false) event.preventDefault(); }); },
     test: async (list) => {

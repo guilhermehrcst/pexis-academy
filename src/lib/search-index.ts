@@ -1,5 +1,5 @@
 // The search index (spec §6.8): one entry per environment, path and exam, area, subject, published track, published
-// resource, video of the team, work of the library, exhibition and object of the museum, in a fixed order. Pure and deterministic. Every entry leads to a page of the site (a
+// resource, video of the team, work of the library, exhibition, volume, person and object of the museum, in a fixed order. Pure and deterministic. Every entry leads to a page of the site (a
 // resource leads to where it is shown, never straight out), so /buscar/ stays a directory of the site.
 // About 280 entries live inline in /buscar/; past ~500, move the index to a JSON file built at build time
 // and loaded on demand.
@@ -7,7 +7,8 @@ import { areaOf, publishedResources } from './learning-resources.ts';
 import { queryOf } from './learn/state.ts';
 import { workPath, WORKS } from './library/works.ts';
 import { EXHIBITIONS, objectOf, OBJECTS } from './museum/exhibitions.ts';
-import { queryOf as roomOf } from './museum/state.ts';
+import { placeOf, queryOf as roomOf } from './museum/state.ts';
+import { LIBRARY, PEOPLE } from './museum/volumes.ts';
 import { TEAM, watchPath } from './video/team.ts';
 import l from '../locales/pt-BR/library.json' with { type: 'json' };
 import m from '../locales/pt-BR/museum.json' with { type: 'json' };
@@ -20,7 +21,7 @@ import { AREA_ORDER, AREAS, EXAM_ORDER, EXAM_PARENT, OBJECTIVES, PATH_ORDER, PAT
 import { resourceFacets, type Facets } from './search-filter.ts';
 import { placementOf, type Placeable, type PlacementContextResource } from './placement.ts';
 
-export type SearchKind = 'ambiente' | 'objetivo' | 'area' | 'materia' | 'trilha' | 'recurso' | 'video' | 'obra' | 'exposicao' | 'objeto' | 'notes';
+export type SearchKind = 'ambiente' | 'objetivo' | 'area' | 'materia' | 'trilha' | 'recurso' | 'video' | 'obra' | 'exposicao' | 'pessoa' | 'objeto' | 'notes';
 
 export interface SearchEntry {
   id: string;
@@ -133,6 +134,8 @@ export const buildSearchIndex = (): SearchEntry[] => [
   // A material of the courses is a resource already, just above.
   ...WORKS.filter((w) => w.key.startsWith('work:')).map((w) => named('obra', w.id, w.title, workPath(w.id), l[`one.${w.format}`], w.by, w.categories.map((c) => l[`category.${c}`]))),
   ...EXHIBITIONS.map((e) => entry('exposicao', e.id, m[`show.${e.id}`], `${routes.museum}${roomOf({ exhibition: e.id })}#${e.id}`, 'Exposição do Museu', [m[`dept.${e.department}`], ...e.sections.map((s) => s.title)])),
+  ...LIBRARY.map((v) => entry('exposicao', v.id, v.title, `${routes.museum}${placeOf({ volume: v.id, page: 1 })}#${v.id}-1`, `${m['volume.name'].replace('{number}', String(v.number))} do Museu`, ['livro', 'biografias', 'personalidades', ...v.pages.flatMap((p) => [p.title, p.about])])),
+  ...PEOPLE.map((p) => entry('pessoa', normalize(p.name).replace(/[^a-z]+/g, '-'), p.name, 'room' in p.at ? `${routes.museum}${roomOf({ exhibition: p.at.room })}#${p.at.room}` : `${routes.museum}${placeOf(p.at)}#${p.at.volume}-${p.at.page}`, 'room' in p.at ? m[`show.${p.at.room}`] : 'Perfil no Museu', ['personalidade', 'biografia', p.about])),
   // An object is in one room at least: the first that shows it.
   ...OBJECTS.map((o) => { const room = EXHIBITIONS.find((e) => e.objects.includes(o.id))!; return named('objeto', o.id, objectOf(o.id).title, `${routes.museum}${roomOf({ exhibition: room.id, object: o.id })}#${room.id}`, 'Objeto do Museu', o.author, [m[`show.${room.id}`]]); }),
 ];

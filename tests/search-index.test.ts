@@ -7,7 +7,8 @@ import { publishedResources } from '../src/lib/learning-resources.ts';
 import { readState as workAt } from '../src/lib/library/state.ts';
 import { WORKS } from '../src/lib/library/works.ts';
 import { EXHIBITIONS, OBJECTS } from '../src/lib/museum/exhibitions.ts';
-import { readState as roomAt } from '../src/lib/museum/state.ts';
+import { readPlace, readState as roomAt } from '../src/lib/museum/state.ts';
+import { LIBRARY, PEOPLE } from '../src/lib/museum/volumes.ts';
 import { TEAM } from '../src/lib/video/team.ts';
 
 test('normalize: lowercase, no accents, single spaces', () => {
@@ -46,18 +47,21 @@ test('one entry per environment, objective, area, subject, track, resource, vide
   assert.equal(count('recurso'), publishedResources.length);
   assert.equal(count('video'), TEAM.length);
   assert.equal(count('obra'), WORKS.filter((w) => w.key.startsWith('work:')).length);
-  assert.equal(count('exposicao'), EXHIBITIONS.length);
+  // The volumes are read in the museum too.
+  assert.equal(count('exposicao'), EXHIBITIONS.length + LIBRARY.length);
+  assert.equal(count('pessoa'), PEOPLE.length);
   assert.equal(count('objeto'), OBJECTS.length);
   // Notes+: every one of its pages, once.
   const notesPages = canonicalPaths().filter((p) => p.startsWith('/notes/'));
   assert.deepEqual(index.filter((e) => e.kind === 'notes').map((e) => e.url).sort(), [...notesPages].sort());
-  assert.equal(index.length, 5 + 8 + 6 + 13 + 8 + notesPages.length + publishedResources.length + TEAM.length + count('obra') + EXHIBITIONS.length + OBJECTS.length);
+  assert.equal(index.length, 5 + 8 + 6 + 13 + 8 + notesPages.length + publishedResources.length + TEAM.length + count('obra') + EXHIBITIONS.length + LIBRARY.length + PEOPLE.length + OBJECTS.length);
 });
 
 test('every entry leads to a page of the site, never outside, and that page knows the address', () => {
   for (const entry of index) {
     const [path, place] = entry.url.split('#')[0]!.split('?');
-    if (path === '/museu/' && place) { const at = roomAt(`?${place}`); assert.ok(at.exhibition && (entry.kind === 'exposicao') === (at.object === null), entry.url); }
+    if (path === '/museu/' && /^volume=/.test(place ?? '')) assert.ok(readPlace(`?${place}`), entry.url);
+    else if (path === '/museu/' && place) { const at = roomAt(`?${place}`); assert.ok(at.exhibition && (entry.kind !== 'objeto') === (at.object === null), entry.url); }
     else if (path === '/biblioteca/' && place) assert.equal(workAt(`?${place}`).work, entry.id.slice('obra:'.length));
     else if (place !== undefined) assert.equal(entry.url, '/cursos/?tipo=videoaula');
     // A page of the site: canonical, or a path in preparation (built and linked, but noindex).
@@ -81,6 +85,8 @@ test('terms are normalized and find what a student types', () => {
   assert.ok(find('harvard').includes('recurso:cs50x'));
   assert.ok(find('python').includes('trilha:python'));
   assert.ok(find('sistema solar').includes('exposicao:sistema-solar'));
+  assert.ok(find('ada lovelace').includes('pessoa:ada-lovelace'));
+  assert.ok(find('dumont').includes('pessoa:alberto-santos-dumont'));
   assert.ok(find('santos dumont').some((id) => id.startsWith('objeto:')) && find('santos-dumont').some((id) => id.startsWith('obra:')));
   assert.ok(find('machado').some((id) => id.startsWith('obra:')));
 });

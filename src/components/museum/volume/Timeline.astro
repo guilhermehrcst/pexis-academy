@@ -1,0 +1,29 @@
+---
+// A line of time in scale. The years stand where they stood; each sends a branch to who was there, as a neuron does, because people come close
+// together and their names cannot. The branches are drawn by where the year is and which row the name has, so nothing is placed by hand.
+import type { TimelinePage } from '../../../lib/museum/volumes';
+import { queryOf } from '../../../lib/museum/state';
+import { routes } from '../../../lib/routes';
+import { readFor } from '../../../lib/museum/volumes';
+import Doing from '../Doing.astro';
+interface Props { id: string; page: TimelinePage }
+const { id, page: p } = Astro.props;
+const read = readFor(p);
+const at = (year: number) => ((year - p.from) / (p.to - p.from)) * 1000;
+const row = (i: number) => ((i + 0.5) / p.people.length) * 1000;
+const branch = (year: number, i: number) => { const [a, b] = [at(year), row(i)].map((v) => v.toFixed(1)); return `M0 ${a}C55 ${a} 45 ${b} 100 ${b}`; };
+const centuries = Array.from({ length: (p.to - p.from) / 100 + 1 }, (_, i) => p.from + i * 100);
+const decades = Array.from({ length: (p.to - p.from) / 10 + 1 }, (_, i) => p.from + i * 10);
+---
+<header class="vo-head"><h2 class="editorial-heading" id={`${id}-titulo`} tabindex="-1" data-page-title>{p.title}</h2><p class="vo-lead">{p.lead}</p><Doing /></header>
+<div class="vo-time" style={`--people: ${p.people.length}`}>
+  <div class="vo-axis" aria-hidden="true">{centuries.map((y) => <span style={`top: ${at(y) / 10}%`}>{y}</span>)}</div>
+  <svg class="vo-branches" viewBox="0 0 100 1000" preserveAspectRatio="none" aria-hidden="true">
+    <path class="vo-decades" d={decades.map((y) => `M0 ${at(y).toFixed(1)}h${y % 100 ? 5 : 11}`).join('')} /><path class="vo-trunk" d="M0 0V1000" />
+    {p.people.map((x, i) => <path class="vo-branch" data-hue={x.hue} d={branch(x.year, i)} pathLength="1" style={`--i: ${i}`} />)}
+  </svg>
+  <ol role="list">
+    {p.people.map((x) => <li data-hue={x.hue}><span class="vo-year editorial-heading">{x.year}</span><div><b class="editorial-heading"><a href={`${routes.museum}${queryOf({ exhibition: x.room })}#${x.room}`}>{x.name}</a></b><p>{x.text} <a class="vo-ref" href={`#${id}-fonte-${x.from}`} aria-label={`Fonte ${read.indexOf(x.from) + 1}`}>{read.indexOf(x.from) + 1}</a></p></div></li>)}
+  </ol>
+</div>
+<p class="mu-limits">{p.note}</p>

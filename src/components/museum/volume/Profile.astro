@@ -1,0 +1,26 @@
+---
+// A person: the portrait, what they did told in parts, one sentence of theirs, and the room where the rest is.
+import Engraving from './Engraving.astro';
+import Parts from './Parts.astro';
+import type { ProfilePage } from '../../../lib/museum/volumes';
+import { readFor } from '../../../lib/museum/volumes';
+import { queryOf } from '../../../lib/museum/state';
+import { routes } from '../../../lib/routes';
+import m from '../../../locales/pt-BR/museum.json';
+import Doing from '../Doing.astro';
+interface Props { id: string; page: ProfilePage }
+const { id, page: p } = Astro.props;
+---
+<div class="vo-profile">
+  {/* The portrait goes along with what is told of the person, and no further: what sticks is held by the box around it. */}
+  <div class="vo-who">
+  <Engraving portrait={p.portrait} />
+  <div class="vo-life">
+    <header><h2 class="editorial-heading" id={`${id}-titulo`} tabindex="-1" data-page-title>{p.title}</h2><p class="vo-lead">{p.lead}</p><Doing /></header>
+    <dl class="vo-facts">{p.facts.map((f) => <div><dt>{f.name}</dt><dd>{f.value}</dd></div>)}</dl>
+    <Parts {id} sections={p.sections} read={readFor(p)} />
+  </div>
+  </div>
+  <figure class="vo-quote"><blockquote class="editorial-heading"><p>“{p.quote.text}”</p></blockquote><figcaption><span lang="en">“{p.quote.original}”</span> {p.quote.where}</figcaption></figure>
+  <p class="vo-room"><a href={`${routes.museum}${queryOf({ exhibition: p.room })}#${p.room}`}>{m['volume.room'].replace('{title}', m[`show.${p.room}`])}</a></p>
+</div>

@@ -6,7 +6,7 @@ import { hashOf } from '../../../lib/video/address.ts';
 import { momentOf } from '../../../lib/video/markers.ts';
 import { h, url } from '../../study/app.ts';
 import { icon } from '../dom.ts';
-import { library, onChange, toast } from '../store.ts';
+import { library, onChange, settled, toast } from '../store.ts';
 import type { MakeBlock } from './blocks.ts';
 import { createDocument, type DocumentEditor } from './document.ts';
 import { graphBlock } from './graph.ts';
@@ -41,7 +41,8 @@ export interface Editor {
   readonly ink: InkStore;
   content(): Content;
   flush(): Promise<boolean>;
-  close(): Promise<void>;
+  /** False when its last words could be kept nowhere: it is still open. */
+  close(): Promise<boolean>;
   focus(): void;
 }
 
@@ -179,15 +180,19 @@ export function openEditor(root: HTMLElement, first: { page: Page; content: Cont
     ink: store,
     content,
     flush: () => keep.flush(),
-    async close() { document.removeEventListener('keydown', keys); removeEventListener('resize', fit); await keep.close(); doc?.destroy(); sheets?.destroy(); hand.destroy(); },
+    async close() { if (!await keep.close()) return false; document.removeEventListener('keydown', keys); removeEventListener('resize', fit); doc?.destroy(); sheets?.destroy(); hand.destroy(); return true; },
     focus() { if (keep.page.rev === 0 && !keep.page.title) title.focus(); else if (doc) doc.view.focus(); else sheets!.focus(); },
   };
 }
 
 export type Loaded = { page: Page; content: Content };
+/** Why a page does not open. `waiting`: its last words are written down apart, and there is still no room for them in the notebook. */
+export type Closed = 'newer' | 'damaged' | 'waiting';
 /** The page to open: the stored one, or a new one that is stored when something is written. */
-export async function load(id: string, draft: { kind?: PageKind; title?: string; link?: PageLink | null; folder?: string | null; parent?: string | null } = {}): Promise<Loaded | 'newer' | 'damaged'> {
+export async function load(id: string, draft: { kind?: PageKind; title?: string; link?: PageLink | null; folder?: string | null; parent?: string | null } = {}): Promise<Loaded | Closed> {
   const lib = await library;
+  // The stored page is older than what was written in it: opened now, one of the two would be lost.
+  if (!await settled(id)) return 'waiting';
   const there = isId(id) ? await lib.open(id) : null;
   if (there === 'newer' || there === 'damaged') return there;
   if (there) return { page: there.page, content: there.body.content };

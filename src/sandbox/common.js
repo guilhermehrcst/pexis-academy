@@ -36,7 +36,23 @@ const lab = (() => {
   /** Text from a program that writes bytes: letters cut in two wait for the rest. */
   const bytes = (stream) => { const d = new TextDecoder(); return { write: (b) => out(stream, d.decode(b, { stream: true })), end: () => out(stream, d.decode()) }; };
   let lines = [];
+  /** What the page would not take is said to the program, where it can be mended, and not left out in silence. */
+  const draw = (chart) => {
+    const { kind, x, series, title, axes } = chart;
+    if (!series.length || series.length > 6) throw new RangeError(`o gráfico tem ${series.length} séries; pode ter de 1 a 6`);
+    for (const { y } of series) if (x.length !== y.length) throw new RangeError(`x tem ${x.length} valores e y tem ${y.length}: precisam ter a mesma quantidade`);
+    const count = x.length * series.length;
+    if (count > 5000) throw new RangeError(`o gráfico tem ${count} pontos; o máximo é 5000`);
+    for (const { y } of series) for (const v of y) if (!(Math.abs(v) <= 1e300)) throw new RangeError('os valores de y precisam ser números finitos');
+    flush();
+    const short = (v, most) => String(v ?? '').slice(0, most);
+    send({ is: 'chart', id, chart: { kind, x: x.map((v) => (typeof v === 'number' && Math.abs(v) <= 1e300 ? v : short(v, 200))), series: series.map(({ name, y }) => ({ name: short(name, 80), y })), title: short(title, 300), axes: [short(axes[0], 80), short(axes[1], 80)] } });
+  };
+  /** A cell that is too long is cut where one sees that it was. */
+  const fit = (v, most = 2000) => (typeof v === 'string' && v.length > most ? `${v.slice(0, most)}…` : v);
+  const table = (columns, rows, more = 0) => { flush(); send({ is: 'table', id, columns: columns.map((c) => fit(String(c), 900)), rows: rows.map((r) => r.map((c) => fit(c))), more }); };
   return {
+    draw, table,
     send, out, flush, bytes, clock,
     url: (text) => blobUrl(new ABlob([text], { type: 'text/javascript' })),
     /** What the student typed as input, a line at a time; null when it is over. */
@@ -70,6 +86,7 @@ const lab = (() => {
         port = e.data.port;
         self.onmessage = null;
         port.onmessage = async ({ data }) => {
+          if (data.do === 'here') { send({ is: 'here', id: data.id }); return; }
           try { await handlers[data.do](data); } catch (error) { flush(); send({ is: 'broken', text: String(error && error.message || error).slice(0, 500) }); }
         };
       };

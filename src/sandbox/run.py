@@ -1,6 +1,46 @@
+# asyncio, here and now: the loop of the browser only turns after the program returns, and not every browser can hold a program still
+# meanwhile. This one turns where it is called. There is nothing to listen to (no connection exists), only time to wait for.
+def _lab_loop():
+    import asyncio, time
+
+    class Waits:
+        def select(self, timeout=None):
+            # No timer and nothing ready: nothing would ever wake it.
+            if timeout is None:
+                raise RuntimeError('o programa espera por algo que nunca vai acontecer')
+            if timeout > 0:
+                time.sleep(timeout)
+            return []
+
+        def close(self):
+            pass
+
+    class Loop(asyncio.base_events.BaseEventLoop):
+        def __init__(self):
+            super().__init__()
+            self._selector = Waits()
+
+        def _process_events(self, events):
+            pass
+
+        def _write_to_self(self):
+            pass
+
+    def run(main, *, debug=None, loop_factory=None):
+        with asyncio.Runner(debug=debug, loop_factory=loop_factory or Loop) as runner:
+            return runner.run(main)
+
+    asyncio.run = asyncio.runners.run = run
+    asyncio.new_event_loop = asyncio.events.new_event_loop = Loop
+
+
+_lab_loop()
+del _lab_loop
+
+
 # What stands between the page and the program of a student: it writes the files, runs the main one from the beginning and says where it failed.
 def _lab_run(files, main):
-    import builtins, io, json, linecache, os, runpy, shutil, sys, traceback
+    import asyncio, builtins, io, json, linecache, os, runpy, shutil, sys, traceback
     root = '/home/estudante/projeto'
     os.chdir('/')
     shutil.rmtree(root, ignore_errors=True)
@@ -22,6 +62,8 @@ def _lab_run(files, main):
     sys.argv = [main]
     sys.stdin = io.TextIOWrapper(io.FileIO(0, closefd=False), encoding='utf-8')
     error = None
+    outer = asyncio._get_running_loop()
+    asyncio._set_running_loop(None)
     try:
         runpy.run_path(os.path.join(root, main), run_name='__main__')
     except SystemExit as e:
@@ -48,4 +90,5 @@ def _lab_run(files, main):
         sys.stdout.flush()
         sys.stderr.flush()
         sys.path[:] = kept
+        asyncio._set_running_loop(outer)
     return json.dumps(error) if error else None

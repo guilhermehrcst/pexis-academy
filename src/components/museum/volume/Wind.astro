@@ -1,0 +1,45 @@
+---
+// The prize, as a race against the wind: two speeds, and the half hour in which the trip fits or does not (src/lib/museum/wind.ts). Without script, a
+// table says how fast one must fly in four winds.
+import { needed, REPORTED, trip } from '../../../lib/museum/wind';
+import m from '../../../locales/pt-BR/museum.json';
+const f = (v: number, digits = 0) => v.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const winds = [0, 10, REPORTED, 30];
+const speed = (v: number, digits = 0) => m['unit.speed'].replace('{value}', f(v, digits));
+const minutes = (v: number) => m['unit.minutes'].replace('{value}', f(v, 1));
+---
+<section class="vo-wind" aria-label={m['wind.title']} data-wind>
+  <svg class="vo-scene" viewBox="0 0 1200 400" role="img" aria-label={m['wind.drawing']}>
+    <g class="vo-gusts" data-gusts>{[[90, 70, 260], [420, 44, 200], [700, 92, 230], [250, 128, 190], [560, 158, 250], [860, 190, 170], [120, 214, 220], [430, 238, 180]].map(([x, y, w]) => <path d={`M${x} ${y}c${w! * 0.3}-9 ${w! * 0.62} 8 ${w}-2`} pathLength="1" />)}</g>
+    <path class="vo-river" d="M214 372c40-14 62 6 102-6s58-10 96 0" />
+    <path class="vo-earth" d="M0 356h196c36 0 40 16 76 16h112c30 0 34-16 66-16h750" />
+    {/* Trees of Saint-Cloud, and the shed of the Aéro Club. */}
+    <path class="vo-thin" d="M34 356v-28M34 330c-20-2-24-34-2-40 24-6 32 34 2 40M78 356v-20M78 338c-14 0-18-26-2-30 18-4 22 28 2 30M112 356v-64l34-18 34 18v64M130 356v-46h32v46" />
+    {/* The Tower. */}
+    <path class="vo-thin" d="M1040 356c34-34 52-96 58-206 6 110 24 172 58 206M1040 356h26c4-22 58-22 64 0h26M1062 318h72M1076 268h44M1088 206h20M1098 150v-24M1062 318l58-50M1134 318l-58-50M1076 268l32-62M1120 268l-32-62" />
+    <g data-ship style="transform: translateX(150px)">
+      <g class="vo-ship">
+        <path class="vo-hull" d="M-92 190c26-28 62-34 92-34s66 6 92 34c-26 28-62 34-92 34s-66-6-92-34z" /><path class="vo-thin" d="M-92 190c60 8 124 8 184 0M-60 166c-6 16-6 32 0 48M0 156v68M60 166c6 16 6 32 0 48" />
+        <path class="vo-thin" d="M-66 268h132l12-10h-156zM-54 258l-12 10M-30 258l12 10M-6 258l-12 10M18 258l12 10M42 258l-12 10M-66 258l10-46M-28 258l6-36M28 258l-6-36M66 258l-10-46M-4 258v-9c0-5 8-5 8 0v9M0 241a4 4 0 1 0 .1 0" />
+        <path class="vo-thin" d="M-78 262h-12" /><path class="vo-blade" d="M-90 242v40" data-blade /><path class="vo-thin" d="M-88 200l-26 22v-34l24-8" />
+      </g>
+    </g>
+  </svg>
+  <div class="vo-ruler" data-rail hidden>
+    <div class="vo-bar"><i data-bar="out"></i><i data-bar="back"></i></div>
+    <p class="vo-limit"><span>{m['wind.limit']}</span></p>
+  </div>
+  <div class="vo-panel" data-desk hidden>
+    <div class="vo-hands">
+      <label class="mu-field"><span>{m['wind.air']} <output data-tells="air"></output></span><input type="range" min="15" max="60" step="1" value="35" data-in="air"></label>
+      <label class="mu-field"><span>{m['wind.wind']} <output data-tells="wind"></output></span><input type="range" min="0" max="40" step="0.1" value="10" data-in="wind"></label>
+      <div class="mu-row"><button class="mu-btn mu-solid" type="button" data-fly>{m['wind.fly']}</button><button class="mu-btn" type="button" data-wind-of="0">{m['wind.none']}</button><button class="mu-btn" type="button" data-wind-of={REPORTED.toFixed(1)}>{m['wind.reported']}</button></div>
+    </div>
+    <div><p class="mu-fate" role="status" data-tells="fate"></p>
+      <dl class="mu-facts"><div data-of="out"><dt>{m['wind.out']}</dt><dd data-tells="out"></dd></div><div data-of="back"><dt>{m['wind.back']}</dt><dd data-tells="back"></dd></div><div><dt>{m['wind.total']}</dt><dd data-tells="total"></dd></div><div><dt>{m['wind.needed']}</dt><dd data-tells="needed"></dd></div></dl></div>
+  </div>
+  <div class="mu-scroll" data-sums tabindex="0" role="region" aria-label={m['wind.table']}>
+    <table class="mu-table"><caption>{m['wind.table']}</caption><thead><tr><th scope="col">{m['wind.tableWind']}</th><th scope="col">{m['wind.tableAir']}</th><th scope="col">{m['wind.tableOut']}</th><th scope="col">{m['wind.tableBack']}</th></tr></thead>
+      <tbody>{winds.map((w) => { const v = needed(w); const t = trip(v, w); return <tr><th scope="row">{speed(w, w % 1 ? 1 : 0)}</th><td>{speed(v, 1)}</td><td>{minutes(t.out)}</td><td>{minutes(t.back)}</td></tr>; })}</tbody></table>
+  </div>
+</section>

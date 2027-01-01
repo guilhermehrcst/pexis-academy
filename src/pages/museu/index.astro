@@ -1,14 +1,18 @@
 ---
-// /museu/: a hall, drawn as the plan of a museum, and six rooms. All of it is in this page, so a room opens at once; the address says which one
+// /museu/: a hall, drawn as the plan of a museum, six rooms, and the volumes, read page by page (src/lib/museum/volumes.ts). All of it is in this page, so a room opens at once; the address says which one
 // (src/lib/museum/state.ts). Without JavaScript the rooms come one after the other. Pictures wait for the room to be open.
 import Base from '../../layouts/Base.astro';
 import Cover from '../../components/museum/Cover.astro';
 import Room from '../../components/museum/Room.astro';
+import Volume from '../../components/museum/volume/Volume.astro';
+import Door from '../../components/museum/volume/Door.astro';
+import { LIBRARY } from '../../lib/museum/volumes';
 import { DEPARTMENTS, EXHIBITIONS, PASSING } from '../../lib/museum/exhibitions';
 import { queryOf, type ExhibitionId } from '../../lib/museum/state';
 import { routes } from '../../lib/routes';
 import m from '../../locales/pt-BR/museum.json';
 import '../../styles/museum.css';
+import '../../styles/volume.css';
 import '../../styles/editorial.css';
 const to = (id: ExhibitionId) => `${routes.museum}${queryOf({ exhibition: id })}#${id}`;
 const closed = DEPARTMENTS.filter((d) => !EXHIBITIONS.some((e) => e.department === d));
@@ -26,12 +30,14 @@ const inside = (d: (typeof DEPARTMENTS)[number]) => [...EXHIBITIONS.filter((e) =
           {closed.map((d) => <li data-at={d} data-closed><span class="mu-tag"><b class="editorial-heading">{m[`dept.${d}`]}</b><small>{m['plan.soon']}</small></span></li>)}
         </ul>
       </nav>
+      {LIBRARY.map((volume) => <Door {volume} />)}
       <section class="mu-depts" aria-labelledby="departamentos">
         <h2 class="editorial-heading" id="departamentos">{m['plan.departments']}</h2>
         <dl>{DEPARTMENTS.map((d) => <div><dt>{m[`dept.${d}`]}</dt>{inside(d).length ? inside(d).map((id) => <dd><a href={to(id)}>{m[`show.${id}`]}</a></dd>) : <dd>{m['plan.soon']}</dd>}</div>)}</dl>
       </section>
     </div>
     {EXHIBITIONS.map((show) => <Room {show} />)}
+    {LIBRARY.map((volume) => <Volume {volume} />)}
   </div>
 </Base>
 <script>

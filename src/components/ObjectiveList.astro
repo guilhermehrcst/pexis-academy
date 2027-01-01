@@ -44,7 +44,7 @@ const superior = superiorCopyFor();
     padding-block: var(--space-5);
     text-decoration: none;
     color: var(--ink);
-    transition: background var(--t-ui);
+    transition: background var(--motion-micro);
   }
   .num { grid-area: num; font-size: var(--fs-small); font-variant-numeric: tabular-nums; color: var(--muted); }
   .name {
@@ -54,7 +54,7 @@ const superior = superiorCopyFor();
     font-weight: 460;
     letter-spacing: -0.02em;
     line-height: 1.1;
-    transition: color var(--t-ui);
+    transition: color var(--motion-micro);
   }
   .what { grid-area: what; margin-top: var(--space-2); max-width: 48ch; color: var(--muted); }
   .facts { grid-area: facts; margin-top: var(--space-2); font-size: var(--fs-small); font-weight: 500; color: var(--ink); }
@@ -63,7 +63,7 @@ const superior = superiorCopyFor();
     align-self: center;
     font-size: var(--fs-h3);
     color: var(--muted);
-    transition: transform var(--t-ui) var(--ease), color var(--t-ui);
+    transition: transform var(--motion-micro) var(--ease-out), color var(--motion-micro);
   }
   a:hover .name, a:focus-visible .name { color: var(--action); }
   a:hover .arrow, a:focus-visible .arrow { color: var(--action); transform: translateX(4px); }

@@ -1,0 +1,21 @@
+---
+// The index: what can be read, with the number of its page; and who is still to come, said so, with the room that already speaks of them.
+import type { IndexPage, Volume } from '../../../lib/museum/volumes';
+import { queryOf } from '../../../lib/museum/state';
+import { routes } from '../../../lib/routes';
+import m from '../../../locales/pt-BR/museum.json';
+interface Props { id: string; volume: Volume; page: IndexPage; to: (page: number) => string }
+const { id, volume, page, to } = Astro.props;
+const readable = volume.pages.map((p, i) => ({ p, n: i + 1 })).filter(({ p }) => p.kind !== 'cover' && p.kind !== 'index');
+---
+<header class="vo-head"><h2 class="editorial-heading" id={`${id}-titulo`} tabindex="-1" data-page-title>{page.title}</h2><p class="vo-lead">{page.lead}</p></header>
+<section aria-labelledby={`${id}-agora`}>
+  <h3 class="sr-only" id={`${id}-agora`}>{m['volume.now']}</h3>
+  <ol class="vo-contents" role="list">
+    {readable.map(({ p, n }) => <li data-hue={'hue' in p ? p.hue : undefined}><a href={to(n)}><span class="vo-n editorial-heading" aria-hidden="true">{n}</span><b class="editorial-heading">{p.title}</b><small>{p.about}</small></a></li>)}
+  </ol>
+</section>
+<section class="vo-ahead" aria-labelledby={`${id}-depois`}>
+  <div><h3 class="editorial-heading" id={`${id}-depois`}>{m['volume.ahead']}</h3><p>{m['volume.aheadWhy']}</p></div>
+  <ul role="list">{page.ahead.map((a) => <li><span>{a.as ?? a.names.join(' e ')}</span><a href={`${routes.museum}${queryOf({ exhibition: a.room })}#${a.room}`}>{m[`show.${a.room}`]}</a></li>)}</ul>
+</section>

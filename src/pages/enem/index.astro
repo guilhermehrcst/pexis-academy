@@ -28,7 +28,7 @@ const practiceSource = sourceShownAsResource('inep-provas-gabaritos', practice?.
 const practiceSourceAnchor = practiceSource && practiceAnchors?.has(practiceSource.id) ? `recurso-${practiceSource.id}` : undefined;
 ---
 <Base title={c.title} description={c.description}>
-  <PageIntro eyebrow={c.eyebrow} heading={c.heading} lead={c.lead} crumbs={[{ label: OBJECTIVES.vestibulares.label, href: routes.objective('vestibulares') }]} />
+  <PageIntro heading={c.heading} lead={c.lead} crumbs={[{ label: OBJECTIVES.vestibulares.label, href: routes.objective('vestibulares') }]} />
 
   <TrackSection id="entenda" title={g.entenda.title}>
     <div class="prose">

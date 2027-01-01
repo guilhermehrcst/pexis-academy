@@ -47,7 +47,7 @@
 /* What it finds while one types. */
 .lh-found { position: absolute; inset-inline: 0; top: calc(100% + 8px); max-height: min(30rem, 70dvh); padding: 8px; overflow: hidden auto; overscroll-behavior: contain; background: var(--surface-elevated); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--lift); }
 .lh-found ul { display: grid; padding: 0; list-style: none; }
-.lh-found li { display: grid; gap: 0; min-height: 44px; align-content: center; padding: 7px 14px; border-radius: 10px; cursor: pointer; }
+.lh-found li { display: grid; gap: 0; min-height: 44px; align-content: center; padding: 7px 14px; border-radius: var(--radius-control); cursor: pointer; }
 .lh-found b { font-size: 0.9375rem; font-weight: 500; line-height: 1.35; }
 .lh-found small { font-size: 0.8125rem; line-height: 1.35; color: var(--text-muted); }
 .lh-found [aria-selected='true'] { background: var(--hover); }
@@ -57,7 +57,7 @@
 .lh-body .nt-side { padding: 4px 6px 8px 8px; background: var(--background); border-inline-end-color: transparent; }
 .lh-body .nt-side-scroll { gap: 18px; padding-block: 4px 20px; margin-inline: 0; }
 .lh-body .nt-side ul { grid-template-columns: minmax(0, 1fr); }
-.lh-body .nt-side .nt-item { gap: 10px; min-height: 44px; padding: 6px 8px 6px 10px; font-size: 0.9375rem; color: var(--text-primary); border-radius: 10px; }
+.lh-body .nt-side .nt-item { gap: 10px; min-height: 44px; padding: 6px 8px 6px 10px; font-size: 0.9375rem; color: var(--text-primary); border-radius: var(--radius-control); }
 .lh-body .nt-side .nt-item .ico { width: 22px; height: 22px; }
 .lh-body .nt-side-label { padding: 4px 12px 6px; font-size: 0.875rem; font-weight: 600; color: var(--text-primary); }
 .lh-body .nt-side nav + nav { padding-top: 16px; border-top: 1px solid var(--border); }
@@ -71,7 +71,7 @@
 /* ---- The page */
 :root[data-wait] .library { visibility: hidden; }
 .lh-body .nt-main { scroll-padding-top: 76px; }
-.lh-note { margin: 12px var(--learn-side); padding: 12px 16px; border-radius: 10px; background: var(--surface); font-size: 0.9375rem; }
+.lh-note { margin: 12px var(--learn-side); padding: 12px 16px; border-radius: var(--radius-control); background: var(--surface); font-size: 0.9375rem; }
 
 /* ---- Cards: the menu, and what this browser remembers of them. */
 .lc-more { position: relative; z-index: 1; align-self: start; width: 40px; min-height: 40px; margin-block: -8px; margin-inline-start: auto; }
@@ -85,11 +85,11 @@
 .lc-bar i { display: block; height: 100%; transform-origin: 0 50%; background: var(--brand-yellow); transition: transform var(--motion-part) var(--ease-out); }
 /* While something is on its way. */
 .lc-wait { display: grid; gap: 10px; }
-.lc-wait i { display: block; border-radius: 10px; background: var(--surface); }
+.lc-wait i { display: block; border-radius: var(--radius-control); background: var(--surface); }
 .lc-wait i:first-child { aspect-ratio: 16 / 9; border-radius: var(--thumb-radius); }
 .lc-wait i + i { height: 1rem; width: 80%; }
 .lc-wait i + i + i { width: 45%; }
-@media (prefers-reduced-motion: no-preference) { .lc-wait i { animation: lc-wait 1400ms ease-in-out infinite alternate; } .lc-wait:nth-child(2) i { animation-delay: var(--step); } .lc-wait:nth-child(3) i { animation-delay: calc(2 * var(--step)); } .lc-wait:nth-child(4) i { animation-delay: calc(3 * var(--step)); } @keyframes lc-wait { to { background: var(--active); } } }
+@media (prefers-reduced-motion: no-preference) { .lc-wait i { animation: lc-wait 1400ms ease-in-out infinite alternate; } .lc-wait:nth-child(2) i { animation-delay: 90ms; } .lc-wait:nth-child(3) i { animation-delay: 180ms; } .lc-wait:nth-child(4) i { animation-delay: calc(3 * 90ms); } @keyframes lc-wait { to { background: var(--active); } } }
 
 @media (max-width: 1099px) { .lh { grid-template-columns: max-content minmax(0, 1fr) max-content; } }
 @media (min-width: 700px) and (max-width: 1099px) { .lh-body .nt-side:not([data-over]) .nt-side-label { position: absolute; } .lh-body .nt-side:not([data-over]) .nt-item { padding-inline: 0; } }
@@ -124,14 +124,14 @@
 /* ---- What a search of YouTube found. */
 .lr-found { display: grid; justify-items: start; gap: 16px; margin-bottom: 48px; }
 .lr-found > .cards { width: 100%; }
-.lr-channel { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 16px; border-radius: 12px; background: var(--surface); }
+.lr-channel { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 16px; border-radius: var(--radius-card); background: var(--surface); }
 .lr-channel a { flex: 1; min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; }
 
 /* ---- A video and what goes with it (src/pages/cursos/assistir.astro), over the lesson of Notes+ (.ls). */
 .lw.ls { padding-inline: var(--learn-side); padding-bottom: 40px; }
 .lw .ls-body, .lw.ls[data-notes='open'] .ls-body { max-width: none; grid-template-columns: minmax(0, 1fr); justify-content: stretch; align-items: start; align-content: start; gap: 20px 28px; padding-top: 12px; }
 .lw-play { display: grid; gap: 8px; min-width: 0; }
-.lw-stage { position: relative; aspect-ratio: 16 / 9; min-height: 200px; width: 100%; max-height: calc(100dvh - var(--head) - 150px); overflow: hidden; border-radius: 14px; background: var(--color-black); }
+.lw-stage { position: relative; aspect-ratio: 16 / 9; min-height: 200px; width: 100%; max-height: calc(100dvh - var(--head) - 150px); overflow: hidden; border-radius: var(--radius-panel); background: var(--color-black); }
 .lw-player, .lw-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .lw-cover { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; }
 .lw-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -150,11 +150,11 @@
 .lw-ten { min-width: 44px; padding-inline: 8px; gap: 4px; font-variant-numeric: tabular-nums; }
 .lw-ten .ico { width: 18px; height: 18px; }
 .lw-controls[data-playing='true'] [data-toggle-play] .ico:first-child, .lw-controls[data-playing='false'] [data-toggle-play] .ico:last-child { display: none; }
-.lw-speed select { min-height: 40px; padding-inline: 8px; font: inherit; font-size: 0.875rem; color: var(--text-primary); background: var(--background); border: 1px solid transparent; border-radius: 8px; cursor: pointer; }
+.lw-speed select { min-height: 40px; padding-inline: 8px; font: inherit; font-size: 0.875rem; color: var(--text-primary); background: var(--background); border: 1px solid transparent; border-radius: var(--radius-md); cursor: pointer; }
 @media (hover: hover) { .lw-speed select:hover { background: var(--hover); } }
 .lw-controls .lw-mark { margin-inline-start: auto; border-color: var(--interactive-border); font-variant-numeric: tabular-nums; }
 .lw-mark .ico { width: 18px; height: 18px; }
-.lw-trouble { display: grid; gap: 12px; padding: 16px; border-radius: 12px; background: var(--warning-wash); }
+.lw-trouble { display: grid; gap: 12px; padding: 16px; border-radius: var(--radius-card); background: var(--warning-wash); }
 .lw-about { display: grid; gap: 12px; min-width: 0; }
 .nt .lw-about h1 { font-size: clamp(1.375rem, 1.2rem + 1cqi, 1.875rem); line-height: 1.2; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .lw-by { color: var(--text-secondary); font-size: 0.9375rem; }
@@ -168,12 +168,12 @@
 .nt :is(.lw-part, .lw-list) h2 { font-size: 1.125rem; letter-spacing: -0.01em; }
 .lw-part p { max-width: 60ch; font-size: 0.9375rem; line-height: 1.5; }
 .lw-markers { display: grid; padding: 0; list-style: none; }
-.lw-markers button { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 12px; align-items: baseline; width: 100%; min-height: 44px; padding: 9px 10px; margin-inline: -10px; font: inherit; text-align: start; color: var(--text-primary); background: none; border: 0; border-radius: 10px; cursor: pointer; }
+.lw-markers button { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 12px; align-items: baseline; width: 100%; min-height: 44px; padding: 9px 10px; margin-inline: -10px; font: inherit; text-align: start; color: var(--text-primary); background: none; border: 0; border-radius: var(--radius-control); cursor: pointer; }
 .lw-markers b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--link); }
 .lw-list { display: grid; align-content: start; gap: 10px; min-width: 0; }
 .lw-list-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
 .lw-list ol { display: grid; gap: 2px; max-height: 32rem; margin-inline: -8px; padding: 2px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; list-style: none; }
-.lw-list li button { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; padding: 6px; font: inherit; text-align: start; color: var(--text-primary); background: none; border: 0; border-radius: 10px; cursor: pointer; }
+.lw-list li button { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; padding: 6px; font: inherit; text-align: start; color: var(--text-primary); background: none; border: 0; border-radius: var(--radius-control); cursor: pointer; }
 .lw-list li button[aria-current] { background: var(--active); }
 @media (hover: hover) { .lw-list li button:hover, .lw-markers button:hover { background: var(--hover); } }
 .lw-thumb { background: var(--surface); }

@@ -3,7 +3,7 @@
 .st { display: grid; align-content: start; gap: var(--space-6); }
 .st > * { min-width: 0; }
 .st > span:empty { display: none; }
-.st-lead, .st-muted { color: var(--text-muted); }
+.st-muted { color: var(--text-muted); }
 .st-small { font-size: var(--fs-small); }
 
 .st-section { display: grid; gap: var(--space-4); padding-top: var(--space-5); border-top: 1px solid var(--border); }
@@ -15,10 +15,10 @@
 .st-list > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding-block: var(--space-3); border-bottom: 1px solid var(--border); }
 .st-list > li:last-child { border-bottom: 0; }
 .st-list > li[data-hue] { position: relative; padding-inline-start: var(--space-4); }
-.st-list > li[data-hue]::before { content: ''; position: absolute; inset-inline-start: 0; top: var(--space-3); bottom: var(--space-3); width: 4px; border-radius: 4px; background: var(--hue); }
+.st-list > li[data-hue]::before { content: ''; position: absolute; inset-inline-start: 0; top: var(--space-3); bottom: var(--space-3); width: 4px; border-radius: var(--radius-xs); background: var(--hue); }
 .st-grow { flex: 1 1 14rem; min-width: 0; }
 
-.st-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 44px; padding-inline: var(--space-4); font: inherit; font-size: 0.875rem; font-weight: 500; color: var(--text-primary); background: transparent; border: 1px solid var(--interactive-border); border-radius: 10px; text-decoration: none; cursor: pointer; }
+.st-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 44px; padding-inline: var(--space-4); font: inherit; font-size: 0.875rem; font-weight: 500; color: var(--text-primary); background: transparent; border: 1px solid var(--interactive-border); border-radius: var(--radius-control); text-decoration: none; cursor: pointer; }
 .st-btn:hover { background: var(--hover); color: var(--text-primary); }
 .st-primary { color: var(--button-primary-text); background: var(--button-primary); border-color: var(--button-primary); }
 .st-primary:hover { color: var(--button-primary-text); background: var(--button-primary-hover); }

@@ -3,11 +3,13 @@
 import type { AlgorithmId } from '../../lib/code/algorithms.ts';
 import { fileAddress, type Ask } from '../../lib/code/address.ts';
 import type { Version, Why as Moment } from '../../lib/code/history.ts';
+import { JOURNAL, journalOf, mendFrom, readJournal } from '../../lib/code/journal.ts';
+import { explain } from '../../lib/code/explain.ts';
 import { LANGUAGES, languageOf, syntaxOf, WEB_START, type LanguageId } from '../../lib/code/languages.ts';
 import { addFile, fileAt, freePath, LIMITS, nameOf, newId, newProject, search, type Project } from '../../lib/code/project.ts';
 import type { Problem, Said } from '../../lib/code/protocol.ts';
 import type { Summary } from '../../lib/code/shelf.ts';
-import { readZip, writeZip, ZIP_BYTES, ZipError } from '../../lib/code/zip.ts';
+import { BACKUP_BYTES, readBackup, readZip, writeZip, ZipError, type Kept } from '../../lib/code/zip.ts';
 import { LESSONS } from '../../content/study/index.ts';
 import { ENVIRONMENTS } from '../../lib/environments.ts';
 import type { IconId } from '../../lib/notes/icons.ts';
@@ -25,6 +27,7 @@ import { Engine, versions, type Outcome, type State } from './engine.ts';
 import { askName, explorer, pointBox, sayBad } from './explorer.ts';
 import { isKept, sizeOf } from './files.ts';
 import { shelf } from './here.ts';
+import { fileIcon, glyph } from './icons.ts';
 import type { Opens, Verdict } from './learn.ts';
 import { restore, versionList, versionView, when } from './past.ts';
 import { keepPrefs, prefs } from './prefs.ts';
@@ -48,26 +51,43 @@ const shownNow = { side: prefs.sideOpen, right: false, results: prefs.resultsOpe
 let view: View = 'editor';
 
 let project: Project = newProject('python', msg('project.new'));
-const JOURNAL = 'paulex-code-journal';
 const spoken = (): ReturnType<typeof languageOf> => languageOf(project.language);
 
 /* ---- Keeping: half a second after the last key, one at a time, and a note of what was not kept yet when the page leaves. */
 const saved = h('span', { class: 'cl-saved', role: 'status' });
 let timer = 0;
 let dirty = false;
-let work: Promise<void> = Promise.resolve();
+/** Between what was taken to be kept and the answer, it is not kept yet. */
+let writing = false;
+/** How long until what could not be kept is tried again. */
+const RETRY = 8000;
+let work: Promise<boolean> = Promise.resolve(true);
 /** The project as it is goes beside its older versions: at each run, before something replaces it, and after a while of writing. */
 let lastKept = 0;
 const PAUSE = 10 * 60_000;
-const remember = async (why: Moment, of = project): Promise<void> => { lastKept = Date.now(); if (await shelf.remember(structuredClone(of), why).catch(() => false) && of === project && sideNow === 'files') void drawPast(); };
+/** The texts of the last version, which what is written is compared with. Without one, they are the ones the project opened with. */
+let base = new Map<string, string>();
+const compareWith = (files: readonly { path: string; text: string }[]): void => { base = new Map(files.map((f) => [f.path, f.text])); editing.compare(); for (const t of tabs.querySelectorAll<HTMLElement>('[data-path]')) dot(t); };
+const remember = async (why: Moment, of = project): Promise<void> => {
+  lastKept = Date.now();
+  const now = structuredClone(of);
+  const added = await shelf.remember(now, why).catch(() => null);
+  if (added === null || of !== project) return;
+  compareWith(now.files);
+  if (added && sideNow === 'files') void drawPast();
+};
 const tell = (text: string, state: string): void => { saved.textContent = text; saved.dataset['state'] = state; };
 function touch(): void { dirty = true; clearTimeout(timer); timer = window.setTimeout(() => { void keep(); }, 500); }
-function keep(): Promise<void> {
+const forget = (id: string): void => { try { localStorage.removeItem(`${JOURNAL}:${id}`); } catch { /* There was none. */ } };
+/** Says whether what was written is kept. */
+function keep(): Promise<boolean> {
   clearTimeout(timer);
   work = work.then(async () => {
-    if (!dirty) return;
+    if (!dirty) return true;
     dirty = false;
+    writing = true;
     const now = project;
+    const was = now.id;
     if (!saved.dataset['state'] || saved.dataset['state'] === 'failed') tell(msg('save.saving'), 'saving');
     try {
       const kept = await shelf.keep(structuredClone(now));
@@ -81,29 +101,41 @@ function keep(): Promise<void> {
         toast(msg('save.newer'));
       }
       if (now === project) { tell(shelf.lasting ? msg('save.saved') : msg('save.memory'), shelf.lasting ? 'saved' : 'failed'); address(); }
-      try { localStorage.removeItem(JOURNAL); } catch { /* There was none. */ }
+      if (shelf.lasting) forget(was);
       keepStored();
       if (now === project && Date.now() - lastKept > PAUSE) void remember('pause', now);
-    } catch { dirty = true; tell(msg('save.failed'), 'failed'); }
+      return true;
+    } catch {
+      dirty = true; tell(msg('save.failed'), 'failed');
+      clearTimeout(timer); timer = window.setTimeout(() => { void keep(); }, RETRY);
+      return false;
+    } finally { writing = false; }
   });
   return work;
 }
 addEventListener('pagehide', () => {
-  if (!dirty) return;
-  try { localStorage.setItem(JOURNAL, JSON.stringify({ id: project.id, rev: project.rev, input: project.input, texts: Object.fromEntries(project.files.filter((f) => !f.bytes).map((f) => [f.path, f.text])), project: project.rev ? null : { ...project, files: project.files.filter((f) => !f.bytes), db: null } })); } catch { /* Too big: the last half second is lost, not the project. */ }
+  if (!dirty && !writing) return;
+  try { localStorage.setItem(`${JOURNAL}:${project.id}`, journalOf(project)); } catch { /* Too big: the last half second is lost, not the project. */ }
   void keep();
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) void keep(); });
+/** What tabs wrote down as they closed, one note for each project. One is forgotten only when it is back in its project. */
 async function recover(): Promise<void> {
-  let note: { id: string; rev: number; input: string; texts: Record<string, string>; project: Project | null } | null = null;
-  try { note = JSON.parse(localStorage.getItem(JOURNAL) ?? 'null'); localStorage.removeItem(JOURNAL); } catch { return; }
-  if (!note?.id || typeof note.texts !== 'object') return;
-  const there = await shelf.get(note.id).catch(() => null);
-  if (!there) { if (note.project) await shelf.keep({ ...note.project, rev: 0 }); return; }
-  if (there.rev !== note.rev) return;
+  if (!shelf.lasting) return;
+  let keys: string[] = [];
+  try { keys = Object.keys(localStorage).filter((k) => k === JOURNAL || k.startsWith(`${JOURNAL}:`)); } catch { return; }
   let some = false;
-  for (const f of there.files) { const text = note.texts[f.path]; if (typeof text === 'string' && text !== f.text) { f.text = text; some = true; } }
-  if (some) { await shelf.keep(there); toast(msg('save.recovered')); }
+  for (const key of keys) {
+    try {
+      const note = readJournal(localStorage.getItem(key));
+      // One that cannot be read is left where it is.
+      if (!note) continue;
+      const { project: back, changed } = mendFrom(await shelf.get(note.id), note, (name) => msg('project.copy', { name }));
+      if (back && changed) { if ((await shelf.keep(back)).result !== 'kept') continue; some = true; }
+      localStorage.removeItem(key);
+    } catch { /* There is no room, or no storage: next time. */ }
+  }
+  if (some) toast(msg('save.recovered'));
 }
 
 /* ---- The parts of the page. */
@@ -113,6 +145,8 @@ const panes = h('div', { class: 'cl-panes' });
 const nothing = h('div', { class: 'cl-nothing', hidden: true }, h('h2', {}, msg('editor.none')), h('p', { class: 'nt-muted' }, msg('editor.noneText')));
 const position = h('span', { class: 'cl-position' });
 const runtime = h('span', { class: 'cl-runtime' });
+const flawCount = h('span', {}, msg('state.noFlaws'));
+const flawButton = h('button', { type: 'button', class: 'cl-flaws', title: msg('panel.problems'), onclick: () => results('problems', true) }, icon('warn'), flawCount);
 const pill = h('span', { class: 'cl-state', role: 'status' });
 const speech = h('span', { class: 'cl-speech', translate: 'no' });
 const nameButton = h('button', { type: 'button', class: 'nt-btn nt-quiet cl-name', 'aria-haspopup': 'menu', onclick: () => { void projectMenu(); } });
@@ -130,11 +164,12 @@ const flaws = new Map<string, Problem[]>();
 let said: Problem[] = [];
 let pane: Pane;
 const editing = makeEditors({
-  typed(path, text) { const f = fileAt(project, path); if (!f) return; f.text = text; touch(); taskView?.stale(); if (prefs.live && project.language === 'web' && looking) { clearTimeout(liveTimer); liveTimer = window.setTimeout(() => { if (looking) void run(); }, 700); } },
-  moved(line, column) { position.textContent = msg('editor.position', { line, column }); },
+  typed(path, text) { const f = fileAt(project, path); if (!f) return; f.text = text; touch(); const t = tabs.querySelector<HTMLElement>(`[data-path="${CSS.escape(path)}"]`); if (t) dot(t); taskView?.stale(); if (prefs.live && project.language === 'web' && looking) { clearTimeout(liveTimer); liveTimer = window.setTimeout(() => { if (looking) void run(); }, 700); } },
+  moved(line, column) { position.textContent = msg('editor.position', { line, column }); position.title = msg('editor.positionSaid', { line, column }); },
   focused(p) { if (pane === p) return; pane = p; if (p.path) { project.active = p.path; marks(); files.draw(); } },
   run: () => { void run(); }, find: () => side('search', true),
   flaws(path, list) { flaws.set(path, list); problems(); },
+  before: (path) => base.get(path) ?? null,
 }, prefs.wrap, prefs.minimap);
 let liveTimer = 0;
 pane = editing.add(panes.appendChild(h('div', { class: 'cl-pane' })));
@@ -174,10 +209,19 @@ function split(): void {
   panes.dataset['split'] = '';
   if (from) void open(project.open.find((p) => p !== from && !fileAt(project, p)?.bytes) ?? from, next);
 }
+/** Whether a file is as in the last version that was kept. */
+function dot(tab: HTMLElement): void {
+  const path = tab.dataset['path']!;
+  const f = fileAt(project, path);
+  const now = Boolean(f && !f.bytes && base.get(path) !== f.text);
+  tab.toggleAttribute('data-changed', now);
+  (tab.firstElementChild as HTMLElement).title = now ? msg('editor.changed', { path }) : path;
+}
 function marks(): void {
-  tabs.replaceChildren(...project.open.map((path) => h('div', { class: 'cl-tab', 'data-here': path === project.active ? '' : null },
-    h('button', { type: 'button', 'aria-current': path === project.active ? 'true' : null, title: path, translate: 'no', onclick: () => { void open(path); }, onauxclick: (e: MouseEvent) => { if (e.button === 1) shut(path); }, oncontextmenu: (e: MouseEvent) => tabMenu(e, path) }, nameOf(path)),
+  tabs.replaceChildren(...project.open.map((path) => h('div', { class: 'cl-tab', 'data-path': path, 'data-here': path === project.active ? '' : null },
+    h('button', { type: 'button', 'aria-current': path === project.active ? 'true' : null, title: path, translate: 'no', onclick: () => { void open(path); }, onauxclick: (e: MouseEvent) => { if (e.button === 1) shut(path); }, oncontextmenu: (e: MouseEvent) => tabMenu(e, path) }, fileIcon(path, Boolean(fileAt(project, path)?.bytes)), nameOf(path), h('i', { class: 'cl-tab-changed', 'aria-hidden': 'true' })),
     h('button', { type: 'button', class: 'cl-tab-close', 'aria-label': msg('editor.closeTab', { name: nameOf(path) }), onclick: () => shut(path) }, icon('close')))));
+  for (const t of tabs.querySelectorAll<HTMLElement>('[data-path]')) dot(t);
   tabs.querySelector('[data-here]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   const { active } = project;
   crumbs.replaceChildren(h('span', { translate: 'no' }, project.name), ...(active?.split('/').map((p) => h('span', { translate: 'no' }, p)) ?? []));
@@ -289,7 +333,9 @@ async function run(): Promise<void> {
   const why = whyText(o);
   if (why) consoleLog.write('err', `${why}\n`);
   if (o.detail && o.why === 'broken') consoleLog.write('note', `${o.detail.slice(0, 300)}\n`);
-  if (!o.why || o.state === 'limit') consoleLog.write('note', `${msg('panel.ended', { time: seconds(o.ms) })}\n`);
+  const help = o.error && o.why !== 'link' ? helpFor(`${o.error.name}: ${o.error.message}`) : null;
+  if (help) consoleLog.write('note', `${help}\n`);
+  if (!o.why || o.state === 'limit') consoleLog.write('note', `${msg(o.state === 'limit' ? 'panel.endedCut' : o.error ? 'panel.endedWrong' : 'panel.ended', { time: seconds(o.ms) })}\n`);
   said = [...o.problems, ...(o.error && o.why !== 'link' ? [{ ...o.error, message: `${o.error.name}: ${o.error.message}`, code: '', error: true }] : []), ...(o.link ? [{ message: why!, path: o.link.path, line: o.link.line, column: null, code: '', error: true }] : [])];
   editing.mark(said); problems();
   if (o.state === 'error' && !rich && ran.language !== 'sql') results(o.why === 'compile' ? 'problems' : 'console');
@@ -297,11 +343,14 @@ async function run(): Promise<void> {
   if (ran.language === 'sql' && ran.settings.keepDb && o.db) { ran.db = o.db; touch(); }
   void aboutRuntime();
 }
+const helpFor = (message: string): string | null => { const e = explain(project.language, message); return e && msg('panel.why', { text: msg(`help.${e.id}`, { what: e.what }) }); };
 function problems(): void {
   // What a run said of a line, and what the grammar says of it now, are one problem.
   const all = [...said, ...[...flaws.values()].flat().filter((f) => fileAt(project, f.path!) && !said.some((s) => s.path === f.path && s.line === f.line))];
-  problemList.replaceChildren(...all.slice(0, 200).map((p) => problemItem(p, go)));
+  problemList.replaceChildren(...all.slice(0, 200).map((p) => problemItem(p, go, p.error ? helpFor(p.message) : null)));
   problemEmpty.hidden = all.length > 0;
+  flawCount.textContent = all.length ? msg('state.flaws', { count: all.length }) : msg('state.noFlaws');
+  flawButton.dataset['kind'] = all.some((p) => p.error) ? 'error' : all.length ? 'warning' : 'none';
   const tab = resultTabs.querySelector('[data-tab="problems"] b');
   if (tab) { tab.textContent = all.length ? intl.number(all.length) : ''; tab.toggleAttribute('data-error', all.some((p) => p.error)); }
 }
@@ -368,13 +417,17 @@ function drawTests(all: readonly (Verdict | undefined)[]): void {
 
 /* ---- The bar of activities, and the section of each. */
 type SideTab = 'files' | 'search' | 'projects' | 'tasks' | 'docs' | 'lab' | 'settings';
-const SIDE: readonly (readonly [SideTab, IconId])[] = [['files', 'sheets'], ['search', 'search'], ['projects', 'folder'], ['tasks', 'task'], ['docs', 'library'], ['lab', 'lab'], ['settings', 'tune']];
+const SIDE: readonly (readonly [SideTab, IconId])[] = [['files', 'sheets'], ['search', 'search'], ['projects', 'list'], ['tasks', 'task'], ['docs', 'library'], ['lab', 'lab'], ['settings', 'tune']];
 let sideNow: SideTab = 'files';
 const found = h('div', { class: 'cl-found' });
 const asked = h('input', { type: 'search', 'aria-label': msg('search.label'), placeholder: msg('search.label'), oninput: () => find() });
 function find(): void {
-  const hits = search(project, asked.value.trim());
-  found.replaceChildren(h('p', { class: 'nt-muted nt-small', role: 'status' }, !asked.value.trim() ? '' : hits.length ? msg('search.count', { count: hits.length }) : msg('search.none')),
+  const words = asked.value.trim();
+  const hits = search(project, words);
+  const named = words ? project.files.filter((f) => f.path.toLocaleLowerCase().includes(words.toLocaleLowerCase())).slice(0, 20) : [];
+  found.replaceChildren(
+    ...(named.length ? [h('h3', {}, msg('search.files')), h('ul', { role: 'list' }, ...named.map((f) => h('li', {}, h('button', { type: 'button', class: 'cl-link', translate: 'no', onclick: () => { void open(f.path); } }, fileIcon(f.path, Boolean(f.bytes)), h('span', {}, f.path))))), h('h3', {}, msg('search.lines'))] : []),
+    h('p', { class: 'nt-muted nt-small', role: 'status' }, !words ? '' : hits.length ? msg('search.count', { count: hits.length }) : msg('search.none')),
     h('ul', { role: 'list' }, ...hits.map((x) => h('li', {}, h('button', { type: 'button', class: 'cl-link', translate: 'no', onclick: () => go(x.path, x.line, x.column) }, h('span', {}, h('small', {}, `${x.path}:${x.line}`), h('code', {}, x.text)))))));
 }
 const pastList = h('ul', { role: 'list' });
@@ -417,16 +470,14 @@ async function drawSide(): Promise<void> {
 async function openExample(id: string, link: Project['link'] = null): Promise<boolean> {
   const l = await lessonsOf();
   const e = l.EXAMPLES.find((x) => x.id === id);
-  if (e) await start({ ...newProject(e.language, l.exampleTitle(e), e.files), input: e.input ?? '', link });
-  return Boolean(e);
+  return e ? start({ ...newProject(e.language, l.exampleTitle(e), e.files), input: e.input ?? '', link }) : false;
 }
 async function openTask(id: string, link: Project['link'] = null): Promise<boolean> {
   const l = await lessonsOf();
   const task = l.taskOf(id);
   if (!task) return false;
-  await keep();
   const was = (await shelf.list()).find((s) => s.task === id);
-  if (was) await openProject(was.id); else await start({ ...newProject(task.language, l.titleOf(task), task.files), task: id, link });
+  if (!await (was ? openProject(was.id) : start({ ...newProject(task.language, l.titleOf(task), task.files), task: id, link }))) return false;
   right('task', true);
   return true;
 }
@@ -445,20 +496,35 @@ async function listProjects(): Promise<void> {
     all.length ? h('ul', { role: 'list' }, ...all.slice(0, 100).map((s) => h('li', {}, h('button', { type: 'button', class: 'cl-link', 'aria-current': s.id === project.id ? 'true' : null, onclick: () => { void openProject(s.id); } }, icon(s.task ? 'task' : 'folder'), h('span', {}, h('b', { dir: 'auto' }, s.name), h('small', {}, `${languageOf(s.language).name}, ${msg('project.files', { count: s.files })}, ${intl.date(s.updatedAt, { day: 'numeric', month: 'short' })}`)))))) : h('p', { class: 'nt-muted nt-small' }, msg('project.none')));
 }
 const chooseNew = (from: HTMLElement, more: Partial<Project> = {}): void => { menu(LANGUAGES.map((l) => ({ label: l.name, hint: l.runs ? msg('kind.runs') : msg('kind.edit'), run: () => { void start({ ...newProject(l.id, msg('project.new')), ...more }); } })), { from, label: msg('project.chooseLanguage') }); };
-async function start(p: Project): Promise<void> { await keep(); put(p); dirty = true; await keep(); if (sideNow === 'projects') void listProjects(); }
+/** Before another project takes the place of this one. What could not be kept is only here: then this one stays. */
+async function part(): Promise<boolean> { while (await keep()) if (!dirty) return true; toast(msg('save.stay'), { label: msg('project.export'), run: exportZip }); return false; }
+async function start(p: Project): Promise<boolean> { if (!await part()) return false; put(p); dirty = true; await keep(); if (sideNow === 'projects') void listProjects(); return true; }
 async function openProject(id: string): Promise<boolean> {
-  await keep();
-  if (id === project.id && project.rev) return true;
+  if (id === project.id && project.rev) { void keep(); return true; }
+  if (!await part()) return false;
   const p = await shelf.get(id).catch(() => null);
   if (!p) { toast(msg('project.missing')); return false; }
   put(p);
   return true;
 }
 const zipPick = h('input', { type: 'file', accept: '.zip,application/zip', hidden: true, onchange: () => { const f = zipPick.files?.[0]; zipPick.value = ''; if (f) void importZip(f); } });
+/** The projects taken away together come back beside the ones that are here: none is written over. */
+async function bringAll(list: readonly Kept[], left: readonly string[]): Promise<boolean> {
+  if (!list.length) throw new ZipError('broken');
+  const made = list.map((k): Project => ({ ...newProject(k.language, k.name || msg('project.new'), [['x', '']]), files: k.files, folders: k.folders, input: k.input, main: k.main, active: k.main, open: [k.main] }));
+  // All but the last go straight to the shelf; the last one opens, as any project that is started does.
+  for (const p of made.slice(0, -1)) if (!("rev" in await shelf.keep(p))) throw new ZipError('broken');
+  if (!await start(made.at(-1)!)) return false;
+  toast([msg('zip.back', { count: made.length }), left.length ? msg('zip.left', { count: left.length, names: left.slice(0, 3).join(', ') }) : ''].filter(Boolean).join(' '));
+  return true;
+}
 export async function importZip(file: File): Promise<boolean> {
   try {
-    if (file.size > ZIP_BYTES) throw new ZipError('too-big');
-    const { files: list, left } = await readZip(await file.arrayBuffer());
+    if (file.size > BACKUP_BYTES) throw new ZipError('too-big');
+    const data = await file.arrayBuffer();
+    const all = await readBackup(data);
+    if (all) return await bringAll(all.projects, all.left);
+    const { files: list, left } = await readZip(data);
     if (!list.length) throw new ZipError('broken');
     const has = (ext: string): boolean => list.some((f) => f.path.toLowerCase().endsWith(`.${ext}`));
     const l = has('html') ? languageOf('web') : LANGUAGES.find((x) => x.id !== 'web' && has(x.extension)) ?? languageOf(project.language);
@@ -467,7 +533,7 @@ export async function importZip(file: File): Promise<boolean> {
     for (const f of list) if (addFile(p, f)) left.push(f.path);
     const first = p.files.find((f) => nameOf(f.path) === l.main) ?? p.files.find((f) => f.path.endsWith(`.${l.extension}`)) ?? p.files[0]!;
     p.main = first.path; p.active = first.path; p.open = [first.path];
-    await start(p);
+    if (!await start(p)) return false;
     if (left.length) toast(msg('zip.left', { count: left.length, names: left.slice(0, 3).join(', ') }));
     return true;
   } catch (e) { toast(msg(`zip.${e instanceof ZipError ? e.why : 'broken'}`)); return false; }
@@ -493,6 +559,7 @@ async function projectMenu(): Promise<void> {
 async function eraseProject(): Promise<void> {
   clearTimeout(timer); dirty = false; await work;
   await shelf.remove(project.id).catch(() => {});
+  forget(project.id);
   // Nothing takes its place by itself: the start screen has the others.
   project = newProject('python', msg('project.new'));
   location.hash = '';
@@ -523,7 +590,8 @@ function changeLanguage(id: LanguageId): void {
 function put(p: Project): void {
   stop();
   engine.own(p.id);
-  page?.stop(); looking = false; lastKept = Date.now(); ranAt = '';
+  page?.stop(); looking = false; ranAt = '';
+  const opened = lastKept = Date.now();
   project = p;
   flaws.clear(); said = [];
   editing.clear();
@@ -531,6 +599,8 @@ function put(p: Project): void {
   consoleLog.clear(); outputLog.clear();
   input.value = p.input;
   asked.value = '';
+  compareWith(p.files.filter((f) => !f.bytes));
+  if (p.rev) void shelf.versions(p.id).then(([last]) => { if (last && p === project && lastKept === opened) compareWith(last.files); }, () => {});
   title(); origin(); drawTests([]); settle(); problems();
   if (room !== 'wide') view = 'editor';
   if (shownNow.right && !inherent(rightNow)) { shownNow.right = false; }
@@ -545,7 +615,7 @@ function put(p: Project): void {
 function settle(): void {
   const l = spoken();
   speaks.value = l.id;
-  speech.textContent = `${l.name} · UTF-8`;
+  speech.replaceChildren(h('span', {}, 'UTF-8'), h('span', {}, l.name));
   state(l.runs ? 'unloaded' : 'edit');
   void aboutRuntime();
   resultTabs.querySelector<HTMLElement>('[data-tab="input"]')!.hidden = !l.input;
@@ -692,7 +762,7 @@ function dress(): void {
 /* ---- The whole screen, where the browser lets it. */
 const full = button(msg('bar.full'), 'full', () => { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen().catch(() => {}); }, { 'aria-pressed': 'false' });
 full.hidden = !document.fullscreenEnabled;
-document.addEventListener('fullscreenchange', () => { const on = Boolean(document.fullscreenElement); const label = on ? msg('bar.unfull') : msg('bar.full'); full.setAttribute('aria-pressed', String(on)); full.setAttribute('aria-label', label); full.title = label; });
+document.addEventListener('fullscreenchange', () => { const on = Boolean(document.fullscreenElement); const label = on ? msg('bar.unfull') : msg('bar.full'); full.setAttribute('aria-pressed', String(on)); full.setAttribute('aria-label', label); full.title = label; full.replaceChildren(glyph(on ? 'collapse' : 'expand')); });
 
 /* ---- Where everything is. */
 const rightToggle = button(msg('bar.right'), 'aside', () => { if (shownNow.right) { shownNow.right = false; lay(); } else right(rightNow, true); });
@@ -777,7 +847,7 @@ function commands(): Entry[] {
     ...(full.hidden ? [] : [command(msg('bar.full'), 'full', () => full.click())]), command(msg('bar.home'), 'pcode', () => { location.hash = ''; }),
   ];
 }
-const fileEntries = (): Entry[] => project.files.map((f) => ({ title: f.path, icon: f.bytes ? 'image' : 'file', kind: msg('quick.file'), own: true, run: () => { void open(f.path); } }));
+const fileEntries = (): Entry[] => project.files.map((f) => ({ title: f.path, icon: 'file', file: f.path, kind: msg('quick.file'), own: true, run: () => { void open(f.path); } }));
 async function everything(): Promise<Entry[]> {
   const [l, all] = await Promise.all([lessonsOf(), shelf.list().catch((): Summary[] => [])]);
   const about = (id: string): string => LANGUAGES.find((x) => x.id === id)?.name ?? '';
@@ -793,16 +863,16 @@ const ask = (only: boolean): void => { if (only) quick(msg('quick.commands'), as
 const toggleSide = (): void => { if (room === 'phone') side(sideNow, true); else { shownNow.side = !shownNow.side; if (room === 'tight') shownNow.right = false; lay(true); } };
 
 /* ---- The page. */
-const symbol = h('button', { type: 'button', class: 'nt-btn nt-quiet nt-square cl-mark', 'aria-label': msg('bar.places'), title: msg('bar.places'), 'aria-haspopup': 'menu', onclick: () => menu([
+const symbol = h('button', { type: 'button', class: 'nt-btn nt-quiet cl-mark', 'aria-label': msg('bar.places'), title: msg('bar.places'), 'aria-haspopup': 'menu', onclick: () => menu([
   { label: msg('bar.home'), icon: 'pcode', run: () => { location.hash = ''; } },
   ...ENVIRONMENTS.filter((e) => e.id !== 'code').map((e, i): Item => ({ label: e.name ?? msg(`place.${e.id as 'courses'}`), icon: e.icon, line: i === 0, run: () => { void keep().then(() => location.assign(url(e.href))); } })),
-], { from: symbol, label: msg('bar.places') }) }, icon('pcode'));
+], { from: symbol, label: msg('bar.places') }) }, icon('pcode'), h('b', { translate: 'no' }, 'PCode'));
 const askButton = h('button', { type: 'button', class: 'cl-ask', 'aria-label': msg('quick.all'), 'aria-keyshortcuts': mac ? 'Meta+K' : 'Control+K', onclick: () => ask(false) }, icon('search'), h('span', {}, msg('quick.all')), h('kbd', { 'data-key': key('Ctrl K') }));
 const tuneButton = button(msg('bar.settings'), 'tune', () => side('settings', true));
 tuneButton.classList.add('cl-tune'); full.classList.add('cl-full'); rightToggle.classList.add('cl-aside');
 const top = h('div', { class: 'cl-top', role: 'toolbar', 'aria-label': msg('bar.tools') }, symbol, back, nameButton, h('span', { class: 'cl-gap' }), askButton, h('span', { class: 'cl-gap' }), speaks, runButton, stopButton, notesButton, tuneButton, full, rightToggle);
 const centre = h('section', { class: 'cl-centre', 'aria-label': msg('bar.editor') }, h('div', { class: 'cl-tabs-bar' }, tabs, splitButton, editMenu), crumbs, panes, picture, nothing, keys, handle('results', msg('side.panelHeight')), resultPanel);
-body.replaceChildren(h('h1', { class: 'sr-only', translate: 'no' }, 'PCode'), top, h('div', { class: 'cl-work' }, h('div', { class: 'cl-rail' }, sideTabs), sideBar, handle('side', msg('side.width')), centre, handle('right', msg('side.rightWidth')), rightBar, veil), h('div', { class: 'cl-status' }, saved, position, h('span', { class: 'cl-gap' }), runtime, speech, pill), nav, zipPick);
+body.replaceChildren(h('h1', { class: 'sr-only', translate: 'no' }, 'PCode'), top, h('div', { class: 'cl-work' }, h('div', { class: 'cl-rail' }, sideTabs), sideBar, handle('side', msg('side.width')), centre, handle('right', msg('side.rightWidth')), rightBar, veil), h('div', { class: 'cl-status' }, saved, flawButton, h('span', { class: 'cl-gap' }), runtime, position, speech, pill), nav, zipPick);
 const notes = beside({ root, subject: () => ({ id: `codigo-${project.id}`, draft: { title: msg('notes.title', { name: project.name }) } }) });
 dress();
 if (room !== 'wide') shownNow.side = false;
@@ -860,8 +930,7 @@ export async function enter(ask: Ask): Promise<boolean> {
     const { link } = ask;
     const was = link && (await shelf.list().catch((): Summary[] => [])).find((s) => s.link === link.path);
     if (was) return openProject(was.id);
-    await start(link ? { ...newProject(ask.language ?? 'python', link.title || msg('project.new')), link } : newProject(ask.language ?? 'python', msg('project.new')));
-    return true;
+    return start(link ? { ...newProject(ask.language ?? 'python', link.title || msg('project.new')), link } : newProject(ask.language ?? 'python', msg('project.new')));
   })();
   // Seen when each part has its place (pcode.css), and not while they find it. A tab nobody looks at draws no frame: it does not wait.
   if (!('ready' in body.dataset)) await Promise.race([new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))), new Promise((r) => setTimeout(r, 120))]);

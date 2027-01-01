@@ -1,7 +1,6 @@
 // How each block of a document is drawn and touched. Blocks that are written in keep the caret of the browser;
 // the others are one thing, with their own controls.
 import type { Node as PMNode } from 'prosemirror-model';
-import { NodeSelection } from 'prosemirror-state';
 import type { EditorView, NodeView } from 'prosemirror-view';
 import { langOf, LANGS } from '../../../lib/notes/code.ts';
 import { TONES, type Tone } from '../../../lib/notes/schema.ts';
@@ -19,7 +18,6 @@ export interface Block extends NodeView { dom: HTMLElement }
 export type MakeBlock = (node: PMNode, view: EditorView, pos: Pos) => Block;
 
 export const setAttr = (view: EditorView, pos: Pos, name: string, value: unknown): void => { const p = pos(); if (p !== undefined) view.dispatch(view.state.tr.setNodeAttribute(p, name, value)); };
-export const select = (view: EditorView, pos: Pos): void => { const p = pos(); if (p !== undefined) view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, p))); };
 /** Changes inside its controls are its own business. */
 const own = (contentDOM?: HTMLElement) => ({ ignoreMutation: (m: { type: string; target: Node }) => m.type !== 'selection' && !contentDOM?.contains(m.target) });
 

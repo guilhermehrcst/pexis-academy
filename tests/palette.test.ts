@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { contrast } from '../src/lib/contrast.ts';
 import { AREA_ORDER, SUBJECTS } from '../src/lib/taxonomy.ts';
 import { COLOR_NAMES, COLORS, PALETTE } from '../src/lib/notes/model.ts';
@@ -83,4 +83,11 @@ test('the closing picture has one line per area, inside its frame', () => {
   assert.deepEqual(lines.map(({ area }) => area), [...AREA_ORDER]);
   assert.equal(new Set(lines.map(({ d }) => d)).size, lines.length);
   for (const { d } of lines) for (const y of d.replace(/H[\d.]+/, '').split(/[MC ]+/).slice(1).filter((_, i) => i % 2)) assert.ok(Number(y) >= 0 && Number(y) <= WEAVE.height);
+});
+
+test('corners come from one scale', () => {
+  const at = new URL('../src/', import.meta.url);
+  const files = readdirSync(at, { recursive: true }).map(String).filter((f) => /\.(css|astro)$/.test(f));
+  assert.ok(files.length > 50);
+  for (const f of files) assert.doesNotMatch(readFileSync(new URL(f.replaceAll('\\', '/'), at), 'utf8'), /border-radius: (?:4|6|8|10|12|14)px *[;}]/, `${f}: a corner of the scale written as a number (src/styles/tokens.css)`);
 });

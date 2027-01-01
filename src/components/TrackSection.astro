@@ -19,6 +19,6 @@ const { id, title, why, track, featured = false, area } = Astro.props;
   .head { max-width: var(--measure); margin-bottom: var(--space-5); }
   h2 { font-size: var(--fs-h2); }
   /* A section about one area opens with a stroke of its colour. */
-  .track[data-hue] h2::before { content: ''; display: block; width: 3.5rem; height: 6px; margin-bottom: var(--space-3); border-radius: 6px; background: var(--hue); }
+  .track[data-hue] h2::before { content: ''; display: block; width: 3.5rem; height: 6px; margin-bottom: var(--space-3); border-radius: var(--radius-sm); background: var(--hue); }
   .why { margin-top: var(--space-3); color: var(--muted); }
 </style>

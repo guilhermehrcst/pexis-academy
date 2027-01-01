@@ -4,6 +4,7 @@ import Icon from '../notes/Icon.astro';
 import Atom from './Atom.astro';
 import Balloon from './Balloon.astro';
 import Cover from './Cover.astro';
+import Doing from './Doing.astro';
 import Engine from './Engine.astro';
 import Programs from './Programs.astro';
 import Ruler from './Ruler.astro';
@@ -33,10 +34,7 @@ const others = EXHIBITIONS.filter((x) => e.near.includes(x.id));
   <header class="mu-head">
     <h2 class="editorial-heading" id={`${e.id}-titulo`} tabindex="-1" data-room-title>{m[`show.${e.id}`]}</h2>
     <p class="mu-lead">{m[`lead.${e.id}`]}</p>
-    <div class="mu-doing" data-doing hidden>
-      <button class="mu-btn" type="button" data-note><Icon name="pencil" /><span>{m['room.note']}</span></button>
-      <button class="mu-btn" type="button" data-share><Icon name="link" /><span>{m['room.share']}</span></button>
-    </div>
+    <Doing />
     <div class="mu-face" data-kind={e.model}><Cover show={e} great /></div>
   </header>
 

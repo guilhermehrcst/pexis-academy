@@ -228,6 +228,25 @@ export const groups = ({ scenario, fresh, at, outside }) => {
     },
 
     async watching() {
+      await scenario('video: the page is there at once, whatever came glued to its address; a cover that does not come leaves no broken picture', async () => {
+        const context = await fresh({ viewport: { width: 1200, height: 800 } });
+        const page = await context.newPage();
+        for (const path of ['/cursos/assistir/#v=ClFyG_x2-9k', '/cursos/assistir/?fbclid=x#v=ClFyG_x2-9k', '/cursos/assistir/?v=xx']) {
+          await page.goto('about:blank');
+          await page.goto(at(path), { waitUntil: 'domcontentloaded' });
+          // Less than what theme.js waits for a page that never says it is drawn.
+          await page.locator('main h1').waitFor({ timeout: 2000 });
+        }
+        await context.close();
+        const shut = await fresh({ viewport: { width: 1200, height: 800 }, javaScriptEnabled: true });
+        await shut.route(/ytimg/, (route) => route.fulfill({ status: 200, contentType: 'text/html', body: 'closed' }));
+        const courses = await shut.newPage();
+        await courses.goto(at('/cursos/'));
+        await courses.locator('.video .cover').first().scrollIntoViewIfNeeded();
+        await courses.waitForFunction(() => document.querySelector('.video .cover img').hidden);
+        assert.equal(await courses.locator('.video .cover .line').first().isVisible(), true);
+        await shut.close();
+      });
       await scenario('video: nothing of YouTube is asked for before Assistir; then the official player opens without cookies', async () => {
         const { context, page, asked } = await watching();
         await page.goto(at(`/cursos/assistir/#lista=${LIST}`));

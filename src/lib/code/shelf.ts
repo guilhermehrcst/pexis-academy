@@ -23,15 +23,34 @@ export function memory(): Backing {
 const asked = <T>(r: IDBRequest<T>): Promise<T> => new Promise((done, fail) => { r.onsuccess = () => done(r.result); r.onerror = () => fail(r.error); });
 export async function stored(factory: IDBFactory | undefined): Promise<Backing | null> {
   if (!factory) return null;
+  let db: Promise<IDBDatabase> | null = null;
+  const connect = (): Promise<IDBDatabase> => {
+    db ??= new Promise<IDBDatabase>((done, fail) => {
+      const open = factory.open(DB_NAME, DB_VERSION);
+      open.onupgradeneeded = () => { for (const s of STORES) if (!open.result.objectStoreNames.contains(s)) open.result.createObjectStore(s, { keyPath: 'id' }); };
+      const t = setTimeout(() => fail(new Error('late')), 8000);
+      open.onblocked = () => fail(new Error('blocked'));
+      asked(open).then((d) => {
+        clearTimeout(t);
+        // A newer page wants to change the database, or the system closed it: the next use opens it again.
+        d.onversionchange = () => { d.close(); db = null; };
+        d.onclose = () => { db = null; };
+        done(d);
+      }, fail);
+    });
+    db.catch(() => { db = null; });
+    return db;
+  };
+  const begin = async (stores: readonly Store[], write: boolean): Promise<IDBTransaction> => {
+    const start = (d: IDBDatabase) => d.transaction([...stores], write ? 'readwrite' : 'readonly');
+    try { return start(await connect()); } catch { db = null; return start(await connect()); }
+  };
   try {
-    const open = factory.open(DB_NAME, DB_VERSION);
-    open.onupgradeneeded = () => { for (const s of STORES) if (!open.result.objectStoreNames.contains(s)) open.result.createObjectStore(s, { keyPath: 'id' }); };
-    const db = await new Promise<IDBDatabase>((done, fail) => { const t = setTimeout(() => fail(new Error('late')), 8000); open.onblocked = () => fail(new Error('blocked')); asked(open).then((d) => { clearTimeout(t); done(d); }, fail); });
-    db.onversionchange = () => db.close();
+    await connect();
     return {
-      lasting: true, close: () => db.close(),
+      lasting: true, close: () => { void db?.then((d) => d.close(), () => {}); db = null; },
       async tx(stores, write, run) {
-        const t = db.transaction([...stores], write ? 'readwrite' : 'readonly');
+        const t = await begin(stores, write);
         const end = new Promise<void>((done, fail) => { t.oncomplete = () => done(); t.onabort = () => fail(t.error ?? new Error('aborted')); t.onerror = () => fail(t.error); });
         end.catch(() => { /* told by the await below */ });
         try {

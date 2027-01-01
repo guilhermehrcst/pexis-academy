@@ -12,6 +12,8 @@ import microsoft from '../assets/providers/microsoft.png';
 
 export interface Mark {
   src: ImageMetadata;
+  /** Width and height of the file. Said here, and not read from `src`: reading them there makes the build publish the whole original. */
+  canvas: [number, number];
   /** The institution's name, as the image's alt text. */
   alt: string;
   /**
@@ -31,16 +33,16 @@ export interface Mark {
 }
 
 export const marks = {
-  harvard: { src: harvard, alt: 'Harvard University', bbox: [7, 5, 2098, 2040], h: 40 },
+  harvard: { src: harvard, canvas: [2107, 2048], alt: 'Harvard University', bbox: [7, 5, 2098, 2040], h: 40 },
   // White artwork on transparency: on the page's white it would vanish, so it sits on the ink.
-  mit: { src: mit, alt: 'MIT OpenCourseWare', bbox: [60, 186, 1540, 444], h: 18, ground: 'ink' },
-  fgv: { src: fgv, alt: 'FGV', bbox: [15, 142, 728, 270], h: 22 },
-  cisco: { src: cisco, alt: 'Cisco Networking Academy', bbox: [0, 9, 867, 203], h: 28 },
-  bradesco: { src: bradesco, alt: 'Fundação Bradesco', bbox: [323, 324, 4639, 1287], h: 24 },
+  mit: { src: mit, canvas: [1600, 630], alt: 'MIT OpenCourseWare', bbox: [60, 186, 1540, 444], h: 18, ground: 'ink' },
+  fgv: { src: fgv, canvas: [743, 413], alt: 'FGV', bbox: [15, 142, 728, 270], h: 22 },
+  cisco: { src: cisco, canvas: [874, 220], alt: 'Cisco Networking Academy', bbox: [0, 9, 867, 203], h: 28 },
+  bradesco: { src: bradesco, canvas: [4962, 1610], alt: 'Fundação Bradesco', bbox: [323, 324, 4639, 1287], h: 24 },
   // The horizontal signature (the four squares and the wordmark), as supplied: 2172 x 724, RGBA,
   // transparent around the artwork. The box is the visible area (alpha > 8); the height is that of
   // the squares, which is what sits beside Fundação Bradesco's mark in the partnership.
-  microsoft: { src: microsoft, alt: 'Microsoft', bbox: [64, 147, 2110, 579], h: 22 },
+  microsoft: { src: microsoft, canvas: [2172, 724], alt: 'Microsoft', bbox: [64, 147, 2110, 579], h: 22 },
 } satisfies Record<string, Mark>;
 
 /** The marks that stand for provider names used in the catalogue, in reading order. */

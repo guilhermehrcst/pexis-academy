@@ -9,8 +9,7 @@ The stack is Astro with plain CSS:
 - Colours live once, in `src/styles/tokens.css`, for the catalogue, the Home and Notes+; no hex code appears anywhere else (tested),
   but the seven pens Notes+ had before (`src/styles/notes.css`), frozen because they are in saved drawings.
 - Component styles are scoped in their `.astro` files.
-- There is no UI framework or animation library. JavaScript: the search on `/buscar/`, and on every page one
-  small script that only places the header menus (`src/scripts/menu-placement.ts`).
+- There is no UI framework or animation library: CSS, SVG and the Web Animations API.
 
 ## Colour
 
@@ -44,12 +43,13 @@ sidebar, the bars and the navigation never take a colour (tested). Neutrals, but
 - **Scale.** Fluid tokens, one continuous function of the width: `--fs-small`, `--fs-body`, `--fs-lead`,
   `--fs-h3`, `--fs-h2`, `--fs-h1` and `--fs-hero`.
 - **Display weights.** 440–460, with negative tracking.
-- **Labels.** Eyebrows and list captions are small uppercase at 0.08em, for one or two words only.
 
 ## Space and layout
 
 - **Spacing.** Tokens `--space-1` to `--space-8`; the last two are fluid.
 - **Container.** `.wrap`, with a max width of `--page` (72rem) plus gutters `--gutter` (16–40px).
+- **Corners.** One scale in `tokens.css`: `--radius-xs` 4, `-sm` 6, `-md` 8, `-control` 10, `-card` 12, `-panel` 14. `--radius` and `--radius-lg` are
+  the control and the panel of each environment, and point at it. A corner of the scale written as a number fails `tests/palette.test.ts`.
 - **Borders.** Never put a border on `.wrap` itself, because its padding is the gutter. Use an inner
   element (fixed twice in V0.3).
 - **Thumbnails.** Every picture of a course, a playlist or a lesson is a `.video-thumbnail` (`src/styles/global.css`): 16:9, corners of
@@ -65,10 +65,10 @@ sidebar, the bars and the navigation never take a colour (tested). Neutrals, but
 | Component | What it is |
 | --- | --- |
 | `SiteHeader` | One bar, 68px, sticky, on the page ground (`--background`), up to 1600px wide. Three regions: the brand (one link home), the four environments (Cursos, Biblioteca, Museu, PCode, each a link with its line of colour), the search and "Abrir Notes+". `src/scripts/header.ts` runs the panel of a narrow screen. Cursos and Biblioteca have the same doors in their own bar (`src/layouts/Learn.astro`). |
-| `SiteFooter` | Six columns of real places on the page ground (six from 1000px, three, two on a phone), neutral: no colour of a discipline. Under them the symbol, the year and the motto, then `ThemePill` (system, light, dark). Pages that do not exist yet are not listed. |
+| `SiteFooter` | On the Home only. Six columns of real places on the page ground (six from 1000px, three, two on a phone), neutral: no colour of a discipline. Under them the symbol, the year and the motto, then `ThemePill` (system, light, dark). Pages that do not exist yet are not listed. |
 | `BrandMark`, `NeuralMark` | The owner's symbol (three connected neurons, `src/assets/brand/paulex-edu.svg`) and "Paulex Edu" in type, in one colour. The symbol is never redrawn, mirrored, coloured by a discipline or moved, and does not replace an icon of the workspace. Notes+ keeps its own mark. |
 | Shelves and rooms | `/biblioteca/` and `/museu/` are whole pages without script (every work and every room in the HTML); with it, the address chooses what is seen (docs/architecture.md). A cover is drawn from the title and the author (`src/styles/covers.css`), never copied from a publisher. |
-| `PageIntro` | Surface band with a breadcrumb (Início → section), a blue eyebrow, a serif H1 and a lead. |
+| `PageIntro` | Surface band with a breadcrumb (Início → section), a serif H1 and a lead. |
 | `PreparingNote` | The state of a path in preparation, said once ([data-preparing]). |
 | `home/HeroTitle` | "Aprenda sem limites." as type that moves: three words take turns in one reserved cell, letter by letter in the pen colours, over an organic line (`src/lib/home/hero.ts`). Once when first seen, in less than 5 s, and again when pointed at or come back to; then still, so it needs no pause (WCAG 2.2.2). One sentence for screen readers and without script; still with reduced motion. |
 | `home/Demo` | Notes+ drawn in its own parts, in eight scenes (`src/lib/home/demo.ts`). The first plays by itself, in less than 5 s; the others when they are opened; each rests at its end. No controls of media. Example data, said so. |
@@ -92,9 +92,17 @@ Lists are ruled rows.
 
 ## Motion
 
-Only hover and focus transitions (180ms; on the Home V2 cards a 3–4px lift, a slight zoom of the illustration or photo, and the area cards straightening) and the hero's entrance. All of it is off under
-`prefers-reduced-motion` (global rule, checked in dist). There is no scroll hijacking, parallax or
-carousel.
+| Token | Time | For |
+| --- | --- | --- |
+| `--motion-feedback` | 120ms | the answer to a press |
+| `--motion-micro` | 180ms | colour, a small change, hover and focus |
+| `--motion-part` | 300ms | a part that opens, the turn of a page of a volume |
+| `--motion-section` | 500ms | a section seen for the first time |
+
+What arrives slows down (`--ease-out`). Notes+ (`src/styles/notes.css`) and PCode (`src/styles/pcode.css`) have their own times for panels, tabs and menus.
+Sequences that play by themselves last less than 5 s and then rest, so they need no pause button. Movement that follows the hand uses springs
+(`src/lib/notes/spring.ts`) and can be taken back half way. `prefers-reduced-motion` turns everything off (`global.css`, checked in dist). No scroll
+hijacking, parallax or carousel. A name of a token that is read and not declared does nothing in silence: look for it in `tokens.css` first.
 
 ## Barriers
 

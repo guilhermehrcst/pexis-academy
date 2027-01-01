@@ -1,6 +1,6 @@
 // What there is to learn from: examples, exercises, a page of consultation, and the mistakes that came back. An exercise is checked by
 // running the program itself, in the same box as Executar; there is no model of a language here, and no opinion.
-import { EXAMPLES, type Example } from '../../content/code/examples.ts';
+import { EXAMPLES, SCIENCE, type Example } from '../../content/code/examples.ts';
 import { REFERENCE } from '../../content/code/reference.ts';
 import { TASKS, taskOf, type Case, type Task } from '../../content/code/tasks.ts';
 import { TRAIL, type Part } from '../../content/code/trail.ts';
@@ -69,7 +69,7 @@ export async function labView(el: HTMLElement, language: LanguageId, opens: Open
   const example = (e: Example): HTMLElement => row('code', () => opens.example(e.id), exampleTitle(e));
   el.replaceChildren(
     group(msg('learn.visual'), true, h('ul', { role: 'list' }, ...ALGORITHMS.map((a) => row('graph', () => opens.visual(a), msg(`visual.${a}`))))),
-    group(msg('lab.science'), language === 'python', h('ul', { role: 'list' }, ...EXAMPLES.filter((e) => ['py.math', 'py.mean', 'py.count'].includes(e.id)).map(example)), h('p', { class: 'nt-muted nt-small' }, msg('lab.numpy'))),
+    group(msg('lab.science'), language === 'python', h('ul', { role: 'list' }, ...EXAMPLES.filter((e) => SCIENCE.includes(e.id)).map(example)), h('p', { class: 'nt-muted nt-small' }, msg('lab.numpy'))),
     ...from(language).map((id) => group(h('span', {}, msg('learn.examples'), ' ', named(id)), id === language, languageOf(id).runs ? null : h('p', { class: 'nt-muted nt-small' }, msg('learn.only', { language: languageOf(id).name })), h('ul', { role: 'list' }, ...EXAMPLES.filter((e) => e.language === id).map(example)))),
     group(msg('lab.runtimes'), false, h('ul', { class: 'cl-runtimes', role: 'list' }, ...ids.map((id, i) => h('li', {}, h('b', { translate: 'no' }, `${languageOf(id).name} ${versionOf(id)}`), small(`${mb(sizeOf(id))}, ${kept[i] ? msg('lab.kept') : msg('lab.notKept')}`)))), h('button', { type: 'button', class: 'nt-btn', onclick: free }, msg('set.reset'))));
 }

@@ -62,3 +62,11 @@ test('the page shell links the icons; the header and the footer carry the brand;
   assert.match(text('src/components/BrandMark.astro'), /<NeuralMark \/><span>Paulex Edu<\/span>/);
   assert.match(text('src/layouts/Notes.astro'), /class="nt-mark/);
 });
+
+test('the marks of the providers say the size their files have', () => {
+  const text = readFileSync(new URL('../src/lib/providers.ts', import.meta.url), 'utf8');
+  const files = Object.fromEntries([...text.matchAll(/import (\w+) from '\.\.\/(assets\/providers\/[\w-]+\.png)'/g)].map((m) => [m[1]!, m[2]!]));
+  const said = [...text.matchAll(/src: (\w+), canvas: \[(\d+), (\d+)\]/g)];
+  assert.equal(said.length, 6);
+  for (const [, name, w, h] of said) { const b = readFileSync(new URL(`../src/${files[name!]}`, import.meta.url)); const v = new DataView(b.buffer, b.byteOffset); assert.deepEqual([v.getUint32(16), v.getUint32(20)], [Number(w), Number(h)], name); }
+});

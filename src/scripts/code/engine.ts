@@ -5,7 +5,7 @@ import { SANDBOX, workerPage } from '../../lib/code/frame.ts';
 import { languageOf, type LanguageId, type RuntimeId } from '../../lib/code/languages.ts';
 import { flawsOf, link, LinkError } from '../../lib/code/link.ts';
 import type { CodeFile } from '../../lib/code/project.ts';
-import { MOST, read, type Fault, type Problem, type Said } from '../../lib/code/protocol.ts';
+import { MOST, read, weight, type Fault, type Problem, type Said } from '../../lib/code/protocol.ts';
 import { originalLine } from '../../lib/code/sourcemap.ts';
 import { filesOf, sizeOf, type LoadError } from './files.ts';
 
@@ -15,15 +15,25 @@ export interface Job { language: LanguageId; owner: string; files: readonly Code
 export interface Outcome { state: Exclude<State, 'unloaded' | 'loading' | 'ready' | 'running' | 'stopping'>; why: Why | null; error: Fault | null; link: LinkError | null; problems: Problem[]; ms: number; /** What a runtime that broke said, in its own words. */ detail: string; db: ArrayBuffer | null }
 const LOADING_MS = 90_000;
 const OUTPUT = 400_000;
+const REST = 3000;
 
 class Box {
   readonly runtime: RuntimeId;
   readonly version: string;
-  #frame: HTMLIFrameElement; #port: MessagePort; #hear: (m: Said) => void = () => {}; dead = false;
+  #frame: HTMLIFrameElement; #port: MessagePort; #hear: (m: Said) => void = () => {}; #asked = 0; #watch = 0; dead = false;
   private constructor(runtime: RuntimeId, version: string, frame: HTMLIFrameElement, port: MessagePort) { this.runtime = runtime; this.version = version; this.#frame = frame; this.#port = port; }
   hear(run: (m: Said) => void): void { this.#hear = run; }
   tell(message: object, move: Transferable[] = []): void { this.#port.postMessage(message, move); }
-  kill(): void { if (this.dead) return; this.dead = true; this.#port.close(); this.#frame.remove(); }
+  /** Between one run and the next, a box that is kept says now and then that it is there: a program may have left something behind that does not
+   *  end, and no clock is running any more. One that does not answer is thrown away. */
+  rest(): void {
+    clearInterval(this.#watch);
+    this.#hear = () => {};
+    this.#asked = 0;
+    this.#watch = window.setInterval(() => { if (this.#asked) this.kill(); else this.tell({ do: 'here', id: this.#asked = 1 }); }, REST);
+  }
+  wake(): void { clearInterval(this.#watch); }
+  kill(): void { if (this.dead) return; clearInterval(this.#watch); this.dead = true; this.#port.close(); this.#frame.remove(); }
 
   static async open(runtime: RuntimeId, loaded: (bytes: number) => void, signal: AbortSignal): Promise<Box> {
     const { [Object.keys(BOX_FILE).includes(runtime) ? BOX_FILE[runtime]! : '']: code, ...files } = await filesOf(runtime, loaded);
@@ -45,7 +55,7 @@ class Box {
         const said = (e: MessageEvent) => {
           const m = read(e.data);
           if (!m) return;
-          if (box) { box.#hear(m); return; }
+          if (box) { if (m.is === 'here') box.#asked = 0; else if (!box.dead) box.#hear(m); return; }
           if (m.is === 'ready') { clearTimeout(timer); done(m.version); } else if (m.is === 'broken') { clearTimeout(timer); fail(new Error(m.text)); }
         };
         port1.onmessage = said;
@@ -95,6 +105,7 @@ export class Engine {
     const open: Box[] = [];
     let began = 0;
     let written = 0;
+    let drawn = 0;
     let db: ArrayBuffer | null = null;
     let problems: Problem[] = [];
     let detail = '';
@@ -133,6 +144,7 @@ export class Engine {
       }
       const files = job.language === 'javascript' || job.language === 'typescript' ? link(new Map(texts.map((f) => [f.path, f.text])), [job.main]) : texts;
       const over = () => halt('limit', 'time');
+      box.wake();
       box.hear((m) => {
         if (m.is === 'broken') { detail = m.text; halt('error', 'broken'); return; }
         if (!('id' in m) || m.id !== id) return;
@@ -140,6 +152,7 @@ export class Engine {
         if (m.is === 'limit') { halt('limit', 'output'); return; }
         if (m.is === 'db') { db = m.bytes; return; }
         if (m.is === 'out') { written += m.parts.reduce((n, [, t]) => n + t.length, 0); if (written > MOST.text) { halt('limit', 'output'); return; } }
+        if ((drawn += weight(m)) > MOST.drawn) { halt('limit', 'output'); return; }
         // The compiler took lines away: the ones a program tells are the ones that were written.
         if (m.is === 'out' && maps.size) for (const p of m.parts) if (p[0] === 'err') p[1] = p[1].replace(/^( {4})(.+?):(\d+)(?::(\d+))?$/gm, (all, pad: string, path: string, line: string, column?: string) => { const l = maps.has(path) ? originalLine(maps.get(path)!, Number(line), Number(column ?? 1)) : null; return l ? `${pad}${path}:${l}` : all; });
         this.#hears.said?.(m);
@@ -160,7 +173,7 @@ export class Engine {
     const end = await ended;
     clearTimeout(timer);
     const ms = began ? performance.now() - began : 0;
-    for (const b of open) if (!LASTS.includes(b.runtime)) b.kill();
+    for (const b of open) if (b.runtime === 'python') b.rest(); else if (!LASTS.includes(b.runtime)) b.kill();
     this.#now = null;
     // Where JavaScript could not be read, browsers do not say the line; the grammar does.
     let { error } = end;

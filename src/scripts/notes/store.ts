@@ -30,14 +30,19 @@ export const onChange = (run: (what: Change) => void, only: 'notes:changed' | 'n
 
 /* ---- What was being written when a tab closed. */
 export const journal = {
-  write(j: Journal): void { try { small?.setItem(JOURNAL_PREFIX + j.page.id, JSON.stringify(j)); } catch { /* full: the save under way is what is left */ } },
+  /** Says whether it was written: a full storage takes nothing. */
+  write(j: Journal): boolean { try { small!.setItem(JOURNAL_PREFIX + j.page.id, JSON.stringify(j)); return true; } catch { return false; } },
+  has(id: string): boolean { try { return small!.getItem(JOURNAL_PREFIX + id) !== null; } catch { return false; } },
   clear(id: string): void { try { small?.removeItem(JOURNAL_PREFIX + id); } catch { /* nothing was kept */ } },
 };
-async function recover(lib: Library): Promise<void> {
-  if (!small) return;
+/** Brings back what was written down, of every page or of one. What could not be brought stays where it is, for the next time. */
+async function recover(lib: Library, only?: string): Promise<void> {
+  // A notebook in memory would take it in and lose it with the tab.
+  if (!small || !lib.durable) return;
   let done = 0;
   const keys = Array.from({ length: small.length }, (_, i) => small.key(i)).filter((k): k is string => k?.startsWith(JOURNAL_PREFIX) ?? false);
   for (const key of keys) {
+    if (only && key !== JOURNAL_PREFIX + only) continue;
     let j: Journal | null = null;
     try { j = JSON.parse(small.getItem(key) ?? '') as Journal; } catch { /* damaged */ }
     // One that cannot be read is left where it is: it is not ours to throw away.
@@ -63,6 +68,13 @@ export const library: Promise<Library> = (async () => {
   if (migration.imported) changed();
   return lib;
 })();
+
+/** Before a page is opened: what was written in it and could not be stored is stored now. False when it still cannot be. */
+export async function settled(id: string): Promise<boolean> {
+  if (!journal.has(id)) return true;
+  await recover(await library, id);
+  return !journal.has(id);
+}
 
 /** Deletes for good, the copy in the storage of the first Notes+ included: deleted means gone. */
 export async function erasePages(ids: readonly string[]): Promise<void> {

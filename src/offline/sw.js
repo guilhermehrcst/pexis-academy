@@ -9,6 +9,8 @@ const LATER = __LATER__;
 const RUNTIMES = __RUNTIMES__;
 const PREFIX = '__PREFIX__';
 const NAME = PREFIX + VERSION;
+/** Where the files named by their content are. */
+const BUILT = new URL('../_astro/', self.registration.scope).pathname;
 const at = (path) => new URL(path, self.registration.scope).href;
 /** Kept by name, and new with each version: the pages, and what picks the theme before the first paint. */
 const named = new Set(PAGES.map(at));
@@ -76,5 +78,6 @@ self.addEventListener('fetch', (event) => {
   const address = url.origin + url.pathname;
   if (request.mode === 'navigate') { if (address.startsWith(self.registration.scope)) event.respondWith(newest(event, address)); }
   else if (named.has(address)) event.respondWith(newest(event, address));
-  else if (lasting.has(address)) event.respondWith(first(event, address));
+  // A page that was open before this version came asks for files of its own: they are in the cache of the version before, and no longer on the site.
+  else if (lasting.has(address) || url.pathname.startsWith(BUILT)) event.respondWith(first(event, address));
 });

@@ -5,7 +5,7 @@ import { StreamLanguage } from '@codemirror/language';
 import { lua } from '@codemirror/legacy-modes/mode/lua';
 import { highlightTree, tagHighlighter, tags as t } from '@lezer/highlight';
 import PCodeMark from '../PCodeMark.astro';
-import Icon from '../notes/Icon.astro';
+import Icon from '../PCodeIcon.astro';
 import { ANSWER, FILE, SHOWN, TEXT } from '../../lib/home/pcode';
 import { routes } from '../../lib/routes';
 import w from '../../locales/pt-BR/home.json';
@@ -38,9 +38,9 @@ const lines = source.split('\n').map((line) => {
   <div class="window" role="img" aria-label={w['pcode.picture']} data-pcode>
     <div class="top">
       <PCodeMark class="small" /><b>{k[`ex.${SHOWN}`]}</b>
-      <span class="run" data-run><Icon name="play" />{c['bar.run']}</span>
+      <span class="run" data-run><Icon name="run" />{c['bar.run']}</span>
     </div>
-    <div class="rail">{(['sheets', 'search', 'folder', 'task', 'library', 'lab'] as const).map((icon, i) => <i data-here={i === 0 ? '' : undefined}><Icon name={icon} /></i>)}</div>
+    <div class="rail">{(['files', 'search', 'projects', 'exercises', 'documentation', 'lab'] as const).map((icon, i) => <i data-here={i === 0 ? '' : undefined}><Icon name={icon} /></i>)}</div>
     <div class="tab"><span>{FILE}</span></div>
     <pre class="code" translate="no">{lines.map((parts) => <span class="line">{parts.map((p) => p.ink ? <span style={`color:var(--pcode-syntax-${p.ink})`}>{p.text}</span> : p.text)}{'\n'}</span>)}</pre>
     <div class="console">
@@ -52,34 +52,34 @@ const lines = source.split('\n').map((line) => {
 </div>
 
 <style>
-  /* The wall is the violet of PCode, and the window leaves it by the corner, as something that goes on. */
+  /* The wall is the colour of the area of Tecnologia, and the window, in the colours of PCode, leaves it by the corner, as something that goes on. */
   .pcode-panel { display: grid; gap: clamp(2rem, 4vw, 4rem); padding: clamp(1.75rem, 4.4vw, 4rem) 0 0 clamp(1.5rem, 4.4vw, 4rem); color: var(--hue-on); background: var(--hue); border-radius: clamp(24px, 2.6vw, 36px); overflow: clip; }
   .says { display: grid; align-content: center; justify-items: start; padding-inline-end: clamp(1.5rem, 4.4vw, 4rem); }
   .says :global(.mark) { width: clamp(4.5rem, 3.5rem + 3vw, 7rem); margin-bottom: clamp(1.25rem, 2vw, 2rem); }
   .says h2 { max-width: none; font-size: clamp(2rem, 1.4rem + 2.5vw, 3.375rem); }
   .says p { max-width: 30ch; margin-top: var(--space-4); font-size: 1.125rem; line-height: 1.5; text-wrap: balance; }
-  .go { display: inline-flex; align-items: center; min-height: 52px; margin-top: var(--space-6); padding-inline: 1.5rem; font-weight: 600; color: var(--hue); background: var(--hue-on); border-radius: 12px; text-decoration: none; }
+  .go { display: inline-flex; align-items: center; min-height: 52px; margin-top: var(--space-6); padding-inline: 1.5rem; font-weight: 600; color: var(--hue); background: var(--hue-on); border-radius: var(--radius-card); text-decoration: none; }
   .go:focus-visible { outline: 3px solid var(--hue-on); outline-offset: 3px; }
   @media (hover: hover) { .go:hover { text-decoration: underline; text-underline-offset: 0.2em; } }
 
-  .window { display: grid; grid-template: 'top top' 46px 'rail tab' 38px 'rail code' auto 'rail console' auto 'foot foot' 28px / 46px minmax(0, 1fr); align-self: end; min-width: 0; font-size: 0.8125rem; line-height: 1.5; color: var(--pcode-text); background: var(--pcode-editor); border-start-start-radius: 14px; overflow: hidden; cursor: default; user-select: none; }
+  .window { display: grid; grid-template: 'top top' 44px 'rail tab' 36px 'rail code' auto 'rail console' auto 'foot foot' 24px / 44px minmax(0, 1fr); align-self: end; min-width: 0; font-size: 0.8125rem; line-height: 1.5; color: var(--pcode-text); background: var(--pcode-editor); border-start-start-radius: 14px; overflow: hidden; cursor: default; user-select: none; }
   .top { grid-area: top; display: flex; align-items: center; gap: 12px; padding-inline: 12px; background: var(--pcode-sidebar); border-bottom: 1px solid var(--pcode-border); }
   .top b, .name b { font-weight: 600; }
-  .top :global(.small) { flex: none; width: 24px; color: var(--pcode-accent-text); }
-  .run { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin-inline-start: auto; padding-inline: 16px; font-weight: 600; color: var(--color-white); background: var(--pcode-accent); border-radius: 6px; }
+  .top :global(.small) { flex: none; width: 24px; color: var(--pcode-text); }
+  .run { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin-inline-start: auto; padding-inline: 16px; font-weight: 600; color: var(--pcode-button-text); background: var(--pcode-button); border-radius: var(--radius-sm); }
   .run :global(.ico) { width: 1rem; height: 1rem; }
   .rail { grid-area: rail; display: grid; align-content: start; background: var(--pcode-sidebar); border-inline-end: 1px solid var(--pcode-border); color: var(--pcode-text-secondary); overflow: hidden; }
   .rail i { display: grid; place-items: center; height: 44px; box-shadow: none; }
-  .rail i[data-here] { color: var(--pcode-text); box-shadow: inset 2px 0 var(--pcode-line); }
+  .rail i[data-here] { color: var(--pcode-text); box-shadow: inset 2px 0 var(--pcode-accent); }
   .rail :global(.ico) { width: 1.25rem; height: 1.25rem; }
   .tab { grid-area: tab; display: flex; background: var(--pcode-sidebar); border-bottom: 1px solid var(--pcode-border); }
-  .tab span { display: grid; place-items: center; margin-bottom: -1px; padding-inline: 14px; background: var(--pcode-editor); border-inline-end: 1px solid var(--pcode-border); box-shadow: inset 0 1.5px var(--pcode-line); }
+  .tab span { display: grid; place-items: center; margin-bottom: -1px; padding-inline: 14px; background: var(--pcode-editor); border-inline-end: 1px solid var(--pcode-border); box-shadow: inset 0 1.5px var(--pcode-accent); }
   .code { grid-area: code; margin: 0; padding: 10px 0 14px; counter-reset: line; font-family: var(--font-code); line-height: 1.6; color: var(--pcode-syntax-variable); overflow: hidden; }
   .line { display: block; }
   .line::before { counter-increment: line; content: counter(line); display: inline-block; width: 30px; margin-inline-end: 22px; text-align: end; color: var(--pcode-text-secondary); }
   .console { grid-area: console; min-height: 9.75rem; border-top: 1px solid var(--pcode-border); }
   .name { display: flex; height: 34px; padding-inline: 12px; background: var(--pcode-sidebar); border-bottom: 1px solid var(--pcode-border); }
-  .name b { display: grid; place-items: center; padding-inline: 4px; box-shadow: inset 0 -2px var(--pcode-line); }
+  .name b { display: grid; place-items: center; padding-inline: 4px; box-shadow: inset 0 -2px var(--pcode-accent); }
   .out { padding: 8px 16px 12px; font-family: var(--font-code); line-height: 1.6; }
   .out p:first-child { color: var(--pcode-text-secondary); }
   .out span { display: inline-block; width: 8ch; }

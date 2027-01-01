@@ -3,7 +3,7 @@
 import { SPRINGS } from '../../lib/notes/spring.ts';
 import { msg } from '../../i18n/words/notes.ts';
 import { h, url } from '../study/app.ts';
-import { load, openEditor, type Editor, type OpenOptions } from './editor/open.ts';
+import type { Editor, load as Load, OpenOptions } from './editor/open.ts';
 import { STATUS_TEXT } from './editor/session.ts';
 import { reduced, say, slide, springs } from './motion.ts';
 import { changed, library } from './store.ts';
@@ -12,7 +12,7 @@ export interface BesideOptions {
   /** What holds the page and the panel: .ls, with its parts (src/pages/notes/aulas/[id].astro). */
   root: HTMLElement;
   /** The page of the notebook, asked for when the panel opens. null: there is none yet, and `waiting` says why. */
-  subject(): { id: string; draft: Parameters<typeof load>[1] } | null;
+  subject(): { id: string; draft: Parameters<typeof Load>[1] } | null;
   waiting?: string;
   more?: Pick<OpenOptions, 'tap'>;
 }
@@ -38,11 +38,15 @@ export function beside({ root, subject, waiting, more }: BesideOptions): Beside 
     const holder = panel.querySelector<HTMLElement>('[data-notes-editor]')!;
     const about = subject();
     if (!about) { holder.replaceChildren(h('p', { class: 'st-notice' }, waiting ?? '')); return null; }
-    const loaded = await load(about.id, about.draft).catch(() => 'damaged' as const);
-    if (loaded === 'newer' || loaded === 'damaged') { holder.replaceChildren(h('p', { class: 'st-notice' }, loaded === 'newer' ? msg('lesson.estaPaginaFoiEscritaPor') : msg('lesson.oConteudoDestaPaginaNao'))); return null; }
+    // The editor is large, and whoever only came to read or to watch does not wait for it.
+    const parts = await import('./editor/open.ts').catch(() => null);
+    // Asked for again, it is fetched again.
+    if (!parts) { page = null; holder.replaceChildren(h('p', { class: 'st-notice' }, msg('lesson.semEditor'))); return null; }
+    const loaded = await parts.load(about.id, about.draft).catch(() => 'damaged' as const);
+    if (typeof loaded === 'string') { holder.replaceChildren(h('p', { class: 'st-notice' }, msg(loaded === 'newer' ? 'lesson.estaPaginaFoiEscritaPor' : loaded === 'waiting' ? 'lesson.espera' : 'lesson.oConteudoDestaPaginaNao'))); return null; }
     // Sent to the trash and asked for again: it comes back.
     if (loaded.page.trashedAt !== null) { await (await library).patch([loaded.page.id], () => ({ trashedAt: null })); loaded.page = { ...loaded.page, trashedAt: null }; changed(); }
-    return openEditor(holder, loaded, { status: (s) => { status.dataset['is'] = s; say(status, STATUS_TEXT[s]); }, navigate: (id) => location.assign(`${url('/notes/anotacoes/')}#${id}`), ...more });
+    return parts.openEditor(holder, loaded, { status: (s) => { status.dataset['is'] = s; say(status, STATUS_TEXT[s]); }, navigate: (id) => location.assign(`${url('/notes/anotacoes/')}#${id}`), ...more });
   }
   const isOpen = () => root.dataset['notes'] === 'open';
   const body = root.querySelector<HTMLElement>('.ls-body')!;
@@ -131,7 +135,8 @@ export function beside({ root, subject, waiting, more }: BesideOptions): Beside 
     async turn() {
       const before = page;
       page = null;
-      await (await before)?.close();
+      // Its last words are only on the screen: it stays there, and says it could not be saved.
+      if (!await ((await before)?.close() ?? true)) { page = before; return; }
       if (isOpen()) { page ??= openPage(); await page; } else panel.querySelector('[data-notes-editor]')!.replaceChildren();
     },
   };
