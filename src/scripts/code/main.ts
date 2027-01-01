@@ -313,12 +313,14 @@ function stop(): void { if (running) engine.stop(); else if (project.language ==
 const sizeText = (n: number): string => `${intl.number(n / 1024 ** 2, { maximumFractionDigits: n < 1024 ** 2 ? 2 : 1 })} MB`;
 async function aboutRuntime(): Promise<void> {
   const { runs, runtimes, name } = spoken();
-  if (!runs) { runtime.textContent = msg('state.editAbout', { language: name }); return; }
+  if (!runs) { runtime.removeAttribute('data-download'); runtime.textContent = msg('state.editAbout', { language: name }); return; }
   const now = project.language;
   const left = (await Promise.all(runtimes.map(async (r) => ((await isKept(r)) ? 0 : sizeOf(r))))).reduce((a, b) => a + b, 0);
   if (now !== project.language) return;
   const version = runtimes.map((r) => versions.get(r)).filter(Boolean).join(', ');
-  runtime.textContent = [version ? msg('state.version', { version }) : '', left > 100_000 && !version && pill.dataset['state'] === 'unloaded' ? msg('state.download', { size: sizeText(left) }) : ''].filter(Boolean).join('. ');
+  const download = left > 100_000 && !version && pill.dataset['state'] === 'unloaded';
+  runtime.toggleAttribute('data-download', download);
+  runtime.textContent = version ? msg('state.version', { version }) : download ? msg('state.download', { size: sizeText(left) }) : '';
 }
 const whyText = (o: Outcome): string | null => {
   if (o.link) return msg(`why.link.${o.link.why}` as Parameters<typeof msg>[0], { path: o.link.path, name: o.link.what });

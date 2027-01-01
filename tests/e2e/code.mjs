@@ -323,6 +323,59 @@ export const groups = ({ scenario, fresh, at, problems }) => {
       assert.equal(await page.locator('.cl').getAttribute('data-room'), 'wide');
       await context.close();
     });
+    await scenario('on a phone the results say that there are more tabs, and the one that opens is in sight, by touch, by keyboard and by the button that leads to it', async () => {
+      const { context, page } = await lab('#linguagem=lua', { viewport: { width: 393, height: 852 }, hasTouch: true });
+      await page.locator('.cl-nav [data-view=console]').click();
+      const list = page.locator('.cl-results .cl-tablist');
+      /** Frames pass until what the list says of its sides is what is there. */
+      const seen = async (id, why) => {
+        await page.waitForFunction((id) => {
+          const list = document.querySelector('.cl-results .cl-tablist'), on = list.querySelector('[aria-selected=true]');
+          const [l, t] = [list.getBoundingClientRect(), on.getBoundingClientRect()];
+          const more = [list.scrollLeft > 1 && 'start', list.scrollLeft + list.clientWidth < list.scrollWidth - 1 && 'end'].filter(Boolean).join(' ');
+          const drawn = ['start', 'end'].filter((side) => getComputedStyle(list, side === 'start' ? '::before' : '::after').content.includes('\u2039') || getComputedStyle(list, side === 'start' ? '::before' : '::after').content.includes('\u203a')).join(' ');
+          return on.dataset.tab === id && t.left >= l.left - 1 && t.right <= l.right + 1 && drawn === more;
+        }, id, { timeout: 3000 }).catch(() => assert.fail(why));
+        for (const b of await list.locator('button:visible').all()) assert.ok((await b.boundingBox()).height >= 40, why);
+      };
+      for (const width of [320, 393, 430]) {
+        await page.setViewportSize({ width, height: 800 });
+        await list.locator('[data-tab=console]').tap(); await seen('console', `${width}: more to the right`);
+        assert.ok(await list.evaluate((l) => l.scrollWidth > l.clientWidth), `${width}: there is more than what fits`);
+        // The one that is half in sight, touched where the sign is.
+        const edge = await list.boundingBox(); await page.touchscreen.tap(edge.x + edge.width - 6, edge.y + edge.height / 2);
+        const now = await list.locator('[aria-selected=true]').getAttribute('data-tab'); assert.notEqual(now, 'console', `${width}: the sign takes no touch`); await seen(now, `${width}: ${now}, touched at the edge`);
+        await list.locator('[data-tab=console]').focus();
+        for (const id of ['output', 'problems', 'tests', 'input', 'console']) { await page.keyboard.press('ArrowRight'); await seen(id, `${width}: ${id} by keyboard`); }
+      }
+      // The console opens from the editor, out of sight until then, and its button leads to the last tab.
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.locator('.cl-nav [data-view=editor]').click();
+      await pick(page, 'python'); await write(page, 'nome = input()'); await run(page, 'error'); await seen('console', 'a run');
+      await page.locator('.cl-results > [role=tabpanel]:not([hidden]) .cl-way button').click(); await seen('input', 'the button that leads to Entrada');
+      assert.equal(await page.evaluate(() => document.activeElement.tagName), 'TEXTAREA');
+      await context.close();
+    });
+    await scenario('what the first run downloads, and that it then needs no connection, is read whole on the bar of state, which keeps its height', async () => {
+      for (const width of [768, 1024, 1366]) {
+        const { context, page } = await lab('#linguagem=python', { viewport: { width, height: 900 }, hasTouch: width < 1100 });
+        for (const id of ['python', 'lua', 'typescript', 'sql']) {
+          await pick(page, id);
+          const text = page.locator('.cl-runtime', { hasText: /[\d,]+ MB.*sem conexão/ }); await text.waitFor({ timeout: 5000 });
+          const bar = await page.locator('.cl-status').evaluate((el) => {
+            const at = [...el.children].map((x) => x.getBoundingClientRect()).filter((r) => r.width > 1);
+            const notice = el.querySelector('.cl-runtime');
+            return { cut: notice.scrollWidth - notice.clientWidth, height: el.getBoundingClientRect().height, over: el.scrollWidth - el.clientWidth, upon: at.some((r, i) => i && r.left < at[i - 1].right - 1) };
+          });
+          assert.deepEqual(bar, { cut: 0, height: 24, over: 0, upon: false }, `${id}, ${width}`);
+        }
+        // What is not seen for lack of room is still said, and comes back with the first run.
+        assert.match(await page.locator('.cl-state').innerText(), /não carregado/, `${width}`);
+        await pick(page, 'lua'); await write(page, 'print(1)'); await run(page);
+        assert.ok((await page.locator('.cl-state').boundingBox()).width > 20 && await page.locator('.cl-speech').isVisible(), `${width}: after a run`);
+        await context.close();
+      }
+    });
     for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['tablet', { width: 820, height: 1180 }], ['small phone', { width: 320, height: 640 }]]) await scenario(`on a ${name}: nothing wider than the screen; the files open over the editor and give the room back`, async () => {
       const { context, page } = await lab(undefined, { viewport, hasTouch: true });
       const fits = async (what) => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), what);

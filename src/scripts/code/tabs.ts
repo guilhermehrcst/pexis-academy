@@ -15,7 +15,22 @@ export function tabList<T extends string>(label: string, list: readonly (readonl
     next.focus();
     next.click();
   });
+  if (!upright) {
+    el.addEventListener('scroll', () => sides(el), { passive: true });
+    // A list that was closed has no place to measure: what is chosen in it is brought in sight when it opens. A count makes a tab wider.
+    const watch = new ResizeObserver((all) => { if (all.some((e) => e.target === el)) reveal(el); sides(el); });
+    for (const t of [el, ...el.children]) watch.observe(t);
+  }
   return el;
 }
-export const select = (list: HTMLElement, id: string): void => { for (const t of list.querySelectorAll<HTMLElement>('[role="tab"]')) { const on = t.dataset['tab'] === id; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; } };
+/** The sides where there are more tabs than what is seen (code.css draws the sign). */
+const sides = (list: HTMLElement): void => { const left = list.scrollWidth - list.clientWidth - list.scrollLeft; list.dataset['more'] = [list.scrollLeft > 1 ? 'start' : '', left > 1 ? 'end' : ''].join(' ').trim(); };
+/** The chosen tab whole, and clear of the signs. */
+function reveal(list: HTMLElement): void {
+  const on = list.querySelector('[aria-selected="true"]')?.getBoundingClientRect(), at = list.getBoundingClientRect();
+  if (!on || list.scrollWidth <= list.clientWidth) return;
+  list.scrollLeft += Math.min(0, on.left - at.left - SIGN) || Math.max(0, on.right - at.right + SIGN);
+}
+const SIGN = 26;
+export const select = (list: HTMLElement, id: string): void => { for (const t of list.querySelectorAll<HTMLElement>('[role="tab"]')) { const on = t.dataset['tab'] === id; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; } reveal(list); };
 export const asView = (id: string, el: HTMLElement): HTMLElement => { el.id = `cl-view-${id}`; el.setAttribute('role', 'tabpanel'); el.setAttribute('aria-labelledby', `cl-tab-${id}`); return el; };
