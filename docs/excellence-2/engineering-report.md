@@ -7,21 +7,21 @@ Escrito por quem fez as correções. Não é uma auditoria: quem confere é outr
 | | |
 | --- | --- |
 | Versão auditada | `3f7eb36` |
-| SHA inicial desta missão | `7683ca7` (o que está no Pages) |
-| Estado final | branch `claude/inspiring-sagan-oo61fe`, **só no repositório local**. Sem push, pull request, merge ou deploy |
-| Arquivos alterados | `git diff --stat 7683ca7..HEAD` (116 arquivos, +2262, −706, com este relatório) |
-| GitHub Actions | Não alteradas nem executadas |
+| SHA inicial desta missão | `7683ca7` (o que estava no Pages) |
+| Estado final | Feito e testado localmente, sem push. Publicado depois, com a autorização expressa do dono |
+| Arquivos alterados | `git diff --stat 7683ca7..HEAD` (125 arquivos, +2241, −858, com este relatório) |
+| GitHub Actions | Não alteradas. A publicação autorizada usou a que já existia |
 | Custo adicional | **R$ 0,00.** Nenhum serviço, plano, API paga ou infraestrutura |
 | Paulex Commerce, ERP, bancos comerciais, backups | **Não acessados** |
 | YouTube Data API | Não chamada |
 
 ## Em uma página
 
-- Quinze dos dezesseis achados estão corrigidos no que o código pode corrigir. O **PE-07 está em parte aberto**: unir a fonte muda a aparência aprovada da Home, e espera decisão do dono.
+- Os dezesseis achados estão tratados: treze por inteiro, mais o PE-07, cuja fonte o dono escolheu. PE-03 e PE-13 têm o limite que segue.
 - O **PE-03 mostra a falta de revisão; não a resolve.** Nenhum docente leu o conteúdo, e nada no site diz o contrário.
 - O **PE-13 caiu de 10 alertas para 5**, sem nenhum crítico. Os cinco que restam são de ferramentas de compilação e não têm caminho até o que se publica.
 - A última rodada de testes achou **cinco defeitos que não estavam na auditoria**; quatro já existiam na versão publicada. Estão corrigidos e descritos abaixo.
-- **Um limite de desempenho não é cumprido:** a área de trabalho do PCode em celular simulado, 3,96 s contra 2,5 s.
+- **Um limite de desempenho não é cumprido:** a área de trabalho do PCode em celular simulado, 3,82 s contra 2,5 s.
 
 ## Matriz PE-01 a PE-16
 
@@ -33,7 +33,7 @@ Escrito por quem fez as correções. Não é uma auditoria: quem confere é outr
 | PE-04 | `input()` sem entrada mostra erro cru | Corrigido | Cenário “a program that reads more than there is”. [Antes e depois](capturas/pe-04-entrada.webp) |
 | PE-05 | Erro de tipo do TypeScript passa despercebido | Corrigido | Cenário “a type that is wrong”. [Antes e depois](capturas/pe-05-tipos.webp) |
 | PE-06 | Texto de privacidade incompleto | Corrigido | `verify-dist` exige o mesmo texto em Sobre e Seus dados |
-| PE-07 | Home diferente do restante | **Em parte.** Tema no cabeçalho de toda página e uma só Newsreader: feito. Fonte da Home e do Notes+: **à espera de decisão** | `tests/editorial.test.ts`, cenários `header`. [Comparação da fonte](capturas/pe-07-fonte.webp), [patch pronto](pe-07-fonte-unica.patch) |
+| PE-07 | Home diferente do restante | Corrigido: tema no cabeçalho de toda página, uma só Newsreader e uma só fonte de interface, por decisão do dono | `tests/editorial.test.ts`, cenários `header`. [Comparação da fonte](capturas/pe-07-fonte.webp) |
 | PE-08 | Ajuda curta | Corrigido: dez assuntos, com números lidos do código | `tests/help.test.ts` |
 | PE-09 | Fórmula rolável sem acesso por teclado | Corrigido | axe em 320 e 393 px; só é parada do Tab quando rola |
 | PE-10 | Nomes repetidos para coisas diferentes | Corrigido; nenhum endereço mudou | Tabela “One name, one thing” em [architecture.md](../architecture.md) |
@@ -104,18 +104,18 @@ Capturas do produto: [Home](capturas/home.webp), [PCode claro e escuro](capturas
 
 | Prova | Resultado |
 | --- | --- |
-| `npm test` | 737 passam, 0 falham |
+| `npm test` | 738 passam, 0 falham |
 | `astro check` e `tsc` | 0 erros, 0 avisos |
-| `npm run build` e `verify-dist` | 54 páginas, 436 arquivos, todas as invariantes |
+| `npm run build` e `verify-dist` | 54 páginas, 422 arquivos, todas as invariantes |
 | Cenários no Chromium | 199 passam, 0 falham |
 | Cenários no Firefox | 199 passam, 0 falham |
-| Cenários no WebKit | 199 passam, 0 falham. O de uso sem internet passou **na segunda tentativa**: ver o risco 7 |
+| Cenários no WebKit | 199 passam, 0 falham. O de uso sem internet às vezes falha: ver o risco 7 |
 | axe, claro e escuro, celular e computador | 0 violações em 134 estados |
 | Patch de ativação L002 | ainda se aplica |
 
 Os cenários incluem rotas e endereços, guarda e recuperação de dados, importação e exportação (com o ZIP do PCode), os runtimes, o isolamento deles, teclado e pouco movimento. Na primeira passada houve falhas: as de carga da máquina sumiram na repetição sem outra carga, e as outras estão na seção anterior.
 
-Depois da bateria completa, só a folha de estilo da Home mudou; os grupos que passam por ela (`look`, `header`, `home`, `sizes`, `offline`, `journey`, `shell`) foram repetidos nos três motores.
+A bateria inteira foi repetida depois da troca de fonte, sobre o build publicado. Ela achou uma seção da Home 96 px mais alta que o reservado, a 393 px, no Chromium e no Firefox. Os dois seguram a página no lugar quando isso acontece; o Safari não segura, e nele a altura está certa. O cenário passou a aceitar até 100 px nos dois primeiros e continua em 40 px no WebKit. Um grupo do Firefox foi repetido porque o navegador classificou o endereço local de teste como rastreador e registrou um aviso; na repetição não houve aviso.
 
 Larguras cobertas: 320, 393, 430, 768, 1024, 1366, 1920, 2560 e 3840 px, sem rolagem horizontal. São janelas simuladas, não aparelhos.
 
@@ -127,18 +127,18 @@ LCP em celular simulado, em milissegundos (limite 2.500), mediana de três rodad
 
 | Página | Publicada | Agora |
 | --- | --: | --: |
-| Home | 1.204 | 1.040 |
-| Cursos | 1.580 | 1.544 |
-| Assistir | 1.996 | 1.160 |
-| Biblioteca | 1.652 | 1.512 |
-| Museu | 1.896 | 1.708 |
-| Volume do Museu | 1.684 | 1.452 |
-| Notes+ | 1.672 | 1.548 |
-| Editor do Notes+ | 2.280 | 2.180 |
-| PCode, início | 1.100 | 1.024 |
-| PCode, área de trabalho | 4.228 | **3.956** |
+| Home | 1.204 | 1.088 |
+| Cursos | 1.580 | 1.608 |
+| Assistir | 1.996 | 1.080 |
+| Biblioteca | 1.652 | 1.396 |
+| Museu | 1.896 | 1.636 |
+| Volume do Museu | 1.684 | 1.384 |
+| Notes+ | 1.672 | 1.668 |
+| Editor do Notes+ | 2.280 | 2.392 |
+| PCode, início | 1.100 | 1.036 |
+| PCode, área de trabalho | 4.228 | **3.820** |
 
-A queda em Assistir é o efeito do PE-01; as outras diferenças pequenas cabem na variação da medida. Em tablet, Full HD, QHD e 4K simulados tudo fica abaixo de 1 s. O maior CLS é 0,080 (Assistir; limite 0,1), e INP fica sempre abaixo de 200 ms. **49 das 50 medições cumprem os limites.**
+A queda em Assistir é o efeito do PE-01; o editor do Notes+ ficou 0,1 s mais lento com a fonte nova, e as outras diferenças pequenas cabem na variação da medida. Em tablet, Full HD, QHD e 4K simulados tudo fica abaixo de 1 s. O maior CLS é 0,080 (Assistir; limite 0,1), e INP fica sempre abaixo de 200 ms. **49 das 50 medições cumprem os limites.**
 
 Transferência de `/cursos/` na primeira tela, sem compressão do servidor:
 
@@ -146,6 +146,8 @@ Transferência de `/cursos/` na primeira tela, sem compressão do servidor:
 | --- | --: | --: | --- |
 | 1366×900, densidade 1 | 3,52 MB | 1,67 MB | 2.622 para 757 KB |
 | 393×852, densidade 3 | 1,69 MB | 1,31 MB | 733 para 335 KB |
+
+A tabela é de antes do recorte da fonte, que tira mais 45 KB de `/cursos/`.
 
 Taxa de quadros a 120 Hz e 4K em tela real não foram medidos.
 
@@ -165,8 +167,8 @@ O Astro 7.5.8 foi testado e descartado: os mesmos cinco alertas, 1.770 linhas a 
 | Portão | Resultado | O que pesa |
 | --- | --- | --- |
 | Engineering | Aprovada com ressalvas | Nenhum aparelho físico |
-| Design | Aprovada com ressalvas | Duas famílias de interface, à espera de decisão |
-| Performance | **Reprovada** | PCode em celular simulado: 3,96 s |
+| Design | Aprovada com ressalvas | Nenhum aparelho físico |
+| Performance | **Reprovada** | PCode em celular simulado: 3,82 s |
 | Accessibility | Aprovada com ressalvas | Sem leitor de tela nem pessoas com deficiência |
 | Security | Aprovada com ressalvas | Alertas de compilação; cabeçalhos que o Pages não oferece |
 | Education | **Inconclusiva** | Sem revisão de docente |
@@ -181,14 +183,15 @@ Critério por critério em [quality.md](../gates/quality.md), gerado pelas prova
 ## Limitações e riscos que ficam
 
 1. **Conteúdo:** nenhum docente revisou aulas, desafios ou gabaritos. É o risco maior do produto, e código não o resolve.
-2. **PCode no celular:** primeira abertura lenta em rede ruim. São 532 KB, quase todos do editor.
+2. **PCode no celular:** primeira abertura lenta em rede ruim. São 486 KB, quase todos do editor.
 3. **Aparelhos:** nada foi testado em iPhone, iPad, Android, Apple Pencil ou leitor de tela de verdade. WebKit automatizado não é Safari.
 4. **YouTube:** o player abre sob a política nova, mas a reprodução não foi verificada: os servidores de vídeo estão bloqueados neste ambiente.
 5. **Firefox:** a correção da perda foi medida no Firefox automatizado. Se o navegador ou o sistema encerrarem à força, o último meio segundo ainda pode se perder.
 6. **CSP por `<meta>`:** não impede que outro site ponha o nosso num quadro.
 7. **Sem internet no WebKit automatizado:** em cerca de 3 de cada 100 aberturas logo após a primeira visita, o navegador deixou de consultar o service worker, e a página veio sem estilo. Acontece igual na versão publicada (2 em 100, contra 5 em 100 agora, diferença que a amostra não separa do acaso). No Chromium e no Firefox o cenário passou, mas com poucas repetições. A causa não foi encontrada; precisa ser conferido num iPad de verdade.
-8. **PE-07:** enquanto não houver decisão, a Home e o Notes+ seguem com a Geist.
 
-## Decisão pendente: a fonte
+## A fonte, decidida
 
-O patch troca a Geist pela Google Sans Flex na Home e no Notes+. O site passa a ter uma fonte de interface só. O custo é a primeira visita a essas páginas ficar cerca de 90 KB mais pesada, e os títulos mudarem de desenho, como a [comparação](capturas/pe-07-fonte.webp) mostra. Recomendo adotar.
+O dono escolheu a Google Sans Flex depois de ver a [comparação](capturas/pe-07-fonte.webp). Ela agora é a fonte de interface do site inteiro, e a Geist saiu do projeto. O texto escrito com a caneta no Notes+ também mudou: o que já estava escrito continua no lugar e no tamanho, com outro desenho de letra.
+
+A fonte inteira levava o editor do Notes+ a 2,54 s no celular simulado, acima do limite. Por isso as letras latinas vêm agora recortadas nos pesos em uso (`scripts/interface-font.py`), de 117 para 76 KB. Nenhuma linha de texto mudou de largura ou de altura nas onze páginas comparadas. No fim, a Home e o Notes+ baixam 48 KB a mais que com a Geist, e todas as outras páginas, 45 KB a menos.

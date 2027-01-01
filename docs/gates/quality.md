@@ -15,7 +15,7 @@ Um critério crítico que falha reprova; um que não se conhece deixa a área in
 
 | Critério | Crítico | Atende | O que se encontrou |
 |---|---|---|---|
-| Testes de unidade | sim | sim | 737 passam, 0 falham |
+| Testes de unidade | sim | sim | 738 passam, 0 falham |
 | Compilação e suas invariantes | sim | sim | todas valem |
 | Tipos | sim | sim | 0 erros |
 | Cenários no chromium | sim | sim | 199 cenários passam, 0 falham |
@@ -27,16 +27,16 @@ Um critério crítico que falha reprova; um que não se conhece deixa a área in
 
 | Critério | Crítico | Atende | O que se encontrou |
 |---|---|---|---|
-| Cores, cantos e ícones seguem os tokens | sim | sim | 737 passam, 0 falham |
+| Cores, cantos e ícones seguem os tokens | sim | sim | 738 passam, 0 falham |
 | Nada mais largo que a tela | sim | sim | perfis medidos e cenários de tamanho |
-| Uma só família de interface em todos os produtos | não | **não** | a Home e o Notes+ usam Geist; os outros, Google Sans Flex (docs/excellence-2) |
+| Uma só família de interface em todos os produtos | não | sim | Google Sans Flex em todos |
 | Visto em aparelhos físicos | não | não se sabe | só telas simuladas |
 
 ## Performance: Reprovada
 
 | Critério | Crítico | Atende | O que se encontrou |
 |---|---|---|---|
-| LCP até 2500 ms em 5 perfis | sim | **não** | ide em celular: 3956 ms |
+| LCP até 2500 ms em 5 perfis | sim | **não** | ide em celular: 3820 ms |
 | CLS até 0.1 | sim | sim | 50 medições no limite |
 | INP até 200 ms | sim | sim | 50 medições no limite |
 | 60 FPS | não | não se sabe | quadros desenhados por software: inconclusivo |
@@ -48,7 +48,7 @@ Um critério crítico que falha reprova; um que não se conhece deixa a área in
 | Critério | Crítico | Atende | O que se encontrou |
 |---|---|---|---|
 | Regras automáticas (axe), nos dois temas | sim | sim | 0 violações em 134 estados |
-| Contraste de cada par de cores | sim | sim | 737 passam, 0 falham |
+| Contraste de cada par de cores | sim | sim | 738 passam, 0 falham |
 | Por teclado, nos três motores | sim | sim | cenários "keyboard" |
 | Com menos movimento, nos três motores | sim | sim | cenários "reduced motion" |
 | Com um leitor de tela de verdade | não | não se sabe | não foi usado |
@@ -69,7 +69,7 @@ Um critério crítico que falha reprova; um que não se conhece deixa a área in
 
 | Critério | Crítico | Atende | O que se encontrou |
 |---|---|---|---|
-| Cada afirmação datada tem fonte, e cada fonte tem endereço | sim | sim | 737 passam, 0 falham |
+| Cada afirmação datada tem fonte, e cada fonte tem endereço | sim | sim | 738 passam, 0 falham |
 | Cada aula, desafio, simulado e resultado diz se foi revisado | sim | sim | tests/editorial-status.test.ts |
 | Pedagogia e exatidão validadas por docentes | sim | não se sabe | não houve revisão de docente |
 | Todas as fontes abertas e relidas | não | **não** | a página da FAB e o texto completo da revista Exacta não abriram neste ambiente |

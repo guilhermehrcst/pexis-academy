@@ -142,7 +142,7 @@ export const groups = ({ scenario, fresh, at, connection }) => ({
         await page.getByRole('heading', { level: 1 }).waitFor();
         await page.goto(at('/notes/simulado/?x=1'));
         await page.getByRole('heading', { level: 1 }).waitFor();
-        assert.equal(await page.evaluate(() => document.fonts.ready.then(() => [...document.fonts].some((f) => /Geist/.test(f.family) && f.status === 'loaded'))), true);
+        assert.equal(await page.evaluate(() => document.fonts.ready.then(() => [...document.fonts].some((f) => /Google Sans Flex/.test(f.family) && f.status === 'loaded'))), true);
       } finally { connection.up = true; }
       // With a connection the page comes from the site, not from what was kept.
       const answer = await page.goto(at('/notes/'));

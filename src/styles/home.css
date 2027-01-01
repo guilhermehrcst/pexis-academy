@@ -10,7 +10,7 @@
 
 /* ---- Hero ------------------------------------------------------------------------------------------ */
 .hero { display: grid; justify-items: center; padding: clamp(2.5rem, 1.25rem + 4vw, 5rem) var(--gutter) 0; text-align: center; }
-.promise { font-size: clamp(2.75rem, 14.5vw, 4.5rem); font-weight: 600; letter-spacing: -0.05em; line-height: 1; }
+.promise { font-size: clamp(2.75rem, 14.5vw, 4.5rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1; }
 .promise-line { display: flex; flex-direction: column; align-items: center; gap: 0.2em; }
 .promise-words { display: grid; justify-items: center; }
 .promise-word { position: relative; grid-area: 1 / 1; white-space: nowrap; }

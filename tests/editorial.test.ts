@@ -53,3 +53,11 @@ test('a thumbnail has one shape, said once', () => {
     assert.doesNotMatch(text, /\.(cover|thumb|screen) \{[^}]*(border-radius|aspect-ratio|box-shadow)/, `${f} says it again`);
   }
 });
+
+test('the interface has one face: nothing names, brings or draws with the one before', () => {
+  assert.deepEqual(under('src').filter((f) => /geist/i.test(read(f))), []);
+  assert.doesNotMatch(read('package.json'), /geist/);
+  // Every page waits for the Latin letters, so they come cut, and from one place.
+  assert.deepEqual(under('src').filter((f) => /google-sans-flex-latin-opsz|google-sans-flex\/opsz\.css/.test(read(f))), []);
+  assert.ok(statSync(new URL('../src/assets/fonts/google-sans-flex-ui.woff2', import.meta.url)).size < 80 * 1024);
+});

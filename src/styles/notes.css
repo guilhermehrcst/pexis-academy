@@ -1,7 +1,7 @@
 /* Notes+: the design system. Loaded by the Notes+ shell (src/layouts/Notes.astro) and by the
    Home (src/layouts/Home.astro), which shows the product with its own classes and shares its type.
    Its colours are the ones of every page (tokens.css): white and graphite are the workspace and greys its surfaces, so nothing
-   of the frame is coloured; colour is content and names an area of knowledge ([data-hue]). Geist operates, Source Serif 4
+   of the frame is coloured; colour is content and names an area of knowledge ([data-hue]). Google Sans Flex operates, Source Serif 4
    teaches, JetBrains Mono is code. */
 
 :root [data-tone='light'],
@@ -14,7 +14,7 @@
   --scrim: rgb(13 13 13 / 0.32);
   --lift: 0 1px 2px rgb(13 13 13 / 0.05), 0 12px 32px -12px rgb(13 13 13 / 0.18);
 
-  --font-ui: 'Geist Variable', 'Geist', system-ui, sans-serif;
+  --font-ui: 'Google Sans Flex Variable', 'Google Sans Flex', system-ui, sans-serif;
   --font-editorial: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, serif;
   --font-code: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
 

@@ -6,7 +6,7 @@ Limites da missão: R$ 0,00; só ambiente local; sem deploy, push, merge ou pull
 
 ## Rodar as duas versões
 
-A versão corrigida existe só no repositório local, no branch `claude/inspiring-sagan-oo61fe`. Se você não a tem, peça a quem é dono; ela não está publicada, e o endereço do Pages mostra a anterior.
+A versão corrigida é a do `main` depois de `7683ca7`, e é a que o Pages mostra.
 
 ```sh
 node --version                     # 22.12 ou mais nova
@@ -38,7 +38,7 @@ Faça cada passo nas duas versões. A coluna “Não deve mais” é o que se af
 | PE-04 | Python: `input()` com a aba Entrada vazia | Mostrar só `EOFError` | Dois `input()` e uma linha só na Entrada |
 | PE-05 | TypeScript: `const n: number = "a"; console.log(n)` | Terminar como se estivesse certo | Erro no segundo arquivo de um projeto; erro de tipo e de execução juntos |
 | PE-06 | Ler `/sobre/#privacidade`, `/notes/dados/`, `/ajuda/` e o README com a aba Rede aberta em `/` e `/cursos/` | Um texto negar um pedido que a rede mostra | Antes e depois de apertar “assistir” |
-| PE-07 | Comparar cabeçalho e tema em `/`, `/code/`, `/museu/`, `/sobre/` | Ter o tema em outro lugar; carregar duas Newsreader | **Em parte aberto:** a Home e o Notes+ seguem em Geist, à espera de decisão |
+| PE-07 | Comparar cabeçalho e tema em `/`, `/code/`, `/museu/`, `/sobre/` | Ter o tema em outro lugar; carregar duas Newsreader; ter outra fonte de interface | Texto escrito com a caneta numa versão anterior: tem de ficar no lugar |
 | PE-08 | `/ajuda/`, seguindo o que ela manda fazer | Prometer o que não há | Faça cada instrução ao pé da letra |
 | PE-09 | 320 e 393 px, só teclado, `/`, `/notes/aulas/equacoes/`, `/notes/aulas/porcentagem/` | Ter fórmula cortada que o teclado não alcança | Fórmula que cabe não deve ser parada do Tab; girar a tela |
 | PE-10 | Percorrer os menus de Cursos, Biblioteca e Notes+ | Dar um nome a duas coisas | Endereços antigos: `/materiais/`, `/notes/code/`, `/notes/cursos/` |

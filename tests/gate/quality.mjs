@@ -54,7 +54,7 @@ export function gates(dir) {
     { name: 'Design', criteria: [
       one('Cores, cantos e ícones seguem os tokens', true, unitsOk, unitsSaid),
       one('Nada mais largo que a tela', true, rows.length ? rows.some((r) => typeof r.over !== 'number') ? null : rows.every((r) => r.over <= 0) : null, rows.length ? 'perfis medidos e cenários de tamanho' : none),
-      one('Uma só família de interface em todos os produtos', false, oneFace(), 'a Home e o Notes+ usam Geist; os outros, Google Sans Flex (docs/excellence-2)'),
+      one('Uma só família de interface em todos os produtos', false, oneFace(), oneFace() ? 'Google Sans Flex em todos' : 'a Home ou o Notes+ tem outra'),
       one('Visto em aparelhos físicos', false, null, 'só telas simuladas'),
     ] },
     { name: 'Performance', criteria: [
