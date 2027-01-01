@@ -218,6 +218,14 @@
   }
 }
 
+/* ---- What is not on screen is not drawn -------------------------------------------------------------- */
+/* Every frame of a scroll paid for the whole page. These five wait for their turn; until then each keeps its measured height, so that
+   the scroll bar and the links to a place tell the truth. The padding given back is room for the ring of focus. */
+#biblioteca, #museu, #pcode, #areas, #trilhas { content-visibility: auto; contain-intrinsic-block-size: auto var(--waits); padding-bottom: 8px; margin-bottom: -8px; }
+#biblioteca { --waits: 550px; } #museu { --waits: 1560px; } #pcode { --waits: 965px; } #areas { --waits: 525px; } #trilhas { --waits: 1425px; }
+@media (min-width: 700px) { #biblioteca { --waits: 355px; } #museu { --waits: 1325px; } #areas { --waits: 450px; } }
+@media (min-width: 1000px) { #biblioteca { --waits: 400px; } #museu { --waits: 1060px; } #pcode { --waits: 665px; } #areas { --waits: 600px; } #trilhas { --waits: 815px; } }
+
 /* ---- The end ---------------------------------------------------------------------------------------- */
 .closing { display: grid; justify-items: center; gap: clamp(1.75rem, 1.25rem + 2vw, 3rem); padding-block: clamp(5rem, 3rem + 7vw, 10rem) clamp(5rem, 3rem + 9vw, 11rem); text-align: center; }
 /* Edge to edge, whatever the page's width. */
