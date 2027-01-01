@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { addressOf, clock, hashOf, moment, pageIdOf, readAddress, readHash, videoOfPage } from '../../src/lib/video/address.ts';
 import { clean, finished, fresh, going, isEmpty, isItem, isItemKey, KEPT, keyOfItem, newCourse, newItem, newList, newVideo, partOf, played, resumeAt, said, shows, together, VIEWS } from '../../src/lib/video/items.ts';
 import { markerLine, markersOf, momentOf } from '../../src/lib/video/markers.ts';
-import { channelUrl, coverUrl, goodId, officialUrl, TEAM, watchPath } from '../../src/lib/video/team.ts';
+import { channelUrl, coverSet, coverUrl, goodId, officialUrl, TEAM, watchPath } from '../../src/lib/video/team.ts';
 import { SUBJECTS } from '../../src/lib/taxonomy.ts';
 import { isId } from '../../src/lib/notes/model.ts';
 import { createLibrary, memoryBacking } from '../../src/lib/notes/db.ts';
@@ -178,6 +178,8 @@ test('what the team chose: every field, an official address, a day that has pass
     assert.match(channelUrl(p), /^https:\/\/www\.youtube\.com\/@[\w.-]+$/);
     assert.match(watchPath(p), /^\/cursos\/assistir\/#(v|lista)=[\w-]+$/);
     assert.match(coverUrl(p.cover), /^https:\/\/i\.ytimg\.com\/vi\/[\w-]{11}\/mqdefault\.jpg$/);
+    // A browser can choose: no card has to ask for the picture of 1280 because the only other one is too small.
+    assert.deepEqual([...coverSet(p.cover, p.wide).matchAll(/(\w+)\.jpg (\d+)w/g)].map((m) => m.slice(1).join(' ')), ['mqdefault 320', 'hqdefault 480', ...(p.wide ? ['sddefault 640', 'hq720 1280'] : [])]);
     assert.ok(p.subject === null || p.subject in SUBJECTS);
     assert.match(p.verified, /^\d{4}-\d\d-\d\d$/);
     assert.ok(Date.parse(p.verified) <= Date.now() + 86_400_000, p.verified);

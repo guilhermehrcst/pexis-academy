@@ -278,6 +278,37 @@ export const groups = ({ scenario, fresh, at, problems }) => {
       assert.ok(await page.locator('.cl-back').isHidden(), 'only a page of this site');
       await context.close();
     });
+    await scenario('on the smallest phone the project has a name and a language, and on its side the code keeps its height', async () => {
+      const context = await fresh({ viewport: { width: 320, height: 640 }, hasTouch: true });
+      const page = await context.newPage();
+      await page.goto(at('/code/#linguagem=python'));
+      const code = page.locator('.cm-scroller').first(), name = page.locator('.cl-name span'), language = page.locator('.cl-speaks');
+      await code.waitFor();
+      const whole = (el) => el.evaluate((e) => e.scrollWidth <= e.clientWidth + 1);
+      const inside = async () => { const wide = page.viewportSize().width; for (const el of await page.locator('.cl-top > :visible, .cl-where > :visible, .cl-nav button:visible').all()) { const b = await el.boundingBox(); assert.ok(b.x >= 0 && b.x + b.width <= wide + 0.5, await el.getAttribute('class')); } };
+      assert.ok(await whole(name), 'the name is not cut');
+      assert.ok(await language.isVisible()); await inside();
+      const box = await language.boundingBox(); assert.ok(box.height >= 40, `${box.height}`);
+      // The search left the bar: it is in the menu of the symbol.
+      await page.locator('.cl-mark').click(); await page.getByRole('menuitem', { name: /Buscar/ }).click(); await page.keyboard.press('Escape');
+      await language.selectOption('lua');
+      await page.locator('.cl-tab[data-here]', { hasText: '.lua' }).waitFor();
+      for (const [width, height] of [[852, 393], [568, 320], [393, 852]]) {
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(300);
+        const tall = (await code.boundingBox()).height;
+        assert.ok(tall >= (height > 600 ? 400 : 120), `${width} by ${height}: ${tall}`);
+        assert.ok(await whole(name) && await language.isVisible(), `${width} by ${height}`); await inside();
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+        await page.locator('.cl-nav [data-view=console]').click(); await page.getByRole('tabpanel', { name: 'Console' }).waitFor();
+        await page.locator('.cl-nav [data-view=editor]').click();
+      }
+      // A tablet whose keyboard takes the height keeps its room while someone writes.
+      await page.setViewportSize({ width: 1024, height: 768 }); await page.waitForTimeout(200);
+      await page.locator('.cm-content').first().click(); await page.setViewportSize({ width: 1024, height: 400 }); await page.waitForTimeout(200);
+      assert.equal(await page.locator('.cl').getAttribute('data-room'), 'wide');
+      await context.close();
+    });
     for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['tablet', { width: 820, height: 1180 }], ['small phone', { width: 320, height: 640 }]]) await scenario(`on a ${name}: nothing wider than the screen; the files open over the editor and give the room back`, async () => {
       const { context, page } = await lab(undefined, { viewport, hasTouch: true });
       const fits = async (what) => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), what);

@@ -46,7 +46,12 @@ const body = root.querySelector<HTMLElement>('[data-code-body]')!;
         it, a wide window is a narrow one. Only a wide one remembers what was open. */
 type Room = 'wide' | 'tight' | 'phone';
 type View = 'files' | 'editor' | 'console' | 'preview' | 'settings';
-const roomOf = (): Room => (body.clientWidth < 600 ? 'phone' : body.clientWidth < 880 ? 'tight' : 'wide');
+/** A phone on its side is wide and has no height: with the console under it the editor had none left. One thing at a time there too.
+ *  The keyboard of a tablet takes height as well, and is no reason to change the room under who writes: then only a turn of it is. */
+let short = innerHeight < 480;
+let lastWidth = innerWidth;
+const measure = (): void => { if (innerWidth !== lastWidth || !document.activeElement?.matches('input, textarea, [contenteditable="true"]')) short = innerHeight < 480; lastWidth = innerWidth; };
+const roomOf = (): Room => (body.clientWidth < 600 || short ? 'phone' : body.clientWidth < 880 ? 'tight' : 'wide');
 let room: Room = roomOf();
 const shownNow = { side: prefs.sideOpen, right: false, results: prefs.resultsOpen };
 let view: View = 'editor';
@@ -141,6 +146,7 @@ async function recover(): Promise<void> {
 
 /* ---- The parts of the page. */
 const crumbs = h('nav', { class: 'cl-crumbs', 'aria-label': msg('editor.path') });
+const where = h('div', { class: 'cl-where' }, crumbs);
 const tabs = h('div', { class: 'cl-tabs', role: 'group', 'aria-label': msg('editor.tabs') });
 const panes = h('div', { class: 'cl-panes' });
 const nothing = h('div', { class: 'cl-nothing', hidden: true }, h('h2', {}, msg('editor.none')), h('p', { class: 'nt-muted' }, msg('editor.noneText')));
@@ -889,13 +895,15 @@ const toggleSide = (): void => { if (room === 'phone') side(sideNow, true); else
 /* ---- The page. */
 const symbol = h('button', { type: 'button', class: 'nt-btn nt-quiet cl-mark', 'aria-label': msg('bar.places'), title: msg('bar.places'), 'aria-haspopup': 'menu', onclick: () => menu([
   { label: msg('bar.home'), icon: 'pcode', run: () => { location.hash = ''; } },
+  // On the narrowest screens the name of the project has the place of this button.
+  ...(askButton.offsetWidth ? [] : [{ label: msg('quick.all'), icon: 'search', run: () => ask(false) } satisfies Item]),
   ...ENVIRONMENTS.filter((e) => e.id !== 'code').map((e, i): Item => ({ label: e.name ?? msg(`place.${e.id as 'courses'}`), icon: e.icon, line: i === 0, run: () => { void keep().then(() => location.assign(url(e.href))); } })),
 ], { from: symbol, label: msg('bar.places') }) }, icon('pcode'), h('b', { translate: 'no' }, 'PCode'));
 const askButton = h('button', { type: 'button', class: 'cl-ask', 'aria-label': msg('quick.all'), 'aria-keyshortcuts': mac ? 'Meta+K' : 'Control+K', onclick: () => ask(false) }, icon('search'), h('span', {}, msg('quick.all')), h('kbd', { 'data-key': key('Ctrl K') }));
 const tuneButton = button(msg('bar.settings'), 'tune', () => side('settings', true));
 tuneButton.classList.add('cl-tune'); full.classList.add('cl-full'); rightToggle.classList.add('cl-aside');
 const top = h('div', { class: 'cl-top', role: 'toolbar', 'aria-label': msg('bar.tools') }, symbol, back, nameButton, h('span', { class: 'cl-gap' }), askButton, h('span', { class: 'cl-gap' }), speaks, runButton, stopButton, notesButton, tuneButton, full, rightToggle);
-const centre = h('section', { class: 'cl-centre', 'aria-label': msg('bar.editor') }, h('div', { class: 'cl-tabs-bar' }, tabs, splitButton, editMenu), crumbs, panes, picture, nothing, keys, handle('results', msg('side.panelHeight')), resultPanel);
+const centre = h('section', { class: 'cl-centre', 'aria-label': msg('bar.editor') }, h('div', { class: 'cl-tabs-bar' }, tabs, splitButton, editMenu), where, panes, picture, nothing, keys, handle('results', msg('side.panelHeight')), resultPanel);
 body.replaceChildren(h('h1', { class: 'sr-only', translate: 'no' }, 'PCode'), top, h('div', { class: 'cl-work' }, h('div', { class: 'cl-rail' }, sideTabs), sideBar, handle('side', msg('side.width')), centre, handle('right', msg('side.rightWidth')), rightBar, veil), h('div', { class: 'cl-status' }, saved, flawButton, h('span', { class: 'cl-gap' }), runtime, position, speech, pill), nav, zipPick);
 const notes = beside({ root, subject: () => ({ id: `codigo-${project.id}`, draft: { title: msg('notes.title', { name: project.name }) } }) });
 dress();
@@ -926,8 +934,13 @@ addEventListener('keydown', (e) => {
 const seenView = window.visualViewport;
 const fit = (): void => { const typing = seenView && innerHeight - seenView.height > 120; body.style.setProperty('--cl-tall', typing ? `${Math.max(220, seenView.height + seenView.offsetTop - body.getBoundingClientRect().top)}px` : ''); body.toggleAttribute('data-typing', Boolean(typing)); };
 seenView?.addEventListener('resize', fit);
+/** The language is beside Executar; where the bar has no place for it, over the code. */
+const seat = (): void => { if (body.clientWidth < 480) { if (speaks.parentElement !== where) where.append(speaks); } else if (speaks.parentElement !== top) runButton.before(speaks); };
+seat();
 new ResizeObserver(() => {
+  measure();
   const now = roomOf();
+  if (body.clientWidth) seat();
   if (now === room || !body.clientWidth) return;
   const was = room;
   room = now;

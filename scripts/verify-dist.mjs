@@ -138,7 +138,7 @@ const TEAM_COVERS = new Set([...TEAM_RECORD.matchAll(/\scover: '([\w-]{11})'/g)]
 const COVER_PAGES = new Set(['/', '/cursos/', '/cursos/assistir/']);
 /** And the picture of the pinned video, on the Home. */
 const isPinned = (url) => new RegExp(`^https://i\\.ytimg\\.com/vi/${PINNED[1]}/(?:sddefault|hq720)\\.jpg$`).test(url);
-const isCover = (url) => { const m = /^https:\/\/i\.ytimg\.com\/vi\/([\w-]{11})\/(?:mqdefault|hq720)\.jpg$/.exec(url); return m !== null && TEAM_COVERS.has(m[1]); };
+const isCover = (url) => { const m = /^https:\/\/i\.ytimg\.com\/vi\/([\w-]{11})\/(?:mqdefault|hqdefault|sddefault|hq720)\.jpg$/.exec(url); return m !== null && TEAM_COVERS.has(m[1]); };
 const coversOf = (tag) => [/\ssrc="([^"]*)"/.exec(tag)?.[1] ?? '', ...(/\ssrcset="([^"]*)"/.exec(tag)?.[1] ?? '').split(',').map((c) => c.trim().split(/\s+/)[0]).filter(Boolean)];
 /** Where a page of a video starts: the address after the # is a playlist of the team, not an element of the page. */
 const opensHere = (href) => { const m = /^\/cursos\/assistir\/#lista=([\w-]+)$/.exec(href); return m !== null && TEAM_LISTS.has(m[1]); };

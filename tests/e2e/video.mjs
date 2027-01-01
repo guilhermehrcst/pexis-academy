@@ -9,7 +9,7 @@ const VIDEOS = ['aaaaaaaaaa1', 'bbbbbbbbbb2', 'cccccccccc3'];
 const API = 'https://www.youtube.com/iframe_api';
 
 /** The pictures of the covers: the one thing the catalogue asks of another site. */
-export const isCover = (r) => /^https:\/\/i\.ytimg\.com\/vi\/[\w-]{11}\/(mqdefault|sddefault|hq720)\.jpg$/.test(r.url()) && r.resourceType() === 'image';
+export const isCover = (r) => /^https:\/\/i\.ytimg\.com\/vi\/[\w-]{11}\/(mqdefault|hqdefault|sddefault|hq720)\.jpg$/.test(r.url()) && r.resourceType() === 'image';
 export const covers = (context) => context.route('https://i.ytimg.com/**', (route) => route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#4a5568"/></svg>' }));
 
 /** In the page: window.YT, with time that runs as the clock does, times the speed. */

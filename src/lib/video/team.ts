@@ -31,7 +31,7 @@ export interface Pick {
 }
 export const officialUrl = (p: Pick): string => addressOf(p.kind === 'playlist' ? { list: p.id } : { video: p.id });
 export const channelUrl = (p: Pick): string => `https://www.youtube.com/${p.handle}`;
-export { COVER, coverUrl } from './covers.ts';
+export { COVER, coverSet, coverUrl } from './covers.ts';
 export const goodId = (p: Pick): boolean => (p.kind === 'playlist' ? isListId : isVideoId)(p.id) && isVideoId(p.cover);
 /** Where it opens here: the page with the player and the notes. */
 export const watchPath = (p: Pick): string => `/cursos/assistir/${hashOf(p.kind === 'playlist' ? { list: p.id } : { video: p.id })}`;
