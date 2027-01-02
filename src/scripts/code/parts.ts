@@ -270,9 +270,12 @@ export function parts(uses: PartUses, wrap: boolean, minimap: boolean) {
       removeEventListener('pointermove', moved); removeEventListener('pointerup', up); removeEventListener('pointercancel', off); removeEventListener('keydown', escape, true);
       if (!ghost) return;
       ghost.remove(); el.removeAttribute('data-carry');
-      // What was carried was not pressed.
-      const quiet = (c: Event): void => { c.stopPropagation(); c.preventDefault(); };
-      addEventListener('click', quiet, { capture: true, once: true }); setTimeout(() => removeEventListener('click', quiet, true), 0);
+      // What was carried was not pressed. Firefox and Safari say the click in a turn of its own, after this one: it is waited for a moment, or until
+      // something else is pressed.
+      const quiet = (c: Event): void => { c.stopPropagation(); c.preventDefault(); over(); };
+      const over = (): void => { clearTimeout(wait); removeEventListener('click', quiet, true); removeEventListener('pointerdown', over, true); removeEventListener('keydown', over, true); };
+      const wait = setTimeout(over, 300);
+      addEventListener('click', quiet, true); addEventListener('pointerdown', over, true); addEventListener('keydown', over, true);
       const to = aim;
       paint(null);
       if (done && to) take(file, from, to.to, to.index, to.way);

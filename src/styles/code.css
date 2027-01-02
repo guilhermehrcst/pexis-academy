@@ -71,12 +71,12 @@
 .cl-state:is([data-state='stopped'], [data-ending='types'])::before { background: var(--warning); border-color: var(--warning); border-radius: 1px; }
 
 /* ---- Where everything is: activities, their section, the editor over the results, and the panel of support. */
-.cl-work { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 40px 0 0 minmax(0, 1fr) 0 0; }
+.cl-work { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: var(--cl-rail, 40px) 0 0 minmax(0, 1fr) 0 0; }
 .cl-work > * { grid-row: 1; }
 .cl-rail { grid-column: 1; } .cl-side { grid-column: 2; } .cl-side + .cl-split { grid-column: 3; } .cl-centre { grid-column: 4; } .cl-centre + .cl-split { grid-column: 5; } .cl-right { grid-column: 6; }
-.cl[data-side][data-room='wide'] .cl-work { grid-template-columns: 40px min(var(--cl-side), 40%) 1px minmax(0, 1fr) 0 0; }
-.cl[data-right][data-room='wide'] .cl-work { grid-template-columns: 40px 0 0 minmax(0, 1fr) 1px min(var(--cl-right), 55%); }
-.cl[data-side][data-right][data-room='wide'] .cl-work { grid-template-columns: 40px min(var(--cl-side), 24%) 1px minmax(0, 1fr) 1px min(var(--cl-right), 42%); }
+.cl[data-side][data-room='wide'] .cl-work { grid-template-columns: var(--cl-rail, 40px) min(var(--cl-side), 40%) 1px minmax(0, 1fr) 0 0; }
+.cl[data-right][data-room='wide'] .cl-work { grid-template-columns: var(--cl-rail, 40px) 0 0 minmax(0, 1fr) 1px min(var(--cl-right), 55%); }
+.cl[data-side][data-right][data-room='wide'] .cl-work { grid-template-columns: var(--cl-rail, 40px) min(var(--cl-side), 24%) 1px minmax(0, 1fr) 1px min(var(--cl-right), 42%); }
 .cl-rail { display: flex; flex-direction: column; background: var(--pcode-sidebar); border-inline-end: 1px solid var(--border); }
 .cl-tablist { display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .cl-tablist button { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 30px; padding-inline: 11px; font: inherit; color: var(--text-secondary); background: none; border: 0; cursor: pointer; transition: color var(--motion-hover); }
@@ -104,7 +104,7 @@
 .cl-side, .cl-right { min-width: 0; min-height: 0; display: none; flex-direction: column; background: var(--pcode-sidebar); }
 .cl[data-side] .cl-side, .cl[data-right] .cl-right { display: flex; }
 .cl-right { background: var(--pcode-background); }
-.cl-side > [role='tabpanel'], .cl-right > [role='tabpanel'] { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 2px 8px 20px; }
+.cl-side > [role='tabpanel'], .cl-right > [role='tabpanel'] { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 8px 8px 20px; }
 .cl-right > [role='tabpanel'] { padding: 16px 18px 32px; font-size: 0.875rem; }
 .cl-right > .cl-view-fill { padding: 0; overflow: hidden; }
 .cl [role='tabpanel'][hidden] { display: none; }
@@ -138,7 +138,7 @@
 .cl-file > span:not(.cl-main) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cl .cl-file .ico { width: 1rem; height: 1rem; color: var(--text-muted); }
 .cl-file[aria-expanded] .ico:first-child { transition: transform var(--motion-tab) var(--ease-standard); }
-.cl-file[aria-expanded='false'] .ico:first-child { transform: rotate(-90deg); }
+.cl-file[aria-expanded='true'] .ico:first-child { transform: rotate(90deg); }
 /* A line for each folder one is inside of. */
 .cl-tree ul { position: relative; } .cl-tree ul::before { content: ''; position: absolute; z-index: 1; inset: 0 auto 0 calc(19px + (var(--in, 1) - 1) * 12px); border-inline-start: 1px solid var(--border); pointer-events: none; }
 .cl-main { display: inline-flex; }
@@ -234,7 +234,9 @@
 .cl-notice { flex: none; display: flex; align-items: center; gap: 10px; min-height: 40px; padding-inline: 12px 4px; line-height: 1.35; color: var(--text-secondary); background: var(--pcode-surface); border-top: 1px solid var(--border); } .cl-notice[hidden] { display: none; }
 .cl-notice > span:not(.orbit) { flex: 1; min-width: 0; padding-block: 4px; font-variant-numeric: tabular-nums; } .cl-notice .orbit { margin-block: 0 -2px; }
 .cl .cl-notice .nt-btn { min-height: 28px; width: 28px; } .cl .cl-notice .nt-btn .ico { width: 0.875rem; height: 0.875rem; }
-.cl-orbit { display: flex; align-items: center; gap: 10px; }
+.cl-station { flex: none; display: flex; padding-inline: 4px; }
+/* The mode of focus: the bar of activities and what arranges the screen are not there; the code, Executar and the results are. */
+.cl[data-focus] { --cl-rail: 0px; } .cl[data-focus] :is(.cl-rail, .cl-layout, .cl-tune, .cl-where), .cl[data-focus] [data-notes-toggle] { display: none; }
 
 /* ---- What a run gives back. */
 .cl-results { flex: none; display: flex; flex-direction: column; min-height: 0; border-top: 1px solid var(--border); background: var(--pcode-editor); }
@@ -369,7 +371,8 @@
 
 /* ---- Under a finger, what is touched is bigger. A mouse on the same iPad finds the same places. */
 @media (pointer: coarse) {
-  .cl-keys { display: flex; }
+  /* The signs of code, while code is written with the keyboard of the screen. */
+  .cl:not([data-keyboard]) .cl-centre:has(.cm-content:focus) .cl-keys { display: flex; }
   .cl .nt-btn, .cl :is(select, input[type='search'], input[type='text'], input[type='number'], input[type='date']), .cl-run, .cl-ask { min-height: 40px; }
   .cl :is(input, select, textarea) { font-size: 1rem; }
   .cl .nt-btn.nt-square, .cl .cl-files-bar .nt-square, .cl .cl-results-bar .nt-btn { width: 40px; min-height: 40px; }
@@ -384,9 +387,9 @@
 /* ---- Less room: what is at the sides comes over the editor. */
 .cl[data-room='tight'] :is(.cl-side, .cl-right) { position: absolute; z-index: 12; inset-block: 0; border-inline: 1px solid var(--border); box-shadow: var(--lift); }
 .cl[data-room='tight'] :is(.cl-side, .cl-right) { grid-column: 1 / -1; }
-.cl[data-room='tight'] .cl-side { inset-inline-start: 40px; width: min(300px, 70%); }
+.cl[data-room='tight'] .cl-side { inset-inline-start: var(--cl-rail, 40px); width: min(300px, 70%); }
 .cl[data-room='tight'] .cl-right { inset-inline-end: 0; width: min(460px, 78%); }
-.cl[data-room='tight']:is([data-side], [data-right]) .cl-veil { display: block; position: absolute; z-index: 11; inset: 0; inset-inline-start: 40px; background: var(--scrim); }
+.cl[data-room='tight']:is([data-side], [data-right]) .cl-veil { display: block; position: absolute; z-index: 11; inset: 0; inset-inline-start: var(--cl-rail, 40px); background: var(--scrim); }
 .cl[data-room='tight'] .cl-ask { flex: none; min-width: 34px; } .cl[data-room='tight'] .cl-ask :is(span, kbd) { display: none; }
 /* A phone: one thing at a time, and the way between them at the bottom, where the thumb is. */
 .cl-nav { display: none; }

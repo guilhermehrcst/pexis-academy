@@ -47,7 +47,7 @@ const look = HighlightStyle.define([
   { tag: [t.typeName, t.className, t.namespace, t.tagName, t.definition(t.typeName)], color: ink('type') },
   { tag: [t.variableName, t.propertyName, t.attributeName, t.definition(t.propertyName), t.definition(t.variableName)], color: ink('variable') },
   { tag: [t.comment, t.meta, t.documentMeta], color: ink('comment'), fontStyle: 'italic' },
-  { tag: t.invalid, color: 'var(--error)' },
+  { tag: t.invalid, color: ink('error') },
   { tag: t.heading, fontWeight: '650' }, { tag: t.emphasis, fontStyle: 'italic' }, { tag: t.strong, fontWeight: '650' },
 ]);
 const dress = EditorView.theme({

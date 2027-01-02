@@ -31,7 +31,7 @@ let whole = false;
 function drawRecent(): void {
   const asked = fold(filter.value.trim());
   const shown = whole ? all.filter((s) => fold(`${s.name} ${languageOf(s.language).name}`).includes(asked)) : all.slice(0, FEW);
-  list.replaceChildren(...shown.slice(0, 200).map((s) => h('li', { 'data-project': s.id }, h('a', { href: `#${s.id}` }, glyph(glyphOf(languageOf(s.language).main)), h('b', { dir: 'auto', translate: 'no' }, s.name), h('small', {}, h('span', { translate: 'no' }, s.language === 'web' ? 'Web' : languageOf(s.language).name), ` ${intl.date(s.updatedAt, { day: 'numeric', month: 'short' })}`)), more(s))));
+  list.replaceChildren(...shown.slice(0, 200).map((s) => h('li', { 'data-project': s.id }, h('a', { href: `#${s.id}` }, glyph(glyphOf(languageOf(s.language).main)), h('b', { dir: 'auto', translate: 'no' }, s.name), h('small', { translate: 'no' }, s.language === 'web' ? 'Web' : languageOf(s.language).name), h('time', { datetime: new Date(s.updatedAt).toISOString() }, intl.date(s.updatedAt, { day: 'numeric', month: 'short' }))), more(s))));
   recent.hidden = !all.length && !whole;
   filter.hidden = !whole || all.length <= FEW;
   none.textContent = all.length ? msg('search.none') : msg('project.none');
@@ -116,9 +116,11 @@ const next = (): Promise<void> => { const mine = ++asked; line = line.then(() =>
 addEventListener('hashchange', () => { void next(); });
 await next();
 dressOrbit();
-const robot = orbit(80);
+const robot = orbit(96);
 part<HTMLElement>('orbit').replaceChildren(robot.el);
 for (const name of ['new', 'open', 'import']) part(name).disabled = false;
 home.dataset['ready'] = '';
 if (!home.hidden) robot.tell('greet');
+// It looks at the way in that is being pointed at, or that the keyboard is on.
+for (const name of ['new', 'open', 'import']) for (const how of ['pointerenter', 'focus']) part(name).addEventListener(how, () => robot.look(part(name)));
 offline('/code/');

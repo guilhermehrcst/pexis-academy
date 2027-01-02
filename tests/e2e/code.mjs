@@ -302,7 +302,7 @@ export const groups = ({ scenario, fresh, at, problems }) => {
       const inside = async () => { const wide = page.viewportSize().width; for (const el of await page.locator('.cl-top > :visible, .cl-where > :visible, .cl-nav button:visible').all()) { const b = await el.boundingBox(); assert.ok(b.x >= 0 && b.x + b.width <= wide + 0.5, await el.getAttribute('class')); } };
       assert.ok(await whole(name), 'the name is not cut');
       assert.ok(await language.isVisible()); await inside();
-      const box = await language.boundingBox(); assert.ok(box.height >= 40, `${box.height}`);
+      const box = await language.boundingBox(); assert.ok(Math.round(box.height) >= 40, `${box.height}`);
       // The search left the bar: it is in the menu of the symbol.
       await page.locator('.cl-mark').click(); await page.getByRole('menuitem', { name: /Buscar/ }).click(); await page.keyboard.press('Escape');
       await language.selectOption('lua');
@@ -356,12 +356,12 @@ export const groups = ({ scenario, fresh, at, problems }) => {
       assert.equal(await page.evaluate(() => document.activeElement.tagName), 'TEXTAREA');
       await context.close();
     });
-    await scenario('what the first run downloads, and that it then needs no connection, is read whole over the results, and the bar of state keeps its height', async () => {
+    await scenario('what the first run downloads, and that the browser may let it go, is read whole over the results, and the bar of state keeps its height', async () => {
       for (const width of [768, 1024, 1366]) {
         const { context, page } = await lab('#linguagem=python', { viewport: { width, height: 900 }, hasTouch: width < 1100 });
         for (const id of ['python', 'lua', 'typescript', 'sql']) {
           await pick(page, id);
-          const text = page.locator('.cl-notice', { hasText: /[\d,]+ MB.*sem conexão/ }); await text.waitFor({ timeout: 5000 });
+          const text = page.locator('.cl-notice', { hasText: /[\d,]+ MB.*pode remover/ }); await text.waitFor({ timeout: 5000 });
           const bar = await page.locator('.cl-status').evaluate((el) => {
             const at = [...el.children].map((x) => x.getBoundingClientRect()).filter((r) => r.width > 1);
             const notice = document.querySelector('.cl-notice > span:not(.orbit)');
@@ -772,7 +772,7 @@ document.body.append(...new DOMParser().parseFromString('<link ${link}<iframe></
       await page.getByRole('button', { name: 'Opções do editor' }).first().click(); await page.getByRole('menuitem', { name: 'Fechar todos' }).click();
       if (await page.locator('.cl-tab').count()) { await page.getByRole('button', { name: 'Opções do editor' }).first().click(); await page.getByRole('menuitem', { name: 'Fechar todos' }).click(); }
       // With nothing open the place says what can be done.
-      await page.locator('.cl-nothing .orbit').waitFor(); await page.locator('.cl-nothing').getByRole('button', { name: 'Abrir arquivo' }).click();
+      await page.locator('.cl-nothing').getByRole('button', { name: 'Abrir arquivo' }).click();
       await page.locator('.cl-quick input').fill('calc'); await page.keyboard.press('Enter'); await page.locator('.cl-tab[data-here]').waitFor();
       await context.close();
     });
@@ -827,15 +827,19 @@ document.body.append(...new DOMParser().parseFromString('<link ${link}<iframe></
       assert.match((await text(page, 0)) + (await text(page, 1)), /FIM = 1/);
       await context.close();
     });
-    await scenario('Orbit follows what really happens, in the colours of the terminal, and stays away from who does not want it', async () => {
+    await scenario('Orbit follows what really happens, one of it at a time, and stays away from who does not want it', async () => {
       const { context, page } = await lab('#exercicio=lua-even');
-      const robot = page.locator('.cl-try .orbit'); const mood = (m) => page.waitForFunction((m) => document.querySelector('.cl-try .orbit').dataset.mood === m, m);
-      await robot.waitFor(); assert.match(await robot.getAttribute('data-mood'), /idle|blink/);
+      const robot = page.locator('[data-code-root] .orbit'); const mood = (m) => page.waitForFunction((m) => document.querySelector('[data-code-root] .orbit').dataset.mood === m, m);
+      await robot.waitFor(); assert.match(await robot.getAttribute('data-mood'), /idle|blink/); assert.equal(await robot.count(), 1, 'one in the whole workspace');
+      assert.ok(await robot.evaluate((el) => el.offsetWidth >= 20 && el.offsetWidth <= 28 && !el.closest('.cl-parts, .cl-part')), 'small, and not over the code');
       assert.equal(await robot.getAttribute('aria-hidden'), 'true'); assert.equal((await robot.innerText()).trim(), '', 'it says nothing');
-      const eyes = () => robot.locator('.orbit-eye-left').first().evaluate((el) => getComputedStyle(el).fill);
+      const eyes = () => robot.locator('.orbit-eye-left').evaluate((el) => getComputedStyle(el).fill);
       const green = await eyes();
       const go = page.locator('.cl-task .nt-solid').first();
-      await go.click(); await mood('error'); assert.notEqual(await eyes(), green, 'amber for a warning');
+      // The answer is not the expected one: the program ran to its end, and that is no reason for joy.
+      const seen = () => page.evaluate(() => { const el = document.querySelector('[data-code-root] .orbit'); window.seen = []; new MutationObserver(() => { if (window.seen.at(-1) !== el.dataset.mood) window.seen.push(el.dataset.mood); }).observe(el, { attributeFilter: ['data-mood'] }); });
+      await seen(); await go.click(); await mood('error'); assert.notEqual(await eyes(), green, 'amber where something failed');
+      assert.ok(!(await page.evaluate(() => window.seen)).includes('success'), 'never glad on the way to a failure');
       // It looks; who says what is wrong is the exercise.
       assert.match(await page.locator('.cl-verdict').innerText(), /\d/);
       await write(page, TASKS.find((t) => t.id === 'lua-even').answer); await go.click(); await mood('success'); assert.equal(await eyes(), green);
@@ -846,8 +850,32 @@ document.body.append(...new DOMParser().parseFromString('<link ${link}<iframe></
       await context.close();
       // For who asked for less movement it changes, and does not move.
       const still = await lab('#exercicio=lua-even', { reducedMotion: 'reduce' }); await still.page.locator('.cl-task .nt-solid').first().click();
-      await still.page.waitForFunction(() => document.querySelector('.cl-try .orbit').dataset.mood === 'error'); assert.equal(await still.page.evaluate(() => document.getAnimations().filter((a) => a.effect.target.closest?.('.orbit')).length), 0);
+      await still.page.waitForFunction(() => document.querySelector('[data-code-root] .orbit').dataset.mood === 'error'); assert.equal(await still.page.evaluate(() => document.getAnimations().filter((a) => a.effect.target.closest?.('.orbit')).length), 0);
       await still.context.close();
+    });
+    await scenario('Orbit says stopped for a stop, and takes joy back from a page that fails after it was shown', async () => {
+      const { context, page } = await lab('#linguagem=lua', { reducedMotion: 'no-preference' });
+      const mood = (m) => page.waitForFunction((m) => document.querySelector('[data-code-root] .orbit').dataset.mood === m, m, { polling: 20 });
+      await write(page, 'while true do end'); await page.locator('.cl-run').click(); await state(page, 'running'); await mood('running');
+      await page.locator('.cl-stop').click(); await state(page, 'stopped'); await mood('idle');
+      // Another run right after the stop: the end of the first does not reach the second.
+      await write(page, 'local n = 0\nfor i = 1, 6e7 do n = n + i end\nprint("fim")'); await page.locator('.cl-run').click(); await state(page, 'running'); await page.waitForTimeout(250); await mood('running');
+      await state(page, 'done'); await mood('success');
+      await page.goto(at('/code/')); await page.goto(at('/code/#linguagem=web')); await ready(page);
+      await tree(page, 'pagina.js').click(); await page.locator('.cl-tab[data-here][data-path="pagina.js"]').waitFor(); await write(page, 'setTimeout(() => { nada.x; }, 900);');
+      await page.locator('.cl-run').click(); await state(page, 'done'); await mood('success'); await state(page, 'error'); await mood('error');
+      // What failed is of that project, and not of the next one.
+      await page.goto(at('/code/#linguagem=rust')); await page.locator('.cl-state[data-state=edit]').waitFor(); assert.match(await page.locator('[data-code-root] .orbit').getAttribute('data-mood'), /idle|blink/);
+      await context.close();
+    });
+    await scenario('while a runtime comes, a number is shown only when there is one; then it says that it starts', async () => {
+      const { context, page } = await lab('#linguagem=python'); await page.locator('.cl-notice .orbit').waitFor(); assert.equal(await page.locator('[data-code-root] .orbit').count(), 1);
+      await page.evaluate(() => { window.said = []; const el = document.querySelector('.cl-notice > span:not(.orbit)'); new MutationObserver(() => window.said.push(el.textContent)).observe(el, { childList: true, characterData: true, subtree: true }); });
+      await write(page, 'print(1)'); await page.locator('.cl-run').click(); await state(page, 'done');
+      const said = await page.evaluate(() => window.said.filter((t) => /arregando|niciando/.test(t)));
+      assert.equal(said[0], 'Carregando Python…'); assert.equal(said.at(-1), 'Iniciando Python…'); assert.ok(said.some((t) => /^Carregando Python, \d+%$/.test(t)), said.join('|')); assert.ok(!said.some((t) => /, 0%/.test(t)), said.join('|'));
+      await page.waitForFunction(() => document.querySelector('.cl-station .orbit')); assert.ok(await page.locator('.cl-notice').isHidden());
+      await context.close();
     });
     await scenario('a ZIP chosen on the start screen opens in sight, and going back is going back; one that is none says so and leaves the screen', async () => {
       const { context, page } = await calc();
@@ -865,13 +893,13 @@ document.body.append(...new DOMParser().parseFromString('<link ${link}<iframe></
       await act('Renomear'); await page.locator('.ed-pop input').fill('Contas'); await page.keyboard.press('Enter'); await row.getByText('Contas').waitFor();
       const [file] = await Promise.all([page.waitForEvent('download'), act('Baixar')]); assert.equal(file.suggestedFilename(), 'Contas.zip');
       assert.deepEqual((await readZip(new Uint8Array(readFileSync(await file.path())).buffer)).files.map((f) => f.path).sort(), files.map((f) => f.path).sort());
-      await page.goForward(); await ready(page); assert.match(await page.locator('.cl-name').innerText(), /Contas/); assert.ok(page.url().endsWith(hash));
+      await page.goForward(); await ready(page); await page.locator('.cl-name', { hasText: 'Contas' }).waitFor(); assert.ok(page.url().endsWith(hash));
       await page.goBack(); await row.first().waitFor();
       await act('Excluir'); await page.getByRole('button', { name: 'Cancelar' }).click(); assert.equal(await row.count(), 1, 'asked, and kept');
       await act('Excluir'); await page.getByRole('alertdialog').getByRole('button', { name: /Excluir/ }).click(); await page.locator('[data-start-recent]').waitFor({ state: 'hidden' });
       await page.reload(); await page.locator('[data-code-home][data-ready]').waitFor(); assert.ok(await page.locator('[data-start-recent]').isHidden());
       // Its address, asked for after it is gone, makes nothing.
-      await page.goto(at(`/code/${hash}`)); await page.reload(); await page.locator('[data-code-home]').waitFor(); assert.ok(await page.locator('[data-code-root]').isHidden());
+      await page.goto('about:blank'); await page.goto(at(`/code/${hash}`)); await page.locator('[data-code-home][data-ready]').waitFor(); assert.ok(await page.locator('[data-code-root]').isHidden());
       await context.close();
     });
     await scenario('icons are drawn to be read at 16, 20 and 24, and every button of them has a name', async () => {
@@ -881,5 +909,59 @@ document.body.append(...new DOMParser().parseFromString('<link ${link}<iframe></
       await context.close();
     });
   }
-  return { code, tasks, projects, ide, space, around, cage };
+  async function focus() {
+    const arrangement = (page) => page.evaluate(() => { const b = document.querySelector('[data-code-body]'); const seen = (q) => [...b.querySelectorAll(q)].some((x) => x.offsetWidth > 0); return { side: b.hasAttribute('data-side'), right: b.hasAttribute('data-right'), results: b.hasAttribute('data-results'), rail: seen('.cl-rail'), run: seen('.cl-run'), notes: document.querySelector('[data-code-root]').dataset.notes === 'open', code: Math.round(b.querySelector('.cl-part').getBoundingClientRect().width) }; });
+    await scenario('focus leaves the code, what runs it and its results; leaving it puts everything back, by key and by button', async () => {
+      const { context, page } = await calc();
+      await open(page, 'lib/calc.py'); await split(page); await page.waitForFunction(() => document.querySelectorAll('.cl-pane').length === 2);
+      if (!(await arrangement(page)).results) await page.keyboard.press('ControlOrMeta+j');
+      const before = await arrangement(page); assert.ok(before.side && before.results && before.rail);
+      await page.getByRole('button', { name: 'Modo de foco' }).click();
+      const inside = await arrangement(page); assert.deepEqual([inside.side, inside.right, inside.results, inside.rail, inside.run], [false, false, false, false, true]); assert.ok(inside.code > before.code + 80, `${before.code} ${inside.code}`);
+      assert.equal(await page.evaluate(() => document.fullscreenElement), null, 'a mode of the page, not of the browser');
+      assert.equal(await page.locator('.cl-pane').count(), 2, 'the two editors stay');
+      await page.locator('.cl-part').nth(1).locator('.cm-content').click(); await page.keyboard.press('ControlOrMeta+End'); await page.keyboard.type('# foco');
+      // Running is part of it: the results come, and leave with it.
+      await page.keyboard.press('ControlOrMeta+Enter'); await state(page, 'done'); assert.ok((await arrangement(page)).results); assert.match(await log(page), /5/);
+      // Escape closes first what is open over the code.
+      await page.locator('.cl-part').nth(1).locator('.cm-content').click(); await page.keyboard.press('ControlOrMeta+f'); await page.locator('.cm-search').waitFor(); await page.keyboard.press('Escape'); await page.locator('.cm-search').waitFor({ state: 'detached' }); assert.ok(await page.locator('[data-code-body][data-focus]').count());
+      await page.keyboard.press('Escape'); assert.deepEqual(await arrangement(page), before); assert.match(await text(page, 1), /# foco/);
+      await page.keyboard.press('Alt+Shift+KeyF'); assert.ok(await page.locator('[data-code-body][data-focus]').count());
+      // What is kept for the next visit is the arrangement of the person, not the one of the mode.
+      await kept(page); await page.reload(); await ready(page); assert.deepEqual(await arrangement(page), before);
+      await context.close();
+    });
+    await scenario('on a tablet focus lives through a turn, the notes come back, and the signs of code are there only when they serve', async () => {
+      const { context, page } = await calc({ viewport: { width: 1180, height: 820 }, hasTouch: true });
+      await page.getByRole('button', { name: 'Anotações do projeto' }).click(); await page.waitForFunction(() => document.querySelector('[data-code-root]').dataset.notes === 'open');
+      await page.getByRole('button', { name: 'Modo de foco' }).tap(); assert.equal((await arrangement(page)).notes, false);
+      await page.setViewportSize({ width: 820, height: 1180 }); await page.waitForTimeout(200); assert.ok(await page.locator('[data-code-body][data-focus]').count()); assert.equal((await arrangement(page)).side, false);
+      await page.setViewportSize({ width: 1180, height: 820 }); await page.waitForTimeout(200); assert.equal((await arrangement(page)).side, false);
+      await page.getByRole('button', { name: 'Sair do modo de foco' }).tap(); const back = await arrangement(page); assert.ok(back.notes && back.rail && !back.right);
+      await page.locator('[data-notes-close]').click();
+      const signs = page.locator('.cl-keys'); assert.ok(await signs.isHidden(), 'nobody is writing');
+      await page.locator('.cm-content').first().tap(); await signs.waitFor(); await signs.getByRole('button', { name: /\(/ }).first().tap(); assert.match(await text(page, 0), /\(/); assert.ok(await signs.isVisible());
+      await page.keyboard.press('ArrowDown'); assert.ok(await signs.isHidden(), 'there is a keyboard');
+      await context.close();
+      const phone = await lab('#linguagem=python', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: process.env.BROWSER !== 'firefox' });
+      assert.ok(await phone.page.getByRole('button', { name: 'Modo de foco' }).isHidden(), 'a phone already shows one thing at a time'); assert.ok(await phone.page.locator('.cl-keys').isHidden());
+      await phone.page.locator('.cm-content').first().tap(); await phone.page.locator('.cl-keys').waitFor();
+      await phone.context.close();
+    });
+    await scenario('the last projects: name, language and day in columns, the one worked on last first; Orbit looks at the way in that is pointed at', async () => {
+      const { context, page } = await lab('#linguagem=lua', { reducedMotion: 'no-preference' });
+      for (const id of ['lua', 'python', 'web']) { await page.goto(at('/code/')); await page.goto(at(`/code/#linguagem=${id}`)); await ready(page); await kept(page).catch(() => {}); await page.locator('.cm-content').first().click(); await page.keyboard.type(' '); await kept(page); }
+      await page.goto(at('/code/')); await page.locator('[data-start-recent] li').nth(2).waitFor();
+      const rows = await page.evaluate(() => [...document.querySelectorAll('[data-start-recent] li')].map((li) => [...li.querySelectorAll('b, small, time')].map((x) => ({ text: x.textContent, x: Math.round(x.getBoundingClientRect().x) }))));
+      assert.deepEqual(rows.slice(0, 3).map((r) => r[1].text), ['Web', 'Python', 'Lua']); for (const i of [0, 1, 2]) assert.equal(new Set(rows.map((r) => r[i].x)).size, 1, `column ${i}`);
+      // Touched again, the last one is the first.
+      await page.locator('[data-start-recent] li').nth(2).locator('a').click(); await ready(page); await page.locator('.cm-content').first().click(); await page.keyboard.type(' '); await kept(page); await page.goto(at('/code/')); await page.locator('[data-start-recent] li').first().waitFor();
+      assert.equal(await page.locator('[data-start-recent] li small').first().innerText(), 'Lua');
+      const robot = page.locator('[data-start-orbit] .orbit'); assert.ok(await robot.evaluate((el) => el.offsetWidth === 96)); await page.waitForFunction(() => /idle|blink/.test(document.querySelector('[data-start-orbit] .orbit').dataset.mood));
+      await page.locator('[data-start-new]').hover(); await page.waitForFunction(() => document.querySelector('[data-start-orbit] .orbit').dataset.mood === 'curious'); assert.notEqual(await robot.evaluate((el) => el.style.getPropertyValue('--orbit-y')), '');
+      await page.waitForFunction(() => document.querySelector('[data-start-orbit] .orbit').dataset.mood === 'idle');
+      await context.close();
+    });
+  }
+  return { code, tasks, projects, ide, space, around, focus, cage };
 };

@@ -20,7 +20,10 @@ test('the colours are the ones of the brief', () => {
   const values = (theme: 'light' | 'dark') => names.map((n) => themes[theme].get(n)).join(' ');
   assert.equal(values('light'), '#ffffff #fcfcfc #f5f5f5 #d8d8d8 #191919 #087a32 #925700 #b42318 #006b85 #59655c');
   assert.equal(values('dark'), '#0d0d0d #101010 #171717 #303030 #e6e6e6 #33ff66 #ffb000 #ff5555 #56c8e8 #858f87');
-  for (const theme of ['light', 'dark'] as const) assert.deepEqual([...new Set([...themes[theme]].filter(([k]) => k.startsWith('syntax-')).map(([, v]) => v))].sort(), [...['green', 'amber', 'cyan', 'text', 'syntax-comment'].map((n) => themes[theme].get(n)!)].sort(), 'the code wears the terminal, and nothing else');
+  // What each word of the code wears: a text is amber too, but not the amber of a number.
+  const inks = (theme: 'light' | 'dark') => Object.fromEntries([...themes[theme]].filter(([k]) => k.startsWith('syntax-')).map(([k, v]) => [k.slice(7), [...SIGNALS, 'text'].find((n) => themes[theme].get(n) === v) ?? v]));
+  const same = { keyword: 'green', number: 'amber', function: 'cyan', type: 'cyan', variable: 'text', error: 'red' };
+  assert.deepEqual(inks('light'), { ...same, comment: '#59655c', string: '#745a33' }); assert.deepEqual(inks('dark'), { ...same, comment: '#858f87', string: '#d9bd8b' });
   // A colour written for one theme only would be worn by the other one too.
   assert.deepEqual(base.filter(([k, v]) => v.startsWith('#') && k !== 'edu-hover').map(([k]) => k).sort(), night.map(([k]) => k).sort(), 'each theme says every colour');
 });

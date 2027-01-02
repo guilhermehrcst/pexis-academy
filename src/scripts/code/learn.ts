@@ -18,7 +18,6 @@ import { h } from '../study/app.ts';
 import { statusNote } from '../study/status.ts';
 import { icon } from '../notes/dom.ts';
 import { appear } from '../notes/motion.ts';
-import { orbit } from './orbit.ts';
 import { toast } from '../notes/store.ts';
 import type { Engine } from './engine.ts';
 import { isKept, sizeOf, versionOf } from './files.ts';
@@ -141,7 +140,6 @@ export function taskPanel(el: HTMLElement, { task, run, next, review, day, plan,
     c.input ? h('div', {}, h('small', {}, msg('task.input')), h('pre', { translate: 'no' }, c.input.trimEnd())) : null, c.probe ? h('div', {}, h('small', {}, msg('task.try')), h('pre', { translate: 'no' }, c.probe)) : null,
     h('div', {}, h('small', {}, msg('task.want')), value(c.want)), got[i]!));
   const verdict = h('p', { class: 'cl-verdict', role: 'status' });
-  const robot = orbit(40);
   const go = h('button', { type: 'button', class: 'nt-btn nt-solid', onclick: () => { void test(); } }, icon('check'), h('span', {}, msg('task.run')));
   const after = h('div', { class: 'nt-row', hidden: true });
   const when = h('input', { type: 'date', value: day ?? '', onchange: () => plan(/^\d{4}-\d{2}-\d{2}$/.test(when.value) ? when.value : null) });
@@ -154,7 +152,6 @@ export function taskPanel(el: HTMLElement, { task, run, next, review, day, plan,
     items.forEach((li, i) => { li.removeAttribute('data-ok'); got[i]!.replaceChildren(); });
     verdict.textContent = msg('task.running', { at: 1, count: task.cases.length });
     const began = performance.now();
-    robot.tell('run');
     const all = await run((i, v) => {
       items[i]!.dataset['ok'] = String(v.ok);
       got[i]!.replaceChildren(h('small', {}, v.ok ? msg('task.pass') : v.error ? msg('task.broke') : msg('task.fail'), ` (${seconds(v.ms)})`), ...(v.ok ? [] : v.error ? [h('pre', { translate: 'no', class: 'nt-danger' }, v.error)] : [h('small', {}, msg('task.got')), value(v.got)]));
@@ -162,18 +159,17 @@ export function taskPanel(el: HTMLElement, { task, run, next, review, day, plan,
       if (i + 1 < task.cases.length) verdict.textContent = msg('task.running', { at: i + 2, count: task.cases.length });
     }).catch(() => null);
     go.disabled = false;
-    if (!all) { verdict.textContent = ''; robot.tell('stop'); return; }
+    if (!all) { verdict.textContent = ''; return; }
     const passed = all.filter((v) => v.ok).length;
     const won = passed === task.cases.length;
     verdict.dataset['ok'] = String(won);
-    robot.tell(won ? 'pass' : 'fail');
     verdict.textContent = won ? msg('task.all', { count: passed, time: seconds(performance.now() - began) }) : msg('task.some', { passed, count: task.cases.length });
     after.replaceChildren(...(won && following ? [h('button', { type: 'button', class: 'nt-btn nt-solid', onclick: () => next(following) }, msg('task.next'))] : []), ...(won ? [h('button', { type: 'button', class: 'nt-btn', onclick: note }, icon('notes'), h('span', {}, msg('notes.done')))] : []), ...(all.some((v) => v.error) ? [h('button', { type: 'button', class: 'nt-btn', onclick: review }, msg('task.review'))] : []));
     after.hidden = !after.firstChild;
   }
   el.replaceChildren(h('article', { class: 'cl-task' },
     h('h2', {}, titleOf(task)), h('p', { class: 'nt-muted' }, `${msg('task.goal')}: ${k('goal')}`), h('p', { class: 'cl-say' }, k('say')),
-    h('div', { class: 'nt-row cl-try' }, go, robot.el, verdict), after,
+    h('div', { class: 'nt-row cl-try' }, go, verdict), after,
     h('h3', {}, msg('task.cases')), h('ol', { role: 'list' }, ...items),
     hints, more,
     h('label', { class: 'cl-plan' }, h('span', {}, msg('task.plan')), when),

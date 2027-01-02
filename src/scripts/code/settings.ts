@@ -6,7 +6,6 @@ import { msg } from '../../i18n/words/code.ts';
 import { h } from '../study/app.ts';
 import { toast } from '../notes/store.ts';
 import { takeProjects } from './data.ts';
-import { orbit } from './orbit.ts';
 import { keepPrefs, LINES, prefs, SIZES } from './prefs.ts';
 
 export interface SettingUses { project(): Project; /** The look of the editor changed. */ dress(): void; /** Orbit comes or goes. */ orbit(): void; touched(): void; /** What was written is kept before it is taken away. */ keep(): Promise<void>; reset(): void; size(): number; speak(id: LanguageId): void }
@@ -20,9 +19,8 @@ export function settingsView(el: HTMLElement, choices: HTMLElement, uses: Settin
   const speaks = h('select', { translate: 'no', onchange: () => uses.speak(speaks.value as LanguageId) }, ...LANGUAGES.map((l) => h('option', { value: l.id, selected: l.id === project.language }, l.name)));
   const again = (): void => settingsView(el, choices, uses);
   choices.hidden = false;
-  const robot = orbit(40);
   el.replaceChildren(
-    part(msg('set.look'), choices, h('div', { class: 'cl-orbit' }, robot.el, h('div', {}, check(msg('set.orbit'), prefs.orbit, (on) => { prefs.orbit = on; keepPrefs(); uses.orbit(); robot.tell('greet'); }), h('p', { class: 'nt-muted nt-small' }, msg('set.orbitAbout'))))),
+    part(msg('set.look'), choices, check(msg('set.orbit'), prefs.orbit, (on) => { prefs.orbit = on; keepPrefs(); uses.orbit(); }), h('p', { class: 'nt-muted nt-small' }, msg('set.orbitAbout'))),
     part(msg('set.editor'),
       choose(msg('set.font'), SIZES, uses.size(), (n) => `${n} px`, (n) => { prefs.size = n; changed(); }),
       choose(msg('set.line'), LINES, prefs.line, (n) => intl.number(n, { maximumFractionDigits: 2 }), (n) => { prefs.line = n; changed(); }),

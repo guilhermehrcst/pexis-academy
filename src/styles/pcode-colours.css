@@ -12,15 +12,16 @@
   --pcode-button: #191919; --pcode-button-text: #ffffff; --pcode-button-hover: #333333;
   /* The edge of a field, and what lies over the rest: a menu, a window. */
   --pcode-control: #858585; --pcode-raised: #ffffff;
-  --pcode-syntax-comment: #59655c;
+  --pcode-syntax-comment: #59655c; --pcode-syntax-string: #745a33;
   /* The blue of Paulex Edu in the header of the start screen; the same in both themes. */
   --pcode-edu-hover: #1c44b0;
-  /* Words of the language in green, what is written as it is (texts, numbers) in amber, what is called and its kind in cyan; names are text. */
-  --pcode-syntax-keyword: var(--pcode-green); --pcode-syntax-string: var(--pcode-amber); --pcode-syntax-number: var(--pcode-amber); --pcode-syntax-function: var(--pcode-cyan); --pcode-syntax-type: var(--pcode-cyan); --pcode-syntax-variable: var(--pcode-text);
+  /* Words of the language in green, numbers in amber and texts in a softer one, what is called and its kind in cyan; names are text, and what the
+     grammar does not take is red. Every language wears these (HighlightStyle, src/scripts/code/editor.ts). */
+  --pcode-syntax-keyword: var(--pcode-green); --pcode-syntax-number: var(--pcode-amber); --pcode-syntax-function: var(--pcode-cyan); --pcode-syntax-type: var(--pcode-cyan); --pcode-syntax-variable: var(--pcode-text); --pcode-syntax-error: var(--pcode-red);
   /* Where one is (the tab, the section, the focus) is said in the colour of the text, never in one of the four. */
   --pcode-accent: var(--pcode-text);
   /* Orbit (orbit.css): a grey body, a black visor in both themes, and light only in the eyes. */
-  --orbit-body: #5c5c5c; --orbit-visor: #080808; --orbit-eye: #33ff66; --orbit-eye-warn: #ffb000; --orbit-eye-off: #8a8a8a;
+  --orbit-body: #5c5c5c; --orbit-visor: #080808; --orbit-eye: #33ff66; --orbit-eye-warn: #ffb000;
 }
 [data-theme='dark'][data-pcode], [data-theme='dark'] [data-pcode] {
   --pcode-background: #0d0d0d; --pcode-editor: #101010; --pcode-sidebar: #171717; --pcode-surface: #1e1e1e; --pcode-border: #303030;
@@ -30,6 +31,6 @@
   --pcode-marked: #15291b;
   --pcode-button: #e6e6e6; --pcode-button-text: #0d0d0d; --pcode-button-hover: #ffffff;
   --pcode-control: #767676; --pcode-raised: #1c1c1c;
-  --pcode-syntax-comment: #858f87;
+  --pcode-syntax-comment: #858f87; --pcode-syntax-string: #d9bd8b;
   --orbit-body: #dadada;
 }

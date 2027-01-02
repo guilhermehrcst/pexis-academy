@@ -150,9 +150,8 @@ async function recover(): Promise<void> {
 }
 
 /* ---- The parts of the page. */
-/** No file is open: what can be done about it, and who is there. */
-const resting = orbit(80);
-const nothing = h('div', { class: 'cl-nothing' }, resting.el, h('h2', {}, msg('editor.none')), h('p', { class: 'nt-muted' }, msg('editor.noneText')), h('div', { class: 'nt-row' },
+/** No file is open: what can be done about it. */
+const nothing = h('div', { class: 'cl-nothing' }, h('h2', {}, msg('editor.none')), h('p', { class: 'nt-muted' }, msg('editor.noneText')), h('div', { class: 'nt-row' },
   h('button', { type: 'button', class: 'nt-btn nt-solid', onclick: () => { side('files', true); files.create(); } }, icon('plus'), h('span', {}, msg('files.new'))),
   h('button', { type: 'button', class: 'nt-btn', onclick: () => ask(false) }, icon('search'), h('span', {}, msg('editor.openFile')))));
 const position = h('span', { class: 'cl-position' });
@@ -181,7 +180,7 @@ const space = parts({
   moved(line, column) { position.textContent = msg('editor.position', { line, column }); position.title = msg('editor.positionSaid', { line, column }); },
   turned(asked) {
     files.draw(); dressPlace();
-    if (!project.active) { position.textContent = ''; resting.tell('greet'); }
+    if (!project.active) { position.textContent = ''; }
     if (asked) { if (room !== 'wide' && project.active) { shownNow.side = false; view = 'editor'; lay(); } touch(); }
   },
   run: () => { void run(); }, find: () => side('search', true),
@@ -232,7 +231,8 @@ let running = false;
 let testing: ((m: Said) => void) | null = null;
 const engine = new Engine({
   state(s) { if (testing === null || s === 'loading' || s === 'running' || s === 'stopping') state(s); },
-  loading(share) { runButton.style.setProperty('--share', String(share)); const text = msg('state.loadingShare', { share: intl.number(share, { style: 'percent' }) }); pill.textContent = text; runButton.lastElementChild!.textContent = text; tellLoading(msg('notice.loading', { language: spoken().name, share: intl.number(share, { style: 'percent' }) })); },
+  // The share is of the bytes that came. Before the first of them, and while the runtime starts after the last, there is nothing to measure, and no number is shown.
+  loading(share) { if (share < 0.005) return; runButton.style.setProperty('--share', String(share)); if (share >= 1) { const text = msg('state.loading'); pill.textContent = text; runButton.lastElementChild!.textContent = text; tellLoading(msg('notice.starting', { language: spoken().name })); return; } const text = msg('state.loadingShare', { share: intl.number(share, { style: 'percent' }) }); pill.textContent = text; runButton.lastElementChild!.textContent = text; tellLoading(msg('notice.loading', { language: spoken().name, share: intl.number(share, { style: 'percent' }) })); },
   said(m) { if (testing) testing(m); else hear(m); },
   checked(list) { if (!testing) wrongTypes(list); },
 });
@@ -241,9 +241,12 @@ let after = 0;
 /** What the compiler found comes before what the program writes, as in a terminal: the run that follows is not an answer to it. */
 const wrongTypes = (list: readonly Problem[]): void => { const wrong = list.filter((p) => p.error); if (wrong.length) consoleLog.write('err', `${msg('panel.types')}\n${wrong.slice(0, 20).map((p) => `${diagnosis(p)}\n`).join('')}`); };
 const STATE = { unloaded: 'state.unloaded', loading: 'state.loading', ready: 'state.ready', running: 'state.running', stopping: 'state.stopping', done: 'state.done', error: 'state.error', limit: 'state.limit', stopped: 'state.stopped' } as const satisfies Record<State, string>;
-function state(s: State | 'edit', as: Ending | null = null): void {
+/** `right`: what ran ended well, and so is what it answered. */
+function state(s: State | 'edit', as: Ending | null = null, right = true): void {
   pill.dataset['state'] = s;
-  if (s === 'loading') tellLoading(msg('notice.loading', { language: spoken().name, share: intl.number(0, { style: 'percent' }) })); else tellLoaded(s === 'running' || s === 'ready' || s === 'done');
+  if (s === 'loading') tellLoading(msg('notice.preparing', { language: spoken().name })); else tellLoaded();
+  // Orbit is told here, where the words are chosen, so that the two never say different things.
+  if (s !== 'stopping') robot.tell(s === 'loading' ? 'load' : s === 'running' ? 'run' : s === 'error' || s === 'limit' ? 'fail' : s === 'done' ? (right && (!as || as === 'done') ? 'pass' : 'fail') : s === 'unloaded' || s === 'edit' ? 'clear' : 'stop');
   if (as) pill.dataset['ending'] = as; else delete pill.dataset['ending'];
   const now = s === 'edit' ? '' : as ? msg(`ending.${as}`) : msg(STATE[s]);
   pill.textContent = s === 'edit' ? msg('state.edit') : `${msg('state.local')}: ${now.charAt(0).toLocaleLowerCase()}${now.slice(1)}`;
@@ -282,22 +285,24 @@ async function aboutRuntime(): Promise<void> {
 }
 /* What is worth knowing once, over the results: what the first run downloads, or that a language is not run here. It leaves when it is no longer
    true or when it is closed, and while a runtime comes it says how much of it has. */
-const watching = orbit(40);
+const robot = orbit(24);
+/** There is one Orbit here: in the notice while there is one, and else in the bar of the results, never over the code. */
+const station = h('span', { class: 'cl-station' }, robot.el);
 const noticeText = h('span', {});
 const hushed = new Set<string>();
-const notice = h('div', { class: 'cl-notice', role: 'note', hidden: true }, watching.el, noticeText, button(msg('notice.close'), 'close', () => { hushed.add(project.language); notice.hidden = true; }));
+const notice = h('div', { class: 'cl-notice', role: 'note', hidden: true }, noticeText, button(msg('notice.close'), 'close', () => { hushed.add(project.language); showNotice(false); }));
+function showNotice(on: boolean): void { if (notice.hidden === !on) return; notice.hidden = !on; if (on) notice.prepend(robot.el); else station.append(robot.el); }
 let noticing = 0;
-function tellAbout(text: string): void { notice.removeAttribute('data-loading'); noticeText.textContent = text; notice.hidden = !text || hushed.has(project.language); if (!notice.hidden) watching.tell('wake'); }
+function tellAbout(text: string): void { notice.removeAttribute('data-loading'); noticeText.textContent = text; showNotice(Boolean(text) && !hushed.has(project.language)); if (text) robot.tell('wake'); }
 /** One that is already here arrives in a moment: a line that came and went would only move the code. */
 function tellLoading(text: string): void {
   noticeText.textContent = text;
   if (notice.hasAttribute('data-loading')) return;
   notice.setAttribute('data-loading', '');
-  watching.tell('load');
   clearTimeout(noticing);
-  if (notice.hidden) noticing = window.setTimeout(() => { if (notice.hasAttribute('data-loading')) notice.hidden = false; }, 500);
+  if (notice.hidden) noticing = window.setTimeout(() => { if (notice.hasAttribute('data-loading')) showNotice(true); }, 500);
 }
-function tellLoaded(ok: boolean): void { clearTimeout(noticing); if (!notice.hasAttribute('data-loading')) return; notice.removeAttribute('data-loading'); watching.tell(ok ? 'run' : 'stop'); notice.hidden = true; }
+function tellLoaded(): void { clearTimeout(noticing); if (!notice.hasAttribute('data-loading')) return; notice.removeAttribute('data-loading'); showNotice(false); }
 const whyText = (o: Outcome): string | null => {
   if (o.link) return msg(`why.link.${o.link.why}` as Parameters<typeof msg>[0], { path: o.link.path, name: o.link.what });
   if (o.state === 'stopped') return msg('why.stopped');
@@ -394,16 +399,16 @@ const resultViews: Record<ResultTab, HTMLElement> = {
 };
 const resultTabs = tabList<ResultTab>(msg('panel.results'), RESULTS.map((id) => [id, msg(`panel.${id}`)] as const), (id) => results(id, true));
 const tabNow = (): ResultTab => (resultTabs.querySelector<HTMLElement>('[aria-selected="true"]')?.dataset['tab'] as ResultTab) ?? 'console';
-function openResults(): void { if (room === 'phone') { if (view !== 'console') { view = 'console'; lay(); } } else if (!shownNow.results) { shownNow.results = true; lay(); } }
+function openResults(): void { if (room === 'phone') { if (view !== 'console') { view = 'console'; lay(); } } else if (!shownNow.results) { shownNow.results = true; lay(true); } }
 function results(id: ResultTab, asked = false): void {
   select(resultTabs, id);
   for (const [k, el] of Object.entries(resultViews)) el.hidden = k !== id;
   if (asked) openResults();
 }
 const seePage = h('button', { type: 'button', class: 'cl-see-page', hidden: true, onclick: () => right('preview', true) }, msg('panel.preview'));
-const foldResults = button(msg('panel.hide'), 'down', () => { if (room === 'phone') { view = 'editor'; lay(); return; } shownNow.results = !shownNow.results; lay(); });
+const foldResults = button(msg('panel.hide'), 'down', () => { if (room === 'phone') { view = 'editor'; lay(); return; } shownNow.results = !shownNow.results; lay(true); });
 const resultPanel = h('section', { class: 'cl-results', 'aria-label': msg('panel.results') },
-  h('div', { class: 'cl-results-bar' }, resultTabs, seePage, h('span', { class: 'cl-gap' }), button(msg('panel.copy'), 'copy', () => { void navigator.clipboard?.writeText((tabNow() === 'output' ? outputLog : consoleLog).text()).then(() => toast(msg('panel.copied')), () => {}); }), button(msg('panel.clear'), 'trash', () => { consoleLog.clear(); outputLog.clear(); }), foldResults),
+  h('div', { class: 'cl-results-bar' }, resultTabs, seePage, h('span', { class: 'cl-gap' }), station, button(msg('panel.copy'), 'copy', () => { void navigator.clipboard?.writeText((tabNow() === 'output' ? outputLog : consoleLog).text()).then(() => toast(msg('panel.copied')), () => {}); }), button(msg('panel.clear'), 'trash', () => { consoleLog.clear(); outputLog.clear(); }), foldResults),
   ...Object.entries(resultViews).map(([id, el]) => asView(id, el)));
 /** Each case as it answered: the numbers are the ones of the exercise. */
 function drawTests(all: readonly (Verdict | undefined)[]): void {
@@ -462,7 +467,7 @@ async function drawSide(): Promise<void> {
   if (sideNow === 'past') { await drawPast(); return; }
   if (sideNow === 'search') { find(); return; }
   if (sideNow === 'projects') { await listProjects(); return; }
-  if (sideNow === 'settings') { settingsView(el, choices, { project: () => project, dress, touched: touch, orbit: () => { dressOrbit(); resting.tell('greet'); }, reset: () => { engine.reset(); settle(); }, size: letterSize, speak: changeLanguage, async keep() { await keep(); } }); return; }
+  if (sideNow === 'settings') { settingsView(el, choices, { project: () => project, dress, touched: touch, orbit: () => { dressOrbit(); robot.tell('greet'); }, reset: () => { engine.reset(); settle(); }, size: letterSize, speak: changeLanguage, async keep() { await keep(); } }); return; }
   const l = await lessonsOf();
   if (sideNow === 'tasks') await l.tasksView(el, project.language, shelf, opens);
   else if (sideNow === 'docs') l.docsView(el, project.language, opens, KEYS);
@@ -693,6 +698,7 @@ async function fillRight(): Promise<void> {
       const all: Verdict[] = [];
       const told = (i: number, v: Verdict): void => { all[i] = v; at(i, v); drawTests(Array.from(task.cases, (_, n) => all[n])); };
       drawTests(Array.from(task.cases, () => undefined));
+      robot.tell('run');
       try {
         if (ran.language === 'web') {
           const p = await pages();
@@ -708,12 +714,12 @@ async function fillRight(): Promise<void> {
         }
         const won = all.every((v) => v.ok);
         // The runtime ended well even where the answer is not the expected one: that is said beside the exercise, not by the runtime.
-        state(all.some((v) => v.error) ? 'error' : 'done');
+        state(all.some((v) => v.error) ? 'error' : 'done', null, won);
         if (!won) idle();
         await shelf.tried(task.id, won).catch(() => {});
         if (sideNow === 'tasks') void drawSide();
         return ran === project ? all : null;
-      } finally { testing = null; busy(false); void aboutRuntime(); }
+      } finally { testing = null; busy(false); robot.tell('stop'); void aboutRuntime(); }
     },
   });
 }
@@ -817,6 +823,7 @@ function dressNav(): void {
   }
 }
 function lay(asked = false): void {
+  const was = ['side', 'right', 'results'].map((name) => body.hasAttribute(`data-${name}`));
   const shown = room === 'phone' ? { side: view === 'files' || view === 'settings', right: view === 'preview', results: view === 'console' } : shownNow;
   body.dataset['room'] = room;
   body.dataset['view'] = view;
@@ -829,19 +836,45 @@ function lay(asked = false): void {
   const label = shown.results ? msg('panel.hide') : msg('panel.show');
   foldResults.setAttribute('aria-label', label); foldResults.title = label; foldResults.setAttribute('aria-expanded', String(shown.results));
   dressRight();
-  if (asked && room !== 'phone') { if (shown.side) slide(sideBar, -24); if (shown.right) slide(rightBar, 24); }
-  if (room === 'wide') { prefs.sideOpen = shownNow.side; prefs.resultsOpen = shownNow.results; keepPrefs(); }
+  if (asked && room !== 'phone') { if (shown.side && !was[0]) slide(sideBar, -24); if (shown.right && !was[1]) slide(rightBar, 24); if (shown.results && !was[2]) slide(resultPanel, 0, 16); }
+  if (room === 'wide' && !before) { prefs.sideOpen = shownNow.side; prefs.resultsOpen = shownNow.results; keepPrefs(); }
 }
+/* ---- The mode of focus: the code, what runs it and what it answers. Everything else leaves, and comes back as it was. It is of this visit: nothing
+   of it is kept, and it asks nothing of the browser (the whole screen is another command). */
+let before: { side: boolean; right: boolean; results: boolean; notes: boolean } | null = null;
+const focusButton = button(msg('bar.focus'), 'full', () => focus(!before), { 'aria-pressed': 'false' });
+const notesOpen = (): boolean => root.dataset['notes'] === 'open';
+function focus(on: boolean): void {
+  if (on === Boolean(before) || (on && room === 'phone')) return;
+  if (on) {
+    before = { ...shownNow, notes: notesOpen() };
+    Object.assign(shownNow, { side: false, right: false, results: false });
+    if (before.notes) notesButton.click();
+  } else {
+    const was = before!;
+    before = null;
+    Object.assign(shownNow, { side: was.side, right: was.right, results: was.results });
+    if (was.notes !== notesOpen()) notesButton.click();
+  }
+  body.toggleAttribute('data-focus', on);
+  const label = msg(on ? 'bar.unfocus' : 'bar.focus');
+  focusButton.setAttribute('aria-pressed', String(on)); focusButton.setAttribute('aria-label', label); focusButton.title = label; focusButton.replaceChildren(glyph(on ? 'collapse' : 'focus'));
+  lay(true);
+  if (on && project.active && (document.activeElement === document.body || !body.contains(document.activeElement) || !(document.activeElement as HTMLElement).offsetWidth)) pane().focus();
+}
+focusButton.replaceChildren(glyph('focus'));
 /** Under a finger the keyboard of the device has no Tab and hides the signs of code. */
 const keys = h('div', { class: 'cl-keys', role: 'toolbar', 'aria-label': msg('editor.keys') }, button(msg('editor.untab'), 'back', () => pane().indent(false)), button(msg('editor.tab'), 'next', () => pane().indent(true)), button(msg('editor.undo'), 'undo', () => pane().undo()), ...['(', '[', '{', '"', "'", '=', ':', ';', '<', '>', '/', '_', '#', '|'].map((k) => h('button', { type: 'button', class: 'nt-btn nt-quiet', translate: 'no', 'aria-label': msg('editor.key', { key: k }), onclick: () => pane().type(k) }, k)));
 keys.addEventListener('pointerdown', (e) => e.preventDefault());
+/* They are there while code is being written (code.css), and not for who has a keyboard: one of its own keys says so, and the one on the screen takes it back. */
+body.addEventListener('keydown', (e) => { if (e.isTrusted && /^(Tab|Escape|Arrow\w+|Control|Meta|Alt|F\d+)$/.test(e.key)) body.setAttribute('data-keyboard', ''); });
 const veil = h('div', { class: 'cl-veil', onclick: () => { shownNow.side = false; shownNow.right = false; lay(); } });
 
 /* ---- What can be asked for by name or by keys. */
 const mac = /Mac|iPad|iPhone/.test(navigator.platform);
 const key = (text: string): string => (mac ? text.replace('Ctrl', '⌘').replace('Shift', '⇧') : text);
 const KEYS: readonly (readonly [string, string])[] = [
-  [msg('set.keyRun'), key('Ctrl Enter')], [msg('bar.stop'), key('Ctrl Shift Enter')], [msg('quick.all'), key('Ctrl K')], [msg('quick.commands'), `${key('Ctrl Shift P')}, F1`], [msg('set.keySave'), key('Ctrl S')], [msg('bar.side'), key('Ctrl B')], [msg('panel.results'), key('Ctrl J')],
+  [msg('set.keyRun'), key('Ctrl Enter')], [msg('bar.stop'), key('Ctrl Shift Enter')], [msg('quick.all'), key('Ctrl K')], [msg('quick.commands'), `${key('Ctrl Shift P')}, F1`], [msg('set.keySave'), key('Ctrl S')], [msg('bar.side'), key('Ctrl B')], [msg('bar.focus'), 'Alt Shift F'], [msg('panel.results'), key('Ctrl J')],
   [msg('editor.nextTab'), 'Alt .'], [msg('editor.previousTab'), 'Alt ,'], [msg('editor.toRight'), 'Alt Shift .'], [msg('editor.toLeft'), 'Alt Shift ,'], [msg('editor.close'), 'Alt W'], [msg('editor.splitRight'), key('Ctrl \\')], [msg('editor.otherGroup'), 'Alt G'],
   [msg('set.keyFind'), key('Ctrl F')], [msg('set.keySearch'), key('Ctrl Shift F')], [msg('set.keyComment'), key('Ctrl /')], [msg('set.keyMulti'), key('Ctrl D')], [msg('set.keyComplete'), 'Ctrl Space'], [msg('files.rename'), 'F2'],
 ];
@@ -856,7 +889,8 @@ function commands(): Entry[] {
     command(msg('project.new'), 'plus', () => chooseNew(nameButton)), command(msg('project.import'), 'archive', () => zipPick.click(), 'zip'), command(msg('project.export'), 'export', exportZip, 'zip'),
     command(msg('files.new'), 'file', () => { side('files', true); files.create(); }), command(msg('set.keySave'), 'data', () => { dirty = true; void keep(); }),
     ...SIDE.map(([id, name]) => command(msg(`side.${id}`), name, () => side(id, true), msg('bar.activities'))),
-    command(msg('bar.side'), 'side', toggleSide), command(msg('panel.results'), 'under', () => foldResults.click()), 
+    command(msg('bar.side'), 'side', toggleSide), command(msg('panel.results'), 'under', () => foldResults.click()),
+    ...(room === 'phone' ? [] : [{ ...command(msg('bar.focus'), 'full', () => focus(!before)), ...(before ? { title: msg('bar.unfocus') } : {}) }]),
     ...(project.active ? [command(msg('editor.nextTab'), 'next', () => space.step(1)), command(msg('editor.previousTab'), 'back', () => space.step(-1)), command(msg('editor.close'), 'close', () => space.close(project.active!)),
       ...(space.many ? [command(msg('editor.join'), 'split', space.one), command(msg('editor.otherGroup'), 'split', space.other)] : [command(msg('editor.splitRight'), 'split', () => space.two('row')), command(msg('editor.splitDown'), 'split', () => space.two('column'))])] : []),
    
@@ -890,8 +924,8 @@ const symbol = h('button', { type: 'button', class: 'nt-btn nt-quiet cl-mark', '
 ], { from: symbol, label: msg('bar.places') }) }, icon('pcode'), h('b', { translate: 'no' }, 'PCode'));
 const askButton = h('button', { type: 'button', class: 'cl-ask', 'aria-label': msg('quick.all'), 'aria-keyshortcuts': mac ? 'Meta+K' : 'Control+K', onclick: () => ask(false) }, icon('search'), h('span', {}, msg('quick.all')), h('kbd', { 'data-key': key('Ctrl K') }));
 const tuneButton = button(msg('bar.settings'), 'tune', () => side('settings', true));
-tuneButton.classList.add('cl-tune'); full.classList.add('cl-full'); for (const b of [sideToggle, resultsToggle, rightToggle]) b.classList.add('cl-aside');
-const top = h('div', { class: 'cl-top', role: 'toolbar', 'aria-label': msg('bar.tools') }, symbol, back, nameButton, h('span', { class: 'cl-gap' }), askButton, h('span', { class: 'cl-gap' }), speaks, runButton, stopButton, notesButton, h('span', { class: 'cl-layout', role: 'group', 'aria-label': msg('bar.layout') }, sideToggle, resultsToggle, rightToggle), full, tuneButton);
+tuneButton.classList.add('cl-tune'); focusButton.classList.add('cl-full'); for (const b of [sideToggle, resultsToggle, rightToggle]) b.classList.add('cl-aside');
+const top = h('div', { class: 'cl-top', role: 'toolbar', 'aria-label': msg('bar.tools') }, symbol, back, nameButton, h('span', { class: 'cl-gap' }), askButton, h('span', { class: 'cl-gap' }), speaks, runButton, stopButton, notesButton, h('span', { class: 'cl-layout', role: 'group', 'aria-label': msg('bar.layout') }, sideToggle, resultsToggle, rightToggle), focusButton, tuneButton);
 const centre = h('section', { class: 'cl-centre', 'aria-label': msg('bar.editor') }, space.el, keys, notice, handle('results', msg('side.panelHeight')), resultPanel);
 body.replaceChildren(h('h1', { class: 'sr-only', translate: 'no' }, 'PCode'), top, h('div', { class: 'cl-work' }, h('div', { class: 'cl-rail' }, sideTabs), sideBar, handle('side', msg('side.width')), centre, handle('right', msg('side.rightWidth')), rightBar, veil), h('div', { class: 'cl-status' }, saved, flawButton, h('span', { class: 'cl-gap' }), runtime, position, speech, pill), nav, zipPick);
 const notes = beside({ root, subject: () => ({ id: `codigo-${project.id}`, draft: { title: msg('notes.title', { name: project.name }) } }) });
@@ -909,11 +943,14 @@ addEventListener('keydown', (e) => {
   const act = (run: () => void): void => { e.preventDefault(); run(); };
   // What lies over the editor of a tablet leaves with Escape, and the editor has the keys again.
   if (e.key === 'Escape' && room === 'tight' && (shownNow.side || shownNow.right) && !body.querySelector('[data-notes-panel]')?.contains(e.target as Node)) { act(() => { veil.click(); pane().focus(); }); return; }
+  // The last thing Escape closes: what is open over the code (the search, a list of names, a menu) has it first.
+  if (e.key === 'Escape' && before && !(e.target as Element).closest?.('dialog, .ed-pop, [data-notes-panel]')) { act(() => focus(false)); return; }
   if (e.key === 'F1' && !e.shiftKey && !e.altKey) { act(() => ask(true)); return; }
   if (e.altKey && !e.ctrlKey && !e.metaKey && !(e.target as Element).closest?.('[data-notes-panel], dialog, .ed-pop')) {
     // By the place of the key: with Alt, a Mac writes another sign.
     if (e.code === 'Period' || e.code === 'Comma') { const by = e.code === 'Period' ? 1 : -1; act(() => { if (e.shiftKey) space.shift(by); else space.step(by); }); }
     else if (e.code === 'KeyW' && !e.shiftKey && project.active) act(() => space.close(project.active!));
+    else if (e.code === 'KeyF' && e.shiftKey) act(() => focus(!before));
     else if (e.code === 'KeyG' && !e.shiftKey && space.many) act(space.other);
     return;
   }
@@ -930,7 +967,7 @@ addEventListener('keydown', (e) => {
 });
 /* The keyboard of the device takes part of the screen: the workspace keeps to what is left. */
 const seenView = window.visualViewport;
-const fit = (): void => { const typing = seenView && innerHeight - seenView.height > 120; body.style.setProperty('--cl-tall', typing ? `${Math.max(220, seenView.height + seenView.offsetTop - body.getBoundingClientRect().top)}px` : ''); body.toggleAttribute('data-typing', Boolean(typing)); };
+const fit = (): void => { const typing = seenView && innerHeight - seenView.height > 120; body.style.setProperty('--cl-tall', typing ? `${Math.max(220, seenView.height + seenView.offsetTop - body.getBoundingClientRect().top)}px` : ''); body.toggleAttribute('data-typing', Boolean(typing)); if (typing) body.removeAttribute('data-keyboard'); };
 seenView?.addEventListener('resize', fit);
 /** The language is beside Executar; where the bar has no place for it, over the code. */
 const seat = (): void => { if (body.clientWidth < 480) { if (speaks.parentElement !== space.where) space.where.append(speaks); } else if (speaks.parentElement !== top) runButton.before(speaks); };
@@ -942,8 +979,11 @@ new ResizeObserver(() => {
   if (now === room || !body.clientWidth) return;
   const was = room;
   room = now;
-  if (now === 'wide') { shownNow.side = prefs.sideOpen; shownNow.results = prefs.resultsOpen; }
-  else { shownNow.side = false; if (was === 'wide') shownNow.right &&= inherent(rightNow); if (now === 'phone') view = 'editor'; }
+  if (now === 'phone') focus(false);
+  // In the mode of focus a turn of the tablet changes what is to come back, and not what is seen.
+  const kept = before ?? shownNow;
+  if (now === 'wide') { kept.side = prefs.sideOpen; kept.results = prefs.resultsOpen; }
+  else { kept.side = false; if (was === 'wide') kept.right &&= inherent(rightNow); if (now === 'phone') view = 'editor'; }
   dress();
   lay();
 }).observe(body);

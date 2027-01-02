@@ -17,7 +17,7 @@
   --font-ui: 'Google Sans Flex Variable', system-ui, sans-serif;
   /* Corners of an instrument: 4 for what is small, 6 for what is pressed, 8 for what lies over the rest. */
   --radius: var(--radius-sm); --radius-lg: var(--radius-md); --radius-control: var(--radius-sm); --radius-card: var(--radius-md); --radius-panel: var(--radius-md);
-  --motion-hover: 100ms; --motion-select: 120ms; --motion-tab: 140ms; --motion-menu: 160ms; --motion-open: 200ms; --motion-side: 220ms;
+  --motion-hover: 100ms; --motion-select: 120ms; --motion-tab: 140ms; --motion-menu: 160ms; --motion-open: 180ms; --motion-side: 180ms;
   --motion-fast: var(--motion-select); --motion-normal: var(--motion-menu); --motion-panel: var(--motion-side);
 }
 /* The line of its icons (src/lib/code/icons.ts). */
@@ -38,12 +38,12 @@
 .pc-start { max-width: 72rem; margin-inline: auto; padding: clamp(20px, 4vh, 44px) clamp(16px, 4vw, 40px) 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: start; }
 
 .pc-name { display: flex; align-items: center; gap: 16px; }
-.pc-name > div { flex: 1; min-width: 0; }
+.pc-name > div { min-width: 0; }
 .pc-mark { flex: none; width: 60px; height: auto; color: var(--pcode-text); }
 .nt .pc-name h1 { font-size: 2rem; line-height: 1.1; letter-spacing: -0.03em; }
 .pc-name p { color: var(--text-secondary); }
 /* Its place is kept, so that nothing moves when it arrives. */
-.pc-orbit { flex: none; width: 80px; height: 80px; margin-block: -10px; } [data-no-orbit] .pc-orbit { display: none; }
+.pc-orbit { flex: none; width: 96px; height: 96px; margin-block: -14px; margin-inline-start: 4px; } [data-no-orbit] .pc-orbit { display: none; }
 .pc-doors { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -8px; }
 .pc-start h2 { margin-bottom: 6px; font-size: 0.9375rem; letter-spacing: 0; }
 .nt .pc-start h3 { font-size: 0.8125rem; letter-spacing: 0; }
@@ -51,18 +51,23 @@
 .pc-start ul { list-style: none; margin: 0; padding: 0; }
 .pc-start input[type='search'] { width: 100%; min-height: 40px; margin-bottom: 6px; padding: 6px 12px; font: inherit; font-size: 1rem; color: var(--text-primary); background: var(--pcode-editor); border: 1px solid var(--interactive-border); border-radius: var(--radius); }
 .pc-start li a { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 3px 10px; font-size: 0.875rem; margin-inline: -10px; color: var(--text-primary); text-decoration: none; border-radius: var(--radius-xs); transition: background-color var(--motion-hover) var(--ease-standard); }
-.pc-start li a:hover { background: var(--hover); color: var(--text-primary); }
+.pc-start li a:hover { background: var(--hover); color: var(--text-primary); } .pc-start li a:active { background: var(--active); }
+.pc-start li a:is(:hover, :focus-visible) .ico { color: var(--text-primary); }
 .pc-start li .ico { width: 1.125rem; height: 1.125rem; color: var(--text-muted); }
-/* The last projects, two by two where there is room: each one line, with what can be done with it at its end. */
+/* The last projects, the one worked on last first: name, language and day each under its own, and what can be done with it at the end. */
 .pc-recent { padding-top: 12px; border-top: 1px solid var(--border); }
-.pc-recent ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); gap: 0 36px; max-height: 24rem; overflow-y: auto; padding-inline: 10px; margin-inline: -10px; }
-.pc-recent li { display: flex; align-items: center; min-width: 0; } .pc-recent li a { flex: 1; min-width: 0; margin-inline-end: 0; }
+.pc-recent ul { max-height: 24rem; overflow-y: auto; padding-inline: 10px; margin-inline: -10px; }
+.pc-recent li { display: flex; align-items: center; min-width: 0; } .pc-recent li + li { border-top: 1px solid var(--border); }
+.pc-recent li a { flex: 1; min-width: 0; display: grid; grid-template-columns: 1.125rem minmax(0, 1fr) 8rem 5rem; margin-inline-end: 0; border-radius: 0; }
+/* Where there are three columns below (.pc-ways), these three are theirs. */
+@media (min-width: 941px) { .pc-recent ul { container-type: inline-size; } .pc-recent li a { grid-template-columns: 1.125rem calc((100cqi - 78px) / 3) calc((100cqi + 6px) / 3) minmax(0, 1fr); } .pc-start .pc-recent time { text-align: start; } }
+.pc-recent li:has(:focus-visible, [aria-expanded='true']) { background: var(--active); }
 .pc-recent li .nt-btn { flex: none; width: 34px; min-height: 34px; margin-inline-end: -10px; padding: 0; color: var(--text-muted); } .pc-recent li .nt-btn:is(:hover, :focus-visible, [aria-expanded='true']) { color: var(--text-primary); }
-.pc-recent b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
-.pc-recent small { flex: none; font-size: 0.8125rem; color: var(--text-muted); }
+.pc-recent b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.pc-recent :is(small, time) { font-size: 0.8125rem; color: var(--text-secondary); white-space: nowrap; } .pc-recent time { text-align: end; }
 .pc-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 24px 36px; }
 .pc-ways section, .pc-languages { padding-top: 12px; border-top: 1px solid var(--border); }
-.pc-lua { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px 18px; padding: 14px 18px; background: var(--pcode-surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.pc-lua { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px 18px; padding-top: 16px; border-top: 1px solid var(--border); }
 .pc-lua > .ico { width: 48px; height: 48px; stroke-width: 1.2; color: var(--pcode-text); } .pc-lua h2 { margin-bottom: 0; } .nt .pc-lua h2 + p { margin: 2px 0 0; max-width: 60ch; } .pc-lua > p { display: flex; flex-wrap: wrap; gap: 8px; }
 .pc-kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 36px; margin-top: 14px; }
 .pc-kinds > [data-kinds='runs'] { grid-row: span 2; }
@@ -73,7 +78,7 @@
 .pc-languages b { flex: none; min-width: 6rem; font-weight: 600; }
 .pc-languages code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-code); font-size: 0.75rem; color: var(--text-secondary); direction: ltr; text-align: start; }
 .pc-kept { max-width: 44rem; font-size: 0.8125rem; }
-@media (max-width: 760px) { .pc-start { gap: 24px; } .pc-mark { width: 48px; } .nt .pc-name h1 { font-size: 1.75rem; } .pc-start li a { min-height: 46px; } .pc-recent li .nt-btn { width: 44px; min-height: 44px; } .pc-kinds { grid-template-columns: minmax(0, 1fr); } .pc-kinds > [data-kinds='runs'] { grid-row: auto; } .pc-lua { grid-template-columns: auto minmax(0, 1fr); } .pc-lua > p { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .pc-start { gap: 24px; } .pc-name { gap: 12px; } .pc-mark { width: 48px; } .pc-orbit { width: 72px; height: 72px; margin-inline-start: auto; } .pc-orbit .orbit { --orbit-size: 72px !important; } .pc-recent li a { grid-template-columns: 1.125rem minmax(0, 1fr) auto 3.75rem; } .nt .pc-name h1 { font-size: 1.75rem; } .pc-start li a { min-height: 46px; } .pc-recent li .nt-btn { width: 44px; min-height: 44px; } .pc-kinds { grid-template-columns: minmax(0, 1fr); } .pc-kinds > [data-kinds='runs'] { grid-row: auto; } .pc-lua { grid-template-columns: auto minmax(0, 1fr); } .pc-lua > p { grid-column: 1 / -1; } }
 @media (pointer: coarse) { .pc-start li a { min-height: 44px; } .pc-recent li .nt-btn { width: 44px; min-height: 44px; } }
 @media (max-width: 420px) { .pc-doors .nt-btn { flex: 1 1 auto; } .pc-languages b { min-width: 5.5rem; } }
 @media (max-width: 350px) { .pc-languages code { display: none; } .pc-languages b { flex: 1; } }
