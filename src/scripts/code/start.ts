@@ -8,13 +8,15 @@ import type { Summary } from '../../lib/code/shelf.ts';
 import { fold } from '../../lib/notes/find.ts';
 import { intl } from '../../i18n/core.ts';
 import { msg } from '../../i18n/words/code.ts';
-import { icon } from '../notes/dom.ts';
+import { glyphOf } from '../../lib/code/icons.ts';
+import { glyph } from './icons.ts';
 import { appear } from '../notes/motion.ts';
 import { toast } from '../notes/store.ts';
 import { offline } from '../offline.ts';
 import { h } from '../study/app.ts';
 import './theme.ts';
 import { shelf } from './here.ts';
+import { dressOrbit, orbit } from './orbit.ts';
 import sheet from '../../styles/workspace.css?url';
 
 const page = document.documentElement;
@@ -29,12 +31,19 @@ let whole = false;
 function drawRecent(): void {
   const asked = fold(filter.value.trim());
   const shown = whole ? all.filter((s) => fold(`${s.name} ${languageOf(s.language).name}`).includes(asked)) : all.slice(0, FEW);
-  list.replaceChildren(...shown.slice(0, 200).map((s) => h('li', {}, h('a', { href: `#${s.id}` }, icon(s.task ? 'task' : 'folder'), h('b', { dir: 'auto', translate: 'no' }, s.name), h('small', {}, h('span', { translate: 'no' }, languageOf(s.language).name), ` ${intl.date(s.updatedAt, { day: 'numeric', month: 'short' })}`)))));
+  list.replaceChildren(...shown.slice(0, 200).map((s) => h('li', { 'data-project': s.id }, h('a', { href: `#${s.id}` }, glyph(glyphOf(languageOf(s.language).main)), h('b', { dir: 'auto', translate: 'no' }, s.name), h('small', { translate: 'no' }, s.language === 'web' ? 'Web' : languageOf(s.language).name), h('time', { datetime: new Date(s.updatedAt).toISOString() }, intl.date(s.updatedAt, { day: 'numeric', month: 'short' }))), more(s))));
   recent.hidden = !all.length && !whole;
   filter.hidden = !whole || all.length <= FEW;
   none.textContent = all.length ? msg('search.none') : msg('project.none');
   none.hidden = shown.length > 0;
 }
+/** What can be done with a project of the list comes when it is asked for, with its clothes. */
+const more = (s: Summary): HTMLElement => {
+  const b = h('button', { type: 'button', class: 'nt-btn nt-quiet nt-square', 'aria-label': msg('files.more', { name: s.name }), title: msg('files.more', { name: s.name }), 'aria-haspopup': 'menu', onclick: () => {
+    void Promise.all([import('./recent.ts'), dress()]).then(([r]) => r.manage(b, s, () => { void drawHome().then(() => (list.querySelector<HTMLElement>(`[data-project="${s.id}"] button`) ?? part('new')).focus()); }), () => toast(msg('home.failed')));
+  } }, glyph('more'));
+  return b;
+};
 async function drawHome(): Promise<void> {
   all = await shelf.list().catch(() => []);
   drawRecent();
@@ -98,7 +107,7 @@ async function follow(): Promise<void> {
 part('new').addEventListener('click', () => { location.hash = `linguagem=${languageOf(all[0]?.language ?? 'python').id}`; });
 part('open').addEventListener('click', (e) => { whole = !whole; (e.currentTarget as HTMLElement).setAttribute('aria-expanded', String(whole)); filter.value = ''; drawRecent(); if (whole) { appear(list); recent.scrollIntoView({ block: 'nearest' }); (filter.hidden ? list.querySelector('a') : filter)?.focus(); } });
 part('import').addEventListener('click', () => zip.click());
-zip.addEventListener('change', () => { const file = zip.files?.[0]; zip.value = ''; if (file) void open((w) => w.importZip(file)); });
+zip.addEventListener('change', () => { const file = zip.files?.[0]; zip.value = ''; if (!file) return; /* As with every other way in, going back comes here. */ history.pushState(null, '', location.pathname); void open((w) => w.bring(file)); });
 filter.addEventListener('input', drawRecent);
 // One address at a time, and the last one decides: leaving a project takes a moment, and its end would otherwise close the one asked for after it.
 let asked = 0;
@@ -106,6 +115,12 @@ let line: Promise<void> = Promise.resolve();
 const next = (): Promise<void> => { const mine = ++asked; line = line.then(() => (mine === asked ? follow() : undefined)).catch((e: unknown) => { console.error(e); }); return line; };
 addEventListener('hashchange', () => { void next(); });
 await next();
+dressOrbit();
+const robot = orbit(96);
+part<HTMLElement>('orbit').replaceChildren(robot.el);
 for (const name of ['new', 'open', 'import']) part(name).disabled = false;
 home.dataset['ready'] = '';
+if (!home.hidden) robot.tell('greet');
+// It looks at the way in that is being pointed at, or that the keyboard is on.
+for (const name of ['new', 'open', 'import']) for (const how of ['pointerenter', 'focus']) part(name).addEventListener(how, () => robot.look(part(name)));
 offline('/code/');

@@ -2,6 +2,7 @@
 import { shelf, stored, type Done } from '../../lib/code/shelf.ts';
 import { JOURNAL } from '../../lib/code/journal.ts';
 import { writeBackup } from '../../lib/code/zip.ts';
+import { OWN_KEYS } from './prefs.ts';
 import { save } from './save.ts';
 
 const open = async () => { const backing = await stored(globalThis.indexedDB); return backing && shelf(backing); };
@@ -19,7 +20,7 @@ export async function eraseProjects(): Promise<boolean> {
   try {
     const s = await open();
     if (s) { await s.eraseAll(); s.close(); }
-    for (const key of Object.keys(localStorage)) if (key === 'paulex-code-prefs' || key.startsWith(JOURNAL)) localStorage.removeItem(key);
+    for (const key of Object.keys(localStorage)) if (OWN_KEYS.includes(key) || key.startsWith(JOURNAL)) localStorage.removeItem(key);
     return true;
   } catch { return false; }
 }

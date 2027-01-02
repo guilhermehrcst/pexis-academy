@@ -9,8 +9,11 @@
 .cl-ls .ls-body.cl, .cl-ls.ls[data-notes='open'] .ls-body.cl { position: relative; display: flex; flex-direction: column; gap: 0; max-width: none; height: var(--cl-tall, 100%); min-height: 0; padding: 0; margin: 0; font-size: 0.8125rem; line-height: 1.5; background: var(--pcode-background); overflow: hidden; }
 .cl[data-drop]::after { content: attr(data-drop); position: absolute; inset: 8px; z-index: 30; display: grid; place-items: center; font-weight: 600; font-size: 1.125rem; color: var(--text-primary); background: color-mix(in srgb, var(--pcode-selection) 94%, transparent); border: 2px dashed var(--pcode-accent); border-radius: var(--radius-lg); pointer-events: none; }
 .cl .ico { width: 1.125rem; height: 1.125rem; flex: none; }
-.cl .nt-btn { min-height: 32px; padding-inline: 10px; gap: 6px; font-size: 0.8125rem; border-radius: var(--radius); transition: background-color var(--motion-hover) var(--ease-standard); }
-.cl .nt-btn.nt-square { width: 32px; padding: 0; }
+.cl .nt-btn { min-height: 30px; padding-inline: 10px; gap: 6px; font-size: 0.8125rem; border-radius: var(--radius); transition: background-color var(--motion-hover) var(--ease-standard); }
+.cl .nt-btn.nt-square { width: 30px; padding: 0; }
+/* The three places that come and go: which are open is read from the button. */
+.cl-layout { display: inline-flex; margin-inline: 4px; padding-inline: 4px; border-inline: 1px solid var(--border); }
+.cl .cl-layout .nt-btn { color: var(--text-muted); } .cl .cl-layout .nt-btn[aria-expanded='true'] { color: var(--text-primary); background: var(--active); }
 .cl .nt-small { font-size: 0.8125rem; }
 .cl :focus-visible { outline-offset: 1px; border-radius: var(--radius-xs); }
 .cl-gap { flex: 1; }
@@ -18,36 +21,37 @@
 .cl select { width: auto; max-width: 14rem; padding-inline-end: 28px; field-sizing: content; }
 .cl :is(input[type='search'], input[type='text'], input[type='number']) { width: 100%; }
 
-.cl-top { position: relative; flex: none; display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 6px; background: var(--pcode-sidebar); border-bottom: 1px solid var(--border); }
+.cl-top { position: relative; flex: none; display: flex; align-items: center; gap: 2px; min-height: 38px; padding: 0 6px; background: var(--pcode-sidebar); border-bottom: 1px solid var(--border); }
 .cl .cl-mark { width: auto; padding-inline: 5px 9px; gap: 8px; color: var(--text-primary); font-weight: 600; letter-spacing: -0.01em; }
-.cl .cl-mark .ico { width: 1.5rem; height: 1.5rem; stroke-width: 1.9; }
+.cl .cl-mark .ico { width: 1.375rem; height: 1.375rem; stroke-width: 1.9; }
 .cl:not([data-room='wide']) .cl-mark b { display: none; }
 /* Between the name of the place and the name of the project. */
 .cl[data-room='wide'] .cl-name { position: relative; margin-inline-start: 9px; } .cl[data-room='wide'] .cl-name::before { content: ''; position: absolute; inset-inline-start: -6px; height: 18px; border-inline-start: 1px solid var(--border); }
 .cl-name { min-width: 0; max-width: 18rem; font-weight: 600; color: var(--text-primary); }
 .cl-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cl .cl-name .ico { width: 0.875rem; height: 0.875rem; }
-.cl-ask { flex: 0 1 22rem; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 30px; padding-inline: 10px 6px; font: inherit; color: var(--text-secondary); background: var(--pcode-editor); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; transition: border-color var(--motion-hover); }
+.cl-ask { flex: 0 1 22rem; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 28px; padding-inline: 10px 6px; font: inherit; color: var(--text-secondary); background: var(--pcode-editor); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; transition: border-color var(--motion-hover); }
 .cl-ask:hover { border-color: var(--interactive-border); }
 .cl-ask span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
 .cl-ask kbd::after { content: attr(data-key); }
 .cl-ask .ico { width: 0.9375rem; height: 0.9375rem; }
 .cl kbd, .cl-quick kbd { flex: none; padding: 0 5px; font-family: var(--font-ui); font-size: 0.75rem; line-height: 1.25rem; color: var(--text-secondary); border: 1px solid var(--border); border-radius: var(--radius-xs); white-space: nowrap; }
-.cl-run { position: relative; isolation: isolate; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 8.25rem; min-height: 32px; padding-inline: 12px; overflow: hidden; font: inherit; font-weight: 600; color: var(--button-primary-text); background: var(--button-primary); border: 0; border-radius: var(--radius); cursor: pointer; transition: background-color var(--motion-select) var(--ease-standard); }
+.cl-run { position: relative; isolation: isolate; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 7.5rem; min-height: 28px; margin-inline-start: 4px; padding-inline: 12px; overflow: hidden; font: inherit; font-weight: 600; color: var(--button-primary-text); background: var(--button-primary); border: 0; border-radius: var(--radius); cursor: pointer; transition: background-color var(--motion-select) var(--ease-standard); }
 .cl .cl-run .ico { width: 1rem; height: 1rem; }
 .cl-run:hover { background: var(--button-primary-hover); }
 .cl-run[hidden] { display: none; }
 /* How much of what runs the language has arrived. */
 /* While something happens, and when it ended, the button is part of the bar: how it went is said by the word, the icon and its colour. */
 .cl-run:is([data-state='loading'], [data-state='running'], [data-state='stopping'], [data-state='done'], [data-state='error'], [data-state='limit'], [data-state='stopped']) { color: var(--text-primary); background: var(--pcode-surface); box-shadow: inset 0 0 0 1px var(--interactive-border); }
-.cl-run[data-state='loading']::before { content: ''; position: absolute; inset: auto 0 0; z-index: -1; height: 2px; background: var(--pcode-accent); transform: scaleX(var(--share, 0)); transform-origin: left; transition: transform var(--motion-open) linear; }
+.cl-run[data-state='loading']::before { content: ''; position: absolute; inset: auto 0 0; z-index: -1; height: 2px; background: var(--pcode-green); transform: scaleX(var(--share, 0)); transform-origin: left; transition: transform var(--motion-open) linear; }
 .cl-run:is([data-state='running'], [data-state='stopping']) { cursor: default; }
 .cl-run[data-state='done'] .ico { color: var(--success); }
 .cl-run:is([data-state='error'], [data-state='limit']) .ico { color: var(--error); }
 .cl-run:is([data-state='stopped'], [data-ending='types']) .ico { color: var(--warning); }
 .cl-stop[aria-disabled='true'] { opacity: 0.4; cursor: default; }
+.cl .cl-top > .cl-speaks { min-height: 28px; border-color: var(--border); } .cl .cl-top > .cl-speaks:hover { border-color: var(--interactive-border); }
 .cl .cl-stop:not([aria-disabled='true']) { color: var(--error); }
-.cl-status { container-type: inline-size; flex: none; display: flex; align-items: center; gap: 16px; height: 24px; padding: 0 10px; font-size: 0.75rem; color: var(--text-secondary); background: var(--pcode-sidebar); border-top: 1px solid var(--border); white-space: nowrap; overflow: hidden; }
+.cl-status { container-type: inline-size; flex: none; display: flex; align-items: center; gap: 14px; height: 22px; padding: 0 10px; font-size: 0.71875rem; color: var(--text-secondary); background: var(--pcode-sidebar); border-top: 1px solid var(--border); white-space: nowrap; overflow: hidden; }
 .cl-saved[data-state='failed'] { color: var(--error); }
 .cl-speech { display: inline-flex; gap: 16px; }
 .cl-speech, .cl-position { font-family: var(--font-code); font-size: 0.6875rem; }
@@ -57,27 +61,25 @@
 .cl .cl-flaws .ico { width: 0.875rem; height: 0.875rem; }
 .cl-flaws[data-kind='error'] .ico { color: var(--error); } .cl-flaws[data-kind='warning'] .ico { color: var(--warning); }
 .cl-runtime { overflow: hidden; text-overflow: ellipsis; }
-/* What the first run downloads is read whole: where the bar is short, what it already says ("not loaded") is only said aloud, and the
-   encoding and the language, which is beside the name of the file, wait for the first run. */
-@container (max-width: 1120px) { .cl-runtime[data-download] ~ .cl-state[data-state='unloaded'] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
-@container (max-width: 920px) { .cl-runtime[data-download] ~ .cl-speech { display: none; } }
+/* With two editors, each says where its own cursor is. */
+.cl[data-parts] .cl-status :is(.cl-position, .cl-speech) { display: none; }
 .cl-state { display: inline-flex; align-items: center; gap: 6px; }
 .cl-state::before { content: ''; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--interactive-border); }
 .cl-state:is([data-state='ready'], [data-state='done'])::before { background: var(--success); border-color: var(--success); }
-.cl-state:is([data-state='running'], [data-state='loading'], [data-state='stopping'])::before { background: var(--pcode-accent); border-color: var(--pcode-accent); }
+.cl-state:is([data-state='running'], [data-state='loading'], [data-state='stopping'])::before { background: var(--pcode-green); border-color: var(--pcode-green); }
 .cl-state:is([data-state='error'], [data-state='limit'])::before { background: var(--error); border-color: var(--error); border-radius: 1px; }
 .cl-state:is([data-state='stopped'], [data-ending='types'])::before { background: var(--warning); border-color: var(--warning); border-radius: 1px; }
 
 /* ---- Where everything is: activities, their section, the editor over the results, and the panel of support. */
-.cl-work { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 44px 0 0 minmax(0, 1fr) 0 0; }
+.cl-work { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: var(--cl-rail, 40px) 0 0 minmax(0, 1fr) 0 0; }
 .cl-work > * { grid-row: 1; }
 .cl-rail { grid-column: 1; } .cl-side { grid-column: 2; } .cl-side + .cl-split { grid-column: 3; } .cl-centre { grid-column: 4; } .cl-centre + .cl-split { grid-column: 5; } .cl-right { grid-column: 6; }
-.cl[data-side][data-room='wide'] .cl-work { grid-template-columns: 44px min(var(--cl-side), 40%) 1px minmax(0, 1fr) 0 0; }
-.cl[data-right][data-room='wide'] .cl-work { grid-template-columns: 44px 0 0 minmax(0, 1fr) 1px min(var(--cl-right), 55%); }
-.cl[data-side][data-right][data-room='wide'] .cl-work { grid-template-columns: 44px min(var(--cl-side), 24%) 1px minmax(0, 1fr) 1px min(var(--cl-right), 42%); }
+.cl[data-side][data-room='wide'] .cl-work { grid-template-columns: var(--cl-rail, 40px) min(var(--cl-side), 40%) 1px minmax(0, 1fr) 0 0; }
+.cl[data-right][data-room='wide'] .cl-work { grid-template-columns: var(--cl-rail, 40px) 0 0 minmax(0, 1fr) 1px min(var(--cl-right), 55%); }
+.cl[data-side][data-right][data-room='wide'] .cl-work { grid-template-columns: var(--cl-rail, 40px) min(var(--cl-side), 24%) 1px minmax(0, 1fr) 1px min(var(--cl-right), 42%); }
 .cl-rail { display: flex; flex-direction: column; background: var(--pcode-sidebar); border-inline-end: 1px solid var(--border); }
 .cl-tablist { display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; }
-.cl-tablist button { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding-inline: 11px; font: inherit; color: var(--text-secondary); background: none; border: 0; cursor: pointer; transition: color var(--motion-hover); }
+.cl-tablist button { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 30px; padding-inline: 11px; font: inherit; color: var(--text-secondary); background: none; border: 0; cursor: pointer; transition: color var(--motion-hover); }
 .cl-tablist button[hidden] { display: none; }
 /* More tabs than what fits: the side where they go on fades, with an arrow. A finger goes through it to the tab. */
 .cl-tablist[data-more~='start']::before, .cl-tablist[data-more~='end']::after { position: sticky; z-index: 1; flex: none; display: grid; align-items: center; width: 26px; font-size: 1.125rem; line-height: 1; color: var(--text-primary); pointer-events: none; }
@@ -91,8 +93,8 @@
 .cl-tablist b { min-width: 1.25rem; padding: 0 5px; border-radius: var(--radius-xs); font-size: 0.75rem; line-height: 1.2rem; font-weight: 600; text-align: center; background: var(--active); }
 .cl-tablist b[data-error] { color: var(--error); background: var(--error-wash); }
 .cl-rail .cl-tablist { flex: 1; flex-direction: column; overflow: hidden auto; }
-.cl-rail .cl-tablist button { width: 100%; min-height: 44px; padding: 0; }
-.cl .cl-rail .ico { width: 1.25rem; height: 1.25rem; }
+.cl-rail .cl-tablist button { width: 100%; min-height: 38px; padding: 0; }
+.cl .cl-rail .ico { width: 1.1875rem; height: 1.1875rem; }
 .cl-rail .cl-tablist button::after { inset: 10px auto 10px 0; inset-inline: 0 auto; width: 2px; height: auto; transform: scaleY(0); }
 .cl-rail .cl-tablist button:last-child { margin-top: auto; }
 .cl-rail .cl-tablist button[data-shut][aria-selected='true'] { color: var(--text-secondary); }
@@ -102,7 +104,7 @@
 .cl-side, .cl-right { min-width: 0; min-height: 0; display: none; flex-direction: column; background: var(--pcode-sidebar); }
 .cl[data-side] .cl-side, .cl[data-right] .cl-right { display: flex; }
 .cl-right { background: var(--pcode-background); }
-.cl-side > [role='tabpanel'], .cl-right > [role='tabpanel'] { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 2px 8px 20px; }
+.cl-side > [role='tabpanel'], .cl-right > [role='tabpanel'] { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 8px 8px 20px; }
 .cl-right > [role='tabpanel'] { padding: 16px 18px 32px; font-size: 0.875rem; }
 .cl-right > .cl-view-fill { padding: 0; overflow: hidden; }
 .cl [role='tabpanel'][hidden] { display: none; }
@@ -121,22 +123,24 @@
 /* ---- The sections at the side. */
 .cl ul[role='list'], .cl ol[role='list'] { list-style: none; margin: 0; padding: 0; }
 .cl-side > .cl-files-view { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
-.cl-files { flex: 1; min-height: 0; overflow: auto; padding: 0 6px 20px; }
-.cl-files-bar { display: flex; gap: 0; margin-bottom: 2px; }
+.cl-files { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.cl-tree.cl-tree { flex: 1; min-height: 0; padding-bottom: 20px; overflow: auto; overscroll-behavior: contain; }
+.cl-files > input[type='search'] { flex: none; width: auto; margin: 2px 8px 6px; min-height: 28px; }
+.cl-files-bar { display: flex; gap: 0; margin-bottom: 2px; } .cl-files > .cl-files-bar { padding-inline: 6px; }
 .cl .cl-files-bar .nt-btn { min-height: 28px; } .cl .cl-files-bar .nt-square { width: 28px; }
 .cl-in .ico { transform: scaleY(-1); }
-.cl-row { display: flex; align-items: center; border-radius: var(--radius-xs); }
+.cl-row { display: flex; align-items: center; }
 .cl-row:hover { background: var(--hover); }
 .cl-row[data-here] { background: var(--active); }
-.cl .cl-row > .nt-btn { min-height: 26px; width: 26px; opacity: 0; }
+.cl .cl-row > .nt-btn { min-height: 24px; width: 26px; opacity: 0; }
 .cl .cl-row:is(:hover, :focus-within) > .nt-btn { opacity: 1; }
-.cl-file { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; min-height: 26px; padding-block: 0; padding-inline: calc(6px + var(--deep, 0) * 12px) 4px; font: inherit; text-align: start; color: var(--text-primary); background: none; border: 0; cursor: pointer; }
+.cl-file { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; min-height: 24px; padding-block: 0; padding-inline: calc(12px + var(--deep, 0) * 12px) 4px; font: inherit; text-align: start; color: var(--text-primary); background: none; border: 0; cursor: pointer; }
 .cl-file > span:not(.cl-main) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cl .cl-file .ico { width: 1rem; height: 1rem; color: var(--text-muted); }
 .cl-file[aria-expanded] .ico:first-child { transition: transform var(--motion-tab) var(--ease-standard); }
-.cl-file[aria-expanded='false'] .ico:first-child { transform: rotate(-90deg); }
+.cl-file[aria-expanded='true'] .ico:first-child { transform: rotate(90deg); }
 /* A line for each folder one is inside of. */
-.cl-tree ul { position: relative; } .cl-tree ul::before { content: ''; position: absolute; z-index: 1; inset: 0 auto 0 calc(13px + (var(--in, 1) - 1) * 12px); border-inline-start: 1px solid var(--border); pointer-events: none; }
+.cl-tree ul { position: relative; } .cl-tree ul::before { content: ''; position: absolute; z-index: 1; inset: 0 auto 0 calc(19px + (var(--in, 1) - 1) * 12px); border-inline-start: 1px solid var(--border); pointer-events: none; }
 .cl-main { display: inline-flex; }
 .cl .cl-file .cl-main .ico { width: 0.75rem; height: 0.75rem; color: var(--pcode-accent); }
 .cl-group { border-top: 1px solid var(--border); padding-block: 2px 8px; }
@@ -148,7 +152,7 @@
 .cl-group:not([open]) { padding-bottom: 2px; }
 .cl-group > p { padding: 2px 6px 6px; }
 .cl-group > .nt-btn { margin: 6px; }
-.cl-history { flex: none; max-height: 45%; overflow: auto; padding-inline: 6px; background: var(--pcode-sidebar); }
+.cl-history > p { padding: 0 6px 8px; }
 .cl-history small { margin-inline-start: auto; flex: none; font-size: 0.75rem; color: var(--text-muted); }
 .cl-history .cl-file { width: 100%; border-radius: var(--radius-xs); }
 .cl-history .cl-file:hover { background: var(--hover); }
@@ -177,43 +181,72 @@
 
 /* ---- The editor. */
 .cl-centre { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
-.cl-tabs-bar { flex: none; display: flex; align-items: center; min-height: 36px; padding-inline-end: 4px; background: var(--pcode-sidebar); border-bottom: 1px solid var(--border); }
-.cl-tabs { flex: 1; min-width: 0; display: flex; align-self: stretch; margin-bottom: -1px; overflow-x: auto; scrollbar-width: none; }
-.cl-tab { flex: none; display: flex; align-items: center; border-inline-end: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-.cl-tab button { min-height: 35px; font: inherit; color: var(--text-secondary); background: none; border: 0; cursor: pointer; }
-.cl-tab > button:first-child { padding-block: 0; padding-inline: 12px 2px; }
-.cl-tab[data-here] { background: var(--pcode-editor); border-bottom-color: transparent; box-shadow: inset 0 1.5px var(--pcode-accent); }
-.cl-tab[data-here] > button:first-child { color: var(--text-primary); }
-.cl-tab > button:first-child { display: flex; align-items: center; gap: 7px; }
-.cl .cl-tab > button:first-child .ico { width: 0.9375rem; height: 0.9375rem; color: var(--text-muted); }
+.cl-panes { position: relative; flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.cl-panes[data-split='row'] { grid-template-columns: minmax(0, var(--first, 1fr)) 1px minmax(0, var(--second, 1fr)); }
+.cl-panes[data-split='column'] { grid-template-rows: minmax(0, var(--first, 1fr)) 1px minmax(0, var(--second, 1fr)); }
+/* One editor at a time: the other waits as it is. */
+.cl-panes[data-alone] > :is(.cl-between, .cl-part:not([data-now])) { display: none; }
+.cl-between { position: relative; z-index: 4; background: var(--border); touch-action: none; cursor: col-resize; transition: background-color var(--motion-hover); } .cl-between[aria-orientation='horizontal'] { cursor: row-resize; }
+.cl-between::after { content: ''; position: absolute; inset: 0 -5px; } .cl-between[aria-orientation='horizontal']::after { inset: -5px 0; }
+.cl-between:is(:hover, :focus-visible, :active) { background: var(--pcode-accent); }
+.cl-part { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--pcode-editor); }
+.cl-tabs-bar { flex: none; display: flex; align-items: center; min-height: 32px; padding-inline-end: 4px; background: var(--pcode-sidebar); border-bottom: 1px solid var(--border); }
+.cl .cl-tabs-bar > .nt-btn { min-height: 26px; width: 26px; } .cl .cl-tabs-bar > .nt-btn .ico { width: 1rem; height: 1rem; } .cl .cl-tabs-bar > .nt-btn:disabled { opacity: 0.4; } .cl .cl-tabs-bar > .nt-btn[aria-pressed='true'] { background: var(--active); border-color: transparent; box-shadow: none; }
+.cl-tabs { flex: 1; min-width: 0; display: flex; align-self: stretch; margin-bottom: -1px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.cl-tab { position: relative; flex: none; display: flex; align-items: center; border-inline-end: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.cl-tab button { min-height: 31px; font: inherit; color: var(--text-secondary); background: none; border: 0; cursor: pointer; transition: color var(--motion-tab); }
+.cl-tab > button:first-child { display: flex; align-items: center; gap: 7px; padding-block: 0; padding-inline: 12px 2px; }
+/* In front, a tab has the ground of its editor. The line over it is strong only where what is typed goes. */
+.cl-tab[data-here] { background: var(--pcode-editor); border-bottom-color: transparent; box-shadow: inset 0 2px var(--pcode-control); }
+.cl-part[data-now] .cl-tab[data-here] { box-shadow: inset 0 2px var(--pcode-accent); }
+.cl-tab[data-here] > button:first-child, .cl-tab button:hover { color: var(--text-primary); }
+.cl .cl-tab > button:first-child .ico { width: 0.9375rem; height: 0.9375rem; color: var(--text-muted); } .cl .cl-tab[data-here] > button:first-child .ico { color: var(--text-primary); }
 /* Written since the last version that was kept. */
-.cl-tab-changed { width: 6px; height: 6px; border-radius: 50%; background: var(--pcode-accent); } .cl-tab:not([data-changed]) .cl-tab-changed { display: none; }
+.cl-tab-changed { width: 6px; height: 6px; border-radius: 50%; background: var(--pcode-amber); } .cl-tab:not([data-changed]) .cl-tab-changed { display: none; }
 .cl-tab-close { width: 26px; display: grid; place-items: center; }
 .cl .cl-tab-close .ico { width: 0.75rem; height: 0.75rem; }
 @media (hover: hover) { .cl-tab:not([data-here], :hover, :focus-within) .cl-tab-close { opacity: 0; } }
-.cl-where { flex: none; display: flex; align-items: center; background: var(--pcode-editor); }
+/* A tab that is carried, and where it would be left. */
+.cl-ghost { position: fixed; z-index: 40; inset: 0 auto auto 0; display: flex; align-items: center; gap: 7px; padding: 4px 10px; font-size: 0.8125rem; color: var(--text-primary); background: var(--pcode-raised); border: 1px solid var(--interactive-border); border-radius: var(--radius-xs); pointer-events: none; }
+.cl-panes[data-carry] { cursor: grabbing; user-select: none; } .cl:has([data-carry]) iframe { pointer-events: none; }
+.cl-tab[data-drop]::before { content: ''; position: absolute; z-index: 1; inset: 0 auto 0 -1px; width: 2px; background: var(--pcode-accent); } .cl-tab[data-drop='after']::before { inset: 0 -1px 0 auto; }
+.cl-part[data-drop]::after { content: ''; position: absolute; z-index: 5; inset: 32px 0 0; background: color-mix(in srgb, var(--pcode-accent) 12%, transparent); box-shadow: inset 0 0 0 1px var(--pcode-accent); pointer-events: none; }
+.cl-part[data-drop='right']::after { inset-inline-start: 50%; } .cl-part[data-drop='down']::after { inset-block-start: 50%; }
+/* The way to the file, under its text, as quiet as the line numbers. */
+.cl-where { flex: none; display: flex; align-items: center; min-height: 24px; color: var(--text-muted); background: var(--pcode-editor); } .cl-where[hidden] { display: none; }
 .cl .cl-where .cl-speaks { flex: none; margin-inline-end: 6px; color: var(--text-secondary); background-color: transparent; border-color: transparent; }
-.cl-crumbs { flex: 1; min-width: 0; display: flex; gap: 5px; padding: 3px 14px; overflow: hidden; font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; background: var(--pcode-editor); }
-.cl-crumbs span + span::before { content: '/'; margin-inline-end: 5px; color: var(--interactive-border); }
-.cl-panes { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
-.cl-panes[data-split] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.cl-pane { min-width: 0; min-height: 0; overflow: hidden; direction: ltr; }
-.cl-pane + .cl-pane { border-inline-start: 1px solid var(--border); }
-.cl :is(.cl-panes, .cl-picture, .cl-nothing)[hidden] { display: none; }
-.cl-nothing { flex: 1; min-height: 0; display: grid; place-content: center; justify-items: center; gap: 6px; padding: 20px; text-align: center; background: var(--pcode-editor); }
-.cl .cl-nothing h2 { font-size: 1rem; }
+.cl-crumbs { flex: 1; min-width: 0; display: flex; padding-inline: 8px; overflow: hidden; font-size: 0.75rem; white-space: nowrap; }
+.cl-crumbs button { flex: 0 1 auto; min-width: 1.5rem; padding: 2px 4px; overflow: hidden; text-overflow: ellipsis; font: inherit; color: inherit; background: none; border: 0; border-radius: var(--radius-xs); cursor: pointer; transition: color var(--motion-hover); }
+.cl-crumbs button:hover { color: var(--text-primary); background: var(--hover); } .cl-crumbs [aria-current] { flex-shrink: 0; max-width: 100%; color: var(--text-secondary); }
+.cl-crumbs button + button { margin-inline-start: 9px; overflow: visible; position: relative; } .cl-crumbs button + button::before { content: '/'; content: '/' / ''; position: absolute; inset-inline-start: -7px; color: var(--interactive-border); }
+.cl-at { flex: none; display: none; gap: 14px; padding-inline: 8px 12px; font-family: var(--font-code); font-size: 0.6875rem; white-space: nowrap; } .cl[data-parts] .cl-at { display: inline-flex; }
+.cl-part { container-type: inline-size; } @container (max-width: 400px) { .cl-at span:nth-child(2) { display: none; } }
+.cl-pane { flex: 1; min-width: 0; min-height: 0; overflow: hidden; direction: ltr; }
+.cl :is(.cl-pane, .cl-picture)[hidden] { display: none; }
+.cl-nothing { flex: 1; min-height: 0; display: grid; place-content: center; justify-items: center; gap: 6px; padding: 20px; text-align: center; overflow: auto; }
+.cl .cl-nothing h2 { font-size: 1rem; } .cl-nothing .nt-row { justify-content: center; margin-top: 10px; }
 .cl-picture { flex: 1; min-height: 0; margin: 0; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 20px; overflow: auto; }
 .cl-picture img { max-width: 100%; max-height: 50vh; }
 .cl-keys { flex: none; display: none; gap: 2px; padding: 3px 6px; overflow-x: auto; scrollbar-width: none; border-top: 1px solid var(--border); background: var(--pcode-sidebar); }
 .cl .cl-keys .nt-btn { flex: none; min-width: 42px; min-height: 40px; padding: 0; font-family: var(--font-code); font-size: 1rem; color: var(--text-primary); }
+
+/* What is worth knowing once, between the code and what it answers. */
+.cl-notice { flex: none; display: flex; align-items: center; gap: 10px; min-height: 40px; padding-inline: 12px 4px; line-height: 1.35; color: var(--text-secondary); background: var(--pcode-surface); border-top: 1px solid var(--border); } .cl-notice[hidden] { display: none; }
+.cl-notice > span:not(.orbit) { flex: 1; min-width: 0; padding-block: 4px; font-variant-numeric: tabular-nums; } .cl-notice .orbit { margin-block: 0 -2px; }
+.cl .cl-notice .nt-btn { min-height: 28px; width: 28px; } .cl .cl-notice .nt-btn .ico { width: 0.875rem; height: 0.875rem; }
+.cl-station { flex: none; display: flex; padding-inline: 4px; }
+/* The mode of focus: the bar of activities and what arranges the screen are not there; the code, Executar and the results are. */
+.cl[data-focus] { --cl-rail: 0px; } .cl[data-focus] :is(.cl-rail, .cl-layout, .cl-tune, .cl-where), .cl[data-focus] [data-notes-toggle] { display: none; }
 
 /* ---- What a run gives back. */
 .cl-results { flex: none; display: flex; flex-direction: column; min-height: 0; border-top: 1px solid var(--border); background: var(--pcode-editor); }
 .cl[data-results] .cl-results { height: min(var(--cl-results), 65%); border-top: 0; }
 .cl:not([data-results]) .cl-results > [role='tabpanel'] { display: none; }
 .cl:not([data-results]) .cl-results-bar .nt-btn:last-child .ico { transform: scaleY(-1); }
-.cl-results-bar { flex: none; display: flex; align-items: center; min-height: 34px; padding-inline-end: 4px; border-bottom: 1px solid var(--border); background: var(--pcode-sidebar); }
-.cl .cl-results-bar .nt-btn { min-height: 28px; width: 28px; } .cl .cl-results-bar .nt-btn .ico { width: 1rem; height: 1rem; }
+.cl-results-bar { flex: none; display: flex; align-items: center; min-height: 30px; padding-inline-end: 4px; border-bottom: 1px solid var(--border); background: var(--pcode-sidebar); }
+/* It opens the page, which is at the side: a door, and not a tab of this list. */
+.cl-see-page { flex: none; align-self: stretch; padding-inline: 11px; font: inherit; color: var(--text-secondary); background: none; border: 0; border-inline-start: 1px solid var(--border); cursor: pointer; } .cl-see-page:hover { color: var(--text-primary); } .cl-see-page[hidden] { display: none; }
+.cl .cl-results-bar .nt-btn { min-height: 26px; width: 26px; } .cl .cl-results-bar .nt-btn .ico { width: 1rem; height: 1rem; }
 .cl-results > [role='tabpanel'] { flex: 1; min-height: 0; }
 .cl-log-past details { margin-bottom: 4px; color: var(--text-secondary); } .cl-log-past summary { min-height: 24px; font-size: 0.75rem; cursor: pointer; } .cl-log-past .cl-log-body { padding-block: 2px 8px; border-inline-start: 1px solid var(--border); padding-inline-start: 12px; }
 .cl-tests li { display: flex; align-items: center; gap: 8px; min-height: 28px; } .cl .cl-tests .ico { width: 1rem; height: 1rem; } .cl-tests [data-ok='true'] .ico { color: var(--success); } .cl-tests [data-ok='false'] .ico { color: var(--error); }
@@ -223,7 +256,8 @@
 .cl-log-body { font-family: var(--font-code); font-size: 0.8125rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; direction: ltr; text-align: left; }
 .cl-log-body > [data-kind='err'] { color: var(--error); }
 .cl-log-body > [data-kind='note'] { color: var(--text-muted); }
-.cl-log-body > [data-kind='echo'] { color: var(--pcode-accent); }
+.cl-log-body > [data-kind='echo'] { color: var(--pcode-cyan); }
+.cl-log-body > [data-kind='good'] { color: var(--success); } .cl-log-body > [data-kind='warn'] { color: var(--warning); }
 .cl-place { padding: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; cursor: pointer; }
 .cl-way { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-block: 6px; font-family: var(--font-ui); color: var(--text-secondary); white-space: normal; } .cl-way[hidden] { display: none; }
 .cl-hollow { color: var(--text-muted); }
@@ -234,7 +268,7 @@
 .cl-chart .cl-axis-name { fill: var(--text-primary); }
 .cl-grid { fill: none; stroke: var(--border); } .cl-axis { fill: none; stroke: var(--interactive-border); }
 /* Each series has a colour, and a line or a mark of its own. */
-[data-series] { --own: var(--pcode-accent); } [data-series='1'] { --own: var(--pcode-syntax-number); } [data-series='2'] { --own: var(--pcode-syntax-string); } [data-series='3'] { --own: var(--pcode-text); } [data-series='4'] { --own: var(--pcode-syntax-function); } [data-series='5'] { --own: var(--pcode-text-secondary); }
+[data-series] { --own: var(--pcode-green); } [data-series='1'] { --own: var(--pcode-amber); } [data-series='2'] { --own: var(--pcode-cyan); } [data-series='3'] { --own: var(--pcode-text); } [data-series='4'] { --own: var(--pcode-red); } [data-series='5'] { --own: var(--pcode-text-secondary); }
 .cl-line { fill: none; stroke: var(--own); stroke-width: 2; stroke-linejoin: round; } .cl-bar { fill: var(--own); } .cl-point { fill: none; stroke: var(--own); stroke-width: 1.6; }
 .cl-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 2px 0 0; padding: 0; list-style: none; font-family: var(--font-ui); font-size: 0.8125rem; } .cl-legend li { display: flex; align-items: center; gap: 7px; } .cl-legend svg { flex: none; width: 28px; height: 12px; }
 .cl-made { margin-top: 4px; font-family: var(--font-ui); font-size: 0.75rem; color: var(--text-muted); }
@@ -304,16 +338,16 @@
 .cl-visual { grid-template-columns: minmax(0, 1fr); display: grid; gap: 12px; max-width: 44rem; }
 .cl-visual-board { width: 100%; height: auto; overflow: visible; }
 .cl-cell { transition: transform 420ms var(--ease-out); }
-.cl-cell :is(rect, circle) { fill: var(--pcode-selection); stroke: var(--pcode-accent); stroke-width: 1.5; transition: fill var(--motion-micro); }
+.cl-cell :is(rect, circle) { fill: var(--pcode-selection); stroke-width: 1.5; transition: fill var(--motion-micro); }
 .cl-cell text { font-family: var(--font-code); font-size: 17px; font-weight: 550; fill: var(--text-primary); }
 /* What is looked at has a heavy edge; what was found, or is done, is filled in green: each step also says it in words. */
 .cl-cell :is(rect, circle) { stroke: var(--interactive-border); }
-.cl-cell[data-role='look'] :is(rect, circle) { stroke: var(--pcode-accent); stroke-width: 4; }
+.cl-cell[data-role='look'] :is(rect, circle) { stroke: var(--pcode-amber); stroke-width: 4; }
 .cl-cell:is([data-role='found'], [data-role='done']) :is(rect, circle) { fill: var(--success); stroke: var(--success); } .cl-cell:is([data-role='found'], [data-role='done']) text { fill: var(--pcode-background); }
-.cl-cell[data-role='least'] :is(rect, circle) { fill: var(--pcode-accent); stroke: var(--pcode-accent); } .cl-cell[data-role='least'] text { fill: var(--pcode-background); }
+.cl-cell[data-role='least'] :is(rect, circle) { fill: var(--pcode-cyan); stroke: var(--pcode-cyan); } .cl-cell[data-role='least'] text { fill: var(--pcode-background); }
 .cl-cell[data-role='out'] { opacity: 0.35; }
 .cl-range { fill: none; stroke: var(--text-muted); stroke-width: 2; }
-.cl-way { fill: none; stroke: var(--interactive-border); stroke-width: 2; } .cl-way[data-role='look'] { stroke: var(--pcode-accent); stroke-width: 4; }
+.cl-way { fill: none; stroke: var(--interactive-border); stroke-width: 2; } .cl-way[data-role='look'] { stroke: var(--pcode-amber); stroke-width: 4; }
 @media (prefers-reduced-motion: reduce) { .cl-cell { transition: none; } }
 .cl-step { min-height: 3.2em; }
 .cl-visual input[type='range'] { width: 100%; min-height: 32px; accent-color: var(--pcode-accent); }
@@ -337,26 +371,26 @@
 
 /* ---- Under a finger, what is touched is bigger. A mouse on the same iPad finds the same places. */
 @media (pointer: coarse) {
-  .cl-keys { display: flex; }
+  /* The signs of code, while code is written with the keyboard of the screen. */
+  .cl:not([data-keyboard]) .cl-centre:has(.cm-content:focus) .cl-keys { display: flex; }
   .cl .nt-btn, .cl :is(select, input[type='search'], input[type='text'], input[type='number'], input[type='date']), .cl-run, .cl-ask { min-height: 40px; }
   .cl :is(input, select, textarea) { font-size: 1rem; }
   .cl .nt-btn.nt-square, .cl .cl-files-bar .nt-square, .cl .cl-results-bar .nt-btn { width: 40px; min-height: 40px; }
-  .cl .cl-row > .nt-btn { opacity: 1; width: 40px; min-height: 40px; }
+  .cl .cl-row > .nt-btn, .cl .cl-tabs-bar > .nt-btn, .cl .cl-notice .nt-btn { opacity: 1; width: 40px; min-height: 40px; }
   .cl-file, .cl-link, .cl-group summary, .cl-tablist button, .cl-check, .cl-tests li, .cl-log-past summary { min-height: 42px; }
   .cl-link { align-items: center; }
+  .cl-top { min-height: 44px; } .cl-rail .cl-tablist button { min-height: 44px; } .cl-crumbs button { min-height: 32px; } .cl-see-page { min-height: 42px; }
   .cl-tab button { min-height: 41px; } .cl-tab-close { width: 40px; } .cl-tab-close { opacity: 1; }
-  .cl-split::after { inset: 0 -10px; } .cl-split-flat::after { inset: -10px 0; }
+  .cl-split::after, .cl-between::after { inset: 0 -10px; } .cl-split-flat::after, .cl-between[aria-orientation='horizontal']::after { inset: -10px 0; }
 }
 
 /* ---- Less room: what is at the sides comes over the editor. */
 .cl[data-room='tight'] :is(.cl-side, .cl-right) { position: absolute; z-index: 12; inset-block: 0; border-inline: 1px solid var(--border); box-shadow: var(--lift); }
 .cl[data-room='tight'] :is(.cl-side, .cl-right) { grid-column: 1 / -1; }
-.cl[data-room='tight'] .cl-side { inset-inline-start: 44px; width: min(300px, 70%); }
+.cl[data-room='tight'] .cl-side { inset-inline-start: var(--cl-rail, 40px); width: min(300px, 70%); }
 .cl[data-room='tight'] .cl-right { inset-inline-end: 0; width: min(460px, 78%); }
-.cl[data-room='tight']:is([data-side], [data-right]) .cl-veil { display: block; position: absolute; z-index: 11; inset: 0; inset-inline-start: 44px; background: var(--scrim); }
+.cl[data-room='tight']:is([data-side], [data-right]) .cl-veil { display: block; position: absolute; z-index: 11; inset: 0; inset-inline-start: var(--cl-rail, 40px); background: var(--scrim); }
 .cl[data-room='tight'] .cl-ask { flex: none; min-width: 34px; } .cl[data-room='tight'] .cl-ask :is(span, kbd) { display: none; }
-.cl:not([data-room='wide']) .cl-panes[data-split] { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); }
-.cl:not([data-room='wide']) .cl-pane + .cl-pane { border-inline-start: 0; border-top: 1px solid var(--border); }
 /* A phone: one thing at a time, and the way between them at the bottom, where the thumb is. */
 .cl-nav { display: none; }
 .cl[data-room='phone'] .cl-nav { flex: none; display: flex; padding-bottom: env(safe-area-inset-bottom); background: var(--pcode-sidebar); border-top: 1px solid var(--border); }
@@ -375,10 +409,11 @@
 .cl[data-room='phone'] .cl-rail .cl-tablist button { flex: 1 0 44px; margin: 0; }
 .cl[data-room='phone'] .cl-rail .cl-tablist button::after { inset: auto 10px 0; width: auto; height: 2px; transform: scaleX(0); }
 .cl[data-room='phone'] .cl-rail .cl-tablist button[aria-selected='true']::after { transform: none; }
-.cl[data-room='phone'][data-view='editor'] .cl-results, .cl[data-room='phone'][data-view='console'] .cl-centre > :not(.cl-results) { display: none; }
+.cl[data-room='phone'][data-view='editor'] .cl-results, .cl[data-room='phone'][data-view='console'] .cl-centre > :not(.cl-results, .cl-notice) { display: none; }
 .cl[data-room='phone'][data-view='console'] .cl-results { flex: 1; height: auto; }
+.cl[data-room='phone'] .cl-tabs-bar > .nt-btn[aria-pressed='false'] { display: none; }
 .cl[data-room='phone'] .cl-top { min-height: 48px; padding-inline: 4px; }
-.cl[data-room='phone'] .cl-top > :is(.cl-tune, .cl-full, .cl-aside, .cl-stop[aria-disabled='true']) { display: none; }
+.cl[data-room='phone'] .cl-top > :is(.cl-tune, .cl-full, .cl-layout, .cl-stop[aria-disabled='true']) { display: none; }
 .cl[data-room='phone'] .cl-ask { flex: none; width: 40px; justify-content: center; padding: 0; background: none; border-color: transparent; } .cl[data-room='phone'] .cl-ask :is(span, kbd) { display: none; } .cl[data-room='phone'] .cl-ask .ico { width: 1.125rem; height: 1.125rem; }
 .cl[data-room='phone'] .cl-name { flex: 0 1 auto; padding-inline: 6px; } .cl[data-room='phone'] .cl-gap:not(:first-of-type) { display: none; }
 .cl[data-room='phone'] .cl-run { min-width: 7rem; padding-inline: 8px; }
@@ -387,12 +422,12 @@
 /* A phone on its side: the height is for the code. */
 @media (max-height: 479px) {
   .cl[data-room='phone'] .cl-top { min-height: 42px; }
-  .cl-where:not(:has(.cl-speaks)) { display: none; }
+  .cl-where:not(:has(.cl-speaks)), .cl-notice:not([data-loading]) { display: none; }
   .cl-nav button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; font-size: 0.75rem; }
 }
 @media (max-width: 899px) { .cl-ls.ls[data-notes='open'] .ls-panel { height: 62dvh; } .cl-ls.ls[data-notes='open'] .ls-body.cl { padding-bottom: 0; } }
 /* With the keyboard of the device open, what is being typed keeps the room. */
 .cl[data-typing]:not([data-view='console']) .cl-results { height: 36px; }
-.cl[data-typing]:not([data-view='console']) .cl-results > [role='tabpanel'], .cl[data-typing]:not([data-room='phone']) .cl-status, .cl[data-typing] .cl-where { display: none; }
+.cl[data-typing]:not([data-view='console']) .cl-results > [role='tabpanel'], .cl[data-typing]:not([data-room='phone']) .cl-status, .cl[data-typing] :is(.cl-where, .cl-notice) { display: none; }
 @media (forced-colors: active) { .cl-tab[data-here], .cl-row[data-here], .cl-tablist button[aria-selected='true'] { outline: 2px solid Highlight; outline-offset: -2px; } }
 .cl :is(pre, code, textarea, .cl-log-body) { font-variant-ligatures: var(--cl-ligatures, contextual); }

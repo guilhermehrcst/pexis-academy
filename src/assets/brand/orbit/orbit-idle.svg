@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" shape-rendering="crispEdges">
+  <g>
+    <g class="orbit-body"><path d="M35 8H45V20H60V28H68V54H58V65H22V54H12V28H20V20H35Z" fill="var(--orbit-body, #DADADA)"/></g>
+    <rect class="orbit-visor" x="22" y="31" width="36" height="20" fill="var(--orbit-visor, #080808)"/>
+    <g class="orbit-eyes">
+      <path class="orbit-eye-left" d="M28 37H35V44H28Z" fill="var(--orbit-eye, #33FF66)"/>
+      <path class="orbit-eye-right" d="M45 37H52V44H45Z" fill="var(--orbit-eye, #33FF66)"/>
+    </g>
+  </g>
+</svg>

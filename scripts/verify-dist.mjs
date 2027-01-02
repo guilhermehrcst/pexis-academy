@@ -448,7 +448,7 @@ function checkNotesShell(path, html) {
 
 /** PCode: the start screen is a whole page before any script, with the header of Paulex Edu; the workspace waits, empty and hidden, for
  *  a project to be asked for. Its icons are its own. */
-const CODE_LANGUAGES = [['python', 'runs'], ['lua', 'runs'], ['javascript', 'runs'], ['typescript', 'runs'], ['web', 'runs'], ['sql', 'runs'], ['rust', 'edit'], ['go', 'edit'], ['c', 'edit'], ['cpp', 'edit'], ['julia', 'edit']];
+const CODE_LANGUAGES = [['python', 'runs'], ['lua', 'runs'], ['javascript', 'runs'], ['typescript', 'runs'], ['sql', 'runs'], ['web', 'preview'], ['rust', 'edit'], ['go', 'edit'], ['c', 'edit'], ['cpp', 'edit'], ['julia', 'edit']];
 function checkCodeShell(path, html) {
   if (!/<html\b[^>]*\sdata-pcode[\s>=]/.test(html) || /<html\b[^>]*\sdata-theme=/.test(html)) fail(path, 'PCode declares its colours, and leaves the theme to the reader');
   checkChoices(path, html);

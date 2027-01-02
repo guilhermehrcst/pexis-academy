@@ -1,21 +1,36 @@
 /* The colours of PCode, by their own names: the whole environment wears them (pcode.css), and so does the picture of it on the Home
-   (src/components/home/PCode.astro). Carbon, titanium and one blue of steel; green, red and yellow only say how something went. Contrast is
-   measured: tests/code/colours.test.ts. */
+   (src/components/home/PCode.astro). Industrial terminal: the interface is black, white and grey, and the four colours of a terminal (green,
+   amber, red, cyan) only ever say something: what a word of the code is, what the console said, what went wrong, what is happening.
+   Contrast is measured: tests/code/colours.test.ts. */
 [data-pcode] {
-  --pcode-background: #ffffff; --pcode-editor: #fcfcfc; --pcode-sidebar: #f5f5f5; --pcode-surface: #eeeeee; --pcode-border: #d8d8d8;
-  --pcode-text: #191919; --pcode-text-secondary: #666666; --pcode-accent: #42677f; --pcode-selection: #dfe8ee; --pcode-hover: #ebebeb;
+  --pcode-background: #ffffff; --pcode-editor: #fcfcfc; --pcode-sidebar: #f5f5f5; --pcode-surface: #efefef; --pcode-border: #d8d8d8;
+  --pcode-text: #191919; --pcode-text-secondary: #666666; --pcode-selection: #e5e5e5; --pcode-hover: #ebebeb;
+  --pcode-green: #087a32; --pcode-amber: #925700; --pcode-red: #b42318; --pcode-cyan: #006b85;
+  --pcode-green-wash: #e6f4ea; --pcode-amber-wash: #faf0df; --pcode-red-wash: #fbeceb;
+  /* What is selected in the code: the one ground that is tinted, as a terminal does. */
+  --pcode-marked: #dbf0e1;
   --pcode-button: #191919; --pcode-button-text: #ffffff; --pcode-button-hover: #333333;
   /* The edge of a field, and what lies over the rest: a menu, a window. */
   --pcode-control: #858585; --pcode-raised: #ffffff;
-  --pcode-syntax-comment: #5f6b60; --pcode-syntax-keyword: #1f5f8b; --pcode-syntax-string: #2b6a43; --pcode-syntax-number: #87531b; --pcode-syntax-function: #6b5a14; --pcode-syntax-type: #42677f; --pcode-syntax-variable: #2a2a2a;
+  --pcode-syntax-comment: #59655c; --pcode-syntax-string: #745a33;
   /* The blue of Paulex Edu in the header of the start screen; the same in both themes. */
   --pcode-edu-hover: #1c44b0;
+  /* Words of the language in green, numbers in amber and texts in a softer one, what is called and its kind in cyan; names are text, and what the
+     grammar does not take is red. Every language wears these (HighlightStyle, src/scripts/code/editor.ts). */
+  --pcode-syntax-keyword: var(--pcode-green); --pcode-syntax-number: var(--pcode-amber); --pcode-syntax-function: var(--pcode-cyan); --pcode-syntax-type: var(--pcode-cyan); --pcode-syntax-variable: var(--pcode-text); --pcode-syntax-error: var(--pcode-red);
+  /* Where one is (the tab, the section, the focus) is said in the colour of the text, never in one of the four. */
+  --pcode-accent: var(--pcode-text);
+  /* Orbit (orbit.css): a grey body, a black visor in both themes, and light only in the eyes. */
+  --orbit-body: #5c5c5c; --orbit-visor: #080808; --orbit-eye: #33ff66; --orbit-eye-warn: #ffb000;
 }
 [data-theme='dark'][data-pcode], [data-theme='dark'] [data-pcode] {
-  --pcode-background: #0d0d0d; --pcode-editor: #141414; --pcode-sidebar: #1a1a1a; --pcode-surface: #242424; --pcode-border: #333333;
-  --pcode-text: #f4f4f4; --pcode-text-secondary: #a3a3a3; --pcode-accent: #9bb8cc; --pcode-selection: #292f34; --pcode-hover: #252525;
-  --pcode-button: #f4f4f4; --pcode-button-text: #0d0d0d; --pcode-button-hover: #d8d8d8;
-  --pcode-control: #767676; --pcode-raised: #242424;
-  /* The comment asked for, #818b81, has 3.8:1 over a selection: this is the same grey, lighter. */
-  --pcode-syntax-comment: #8f9a8f; --pcode-syntax-keyword: #82b4d5; --pcode-syntax-string: #a6cdb2; --pcode-syntax-number: #d4b896; --pcode-syntax-function: #e2d8b5; --pcode-syntax-type: #9bb8cc; --pcode-syntax-variable: #dddddd;
+  --pcode-background: #0d0d0d; --pcode-editor: #101010; --pcode-sidebar: #171717; --pcode-surface: #1e1e1e; --pcode-border: #303030;
+  --pcode-text: #e6e6e6; --pcode-text-secondary: #a3a3a3; --pcode-selection: #262626; --pcode-hover: #202020;
+  --pcode-green: #33ff66; --pcode-amber: #ffb000; --pcode-red: #ff5555; --pcode-cyan: #56c8e8;
+  --pcode-green-wash: #12261a; --pcode-amber-wash: #2a210f; --pcode-red-wash: #2d1717;
+  --pcode-marked: #15291b;
+  --pcode-button: #e6e6e6; --pcode-button-text: #0d0d0d; --pcode-button-hover: #ffffff;
+  --pcode-control: #767676; --pcode-raised: #1c1c1c;
+  --pcode-syntax-comment: #858f87; --pcode-syntax-string: #d9bd8b;
+  --orbit-body: #dadada;
 }

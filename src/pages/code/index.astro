@@ -14,16 +14,17 @@ import SiteHeader from '../../components/SiteHeader.astro';
 import PCodeMark from '../../components/PCodeMark.astro';
 import Icon from '../../components/PCodeIcon.astro';
 import ThemePill from '../../components/ThemePill.astro';
-import { LANGUAGES } from '../../lib/code/languages';
+import { KINDS, kindOf, LANGUAGES } from '../../lib/code/languages';
+import { glyphOf } from '../../lib/code/icons';
 import { pt as t } from '../../i18n/pt';
 import w from '../../locales/pt-BR/code.json';
 import k from '../../locales/pt-BR/tasks.json';
 
 /** Four ways in, and one place: each is the same workspace with something already open. */
 const example = (id: 'py.orbit' | 'py.fall' | 'py.math' | 'py.mean' | 'web.counter' | 'web.layout' | 'lua.game' | 'sql.join' | 'js.list' | 'py.count') => ({ href: `#exemplo=${id}`, icon: 'code', text: k[`ex.${id}`] }) as const;
-const task = (id: 'py-greet' | 'lua-swap' | 'sql-filter' | 'web-title') => ({ href: `#exercicio=${id}`, icon: 'exercises', text: k[`${id}.title`] }) as const;
+const task = (id: 'py-greet' | 'lua-swap' | 'sql-filter' | 'web-title' | 'js-double') => ({ href: `#exercicio=${id}`, icon: 'exercises', text: k[`${id}.title`] }) as const;
 const ways = [
-  { id: 'aprender', title: w['home.learn'], about: w['home.learnText'], list: [{ href: '#trilha=basics', icon: 'goal', text: k['trail.title'] } as const, task('py-greet'), task('lua-swap'), task('sql-filter')] },
+  { id: 'aprender', title: w['home.learn'], about: w['home.learnText'], list: [task('py-greet'), task('js-double'), task('lua-swap'), task('sql-filter')] },
   { id: 'ciencia', title: w['home.science'], about: w['home.scienceText'], list: [example('py.orbit'), example('py.fall'), example('py.math'), example('py.mean')] },
   { id: 'web', title: w['home.web'], about: w['home.webText'], list: [{ href: '#linguagem=web', icon: 'preview', text: w['home.webNew'] } as const, example('web.counter'), example('web.layout'), task('web-title')] },
 ] as const;
@@ -43,8 +44,9 @@ const ways = [
     <main id="main" class="pc-start">
       <header class="pc-name">
         <PCodeMark class="pc-mark" />
-        <h1 translate="no">PCode</h1>
-        <p>{w.tagline}</p>
+        <div><h1 translate="no">PCode</h1><p>{w.tagline}</p></div>
+        {/* Orbit (src/scripts/code/orbit.ts) comes with the script, for who wants it. */}
+        <span class="pc-orbit" data-start-orbit></span>
       </header>
       <noscript><p class="st-notice">{w.script}</p></noscript>
       <div class="pc-doors">
@@ -68,14 +70,27 @@ const ways = [
           </section>
         ))}
       </div>
+      <section class="pc-lua" aria-labelledby="lua">
+        <Icon name="lang-lua" />
+        <div><h2 id="lua">{w['home.lua']}</h2><p>{k['trail.about']}</p></div>
+        <p><a class="nt-btn" href="#trilha=basics"><Icon name="goal" /><span>{w['home.luaTrail']}</span></a> <a class="nt-btn nt-quiet" href="#exemplo=lua.game"><Icon name="code" /><span>{w['home.luaGame']}</span></a></p>
+      </section>
       <section class="pc-languages" aria-labelledby="linguagens">
         <h2 id="linguagens">{w['home.make']}</h2>
         <p>{w['home.makeText']}</p>
-        <ul role="list">
-          {LANGUAGES.map((l) => (
-            <li><a href={`#linguagem=${l.id}`}><b translate="no">{l.name}</b><code translate="no" aria-hidden="true">{l.hello}</code><span class="cl-tag" data-kind={l.runs ? 'runs' : 'edit'}>{l.runs ? w['kind.runs'] : w['kind.edit']}</span></a></li>
+        <div class="pc-kinds">
+          {KINDS.map((kind) => (
+            <div role="group" aria-labelledby={`tipo-${kind}`} data-kinds={kind}>
+              <h3 id={`tipo-${kind}`}>{w[`home.${kind}`]}</h3>
+              <p>{w[`home.${kind}Text`]}</p>
+              <ul role="list">
+                {LANGUAGES.filter((l) => kindOf(l) === kind).map((l) => (
+                  <li><a href={`#linguagem=${l.id}`} data-kind={kind}><Icon name={glyphOf(l.main)} /><b translate="no">{l.name}</b><code translate="no" aria-hidden="true">{l.hello}</code></a></li>
+                ))}
+              </ul>
+            </div>
           ))}
-        </ul>
+        </div>
       </section>
       <p class="pc-kept nt-muted">{w['home.kept']}</p>
     </main>

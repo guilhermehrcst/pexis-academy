@@ -169,7 +169,7 @@ export function taskPanel(el: HTMLElement, { task, run, next, review, day, plan,
   }
   el.replaceChildren(h('article', { class: 'cl-task' },
     h('h2', {}, titleOf(task)), h('p', { class: 'nt-muted' }, `${msg('task.goal')}: ${k('goal')}`), h('p', { class: 'cl-say' }, k('say')),
-    h('div', { class: 'nt-row' }, go, verdict), after,
+    h('div', { class: 'nt-row cl-try' }, go, verdict), after,
     h('h3', {}, msg('task.cases')), h('ol', { role: 'list' }, ...items),
     hints, more,
     h('label', { class: 'cl-plan' }, h('span', {}, msg('task.plan')), when),

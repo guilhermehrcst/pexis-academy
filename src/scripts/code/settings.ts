@@ -8,7 +8,7 @@ import { toast } from '../notes/store.ts';
 import { takeProjects } from './data.ts';
 import { keepPrefs, LINES, prefs, SIZES } from './prefs.ts';
 
-export interface SettingUses { project(): Project; /** The look of the editor changed. */ dress(): void; touched(): void; /** What was written is kept before it is taken away. */ keep(): Promise<void>; reset(): void; size(): number; speak(id: LanguageId): void }
+export interface SettingUses { project(): Project; /** The look of the editor changed. */ dress(): void; /** Orbit comes or goes. */ orbit(): void; touched(): void; /** What was written is kept before it is taken away. */ keep(): Promise<void>; reset(): void; size(): number; speak(id: LanguageId): void }
 /** `choices`: the theme, which is of the whole site. */
 export function settingsView(el: HTMLElement, choices: HTMLElement, uses: SettingUses): void {
   const project = uses.project();
@@ -20,7 +20,7 @@ export function settingsView(el: HTMLElement, choices: HTMLElement, uses: Settin
   const again = (): void => settingsView(el, choices, uses);
   choices.hidden = false;
   el.replaceChildren(
-    part(msg('set.look'), choices),
+    part(msg('set.look'), choices, check(msg('set.orbit'), prefs.orbit, (on) => { prefs.orbit = on; keepPrefs(); uses.orbit(); }), h('p', { class: 'nt-muted nt-small' }, msg('set.orbitAbout'))),
     part(msg('set.editor'),
       choose(msg('set.font'), SIZES, uses.size(), (n) => `${n} px`, (n) => { prefs.size = n; changed(); }),
       choose(msg('set.line'), LINES, prefs.line, (n) => intl.number(n, { maximumFractionDigits: 2 }), (n) => { prefs.line = n; changed(); }),
