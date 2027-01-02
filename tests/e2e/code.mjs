@@ -858,6 +858,7 @@ document.body.append(...new DOMParser().parseFromString('<link ${link}<iframe></
       const mood = (m) => page.waitForFunction((m) => document.querySelector('[data-code-root] .orbit').dataset.mood === m, m, { polling: 20 });
       await write(page, 'while true do end'); await page.locator('.cl-run').click(); await state(page, 'running'); await mood('running');
       await page.locator('.cl-stop').click(); await state(page, 'stopped'); await mood('idle');
+      await page.locator('.cl-log > .cl-log-body [data-kind=note]', { hasText: 'Você interrompeu' }).first().waitFor();
       // Another run right after the stop: the end of the first does not reach the second.
       await write(page, 'local n = 0\nfor i = 1, 6e7 do n = n + i end\nprint("fim")'); await page.locator('.cl-run').click(); await state(page, 'running'); await page.waitForTimeout(250); await mood('running');
       await state(page, 'done'); await mood('success');

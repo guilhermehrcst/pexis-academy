@@ -331,7 +331,8 @@ async function run(): Promise<void> {
   state(o.state, end);
   const to = panelAfter(end, tabNow(), outputLog.empty());
   const why = whyText(o);
-  if (why) consoleLog.write('err', `${why}\n`);
+  // To stop is a choice, and not a failure.
+  if (why) consoleLog.write(end === 'stopped' ? 'note' : 'err', `${why}\n`);
   if (o.detail && o.why === 'broken') consoleLog.write('note', `${o.detail.slice(0, 300)}\n`);
   const help = o.error && o.why !== 'link' ? helpFor(`${o.error.name}: ${o.error.message}`) : null;
   if (help) consoleLog.write('note', `${help.text}\n`);
