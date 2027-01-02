@@ -64,7 +64,7 @@ export function chart({ kind, x, series, title, axes }: Chart): HTMLElement {
   return h('figure', {}, title ? h('figcaption', {}, title) : null, box, named.length ? h('ul', { class: 'cl-legend', role: 'list' }, ...series.map(({ name }, n) => h('li', {}, key(n), name || msg('panel.chartSeries', { number: n + 1 })))) : null, h('p', { class: 'cl-made' }, msg('panel.chartMade')));
 }
 
-export interface Log { el: HTMLElement; write(kind: 'out' | 'err' | 'echo' | 'note', text: string): void; /** `along`: it is the next line of what is being read, and is seen as one. */ block(el: HTMLElement, along?: boolean): void; clear(): void; /** What is there is folded under a title, and what comes next starts clean. */ fold(title: string): void; text(): string; empty(): boolean }
+export interface Log { el: HTMLElement; write(kind: 'out' | 'err' | 'echo' | 'note' | 'good' | 'warn', text: string): void; /** `along`: it is the next line of what is being read, and is seen as one. */ block(el: HTMLElement, along?: boolean): void; clear(): void; /** What is there is folded under a title, and what comes next starts clean. */ fold(title: string): void; text(): string; empty(): boolean }
 /** Lines arrive in thousands: they are joined and put on the page once a frame, and the oldest leave. */
 export function log(empty: string, go: Goto): Log {
   const body = h('div', { class: 'cl-log-body', translate: 'no' });

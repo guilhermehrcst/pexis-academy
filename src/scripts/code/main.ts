@@ -23,17 +23,20 @@ import { button, menu, pop, type Item } from '../notes/editor/pop.ts';
 import { confirm } from '../notes/manage.ts';
 import { slide } from '../notes/motion.ts';
 import { keepStored, toast } from '../notes/store.ts';
-import { editors as makeEditors, type Pane } from './editor.ts';
+import type { Pane } from './editor.ts';
 import { Engine, versions, type Outcome, type State } from './engine.ts';
-import { askName, explorer, pointBox, sayBad } from './explorer.ts';
+import { askName, explorer, sayBad } from './explorer.ts';
 import { isKept, sizeOf } from './files.ts';
 import { shelf } from './here.ts';
 import { fileIcon, glyph } from './icons.ts';
 import type { Opens, Verdict } from './learn.ts';
 import { restore, versionList, versionView, when } from './past.ts';
-import { keepPrefs, prefs } from './prefs.ts';
+import { dressOrbit, orbit } from './orbit.ts';
+import { parts, spokenIn } from './parts.ts';
+import { keepPlace, keepPrefs, prefs } from './prefs.ts';
 import type { Preview } from './preview.ts';
 import { quick, type Entry } from './quick.ts';
+import { fileName } from './recent.ts';
 import { log, problemItem, seconds, show } from './results.ts';
 import { save as download } from './save.ts';
 import { settingsView } from './settings.ts';
@@ -73,14 +76,14 @@ let lastKept = 0;
 const PAUSE = 10 * 60_000;
 /** The texts of the last version, which what is written is compared with. Without one, they are the ones the project opened with. */
 let base = new Map<string, string>();
-const compareWith = (files: readonly { path: string; text: string }[]): void => { base = new Map(files.map((f) => [f.path, f.text])); editing.compare(); for (const t of tabs.querySelectorAll<HTMLElement>('[data-path]')) dot(t); };
+const compareWith = (files: readonly { path: string; text: string }[]): void => { base = new Map(files.map((f) => [f.path, f.text])); editing.compare(); space.dots(); };
 const remember = async (why: Moment, of = project): Promise<void> => {
   lastKept = Date.now();
   const now = structuredClone(of);
   const added = await shelf.remember(now, why).catch(() => null);
   if (added === null || of !== project) return;
   compareWith(now.files);
-  if (added && sideNow === 'files') void drawPast();
+  if (added && sideNow === 'past') void drawPast();
 };
 const tell = (text: string, state: string): void => { saved.textContent = text; saved.dataset['state'] = state; };
 function touch(): void { dirty = true; clearTimeout(timer); timer = window.setTimeout(() => { void keep(); }, 500); }
@@ -147,11 +150,11 @@ async function recover(): Promise<void> {
 }
 
 /* ---- The parts of the page. */
-const crumbs = h('nav', { class: 'cl-crumbs', 'aria-label': msg('editor.path') });
-const where = h('div', { class: 'cl-where' }, crumbs);
-const tabs = h('div', { class: 'cl-tabs', role: 'group', 'aria-label': msg('editor.tabs') });
-const panes = h('div', { class: 'cl-panes' });
-const nothing = h('div', { class: 'cl-nothing', hidden: true }, h('h2', {}, msg('editor.none')), h('p', { class: 'nt-muted' }, msg('editor.noneText')));
+/** No file is open: what can be done about it, and who is there. */
+const resting = orbit(80);
+const nothing = h('div', { class: 'cl-nothing' }, resting.el, h('h2', {}, msg('editor.none')), h('p', { class: 'nt-muted' }, msg('editor.noneText')), h('div', { class: 'nt-row' },
+  h('button', { type: 'button', class: 'nt-btn nt-solid', onclick: () => { side('files', true); files.create(); } }, icon('plus'), h('span', {}, msg('files.new'))),
+  h('button', { type: 'button', class: 'nt-btn', onclick: () => ask(false) }, icon('search'), h('span', {}, msg('editor.openFile')))));
 const position = h('span', { class: 'cl-position' });
 const runtime = h('span', { class: 'cl-runtime' });
 const flawCount = h('span', {}, msg('state.noFlaws'));
@@ -171,103 +174,57 @@ const input = h('textarea', { 'aria-label': msg('panel.inputLabel'), spellcheck:
 /* ---- Editor. */
 const flaws = new Map<string, Problem[]>();
 let said: Problem[] = [];
-let pane: Pane;
-const editing = makeEditors({
-  typed(path, text) { const f = fileAt(project, path); if (!f) return; f.text = text; touch(); const t = tabs.querySelector<HTMLElement>(`[data-path="${CSS.escape(path)}"]`); if (t) dot(t); taskView?.stale(); if (prefs.live && project.language === 'web' && looking) { clearTimeout(liveTimer); liveTimer = window.setTimeout(() => { if (looking) void run(); }, 700); } },
+let liveTimer = 0;
+const space = parts({
+  project: () => project, narrow: () => room === 'phone',
+  typed(path, text) { const f = fileAt(project, path); if (!f) return; f.text = text; touch(); space.dots(path); taskView?.stale(); if (prefs.live && project.language === 'web' && looking) { clearTimeout(liveTimer); liveTimer = window.setTimeout(() => { if (looking) void run(); }, 700); } },
   moved(line, column) { position.textContent = msg('editor.position', { line, column }); position.title = msg('editor.positionSaid', { line, column }); },
-  focused(p) { if (pane === p) return; pane = p; if (p.path) { project.active = p.path; marks(); files.draw(); } },
+  turned(asked) {
+    files.draw(); dressPlace();
+    if (!project.active) { position.textContent = ''; resting.tell('greet'); }
+    if (asked) { if (room !== 'wide' && project.active) { shownNow.side = false; view = 'editor'; lay(); } touch(); }
+  },
   run: () => { void run(); }, find: () => side('search', true),
   flaws(path, list) { flaws.set(path, list); problems(); },
   before: (path) => base.get(path) ?? null,
+  tools, reveal: (path) => { side('files', true); files.reveal(path); }, nothing,
 }, prefs.wrap, prefs.minimap);
-let liveTimer = 0;
-pane = editing.add(panes.appendChild(h('div', { class: 'cl-pane' })));
-const picture = h('figure', { class: 'cl-picture', hidden: true });
-
-function open(path: string, where = pane): Promise<void> {
-  const f = fileAt(project, path);
-  if (!f) return Promise.resolve();
-  pane = where;
-  if (!project.open.includes(path)) project.open.push(path);
-  project.active = path;
-  nothing.hidden = true;
-  marks();
-  files.draw();
+const { editing } = space;
+const pane = (): Pane => space.pane();
+/** Where the cursor is, and what the file is written in: in the bar of state, or under each of the two editors. */
+function dressPlace(): void {
+  body.toggleAttribute('data-parts', space.many && !space.alone);
+  speech.replaceChildren(h('span', {}, 'UTF-8'), h('span', {}, project.active ? spokenIn(project.active) : spoken().name));
+  if (speaks.closest('.cl-where') && speaks.parentElement !== space.where) space.where.append(speaks);
+}
+function open(path: string): Promise<void> {
+  if (!fileAt(project, path)) return Promise.resolve();
   if (room !== 'wide') { shownNow.side = false; view = 'editor'; lay(); }
-  const image = Boolean(f.bytes);
-  picture.hidden = !image;
-  panes.hidden = image;
-  if (image) { const at = URL.createObjectURL(new Blob([f.bytes!])); const img = h('img', { alt: '', src: at, onload: () => URL.revokeObjectURL(at) }); picture.replaceChildren(img, h('figcaption', { class: 'nt-muted' }, msg('editor.image', { path }))); return Promise.resolve(); }
-  return pane.show(path, f.text);
+  return space.open(path);
 }
-const go = (path: string, line: number, column?: number): void => { if (fileAt(project, path)) void open(path).then(() => pane.go(line, column)); };
-function shut(path: string): void {
-  const at = project.open.indexOf(path);
-  project.open = project.open.filter((p) => p !== path);
-  for (const p of [...editing.panes]) if (p.path === path) { if (p !== editing.panes[0]) unsplit(p); else p.empty(); }
-  if (project.active === path) { const next = project.open[Math.min(at, project.open.length - 1)]; project.active = next ?? null; if (next) void open(next); else blank(); }
-  marks(); files.draw(); touch();
-}
-const blank = (): void => { pane.empty(); panes.hidden = true; picture.hidden = true; nothing.hidden = false; position.textContent = ''; marks(); };
-function unsplit(p: Pane): void { p.close(); p.parent.remove(); pane = editing.panes[0]!; panes.removeAttribute('data-split'); marks(); }
-function split(): void {
-  const second = editing.panes[1];
-  if (second) { unsplit(second); return; }
-  const from = project.active;
-  const next = editing.add(panes.appendChild(h('div', { class: 'cl-pane' })));
-  panes.dataset['split'] = '';
-  if (from) void open(project.open.find((p) => p !== from && !fileAt(project, p)?.bytes) ?? from, next);
-}
-/** Whether a file is as in the last version that was kept. */
-function dot(tab: HTMLElement): void {
-  const path = tab.dataset['path']!;
-  const f = fileAt(project, path);
-  const now = Boolean(f && !f.bytes && base.get(path) !== f.text);
-  tab.toggleAttribute('data-changed', now);
-  (tab.firstElementChild as HTMLElement).title = now ? msg('editor.changed', { path }) : path;
-}
-function marks(): void {
-  tabs.replaceChildren(...project.open.map((path) => h('div', { class: 'cl-tab', 'data-path': path, 'data-here': path === project.active ? '' : null },
-    h('button', { type: 'button', 'aria-current': path === project.active ? 'true' : null, title: path, translate: 'no', onclick: () => { void open(path); }, onauxclick: (e: MouseEvent) => { if (e.button === 1) shut(path); }, oncontextmenu: (e: MouseEvent) => tabMenu(e, path) }, fileIcon(path, Boolean(fileAt(project, path)?.bytes)), nameOf(path), h('i', { class: 'cl-tab-changed', 'aria-hidden': 'true' })),
-    h('button', { type: 'button', class: 'cl-tab-close', 'aria-label': msg('editor.closeTab', { name: nameOf(path) }), onclick: () => shut(path) }, icon('close')))));
-  for (const t of tabs.querySelectorAll<HTMLElement>('[data-path]')) dot(t);
-  tabs.querySelector('[data-here]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  const { active } = project;
-  crumbs.replaceChildren(h('span', { translate: 'no' }, project.name), ...(active?.split('/').map((p) => h('span', { translate: 'no' }, p)) ?? []));
-  splitButton.setAttribute('aria-pressed', String(editing.panes.length > 1));
-}
-const tabMenu = (e: MouseEvent, path: string): void => {
-  e.preventDefault();
-  const from = e.currentTarget as HTMLElement;
-  menu([
-    { label: msg('bar.close'), icon: 'close', run: () => shut(path) },
-    project.open.length > 1 && { label: msg('editor.closeOthers'), run: () => { for (const p of project.open.filter((x) => x !== path)) shut(p); void open(path); } },
-    { label: msg('editor.closeAll'), run: () => { for (const p of [...project.open]) shut(p); } },
-    { label: msg('editor.split'), icon: 'split', line: true, run: () => { void open(path); if (editing.panes.length < 2) split(); } },
-    { label: msg('files.export'), icon: 'export', run: () => { const f = fileAt(project, path)!; download(nameOf(path), new Blob([f.bytes ?? f.text], { type: 'application/octet-stream' })); } },
-  ], { from, box: pointBox(e, from), label: msg('files.more', { name: nameOf(path) }) });
-};
-const splitButton = button(msg('editor.split'), 'split', split);
-const editMenu = button(msg('bar.tools'), 'dots', (e) => {
+const go = (path: string, line: number, column?: number): void => { if (fileAt(project, path)) void open(path).then(() => pane().go(line, column)); };
+function tools(): Item[] {
   const syntax = project.active ? syntaxOf(project.active) : null;
-  menu([
-    { label: msg('editor.undo'), icon: 'undo', run: () => pane.undo() }, { label: msg('editor.redo'), icon: 'redo', run: () => pane.redo() },
-    { label: msg('editor.find'), icon: 'search', line: true, hint: 'Ctrl F', run: () => pane.find() }, { label: msg('editor.comment'), icon: 'comment', hint: 'Ctrl /', run: () => pane.comment() },
-    syntax === 'json' ? { label: msg('editor.format'), icon: 'text', run: () => { try { pane.put(`${JSON.stringify(JSON.parse(fileAt(project, project.active!)!.text), null, 2)}\n`); } catch { results('problems'); } } } : { label: msg('editor.indent'), icon: 'text', run: () => { pane.tidy(); toast(msg('editor.noFormat', { language: spoken().name })); } },
+  return [
+    { label: msg('editor.undo'), icon: 'undo', run: () => pane().undo() }, { label: msg('editor.redo'), icon: 'redo', run: () => pane().redo() },
+    { label: msg('editor.find'), icon: 'search', line: true, hint: 'Ctrl F', run: () => pane().find() }, { label: msg('editor.comment'), icon: 'comment', hint: 'Ctrl /', run: () => pane().comment() },
+    syntax === 'json' ? { label: msg('editor.format'), icon: 'text', run: () => { try { pane().put(`${JSON.stringify(JSON.parse(fileAt(project, project.active!)!.text), null, 2)}\n`); } catch { results('problems'); } } } : { label: msg('editor.indent'), icon: 'text', run: () => { pane().tidy(); toast(msg('editor.noFormat', { language: spoken().name })); } },
     ...noteItems(),
-  ], { from: e.currentTarget as HTMLElement, label: msg('bar.tools') });
-});
+  ];
+}
 
 /* ---- Files. */
 const files = explorer({
   project: () => project,
   open: (path) => { void open(path); touch(); },
   changed(what) {
-    if (what?.renamed) for (const p of editing.panes) if (p.path) { const [from, to] = what.renamed; const now = p.path === from ? to : p.path.startsWith(`${from}/`) ? to + p.path.slice(from.length) : null; if (now) { editing.renamed(p.path, now); void p.show(now, fileAt(project, now)?.text ?? ''); } }
-    if (what?.removed) { for (const p of [...editing.panes]) if (p.path && !fileAt(project, p.path)) { editing.forget(p.path); if (p !== editing.panes[0]) unsplit(p); else if (project.active) void open(project.active); else blank(); } }
-    files.draw(); marks(); problems(); touch();
+    if (what?.renamed) space.renamed(...what.renamed);
+    else if (what?.removed) space.removed();
+    else if (what?.back) space.back();
+    files.draw(); problems(); touch();
   },
-  put(p) { project = p; files.draw(); if (p.active) void open(p.active); marks(); touch(); },
+  // What is deleted stays in the local history, after the offer to undo is gone.
+  before: () => { void remember('before'); },
 });
 
 /* ---- Running. */
@@ -275,7 +232,7 @@ let running = false;
 let testing: ((m: Said) => void) | null = null;
 const engine = new Engine({
   state(s) { if (testing === null || s === 'loading' || s === 'running' || s === 'stopping') state(s); },
-  loading(share) { runButton.style.setProperty('--share', String(share)); const text = msg('state.loadingShare', { share: intl.number(share, { style: 'percent' }) }); pill.textContent = text; runButton.lastElementChild!.textContent = text; },
+  loading(share) { runButton.style.setProperty('--share', String(share)); const text = msg('state.loadingShare', { share: intl.number(share, { style: 'percent' }) }); pill.textContent = text; runButton.lastElementChild!.textContent = text; tellLoading(msg('notice.loading', { language: spoken().name, share: intl.number(share, { style: 'percent' }) })); },
   said(m) { if (testing) testing(m); else hear(m); },
   checked(list) { if (!testing) wrongTypes(list); },
 });
@@ -286,6 +243,7 @@ const wrongTypes = (list: readonly Problem[]): void => { const wrong = list.filt
 const STATE = { unloaded: 'state.unloaded', loading: 'state.loading', ready: 'state.ready', running: 'state.running', stopping: 'state.stopping', done: 'state.done', error: 'state.error', limit: 'state.limit', stopped: 'state.stopped' } as const satisfies Record<State, string>;
 function state(s: State | 'edit', as: Ending | null = null): void {
   pill.dataset['state'] = s;
+  if (s === 'loading') tellLoading(msg('notice.loading', { language: spoken().name, share: intl.number(0, { style: 'percent' }) })); else tellLoaded(s === 'running' || s === 'ready' || s === 'done');
   if (as) pill.dataset['ending'] = as; else delete pill.dataset['ending'];
   const now = s === 'edit' ? '' : as ? msg(`ending.${as}`) : msg(STATE[s]);
   pill.textContent = s === 'edit' ? msg('state.edit') : `${msg('state.local')}: ${now.charAt(0).toLocaleLowerCase()}${now.slice(1)}`;
@@ -313,15 +271,33 @@ function stop(): void { if (running) engine.stop(); else if (project.language ==
 const sizeText = (n: number): string => `${intl.number(n / 1024 ** 2, { maximumFractionDigits: n < 1024 ** 2 ? 2 : 1 })} MB`;
 async function aboutRuntime(): Promise<void> {
   const { runs, runtimes, name } = spoken();
-  if (!runs) { runtime.removeAttribute('data-download'); runtime.textContent = msg('state.editAbout', { language: name }); return; }
+  if (!runs) { runtime.textContent = ''; tellAbout(msg('state.editAbout', { language: name })); return; }
   const now = project.language;
   const left = (await Promise.all(runtimes.map(async (r) => ((await isKept(r)) ? 0 : sizeOf(r))))).reduce((a, b) => a + b, 0);
   if (now !== project.language) return;
   const version = runtimes.map((r) => versions.get(r)).filter(Boolean).join(', ');
   const download = left > 100_000 && !version && pill.dataset['state'] === 'unloaded';
-  runtime.toggleAttribute('data-download', download);
-  runtime.textContent = version ? msg('state.version', { version }) : download ? msg('state.download', { size: sizeText(left) }) : '';
+  runtime.textContent = version ? msg('state.version', { version }) : '';
+  if (pill.dataset['state'] !== 'loading') tellAbout(download ? msg('state.download', { size: sizeText(left) }) : '');
 }
+/* What is worth knowing once, over the results: what the first run downloads, or that a language is not run here. It leaves when it is no longer
+   true or when it is closed, and while a runtime comes it says how much of it has. */
+const watching = orbit(40);
+const noticeText = h('span', {});
+const hushed = new Set<string>();
+const notice = h('div', { class: 'cl-notice', role: 'note', hidden: true }, watching.el, noticeText, button(msg('notice.close'), 'close', () => { hushed.add(project.language); notice.hidden = true; }));
+let noticing = 0;
+function tellAbout(text: string): void { notice.removeAttribute('data-loading'); noticeText.textContent = text; notice.hidden = !text || hushed.has(project.language); if (!notice.hidden) watching.tell('wake'); }
+/** One that is already here arrives in a moment: a line that came and went would only move the code. */
+function tellLoading(text: string): void {
+  noticeText.textContent = text;
+  if (notice.hasAttribute('data-loading')) return;
+  notice.setAttribute('data-loading', '');
+  watching.tell('load');
+  clearTimeout(noticing);
+  if (notice.hidden) noticing = window.setTimeout(() => { if (notice.hasAttribute('data-loading')) notice.hidden = false; }, 500);
+}
+function tellLoaded(ok: boolean): void { clearTimeout(noticing); if (!notice.hasAttribute('data-loading')) return; notice.removeAttribute('data-loading'); watching.tell(ok ? 'run' : 'stop'); notice.hidden = true; }
 const whyText = (o: Outcome): string | null => {
   if (o.link) return msg(`why.link.${o.link.why}` as Parameters<typeof msg>[0], { path: o.link.path, name: o.link.what });
   if (o.state === 'stopped') return msg('why.stopped');
@@ -355,9 +331,9 @@ async function run(): Promise<void> {
   const help = o.error && o.why !== 'link' ? helpFor(`${o.error.name}: ${o.error.message}`) : null;
   if (help) consoleLog.write('note', `${help.text}\n`);
   if (help?.id === 'eof') consoleLog.block(h('p', { class: 'cl-way' }, h('button', { type: 'button', class: 'nt-btn', onclick: () => { results('input', true); input.focus(); } }, msg('panel.toInput'))), true);
-  if (end === 'types') consoleLog.write('note', `${msg('panel.typesRan')}\n`);
+  if (end === 'types') consoleLog.write('warn', `${msg('panel.typesRan')}\n`);
   const last = ENDED[end];
-  if (last) consoleLog.write('note', `${msg(last, { time: seconds(o.ms) })}\n`);
+  if (last) consoleLog.write(end === 'done' ? 'good' : end === 'types' || end === 'time' || end === 'output' ? 'warn' : 'note', `${msg(last, { time: seconds(o.ms) })}\n`);
   if (isFailure(end) || end === 'stopped') outputLog.block(h('p', { class: 'cl-way', role: 'note' }, h('span', {}, `${msg('panel.unfinished')} `), h('button', { type: 'button', class: 'nt-btn', onclick: () => results('console', true) }, msg('panel.toConsole'))));
   said = [...o.problems, ...(o.error && o.why !== 'link' ? [{ ...o.error, message: `${o.error.name}: ${o.error.message}`, code: '', error: true }] : []), ...(o.link ? [{ message: why!, path: o.link.path, line: o.link.line, column: null, code: '', error: true }] : [])];
   editing.mark(said); problems();
@@ -389,7 +365,7 @@ async function pages(): Promise<Preview> {
     began() { foldConsole(); outputLog.clear(); said = []; editing.mark(said); problems(); state('loading'); },
     said(m) {
       if (m.is === 'fault') { said = [...said, { ...m.error, message: `${m.error.name}: ${m.error.message}`, code: '', error: true }].slice(0, 50); editing.mark(said); problems(); state('error', 'failed'); results('console'); void shelf.slip({ language: 'web', name: m.error.name, message: m.error.message, project: project.id, path: m.error.path, line: m.error.line }).catch(() => {}); }
-      else if (m.is === 'shown') { if (pill.dataset['state'] === 'error') return; const end = endingOf('web', { state: 'done', why: null, error: null, problems: said, unread: false }); state('done', end); if (end === 'types') consoleLog.write('note', `${msg('panel.typesRan')}\n`); } else hear(m);
+      else if (m.is === 'shown') { if (pill.dataset['state'] === 'error') return; const end = endingOf('web', { state: 'done', why: null, error: null, problems: said, unread: false }); state('done', end); if (end === 'types') consoleLog.write('warn', `${msg('panel.typesRan')}\n`); } else hear(m);
     },
     ended(ok, wrong, list) {
       if (!ok) { state('error', wrong ? 'link' : 'unavailable'); results('console'); const text = wrong ? msg(`why.link.${wrong.why}` as Parameters<typeof msg>[0], { path: wrong.path, name: wrong.what }) : msg('why.broken'); consoleLog.write('err', `${text}\n`); said = wrong ? [{ message: text, path: wrong.path, line: wrong.line, column: null, code: '', error: true }] : []; }
@@ -424,9 +400,10 @@ function results(id: ResultTab, asked = false): void {
   for (const [k, el] of Object.entries(resultViews)) el.hidden = k !== id;
   if (asked) openResults();
 }
+const seePage = h('button', { type: 'button', class: 'cl-see-page', hidden: true, onclick: () => right('preview', true) }, msg('panel.preview'));
 const foldResults = button(msg('panel.hide'), 'down', () => { if (room === 'phone') { view = 'editor'; lay(); return; } shownNow.results = !shownNow.results; lay(); });
 const resultPanel = h('section', { class: 'cl-results', 'aria-label': msg('panel.results') },
-  h('div', { class: 'cl-results-bar' }, resultTabs, h('span', { class: 'cl-gap' }), button(msg('panel.copy'), 'copy', () => { void navigator.clipboard?.writeText((tabNow() === 'output' ? outputLog : consoleLog).text()).then(() => toast(msg('panel.copied')), () => {}); }), button(msg('panel.clear'), 'trash', () => { consoleLog.clear(); outputLog.clear(); }), foldResults),
+  h('div', { class: 'cl-results-bar' }, resultTabs, seePage, h('span', { class: 'cl-gap' }), button(msg('panel.copy'), 'copy', () => { void navigator.clipboard?.writeText((tabNow() === 'output' ? outputLog : consoleLog).text()).then(() => toast(msg('panel.copied')), () => {}); }), button(msg('panel.clear'), 'trash', () => { consoleLog.clear(); outputLog.clear(); }), foldResults),
   ...Object.entries(resultViews).map(([id, el]) => asView(id, el)));
 /** Each case as it answered: the numbers are the ones of the exercise. */
 function drawTests(all: readonly (Verdict | undefined)[]): void {
@@ -440,8 +417,8 @@ function drawTests(all: readonly (Verdict | undefined)[]): void {
 }
 
 /* ---- The bar of activities, and the section of each. */
-type SideTab = 'files' | 'search' | 'projects' | 'tasks' | 'docs' | 'lab' | 'settings';
-const SIDE: readonly (readonly [SideTab, IconId])[] = [['files', 'sheets'], ['search', 'search'], ['projects', 'list'], ['tasks', 'task'], ['docs', 'library'], ['lab', 'lab'], ['settings', 'tune']];
+type SideTab = 'files' | 'search' | 'projects' | 'tasks' | 'docs' | 'lab' | 'past' | 'settings';
+const SIDE: readonly (readonly [SideTab, IconId])[] = [['files', 'sheets'], ['search', 'search'], ['projects', 'list'], ['tasks', 'task'], ['docs', 'library'], ['lab', 'lab'], ['past', 'history'], ['settings', 'tune']];
 let sideNow: SideTab = 'files';
 const found = h('div', { class: 'cl-found' });
 const asked = h('input', { type: 'search', 'aria-label': msg('search.label'), placeholder: msg('search.label'), oninput: () => find() });
@@ -455,10 +432,9 @@ function find(): void {
     h('ul', { role: 'list' }, ...hits.map((x) => h('li', {}, h('button', { type: 'button', class: 'cl-link', translate: 'no', onclick: () => go(x.path, x.line, x.column) }, h('span', {}, h('small', {}, `${x.path}:${x.line}`), h('code', {}, x.text)))))));
 }
 const pastList = h('ul', { role: 'list' });
-const past = h('details', { class: 'cl-group cl-history', ontoggle: () => { void drawPast(); } }, h('summary', {}, icon('open'), msg('past.title')), pastList);
-async function drawPast(): Promise<void> { if (!past.open) return; const of = project.id; const list = await shelf.versions(of).catch(() => []); if (of === project.id) versionList(pastList, list, (v) => showPast(v)); }
+async function drawPast(): Promise<void> { const of = project.id; const list = await shelf.versions(of).catch(() => []); if (of === project.id) versionList(pastList, list, (v) => showPast(v)); }
 const section = (name: string, ...inside: Node[]): HTMLElement => h('div', { class: name }, ...inside);
-const sideViews: Record<SideTab, HTMLElement> = { files: section('cl-files-view', files.el, past), search: section('cl-search', asked, found), projects: section('cl-projects'), tasks: section('cl-learn'), docs: section('cl-learn'), lab: section('cl-learn'), settings: section('cl-settings') };
+const sideViews: Record<SideTab, HTMLElement> = { files: section('cl-files-view', files.el), search: section('cl-search', asked, found), projects: section('cl-projects'), tasks: section('cl-learn'), docs: section('cl-learn'), lab: section('cl-learn'), past: section('cl-history', h('p', { class: 'nt-muted nt-small' }, msg('past.kept')), pastList), settings: section('cl-settings') };
 const sideTabs = tabList<SideTab>(msg('bar.activities'), SIDE.map(([id, name]) => [id, msg(`side.${id}`), name] as const), (id) => { if (room !== 'phone' && shownNow.side && sideNow === id) { shownNow.side = false; lay(); } else side(id, true); }, true);
 const sideTitle = h('h2', { class: 'cl-side-title' });
 const sideBar = h('div', { class: 'cl-side' }, sideTitle, ...Object.entries(sideViews).map(([id, el]) => asView(id, el)));
@@ -482,10 +458,11 @@ const opens: Opens = {
 };
 async function drawSide(): Promise<void> {
   const el = sideViews[sideNow];
-  if (sideNow === 'files') { void drawPast(); return; }
+  if (sideNow === 'files') return;
+  if (sideNow === 'past') { await drawPast(); return; }
   if (sideNow === 'search') { find(); return; }
   if (sideNow === 'projects') { await listProjects(); return; }
-  if (sideNow === 'settings') { settingsView(el, choices, { project: () => project, dress, touched: touch, reset: () => { engine.reset(); settle(); }, size: letterSize, speak: changeLanguage, async keep() { await keep(); } }); return; }
+  if (sideNow === 'settings') { settingsView(el, choices, { project: () => project, dress, touched: touch, orbit: () => { dressOrbit(); resting.tell('greet'); }, reset: () => { engine.reset(); settle(); }, size: letterSize, speak: changeLanguage, async keep() { await keep(); } }); return; }
   const l = await lessonsOf();
   if (sideNow === 'tasks') await l.tasksView(el, project.language, shelf, opens);
   else if (sideNow === 'docs') l.docsView(el, project.language, opens, KEYS);
@@ -534,9 +511,11 @@ async function begin(p: Project): Promise<boolean> {
   return start(p);
 }
 async function openProject(id: string): Promise<boolean> {
-  if (id === project.id && project.rev) { void keep(); return true; }
   if (!await part()) return false;
-  const p = await shelf.get(id).catch(() => null);
+  const here = id === project.id && project.rev;
+  const p = await shelf.get(id).catch(() => (here ? project : null));
+  // What is open stays as it is, with what can be undone in it, unless another page wrote or deleted it since.
+  if (here && p && p.rev === project.rev) { return true; }
   if (!p) { toast(msg('project.missing')); return false; }
   put(p);
   return true;
@@ -552,7 +531,7 @@ async function bringAll(list: readonly Kept[], left: readonly string[]): Promise
   toast([msg('zip.back', { count: made.length }), left.length ? msg('zip.left', { count: left.length, names: left.slice(0, 3).join(', ') }) : ''].filter(Boolean).join(' '));
   return true;
 }
-export async function importZip(file: File): Promise<boolean> {
+async function importZip(file: File): Promise<boolean> {
   try {
     if (file.size > BACKUP_BYTES) throw new ZipError('too-big');
     const data = await file.arrayBuffer();
@@ -573,7 +552,6 @@ export async function importZip(file: File): Promise<boolean> {
   } catch (e) { toast(msg(`zip.${e instanceof ZipError ? e.why : 'broken'}`)); return false; }
 }
 let recentNames: Summary[] = [];
-const fileName = (name: string): string => name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').trim() || 'projeto';
 const exportZip = (): void => { void keep(); download(`${fileName(project.name)}.zip`, writeZip(project.files, project.folders)); };
 async function projectMenu(): Promise<void> {
   const from = nameButton;
@@ -582,7 +560,7 @@ async function projectMenu(): Promise<void> {
     ...recentNames.filter((s) => s.id !== project.id).slice(0, 4).map((s): Item => ({ label: s.name, icon: s.task ? 'task' : 'folder', run: () => { void openProject(s.id); } })),
     { label: msg('side.projects'), icon: 'list', run: () => side('projects', true) },
     { label: msg('project.new'), icon: 'plus', line: true, run: () => chooseNew(from) },
-    { label: msg('project.rename'), icon: 'pencil', run: () => askName(from, msg('project.name'), project.name, msg('files.rename'), (name) => { if (!name) return 'empty'; project.name = name.slice(0, LIMITS.title); title(); marks(); touch(); return null; }) },
+    { label: msg('project.rename'), icon: 'pencil', run: () => askName(from, msg('project.name'), project.name, msg('files.rename'), (name) => { if (!name) return 'empty'; project.name = name.slice(0, LIMITS.title); title(); space.redraw(); touch(); return null; }) },
     { label: msg('project.duplicate'), icon: 'copy', run: () => { void start({ ...structuredClone(project), id: newId(), rev: 0, name: msg('project.copy', { name: project.name }).slice(0, LIMITS.title), createdAt: Date.now() }); } },
     { label: msg('project.linkTo'), icon: 'link', run: () => linkTo(from) },
     { label: msg('project.export'), icon: 'export', line: true, run: exportZip },
@@ -593,7 +571,7 @@ async function projectMenu(): Promise<void> {
 async function eraseProject(): Promise<void> {
   clearTimeout(timer); dirty = false; await work;
   await shelf.remove(project.id).catch(() => {});
-  forget(project.id);
+  forget(project.id); keepPlace(project.id, null);
   // Nothing takes its place by itself: the start screen has the others.
   project = newProject('python', msg('project.new'));
   location.hash = '';
@@ -628,8 +606,6 @@ function put(p: Project): void {
   const opened = lastKept = Date.now();
   project = p;
   flaws.clear(); said = [];
-  editing.clear();
-  while (editing.panes.length > 1) unsplit(editing.panes[1]!);
   consoleLog.clear(); outputLog.clear();
   input.value = p.input;
   asked.value = '';
@@ -640,7 +616,7 @@ function put(p: Project): void {
   if (shownNow.right && !inherent(rightNow)) { shownNow.right = false; }
   lay();
   tell(p.rev ? msg('save.saved') : '', p.rev ? 'saved' : '');
-  if (p.active && fileAt(p, p.active)) void open(p.active); else blank();
+  void space.load(p);
   if (p.rev) address();
   void drawSide();
   void notes.turn();
@@ -649,7 +625,7 @@ function put(p: Project): void {
 function settle(): void {
   const l = spoken();
   speaks.value = l.id;
-  speech.replaceChildren(h('span', {}, 'UTF-8'), h('span', {}, l.name));
+  dressPlace();
   state(l.runs ? 'unloaded' : 'edit');
   void aboutRuntime();
   resultTabs.querySelector<HTMLElement>('[data-tab="input"]')!.hidden = !l.input;
@@ -657,7 +633,8 @@ function settle(): void {
   if (!inherent(rightNow)) { const best = (['task', 'lesson', 'preview'] as const).find(inherent); if (best) right(best); }
   dressRight();
   if (sideNow !== 'files') void drawSide();
-  files.draw(); marks();
+  seePage.hidden = l.id !== 'web';
+  files.draw(); space.redraw();
 }
 
 /* ---- The panel of support: closed while there is nothing for it to show. */
@@ -749,8 +726,8 @@ async function bringBack(only?: string): Promise<void> {
   if (!versionNow) return;
   await remember('before');
   restore(project, versionNow, only);
-  for (const p of editing.panes) if (p.path) { const f = fileAt(project, p.path); if (f && !f.bytes) void p.show(p.path, f.text); }
-  files.draw(); marks(); touch();
+  void space.refresh();
+  files.draw(); space.redraw(); touch();
   toast(msg('past.restored', { when: when(versionNow.at) }));
   void fillRight();
 }
@@ -800,6 +777,9 @@ document.addEventListener('fullscreenchange', () => { const on = Boolean(documen
 
 /* ---- Where everything is. */
 const rightToggle = button(msg('bar.right'), 'aside', () => { if (shownNow.right) { shownNow.right = false; lay(); } else right(rightNow, true); });
+const sideToggle = button(msg('bar.side'), 'side', () => toggleSide());
+const resultsToggle = button(msg('panel.results'), 'under', () => foldResults.click());
+sideToggle.replaceChildren(glyph('panels')); resultsToggle.replaceChildren(glyph('panel-bottom'));
 const BOUNDS = { side: [180, 460], right: [300, 900], results: [96, 700] } as const;
 function handle(which: keyof typeof BOUNDS, label: string): HTMLElement {
   const flat = which === 'results';
@@ -844,7 +824,8 @@ function lay(asked = false): void {
   body.toggleAttribute('data-right', shown.right);
   body.toggleAttribute('data-results', shown.results);
   for (const t of sideTabs.querySelectorAll('[role="tab"]')) t.toggleAttribute('data-shut', !shown.side);
-  rightToggle.setAttribute('aria-expanded', String(shown.right));
+  for (const [b, on] of [[sideToggle, shown.side], [resultsToggle, shown.results], [rightToggle, shown.right]] as const) b.setAttribute('aria-expanded', String(on));
+  space.fit(); dressPlace();
   const label = shown.results ? msg('panel.hide') : msg('panel.show');
   foldResults.setAttribute('aria-label', label); foldResults.title = label; foldResults.setAttribute('aria-expanded', String(shown.results));
   dressRight();
@@ -852,7 +833,7 @@ function lay(asked = false): void {
   if (room === 'wide') { prefs.sideOpen = shownNow.side; prefs.resultsOpen = shownNow.results; keepPrefs(); }
 }
 /** Under a finger the keyboard of the device has no Tab and hides the signs of code. */
-const keys = h('div', { class: 'cl-keys', role: 'toolbar', 'aria-label': msg('editor.keys') }, button(msg('editor.untab'), 'back', () => pane.indent(false)), button(msg('editor.tab'), 'next', () => pane.indent(true)), button(msg('editor.undo'), 'undo', () => pane.undo()), ...['(', '[', '{', '"', "'", '=', ':', ';', '<', '>', '/', '_', '#', '|'].map((k) => h('button', { type: 'button', class: 'nt-btn nt-quiet', translate: 'no', 'aria-label': msg('editor.key', { key: k }), onclick: () => pane.type(k) }, k)));
+const keys = h('div', { class: 'cl-keys', role: 'toolbar', 'aria-label': msg('editor.keys') }, button(msg('editor.untab'), 'back', () => pane().indent(false)), button(msg('editor.tab'), 'next', () => pane().indent(true)), button(msg('editor.undo'), 'undo', () => pane().undo()), ...['(', '[', '{', '"', "'", '=', ':', ';', '<', '>', '/', '_', '#', '|'].map((k) => h('button', { type: 'button', class: 'nt-btn nt-quiet', translate: 'no', 'aria-label': msg('editor.key', { key: k }), onclick: () => pane().type(k) }, k)));
 keys.addEventListener('pointerdown', (e) => e.preventDefault());
 const veil = h('div', { class: 'cl-veil', onclick: () => { shownNow.side = false; shownNow.right = false; lay(); } });
 
@@ -860,7 +841,8 @@ const veil = h('div', { class: 'cl-veil', onclick: () => { shownNow.side = false
 const mac = /Mac|iPad|iPhone/.test(navigator.platform);
 const key = (text: string): string => (mac ? text.replace('Ctrl', '⌘').replace('Shift', '⇧') : text);
 const KEYS: readonly (readonly [string, string])[] = [
-  [msg('set.keyRun'), key('Ctrl Enter')], [msg('bar.stop'), key('Ctrl Shift Enter')], [msg('quick.all'), key('Ctrl K')], [msg('quick.commands'), `${key('Ctrl Shift P')}, F1`], [msg('set.keySave'), key('Ctrl S')], [msg('bar.side'), key('Ctrl B')],
+  [msg('set.keyRun'), key('Ctrl Enter')], [msg('bar.stop'), key('Ctrl Shift Enter')], [msg('quick.all'), key('Ctrl K')], [msg('quick.commands'), `${key('Ctrl Shift P')}, F1`], [msg('set.keySave'), key('Ctrl S')], [msg('bar.side'), key('Ctrl B')], [msg('panel.results'), key('Ctrl J')],
+  [msg('editor.nextTab'), 'Alt .'], [msg('editor.previousTab'), 'Alt ,'], [msg('editor.toRight'), 'Alt Shift .'], [msg('editor.toLeft'), 'Alt Shift ,'], [msg('editor.close'), 'Alt W'], [msg('editor.splitRight'), key('Ctrl \\')], [msg('editor.otherGroup'), 'Alt G'],
   [msg('set.keyFind'), key('Ctrl F')], [msg('set.keySearch'), key('Ctrl Shift F')], [msg('set.keyComment'), key('Ctrl /')], [msg('set.keyMulti'), key('Ctrl D')], [msg('set.keyComplete'), 'Ctrl Space'], [msg('files.rename'), 'F2'],
 ];
 const keysOf = (label: string): string | undefined => KEYS.find(([l]) => l === label)?.[1];
@@ -874,8 +856,11 @@ function commands(): Entry[] {
     command(msg('project.new'), 'plus', () => chooseNew(nameButton)), command(msg('project.import'), 'archive', () => zipPick.click(), 'zip'), command(msg('project.export'), 'export', exportZip, 'zip'),
     command(msg('files.new'), 'file', () => { side('files', true); files.create(); }), command(msg('set.keySave'), 'data', () => { dirty = true; void keep(); }),
     ...SIDE.map(([id, name]) => command(msg(`side.${id}`), name, () => side(id, true), msg('bar.activities'))),
-    command(msg('bar.side'), 'side', toggleSide), command(msg('panel.results'), 'under', () => foldResults.click()), command(msg('editor.split'), 'split', split),
-    command(msg('editor.find'), 'search', () => pane.find()), command(msg('editor.comment'), 'comment', () => pane.comment()), command(msg('editor.indent'), 'text', () => pane.tidy()),
+    command(msg('bar.side'), 'side', toggleSide), command(msg('panel.results'), 'under', () => foldResults.click()), 
+    ...(project.active ? [command(msg('editor.nextTab'), 'next', () => space.step(1)), command(msg('editor.previousTab'), 'back', () => space.step(-1)), command(msg('editor.close'), 'close', () => space.close(project.active!)),
+      ...(space.many ? [command(msg('editor.join'), 'split', space.one), command(msg('editor.otherGroup'), 'split', space.other)] : [command(msg('editor.splitRight'), 'split', () => space.two('row')), command(msg('editor.splitDown'), 'split', () => space.two('column'))])] : []),
+   
+    command(msg('editor.find'), 'search', () => pane().find()), command(msg('editor.comment'), 'comment', () => pane().comment()), command(msg('editor.indent'), 'text', () => pane().tidy()),
     command(msg('bar.notes'), 'notes', () => notesButton.click(), 'notes+'), ...noteItems().map((i) => command(i.label, i.icon ?? 'notes', i.run, 'notes+')),
     ...([['auto', 'monitor', 'theme.auto'], ['light', 'sun', 'theme.light'], ['dark', 'moon', 'theme.dark']] as const).map(([id, name, key]) => command(msg(key), name, () => theme(id), 'theme')),
     ...(full.hidden ? [] : [command(msg('bar.full'), 'full', () => full.click())]), command(msg('bar.home'), 'pcode', () => { location.hash = ''; }),
@@ -905,12 +890,12 @@ const symbol = h('button', { type: 'button', class: 'nt-btn nt-quiet cl-mark', '
 ], { from: symbol, label: msg('bar.places') }) }, icon('pcode'), h('b', { translate: 'no' }, 'PCode'));
 const askButton = h('button', { type: 'button', class: 'cl-ask', 'aria-label': msg('quick.all'), 'aria-keyshortcuts': mac ? 'Meta+K' : 'Control+K', onclick: () => ask(false) }, icon('search'), h('span', {}, msg('quick.all')), h('kbd', { 'data-key': key('Ctrl K') }));
 const tuneButton = button(msg('bar.settings'), 'tune', () => side('settings', true));
-tuneButton.classList.add('cl-tune'); full.classList.add('cl-full'); rightToggle.classList.add('cl-aside');
-const top = h('div', { class: 'cl-top', role: 'toolbar', 'aria-label': msg('bar.tools') }, symbol, back, nameButton, h('span', { class: 'cl-gap' }), askButton, h('span', { class: 'cl-gap' }), speaks, runButton, stopButton, notesButton, tuneButton, full, rightToggle);
-const centre = h('section', { class: 'cl-centre', 'aria-label': msg('bar.editor') }, h('div', { class: 'cl-tabs-bar' }, tabs, splitButton, editMenu), where, panes, picture, nothing, keys, handle('results', msg('side.panelHeight')), resultPanel);
+tuneButton.classList.add('cl-tune'); full.classList.add('cl-full'); for (const b of [sideToggle, resultsToggle, rightToggle]) b.classList.add('cl-aside');
+const top = h('div', { class: 'cl-top', role: 'toolbar', 'aria-label': msg('bar.tools') }, symbol, back, nameButton, h('span', { class: 'cl-gap' }), askButton, h('span', { class: 'cl-gap' }), speaks, runButton, stopButton, notesButton, h('span', { class: 'cl-layout', role: 'group', 'aria-label': msg('bar.layout') }, sideToggle, resultsToggle, rightToggle), full, tuneButton);
+const centre = h('section', { class: 'cl-centre', 'aria-label': msg('bar.editor') }, space.el, keys, notice, handle('results', msg('side.panelHeight')), resultPanel);
 body.replaceChildren(h('h1', { class: 'sr-only', translate: 'no' }, 'PCode'), top, h('div', { class: 'cl-work' }, h('div', { class: 'cl-rail' }, sideTabs), sideBar, handle('side', msg('side.width')), centre, handle('right', msg('side.rightWidth')), rightBar, veil), h('div', { class: 'cl-status' }, saved, flawButton, h('span', { class: 'cl-gap' }), runtime, position, speech, pill), nav, zipPick);
 const notes = beside({ root, subject: () => ({ id: `codigo-${project.id}`, draft: { title: msg('notes.title', { name: project.name }) } }) });
-dress();
+dress(); dressOrbit();
 if (room !== 'wide') shownNow.side = false;
 results('console'); side('files'); drawTests([]); state('unloaded'); lay();
 
@@ -923,8 +908,15 @@ addEventListener('keydown', (e) => {
   if (root.hidden || e.defaultPrevented) return;
   const act = (run: () => void): void => { e.preventDefault(); run(); };
   // What lies over the editor of a tablet leaves with Escape, and the editor has the keys again.
-  if (e.key === 'Escape' && room === 'tight' && (shownNow.side || shownNow.right) && !body.querySelector('[data-notes-panel]')?.contains(e.target as Node)) { act(() => { veil.click(); pane.focus(); }); return; }
+  if (e.key === 'Escape' && room === 'tight' && (shownNow.side || shownNow.right) && !body.querySelector('[data-notes-panel]')?.contains(e.target as Node)) { act(() => { veil.click(); pane().focus(); }); return; }
   if (e.key === 'F1' && !e.shiftKey && !e.altKey) { act(() => ask(true)); return; }
+  if (e.altKey && !e.ctrlKey && !e.metaKey && !(e.target as Element).closest?.('[data-notes-panel], dialog, .ed-pop')) {
+    // By the place of the key: with Alt, a Mac writes another sign.
+    if (e.code === 'Period' || e.code === 'Comma') { const by = e.code === 'Period' ? 1 : -1; act(() => { if (e.shiftKey) space.shift(by); else space.step(by); }); }
+    else if (e.code === 'KeyW' && !e.shiftKey && project.active) act(() => space.close(project.active!));
+    else if (e.code === 'KeyG' && !e.shiftKey && space.many) act(space.other);
+    return;
+  }
   if (!(e.ctrlKey || e.metaKey) || e.altKey || (e.target as Element).closest?.('[data-notes-panel]')) return;
   const k = e.key.toLowerCase();
   if (k === 'enter') act(e.shiftKey ? stop : () => { void run(); });
@@ -932,6 +924,8 @@ addEventListener('keydown', (e) => {
   else if (k === 'p' && e.shiftKey) act(() => ask(true));
   else if (k === 'f' && e.shiftKey) act(() => side('search', true));
   else if (k === 'b' && !e.shiftKey) act(toggleSide);
+  else if (k === 'j' && !e.shiftKey) act(() => foldResults.click());
+  else if (k === '\\') act(() => { if (!space.many) space.two('row'); else space.other(); });
   else if (k === 's' && !e.shiftKey) act(() => { dirty = true; void keep(); });
 });
 /* The keyboard of the device takes part of the screen: the workspace keeps to what is left. */
@@ -939,7 +933,7 @@ const seenView = window.visualViewport;
 const fit = (): void => { const typing = seenView && innerHeight - seenView.height > 120; body.style.setProperty('--cl-tall', typing ? `${Math.max(220, seenView.height + seenView.offsetTop - body.getBoundingClientRect().top)}px` : ''); body.toggleAttribute('data-typing', Boolean(typing)); };
 seenView?.addEventListener('resize', fit);
 /** The language is beside Executar; where the bar has no place for it, over the code. */
-const seat = (): void => { if (body.clientWidth < 480) { if (speaks.parentElement !== where) where.append(speaks); } else if (speaks.parentElement !== top) runButton.before(speaks); };
+const seat = (): void => { if (body.clientWidth < 480) { if (speaks.parentElement !== space.where) space.where.append(speaks); } else if (speaks.parentElement !== top) runButton.before(speaks); };
 seat();
 new ResizeObserver(() => {
   measure();
@@ -959,10 +953,20 @@ document.addEventListener('visibilitychange', () => { clearTimeout(away); if (do
 
 /* ---- The door (start.ts). */
 let recovered: Promise<void> | null = null;
+/** However the workspace is come into, what was left unsaved is back first, and it is only seen when each part has its place. */
+async function arrive(find: () => Promise<boolean>): Promise<boolean> {
+  await (recovered ??= recover());
+  const ok = await find();
+  // Seen when each part has its place (pcode.css), and not while they find it. A tab nobody looks at draws no frame: it does not wait.
+  if (!('ready' in body.dataset)) await Promise.race([new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))), new Promise((r) => setTimeout(r, 120))]);
+  body.dataset['ready'] = '';
+  return ok;
+}
+/** Opens the ZIP that was chosen on the start screen. */
+export const bring = (file: File): Promise<boolean> => arrive(() => importZip(file));
 /** Opens what an address asks for. Says whether there was something to open. */
 export async function enter(ask: Ask): Promise<boolean> {
-  await (recovered ??= recover());
-  const ok = await (async (): Promise<boolean> => {
+  const ok = await arrive(async () => {
     if (ask.kind === 'project') { const there = await openProject(ask.id); if (there && ask.path && fileAt(project, ask.path)) await open(ask.path); return there; }
     if (ask.kind === 'task') return openTask(ask.id, ask.link);
     if (ask.kind === 'example') return openExample(ask.id, ask.link);
@@ -972,10 +976,7 @@ export async function enter(ask: Ask): Promise<boolean> {
     const was = link && (await shelf.list().catch((): Summary[] => [])).find((s) => s.link === link.path);
     if (was) return openProject(was.id);
     return begin(link ? { ...newProject(ask.language ?? 'python', link.title || msg('project.new')), link } : newProject(ask.language ?? 'python', msg('project.new')));
-  })();
-  // Seen when each part has its place (pcode.css), and not while they find it. A tab nobody looks at draws no frame: it does not wait.
-  if (!('ready' in body.dataset)) await Promise.race([new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))), new Promise((r) => setTimeout(r, 120))]);
-  body.dataset['ready'] = '';
+  });
   if (ok && !navigator.onLine && spoken().runs) void Promise.all(spoken().runtimes.map(isKept)).then((all) => { if (all.every(Boolean)) toast(msg('offline', { language: spoken().name })); });
   return ok;
 }

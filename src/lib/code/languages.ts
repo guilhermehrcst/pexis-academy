@@ -33,6 +33,9 @@ export const LANGUAGES: readonly Language[] = [
   { id: 'julia', name: 'Julia', extension: 'jl', main: 'principal.jl', runs: false, runtimes: [], hue: 'carmine', input: false, hello: 'println("Olá, mundo!")', start: 'saudacao(nome) = "Olá, $(nome)!"\n\nprintln(saudacao("Paulex Edu"))\n' },
 ];
 export const languageOf = (id: string): Language => LANGUAGES.find((l) => l.id === id) ?? LANGUAGES[0]!;
+/** What can be done with each here, as the start screen tells them apart. */
+export const KINDS = ['runs', 'preview', 'edit'] as const;
+export const kindOf = (l: Language): (typeof KINDS)[number] => (!l.runs ? 'edit' : l.id === 'web' ? 'preview' : 'runs');
 /** The language a file is written in, for the editor. Null: plain text. */
 export type Syntax = Exclude<LanguageId, 'web'> | 'html' | 'css' | 'json' | 'markdown';
 const BY_EXTENSION: Readonly<Record<string, Syntax>> = { py: 'python', lua: 'lua', js: 'javascript', mjs: 'javascript', ts: 'typescript', html: 'html', htm: 'html', svg: 'html', css: 'css', sql: 'sql', rs: 'rust', go: 'go', c: 'c', h: 'c', cpp: 'cpp', cc: 'cpp', hpp: 'cpp', jl: 'julia', json: 'json', md: 'markdown' };

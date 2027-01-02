@@ -1,0 +1,18 @@
+/* Orbit (src/lib/code/orbit.ts): one colour for the body, and light only in the eyes. What moves does it in whole squares, and once; only while
+   something is really being loaded do the eyes go on looking from one side to the other. */
+.orbit { flex: none; display: inline-block; width: var(--orbit-size, 40px); height: var(--orbit-size, 40px); }
+[data-no-orbit] .orbit { display: none; }
+.orbit svg { display: block; width: 100%; height: 100%; overflow: visible; shape-rendering: crispEdges; }
+.orbit-body path { fill: var(--orbit-body); } .orbit-visor { fill: var(--orbit-visor); } .orbit-eyes { fill: var(--orbit-eye); }
+.orbit[data-light='warn'] .orbit-eyes { fill: var(--orbit-eye-warn); } .orbit[data-light='off'] .orbit-eyes { fill: var(--orbit-eye-off); }
+.orbit-all { transform-origin: 40px 65px; transition: transform 160ms steps(4); }
+/* A lean has no whole squares: there the edges are smooth. */
+.orbit[data-mood='error'] .orbit-all { transform: rotate(-7deg); shape-rendering: geometricPrecision; }
+.orbit[data-mood='welcome'] .orbit-all { animation: orbit-nod 480ms steps(2) 1; }
+.orbit[data-mood='success'] .orbit-all { animation: orbit-hop 320ms steps(2) 1; }
+.orbit[data-mood='loading'] .orbit-eyes { animation: orbit-look 1600ms steps(1) infinite; }
+@keyframes orbit-nod { 50% { transform: translateY(4px); } }
+@keyframes orbit-hop { 50% { transform: translateY(-6px); } }
+@keyframes orbit-look { 0%, 100% { transform: none; } 50% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .orbit-all { transition: none; } .orbit :is(.orbit-all, .orbit-eyes) { animation: none; } }
+@media (forced-colors: active) { .orbit-body path { fill: CanvasText; } .orbit-visor { fill: Canvas; } .orbit .orbit-eyes { fill: CanvasText; } }

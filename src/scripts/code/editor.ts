@@ -59,13 +59,13 @@ const dress = EditorView.theme({
   '.cm-activeLine': { backgroundColor: 'color-mix(in srgb, var(--pcode-text) 4%, transparent)' },
   '.cm-activeLineGutter': { backgroundColor: 'transparent', color: 'var(--pcode-text)' },
   '.cm-lineNumbers .cm-gutterElement': { paddingInline: '8px 6px', minWidth: '34px' },
-  '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground': { backgroundColor: 'var(--pcode-selection)' },
-  '.cm-content ::selection, .cm-content::selection': { backgroundColor: 'var(--pcode-selection)' },
+  '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground': { backgroundColor: 'var(--pcode-marked)' },
+  '.cm-content ::selection, .cm-content::selection': { backgroundColor: 'var(--pcode-marked)' },
   '.cm-cursor': { borderLeftColor: 'var(--pcode-text)', borderLeftWidth: '2px' },
   '.cm-matchingBracket, &.cm-focused .cm-matchingBracket': { backgroundColor: 'transparent', outline: '1px solid var(--interactive-border)', borderRadius: '2px' },
   '.cm-nonmatchingBracket, &.cm-focused .cm-nonmatchingBracket': { backgroundColor: 'transparent', outline: '1px solid var(--error)', borderRadius: '2px' },
-  '.cm-selectionMatch': { backgroundColor: 'color-mix(in srgb, var(--pcode-accent) 16%, transparent)' },
-  '.cm-searchMatch': { backgroundColor: 'color-mix(in srgb, var(--pcode-accent) 28%, transparent)' }, '.cm-searchMatch-selected': { outline: '1px solid var(--pcode-accent)', backgroundColor: 'color-mix(in srgb, var(--pcode-accent) 42%, transparent)' },
+  '.cm-selectionMatch': { backgroundColor: 'color-mix(in srgb, var(--pcode-text) 12%, transparent)' },
+  '.cm-searchMatch': { backgroundColor: 'transparent', outline: '1px solid var(--pcode-amber)' }, '.cm-searchMatch-selected': { outline: '2px solid var(--pcode-amber)' },
   '.cm-foldPlaceholder': { backgroundColor: 'var(--surface)', color: 'var(--text-secondary)', border: '1px solid var(--border)' },
   '.cm-tooltip': { backgroundColor: 'var(--surface-elevated)', color: 'var(--text-primary)', border: '1px solid var(--interactive-border)', borderRadius: '6px', overflow: 'hidden' },
   '.cm-tooltip.cm-tooltip-autocomplete > ul': { fontFamily: 'var(--font-code)', fontSize: '12px' },
@@ -90,8 +90,8 @@ const dress = EditorView.theme({
   '.cm-changes': { width: '3px' },
   '.cm-changes .cm-gutterElement': { position: 'relative' },
   '.cm-changes [data-change]': { position: 'absolute', inset: '0', width: '3px' },
-  '.cm-changes [data-change=in]': { backgroundColor: 'var(--pcode-accent)' },
-  '.cm-changes [data-change=edit]': { background: 'repeating-linear-gradient(var(--pcode-accent) 0 3px, transparent 3px 5px)' },
+  '.cm-changes [data-change=in]': { backgroundColor: 'var(--pcode-green)' },
+  '.cm-changes [data-change=edit]': { background: 'repeating-linear-gradient(var(--pcode-amber) 0 3px, transparent 3px 5px)' },
   '.cm-changes [data-change=out]': { inset: '-1px auto auto 0', width: '8px', height: '2px', backgroundColor: 'var(--error)' },
   '.cm-minimap-gutter': { backgroundColor: 'var(--pcode-editor)' },
 });
@@ -117,7 +117,7 @@ const changed = StateField.define<RangeSet<GutterMarker>>({ create: () => RangeS
 const changes: Extension = [changed, gutter({ class: 'cm-changes', markers: (v) => v.state.field(changed) })];
 
 const same = Annotation.define<boolean>();
-export interface Hears { typed(path: string, text: string): void; moved(line: number, column: number): void; focused(pane: Pane): void; run(): void; find(): void; flaws(path: string, list: Problem[]): void; /** The text of the last version that was kept, for what changed since. */ before(path: string): string | null }
+export interface Hears { typed(path: string, text: string): void; moved(pane: Pane, line: number, column: number): void; focused(pane: Pane): void; run(): void; find(): void; flaws(path: string, list: Problem[]): void; /** The text of the last version that was kept, for what changed since. */ before(path: string): string | null }
 export interface Editors { /** Where files are open now. */ panes: Pane[]; forget(path: string): void; renamed(from: string, to: string): void; mark(problems: readonly Problem[]): void; /** Another version was kept. */ compare(): void; /** Lines that do not fit go on below; the file in small; and the letters may have changed. */ dress(wrap: boolean, map: boolean): void; add(parent: HTMLElement): Pane; clear(): void }
 export interface Pane { parent: HTMLElement; path: string | null; view: EditorView; show(path: string, text: string): Promise<void>; go(line: number, column?: number): void; put(text: string): void; focus(): void; undo(): void; redo(): void; find(): void; comment(): void; indent(more: boolean): void; tidy(): void; type(text: string): void; empty(): void; close(): void }
 
@@ -191,13 +191,15 @@ export function editors(hears: Hears, wrapped: boolean, mapped: boolean): Editor
       if (trs.some((tr) => tr.selection || tr.docChanged)) moved();
     } });
     view.contentDOM.addEventListener('focus', () => { hears.focused(pane); moved(); });
-    const moved = () => { const { head } = view.state.selection.main; const l = view.state.doc.lineAt(head); hears.moved(l.number, head - l.from + 1); };
+    const moved = () => { const { head } = view.state.selection.main; const l = view.state.doc.lineAt(head); hears.moved(pane, l.number, head - l.from + 1); };
     let turn = 0;
     let soon = 0;
     const pane: Pane = {
       parent, view, path: null,
       async show(path, text) {
         const mine = ++turn;
+        // Already there: an editor that is given its text again loses the place it was in.
+        if (pane.path === path && view.state.doc.toString() === text) return;
         let state = states.get(path);
         if (!state || state.doc.toString() !== text) { const language = await speak(syntaxOf(path)); if (mine !== turn) return; state = fresh(path, text, language); states.set(path, state); }
         pane.path = path;

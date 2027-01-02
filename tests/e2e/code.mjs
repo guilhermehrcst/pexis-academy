@@ -356,20 +356,22 @@ export const groups = ({ scenario, fresh, at, problems }) => {
       assert.equal(await page.evaluate(() => document.activeElement.tagName), 'TEXTAREA');
       await context.close();
     });
-    await scenario('what the first run downloads, and that it then needs no connection, is read whole on the bar of state, which keeps its height', async () => {
+    await scenario('what the first run downloads, and that it then needs no connection, is read whole over the results, and the bar of state keeps its height', async () => {
       for (const width of [768, 1024, 1366]) {
         const { context, page } = await lab('#linguagem=python', { viewport: { width, height: 900 }, hasTouch: width < 1100 });
         for (const id of ['python', 'lua', 'typescript', 'sql']) {
           await pick(page, id);
-          const text = page.locator('.cl-runtime', { hasText: /[\d,]+ MB.*sem conexão/ }); await text.waitFor({ timeout: 5000 });
+          const text = page.locator('.cl-notice', { hasText: /[\d,]+ MB.*sem conexão/ }); await text.waitFor({ timeout: 5000 });
           const bar = await page.locator('.cl-status').evaluate((el) => {
             const at = [...el.children].map((x) => x.getBoundingClientRect()).filter((r) => r.width > 1);
-            const notice = el.querySelector('.cl-runtime');
+            const notice = document.querySelector('.cl-notice > span:not(.orbit)');
             return { cut: notice.scrollWidth - notice.clientWidth, height: el.getBoundingClientRect().height, over: el.scrollWidth - el.clientWidth, upon: at.some((r, i) => i && r.left < at[i - 1].right - 1) };
           });
-          assert.deepEqual(bar, { cut: 0, height: 24, over: 0, upon: false }, `${id}, ${width}`);
+          assert.deepEqual(bar, { cut: 0, height: 22, over: 0, upon: false }, `${id}, ${width}`);
         }
-        // What is not seen for lack of room is still said, and comes back with the first run.
+        // Closed, it stays closed for that language, and only for it.
+        await page.getByRole('button', { name: 'Fechar aviso' }).click(); assert.ok(await page.locator('.cl-notice').isHidden());
+        await pick(page, 'lua'); await page.locator('.cl-notice').waitFor(); await pick(page, 'sql'); await page.locator('.cl-notice').waitFor({ state: 'hidden' });
         assert.match(await page.locator('.cl-state').innerText(), /não carregado/, `${width}`);
         await pick(page, 'lua'); await write(page, 'print(1)'); await run(page);
         assert.ok((await page.locator('.cl-state').boundingBox()).width > 20 && await page.locator('.cl-speech').isVisible(), `${width}: after a run`);
@@ -398,7 +400,8 @@ export const groups = ({ scenario, fresh, at, problems }) => {
       const context = await fresh({ ...desk }); const page = await context.newPage();
       await page.goto(at('/notes/code/')); await page.waitForURL('**/code/');
       await page.locator('[data-code-home][data-ready]').waitFor();
-      assert.equal(await page.locator('.pc-languages [data-kind=runs]').count(), 6);
+      assert.equal(await page.locator('.pc-languages [data-kind=runs]').count(), 5);
+      assert.equal(await page.locator('.pc-languages [data-kind=preview]').count(), 1);
       assert.equal(await page.locator('.pc-languages [data-kind=edit]').count(), 5);
       assert.ok(await page.locator('[data-start-recent]').isHidden(), 'nothing is listed before there is something');
       await page.locator('.pc-languages a[href="#linguagem=lua"]').click(); await ready(page); await kept(page);
@@ -500,7 +503,7 @@ export const groups = ({ scenario, fresh, at, problems }) => {
       const { context, page } = await lab('#linguagem=lua');
       await write(page, 'print("um")'); await run(page);
       await write(page, 'print("dois")'); await run(page);
-      await page.locator('.cl-history summary').click();
+      await page.locator('.cl-rail [data-tab=past]').click();
       await page.locator('.cl-history li button').last().click();
       await page.locator('.cl-past ins', { hasText: 'um' }).waitFor();
       await page.getByRole('button', { name: 'Restaurar versão' }).click();
@@ -657,5 +660,226 @@ document.body.append(...new DOMParser().parseFromString('<link ${link}<iframe></
     await context.close();
     web.close(); raw.close(); udp.close();
   }
-  return { code, tasks, projects, ide, cage };
+  /** Where the files are: groups of tabs, the tree, the way to a file, and the robot that only looks on. */
+  const files = [
+    { path: 'main.py', text: 'from lib.calc import soma\nprint(soma(2, 3))\n' }, { path: 'lib/calc.py', text: 'def soma(a, b):\n    return a + b\n' },
+    { path: 'lib/texto.py', text: 'AVISO = "oi"\n' }, { path: 'tests/test_calc.py', text: 'from lib.calc import soma\nassert soma(1, 1) == 2\n' }, { path: 'leia.md', text: '# Calc\n' },
+  ];
+    /** A project of five files, in three folders. */
+  const calc = async (options) => {
+    const context = await fresh({ ...desk, ...options }); const page = await context.newPage();
+    await page.goto(at('/code/')); await page.locator('[data-code-home][data-ready]').waitFor();
+    const [chosen] = await Promise.all([page.waitForEvent('filechooser'), page.locator('[data-start-import]').click()]); await chosen.setFiles({ name: 'calc.zip', mimeType: 'application/zip', buffer: Buffer.from(await writeZip(files).arrayBuffer()) });
+    await ready(page); await page.locator('.cl-file[data-path="lib/calc.py"]').waitFor({ state: 'attached' });
+    return { context, page };
+  };
+  const tree = (page, path) => page.locator(`.cl-file[data-path="${path}"]`);
+  const open = async (page, path) => { await tree(page, path).click(); await page.locator(`.cl-part[data-now] .cl-tab[data-here][data-path="${path}"]`).waitFor(); };
+  /** What is open where, as the page shows it: each group with its tabs, the one in front marked. */
+  const shown = (page) => page.evaluate(() => [...document.querySelectorAll('.cl-part')].map((p) => `${p.hasAttribute('data-now') ? '>' : ''}${[...p.querySelectorAll('.cl-tab')].map((t) => t.dataset.path.split('/').at(-1) + (t.hasAttribute('data-here') ? '*' : '')).join(' ')}`));
+  const text = (page, i) => page.locator('.cl-part').nth(i).locator('.cm-content').innerText();
+  const split = (page) => page.getByRole('button', { name: 'Dividir editor' }).first().click();
+  async function space() {
+    await scenario('two editors: each with its own files, the same text where the file is the same, and where the cursor is in each', async () => {
+      const { context, page } = await calc();
+      await open(page, 'lib/calc.py'); await split(page);
+      await page.waitForFunction(() => document.querySelectorAll('.cl-pane').length === 2);
+      // The same file in both: what is written in one is in the other, and is undone from either.
+      await page.locator('.cl-part').nth(1).locator('.cm-content').click(); await page.keyboard.press('ControlOrMeta+End'); await page.keyboard.type('# nota');
+      assert.match(await text(page, 0), /# nota/); assert.match(await text(page, 1), /# nota/);
+      await open(page, 'lib/texto.py');
+      assert.deepEqual(await shown(page), ['main.py calc.py*', '>calc.py texto.py*']);
+      assert.match(await text(page, 0), /def soma/); assert.match(await text(page, 1), /AVISO/);
+      // Each says its own place; the bar below says none, because there is not one.
+      await page.locator('.cl-part').nth(0).locator('.cm-content').click(); await page.keyboard.press('ControlOrMeta+Home');
+      assert.match(await page.locator('.cl-part').nth(0).locator('.cl-at').innerText(), /Ln 1, Col 1\s+UTF-8\s+Python/);
+      assert.ok(await page.locator('.cl-status .cl-position').isHidden());
+      assert.deepEqual((await shown(page)).map((g) => g[0] === '>'), [true, false], 'the one that is written in is marked');
+      // Only the strong line is of the group in use.
+      const lines = await page.evaluate(() => [...document.querySelectorAll('.cl-tab[data-here]')].map((t) => getComputedStyle(t).boxShadow)); assert.notEqual(lines[0], lines[1]);
+      // What was written is undone in the other group too: one file, one history.
+      await page.keyboard.press('ControlOrMeta+z'); await page.waitForFunction(() => !document.querySelector('.cl-part .cm-content').textContent.includes('# nota'));
+      await page.keyboard.press('ControlOrMeta+Enter'); await state(page, 'done');
+      assert.match(await log(page), /^.*5/s);
+      await page.getByRole('button', { name: 'Juntar os editores' }).first().click();
+      assert.deepEqual(await shown(page), ['>main.py calc.py* texto.py']);
+      assert.ok(await page.locator('.cl-status .cl-position').isVisible());
+      await context.close();
+    });
+    await scenario('the two editors are side by side or one over the other, take the size they are given, and are so again when the page is', async () => {
+      const { context, page } = await calc();
+      await open(page, 'lib/calc.py'); await page.keyboard.press('ControlOrMeta+\\');
+      await page.locator('.cl-panes[data-split=row]').waitFor();
+      const size = (side) => page.evaluate((side) => [...document.querySelectorAll('.cl-part')].map((p) => Math.round(p.getBoundingClientRect()[side])), side);
+      const edge = page.getByRole('separator', { name: 'Divisão entre os dois editores' });
+      const [a, b] = await size('width'); assert.ok(Math.abs(a - b) <= 2, `${a} ${b}`);
+      const at0 = await edge.boundingBox();
+      await page.mouse.move(at0.x, at0.y + 100); await page.mouse.down(); await page.mouse.move(at0.x - 200, at0.y + 100, { steps: 4 }); await page.mouse.up();
+      const [c, d] = await size('width'); assert.ok(Math.abs(a - 200 - c) <= 3, `dragged: ${a} ${c}`);
+      await edge.focus(); await page.keyboard.press('ArrowRight'); assert.ok((await size('width'))[0] > c, 'by keyboard');
+      // It never takes the whole place.
+      for (let i = 0; i < 30; i++) await page.keyboard.press('ArrowLeft'); assert.ok((await size('width'))[0] >= (c + d) * 0.15, 'there is a least');
+      for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+      await page.getByRole('button', { name: 'Opções do editor' }).first().click(); await page.getByRole('menuitem', { name: 'Pôr um sobre o outro' }).click();
+      await page.locator('.cl-panes[data-split=column]').waitFor(); await open(page, 'lib/texto.py');
+      const before = [await shown(page), await size('height')]; await kept(page);
+      await page.reload(); await ready(page); await page.locator('.cl-panes[data-split=column]').waitFor();
+      assert.deepEqual([await shown(page), await size('height')], before);
+      // What is kept of it is broken by hand: the project still opens, in one editor.
+      await page.evaluate(() => { const k = 'paulex-code-places'; const all = JSON.parse(localStorage.getItem(k)); for (const id in all) all[id] = { groups: [{ files: ['../x', 3], active: 9 }, null], at: 7, way: 'x', share: 'y' }; localStorage.setItem(k, JSON.stringify(all)); });
+      await page.reload(); await ready(page); assert.equal(await page.locator('.cl-part').count(), 1); assert.match((await shown(page))[0], /main\.py/);
+      await context.close();
+    });
+    await scenario('tabs are carried along their group, to the other, and to a side that becomes one; Escape leaves all as it was', async () => {
+      const { context, page } = await calc();
+      for (const f of ['lib/calc.py', 'lib/texto.py', 'leia.md']) await open(page, f);
+      const tab = (name, i = 0) => page.locator('.cl-part').nth(i).locator('.cl-tab', { hasText: name });
+      const carry = async (from, x, y, end = 'up') => { const b = await from.boundingBox(); await page.mouse.move(b.x + 30, b.y + 12); await page.mouse.down(); await page.mouse.move(b.x + 45, b.y + 14, { steps: 2 }); await page.mouse.move(x, y, { steps: 6 }); await page.locator('.cl-ghost').waitFor(); if (end === 'up') await page.mouse.up(); };
+      assert.deepEqual(await shown(page), ['>main.py calc.py texto.py leia.md*']);
+      const first = await tab('main.py').boundingBox();
+      await carry(tab('texto.py'), first.x + 4, first.y + 12);
+      assert.deepEqual(await shown(page), ['>texto.py* main.py calc.py leia.md']);
+      const room = await page.locator('.cl-panes').boundingBox();
+      await carry(tab('calc.py'), room.x + room.width - 60, room.y + 200, 'stay');
+      assert.equal(await page.locator('.cl-part').getAttribute('data-drop'), 'right');
+      await page.keyboard.press('Escape'); await page.mouse.up();
+      assert.deepEqual([await shown(page), await page.locator('.cl-ghost, [data-drop], [data-carry]').count()], [['>texto.py* main.py calc.py leia.md'], 0]);
+      await carry(tab('calc.py'), room.x + room.width - 60, room.y + 200);
+      assert.deepEqual(await shown(page), ['texto.py* main.py leia.md', '>calc.py*']);
+      await carry(tab('leia.md'), room.x + room.width - 60, room.y + 200);
+      assert.deepEqual(await shown(page), ['texto.py* main.py', '>calc.py leia.md*']);
+      // A press that does not move is still a press.
+      await tab('main.py').locator('button').first().click(); assert.deepEqual(await shown(page), ['>texto.py main.py*', 'calc.py leia.md*']);
+      // The last file that leaves a group takes the group with it.
+      await tab('calc.py', 1).locator('.cl-tab-close').click(); await tab('leia.md', 1).click({ button: 'middle' });
+      assert.deepEqual(await shown(page), ['>texto.py main.py*']);
+      await context.close();
+    });
+    await scenario('tabs by keyboard and by menu: along, in another order, to the other editor, closed; what was being undone is not lost', async () => {
+      const { context, page } = await calc();
+      await open(page, 'lib/calc.py'); await open(page, 'lib/texto.py');
+      await write(page, 'B = 2'); await page.keyboard.press('Alt+,'); await page.locator('.cl-tab[data-here]', { hasText: 'calc.py' }).waitFor();
+      await page.keyboard.press('Alt+.'); await page.locator('.cl-tab[data-here]', { hasText: 'texto.py' }).waitFor();
+      await page.keyboard.press('ControlOrMeta+z'); await page.locator('.cm-content', { hasText: 'AVISO' }).waitFor();
+      await page.keyboard.press('Alt+Shift+Comma'); assert.deepEqual(await shown(page), ['>main.py texto.py* calc.py']);
+      await page.locator('.cl-tab', { hasText: 'main.py' }).locator('button').first().click({ button: 'right' });
+      await page.getByRole('menuitem', { name: 'Dividir lado a lado' }).click(); await page.waitForFunction(() => document.querySelectorAll('.cl-part').length === 2);
+      await page.keyboard.press('Alt+g'); const at1 = await shown(page); await page.keyboard.press('Alt+g'); assert.notDeepEqual(await shown(page), at1);
+      const part = page.locator('.cl-part').first(); await part.locator('.cl-tab', { hasText: 'calc.py' }).locator('button').first().click({ button: 'right' });
+      await page.getByRole('menuitem', { name: 'Mover para o outro editor' }).click();
+      assert.ok((await shown(page))[1].startsWith('>') && (await shown(page))[1].includes('calc.py*'), String(await shown(page)));
+      await page.keyboard.press('Alt+w'); assert.ok(!(await shown(page))[1]?.includes('calc.py'), String(await shown(page)));
+      await page.getByRole('button', { name: 'Opções do editor' }).first().click(); await page.getByRole('menuitem', { name: 'Fechar todos' }).click();
+      if (await page.locator('.cl-tab').count()) { await page.getByRole('button', { name: 'Opções do editor' }).first().click(); await page.getByRole('menuitem', { name: 'Fechar todos' }).click(); }
+      // With nothing open the place says what can be done.
+      await page.locator('.cl-nothing .orbit').waitFor(); await page.locator('.cl-nothing').getByRole('button', { name: 'Abrir arquivo' }).click();
+      await page.locator('.cl-quick input').fill('calc'); await page.keyboard.press('Enter'); await page.locator('.cl-tab[data-here]').waitFor();
+      await context.close();
+    });
+  }
+  async function around() {
+    await scenario('the way to a file opens what is beside it; the tree filters, folds, and shows where the file is', async () => {
+      const { context, page } = await calc();
+      await open(page, 'lib/calc.py');
+      const way = page.locator('.cl-crumbs button'); assert.deepEqual(await way.allInnerTexts(), ['calc', 'lib', 'calc.py']);
+      await way.nth(1).click(); await page.getByRole('menuitemradio', { name: 'texto.py' }).click(); await page.locator('.cl-tab[data-here]', { hasText: 'texto.py' }).waitFor();
+      await way.nth(0).click(); await page.getByRole('menuitem', { name: 'tests' }).click(); await page.getByRole('menuitemradio', { name: 'test_calc.py' }).click();
+      assert.deepEqual(await way.allInnerTexts(), ['calc', 'tests', 'test_calc.py']);
+      await tree(page, 'tests').click(); assert.ok(await tree(page, 'tests/test_calc.py').isHidden());
+      await way.last().click(); assert.ok(await tree(page, 'tests/test_calc.py').isVisible()); assert.equal(await page.evaluate(() => document.activeElement.dataset.path), 'tests/test_calc.py');
+      await page.getByRole('button', { name: 'Filtrar arquivos' }).click(); await page.getByRole('searchbox', { name: 'Filtrar arquivos' }).fill('CÁLC');
+      assert.deepEqual(await page.locator('.cl-file:visible').evaluateAll((all) => all.map((f) => f.dataset.path)), ['lib', 'lib/calc.py', 'tests', 'tests/test_calc.py']);
+      await page.getByRole('searchbox', { name: 'Filtrar arquivos' }).fill('zzz'); assert.equal(await page.locator('.cl-file:visible').count(), 0);
+      await page.keyboard.press('Escape'); assert.equal(await page.locator('.cl-row').count(), 7);
+      // The row in use goes from side to side.
+      const [row, side] = [await page.locator('.cl-row[data-here]').boundingBox(), await page.locator('.cl-tree').boundingBox()]; assert.ok(Math.abs(row.width - side.width) < 2, `${row.width} ${side.width}`);
+      await context.close();
+    });
+    await scenario('a folder is not lost by accident: asked about, called back with its tabs, and still in the history when it is not', async () => {
+      const { context, page } = await calc();
+      await open(page, 'lib/calc.py'); await write(page, 'def soma(a, b):\n    return 50');
+      await tree(page, 'lib').focus(); await page.keyboard.press('Delete');
+      await page.getByRole('alertdialog').getByText('os 2 arquivos').waitFor(); await page.getByRole('button', { name: 'Cancelar' }).click();
+      assert.equal(await tree(page, 'lib/calc.py').count(), 1, 'asked, and nothing left');
+      const erase = async () => { await tree(page, 'lib').focus(); await page.keyboard.press('Delete'); await page.getByRole('alertdialog').getByRole('button', { name: 'Excluir' }).click(); await tree(page, 'lib').waitFor({ state: 'detached' }); };
+      await erase(); assert.deepEqual(await shown(page), ['>main.py*']);
+      await page.getByRole('button', { name: 'Desfazer' }).last().click();
+      await page.locator('.cl-tab[data-here]', { hasText: 'calc.py' }).waitFor(); assert.match(await text(page, 0), /return 50/);
+      await erase(); await kept(page); await page.reload(); await ready(page); assert.equal(await tree(page, 'lib').count(), 0);
+      await page.locator('.cl-rail [data-tab=past]').click(); await page.locator('.cl-history li button', { hasText: 'Antes de' }).first().click(); await page.getByRole('button', { name: 'Restaurar versão' }).click();
+      await page.locator('.cl-rail [data-tab=files]').click(); await tree(page, 'lib/calc.py').click(); await page.locator('.cm-content', { hasText: 'return 50' }).waitFor();
+      await context.close();
+    });
+    await scenario('without room for two there is one, with the tabs of both, and no text or place is lost on the way', async () => {
+      const { context, page } = await calc({ viewport: { width: 1180, height: 820 }, hasTouch: true });
+      await open(page, 'lib/calc.py'); await split(page); await open(page, 'lib/texto.py');
+      const two = await shown(page); assert.equal(two.length, 2);
+      await page.locator('.cl-part[data-now] .cm-content').click(); await page.keyboard.press('ControlOrMeta+End'); await page.keyboard.type('FIM = 1');
+      const edge = await page.locator('.cl-between').evaluate((el) => { const s = getComputedStyle(el, '::after'); return el.getBoundingClientRect().width - 2 * parseFloat(s.left); }); assert.ok(edge > 18, `a finger has ${edge} px to hold`);
+      await page.setViewportSize({ width: 820, height: 1180 }); await page.waitForTimeout(150); assert.equal(await page.locator('.cl-part:visible').count(), 2, 'upright there is room for two');
+      await page.setViewportSize({ width: 390, height: 844 }); await page.locator('.cl-panes[data-alone]').waitFor();
+      assert.equal(await page.locator('.cl-part:visible').count(), 1);
+      assert.deepEqual((await page.locator('.cl-part:visible .cl-tab').evaluateAll((all) => all.map((t) => t.dataset.path))).sort(), ['lib/calc.py', 'lib/texto.py', 'main.py']);
+      await page.locator('.cl-part:visible .cl-tab', { hasText: 'main.py' }).locator('button').first().click(); assert.equal(await page.locator('.cl-part:visible').count(), 1);
+      await page.locator('.cl-part:visible .cm-content', { hasText: 'print(soma' }).waitFor();
+      await page.locator('.cl-part:visible .cl-tab', { hasText: 'texto.py' }).locator('button').first().click(); await page.locator('.cl-part:visible .cm-content', { hasText: 'FIM = 1' }).waitFor();
+      await page.setViewportSize({ width: 1180, height: 820 }); await page.waitForFunction(() => [...document.querySelectorAll('.cl-part')].filter((p) => p.offsetWidth).length === 2);
+      assert.match((await text(page, 0)) + (await text(page, 1)), /FIM = 1/);
+      await context.close();
+    });
+    await scenario('Orbit follows what really happens, in the colours of the terminal, and stays away from who does not want it', async () => {
+      const { context, page } = await lab('#exercicio=lua-even');
+      const robot = page.locator('.cl-try .orbit'); const mood = (m) => page.waitForFunction((m) => document.querySelector('.cl-try .orbit').dataset.mood === m, m);
+      await robot.waitFor(); assert.match(await robot.getAttribute('data-mood'), /idle|blink/);
+      assert.equal(await robot.getAttribute('aria-hidden'), 'true'); assert.equal((await robot.innerText()).trim(), '', 'it says nothing');
+      const eyes = () => robot.locator('.orbit-eye-left').first().evaluate((el) => getComputedStyle(el).fill);
+      const green = await eyes();
+      const go = page.locator('.cl-task .nt-solid').first();
+      await go.click(); await mood('error'); assert.notEqual(await eyes(), green, 'amber for a warning');
+      // It looks; who says what is wrong is the exercise.
+      assert.match(await page.locator('.cl-verdict').innerText(), /\d/);
+      await write(page, TASKS.find((t) => t.id === 'lua-even').answer); await go.click(); await mood('success'); assert.equal(await eyes(), green);
+      await mood('idle');
+      await page.locator('.cl-tune').click(); await page.getByLabel('Mostrar Orbit').uncheck(); assert.ok(await robot.isHidden());
+      await page.reload(); await ready(page); assert.equal(await page.locator('.orbit:visible').count(), 0);
+      await page.goto(at('/code/')); await page.locator('[data-code-home][data-ready]').waitFor(); assert.equal(await page.locator('.orbit:visible').count(), 0, 'nor on the start screen');
+      await context.close();
+      // For who asked for less movement it changes, and does not move.
+      const still = await lab('#exercicio=lua-even', { reducedMotion: 'reduce' }); await still.page.locator('.cl-task .nt-solid').first().click();
+      await still.page.waitForFunction(() => document.querySelector('.cl-try .orbit').dataset.mood === 'error'); assert.equal(await still.page.evaluate(() => document.getAnimations().filter((a) => a.effect.target.closest?.('.orbit')).length), 0);
+      await still.context.close();
+    });
+    await scenario('a ZIP chosen on the start screen opens in sight, and going back is going back; one that is none says so and leaves the screen', async () => {
+      const { context, page } = await calc();
+      assert.ok(await page.locator('.cm-content').first().isVisible()); assert.ok(await page.locator('.cl-run').isVisible());
+      await page.goBack(); await page.locator('[data-start-recent] li').first().waitFor(); assert.ok(await page.locator('[data-code-root]').isHidden());
+      const [chosen] = await Promise.all([page.waitForEvent('filechooser'), page.locator('[data-start-import]').click()]); await chosen.setFiles({ name: 'nada.zip', mimeType: 'application/zip', buffer: Buffer.from('nada') });
+      await page.locator('.nt-toast, [role=status]', { hasText: /ZIP/ }).first().waitFor(); assert.ok(await page.locator('[data-code-home]').isVisible()); assert.equal(await page.locator('[data-start-recent] li').count(), 1);
+      await context.close();
+    });
+    await scenario('a project of the start screen is renamed, taken as a ZIP and deleted there; what is open elsewhere knows', async () => {
+      const { context, page } = await calc(); await kept(page);
+      const hash = new URL(page.url()).hash;
+      await page.goBack(); const row = page.locator('[data-start-recent] li'); await row.first().waitFor();
+      const act = async (name) => { await row.first().getByRole('button').click(); await page.getByRole('menuitem', { name }).click(); };
+      await act('Renomear'); await page.locator('.ed-pop input').fill('Contas'); await page.keyboard.press('Enter'); await row.getByText('Contas').waitFor();
+      const [file] = await Promise.all([page.waitForEvent('download'), act('Baixar')]); assert.equal(file.suggestedFilename(), 'Contas.zip');
+      assert.deepEqual((await readZip(new Uint8Array(readFileSync(await file.path())).buffer)).files.map((f) => f.path).sort(), files.map((f) => f.path).sort());
+      await page.goForward(); await ready(page); assert.match(await page.locator('.cl-name').innerText(), /Contas/); assert.ok(page.url().endsWith(hash));
+      await page.goBack(); await row.first().waitFor();
+      await act('Excluir'); await page.getByRole('button', { name: 'Cancelar' }).click(); assert.equal(await row.count(), 1, 'asked, and kept');
+      await act('Excluir'); await page.getByRole('alertdialog').getByRole('button', { name: /Excluir/ }).click(); await page.locator('[data-start-recent]').waitFor({ state: 'hidden' });
+      await page.reload(); await page.locator('[data-code-home][data-ready]').waitFor(); assert.ok(await page.locator('[data-start-recent]').isHidden());
+      // Its address, asked for after it is gone, makes nothing.
+      await page.goto(at(`/code/${hash}`)); await page.reload(); await page.locator('[data-code-home]').waitFor(); assert.ok(await page.locator('[data-code-root]').isHidden());
+      await context.close();
+    });
+    await scenario('icons are drawn to be read at 16, 20 and 24, and every button of them has a name', async () => {
+      const { context, page } = await calc();
+      assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.cl button, .cl [role=tab]')].filter((b) => b.offsetWidth && !(b.innerText.trim() || b.getAttribute('aria-label'))).map((b) => b.outerHTML.slice(0, 120))), []);
+      assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.cl svg.ico')].filter((i) => i.getBoundingClientRect().width).filter((i) => i.getAttribute('viewBox') !== '0 0 24 24' && i.viewBox.baseVal.width !== 0).map((i) => i.outerHTML.slice(0, 120))), []);
+      await context.close();
+    });
+  }
+  return { code, tasks, projects, ide, space, around, cage };
 };
